@@ -349,7 +349,7 @@
     if (!document.querySelector('link[href^="/assets/hub.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = '/assets/hub.css?v=20261205';
+      link.href = '/assets/hub.css?v=20261208';
       document.head.appendChild(link);
     }
 
@@ -662,14 +662,9 @@
       el.setAttribute('data-hub-ready', '1');
       el.classList.add('hub-ai');
       el.innerHTML =
-        '<div class="hub-ai-top">' +
-          '<span class="hub-ai-brand">' +
-            '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
-            '<span class="hub-ai-brandtext"><strong>Find any page</strong><small>Say it the way you would to a friend</small></span>' +
-          '</span>' +
-        '</div>' +
         '<form class="hub-ai-form" role="search">' +
-          '<input class="hub-ai-input" type="search" placeholder="Try “invoice”, “手取り”, “VR games”…" aria-label="Find a page on Digital Infohub" autocomplete="off" maxlength="200">' +
+          '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
+          '<input class="hub-ai-input" type="search" placeholder="Search the hub — guides, tools, pages" aria-label="Search Digital Infohub" autocomplete="off" maxlength="200">' +
           '<button class="hub-ai-btn" type="submit">Search</button>' +
         '</form>' +
         '<div class="hub-ai-chips">' +
