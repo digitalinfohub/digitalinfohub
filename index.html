@@ -685,7 +685,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <span id="heroLine1">The digital world,</span><br>
         <span class="grad hub-typed-wrap"><span id="heroLine2" data-typed data-phrases="made easier to understand|explained without the jargon|all in one place|built for every day">made easier to understand</span><span class="hub-caret" aria-hidden="true"></span></span>
       </h1>
-      <p class="hero-sub" id="heroSubText">Digital Infohub is the calm way in: <b>plain-English guides</b>, free browser tools, twelve small games, live markets — and <b>VR you can actually walk into</b>, with or without a headset. No signup, no paywall.</p>
+      <p class="hero-sub" id="heroSubText">Digital Infohub is the calm way in: <b>clear, jargon-free guides</b>, free browser tools, twelve small games, live markets — and <b>VR you can actually walk into</b>, with or without a headset. No signup, no paywall.</p>
 
       <!-- Hub Guide: instant rule-based answers, built by assets/hub.js -->
       <div class="hub-ai" id="homeGuide" aria-label="Hub Guide — instant answers"></div>
@@ -696,7 +696,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
 
       <div class="hero-stats">
-        <div class="hero-stat"><b>35</b><span>Plain-English guides</span></div>
+        <div class="hero-stat"><b>35</b><span>Clear guides</span></div>
         <div class="hero-stat"><b>60+</b><span>Free tools</span></div>
         <div class="hero-stat"><b>4</b><span>VR games &amp; spaces</span></div>
         <div class="hero-stat"><b>0</b><span>Paywalls</span></div>
@@ -740,6 +740,19 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         </div>
         <button type="button" class="hub-banner-pause" aria-label="Pause the banner" aria-pressed="false">❚❚</button>
       </div>
+    </section>
+
+    <!-- Featured pages: the reader's own most-opened pages, never the homepage -->
+    <section id="homeInterest" aria-labelledby="interestTitle">
+      <div class="dih-section-head">
+        <div>
+          <span class="dih-eyebrow">Featured pages</span>
+          <h2 id="interestTitle">Most opened on the hub</h2>
+          <p>Ranked from what you open on this device, with the hub's most-used starting points when you are new.</p>
+        </div>
+        <a class="dih-view-all" href="/terminal#interest">Full board <span>→</span></a>
+      </div>
+      <div id="homeInterestBoard" aria-live="polite"></div>
     </section>
 
     <!-- One-click routes for first-time visitors, whatever they came for. -->
@@ -987,19 +1000,6 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </section>
     </div>
 
-    <!-- Interest: what this visitor actually opens -->
-    <section id="homeInterest" aria-labelledby="interestTitle">
-      <div class="dih-section-head">
-        <div>
-          <span class="dih-eyebrow">Your hub</span>
-          <h2 id="interestTitle">What you open most</h2>
-          <p>Every page view and tap is counted privately on this device, so the hub can show you what you actually use.</p>
-        </div>
-        <a class="dih-view-all" href="/terminal#interest">Interest board <span>→</span></a>
-      </div>
-      <div id="homeInterestBoard" aria-live="polite"></div>
-    </section>
-
     <!-- Daily insight + featured analysis -->
     <section id="homeDailyInsight" aria-live="polite"></section>
 
@@ -1070,7 +1070,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
       <div class="dih-explore-grid">
         <a class="dih-explore-card" href="/terminal"><span class="dih-explore-icon">⌨️</span><strong>Terminal mode</strong><span>Browse the hub like Linux, from the keyboard.</span><em>Open the shell →</em></a>
-        <a class="dih-explore-card" href="/software"><span class="dih-explore-icon">🛠️</span><strong>Software</strong><span>Forty-plus free tools and assistants.</span><em>Explore →</em></a>
+        <a class="dih-explore-card" href="/software"><span class="dih-explore-icon">🛠️</span><strong>Software</strong><span>Sixty free browser tools and assistants.</span><em>Explore →</em></a>
         <a class="dih-explore-card" href="/games"><span class="dih-explore-icon">🎮</span><strong>Pixel Palace</strong><span>Twelve games, each on its own page.</span><em>Play →</em></a>
         <a class="dih-explore-card" href="/vr"><span class="dih-explore-icon">🥽</span><strong>VR &amp; AR</strong><span>Three VR games and a walk-in museum.</span><em>Step inside →</em></a>
         <a class="dih-explore-card" href="/techproducts"><span class="dih-explore-icon">💻</span><strong>Tech Products</strong><span>Buying guides that earn their place.</span><em>Explore →</em></a>
@@ -1211,7 +1211,12 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
     var guide = document.getElementById('homeGuide');
     if (guide && !guide.querySelector('.hub-ai-form')) DIH.mountGuide(guide);
     var board = document.getElementById('homeInterestBoard');
-    if (board) DIH.mountInterest(board, { limit: 6, emptyTitle: 'Your most-opened pages will appear here' });
+    if (board) DIH.mountInterest(board, {
+      limit: 4,
+      exclude: ['/'],
+      fallback: ['/blog', '/coincompass', '/techtopics', '/software'],
+      emptyTitle: 'Your most-opened pages will appear here'
+    });
   });
 })();
 </script>
@@ -1265,7 +1270,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       a.innerHTML = '<span class="tool-icon">' + tool[1] + '</span><strong>' + esc(tool[2]) + '</strong><span class="tool-desc">' + esc(tool[3]) + '</span><em>Open tool →</em>';
       grid.appendChild(a);
     });
-    if (note) note.textContent = 'Six random picks from 30+ tools — reshuffled every visit.';
+    if (note) note.textContent = 'Six random picks from 60+ tools — reshuffled every visit.';
   }
   document.getElementById('toolShuffle').addEventListener('click', draw);
   draw();

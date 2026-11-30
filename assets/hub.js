@@ -349,7 +349,7 @@
     if (!document.querySelector('link[href^="/assets/hub.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = '/assets/hub.css?v=20261204';
+      link.href = '/assets/hub.css?v=20261205';
       document.head.appendChild(link);
     }
 
@@ -564,8 +564,8 @@
     {
       test: /(game|ゲーム|play|遊び|break|休憩)/i,
       title: 'Five-minute break',
-      body: 'Nine small games, each on its own page so you can jump straight in. Keyboard, mouse or touch.',
-      links: [['/games', 'Pixel Palace'], ['/games/snake', 'Snake'], ['/games/2048', '2048']]
+      body: 'Twelve small games, each on its own page so you can jump straight in. Keyboard, mouse or touch.',
+      links: [['/games', 'Pixel Palace'], ['/games/block-defender', 'Block Defender'], ['/games/neon-horizon', 'Neon Horizon']]
     },
     {
       test: /(terminal|shell|linux|コマンド|command line)/i,
@@ -664,32 +664,22 @@
       el.innerHTML =
         '<div class="hub-ai-top">' +
           '<span class="hub-ai-brand">' +
-            '<span class="hub-ai-mark" aria-hidden="true">◆</span>' +
-            '<span class="hub-ai-brandtext"><strong>Hub Guide</strong><small>Find the right page in one line</small></span>' +
+            '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
+            '<span class="hub-ai-brandtext"><strong>Find any page</strong><small>Say it the way you would to a friend</small></span>' +
           '</span>' +
-          '<span class="hub-ai-badge"><i aria-hidden="true"></i> Instant · no sign-up</span>' +
         '</div>' +
         '<form class="hub-ai-form" role="search">' +
-          '<span class="hub-ai-spark" aria-hidden="true">⌕</span>' +
-          '<input class="hub-ai-input" type="search" placeholder="Try “invoice”, “手取り”, “VR games”…" aria-label="Ask the Hub Guide" autocomplete="off" maxlength="200">' +
-          '<button class="hub-ai-btn" type="submit">Find it</button>' +
+          '<input class="hub-ai-input" type="search" placeholder="Try “invoice”, “手取り”, “VR games”…" aria-label="Find a page on Digital Infohub" autocomplete="off" maxlength="200">' +
+          '<button class="hub-ai-btn" type="submit">Search</button>' +
         '</form>' +
-        '<div class="hub-ai-cols">' +
-          '<div class="hub-ai-col">' +
-            '<p class="hub-ai-purpose">Type what you need in your own words. The guide matches it to a page — no AI, no waiting.</p>' +
-            '<div class="hub-ai-chips"><span class="hub-ai-chips-label">Try</span>' +
-              ['手取り', 'ふるさと納税', 'Invoice', 'Games', 'VR', 'What is quantum computing?'].map(function (q) {
-                return '<button type="button" data-hub-q="' + esc(q) + '">' + esc(q) + '</button>';
-              }).join('') +
-            '</div>' +
-          '</div>' +
-          '<div class="hub-ai-col hub-ai-col-side">' +
-            '<p class="hub-ai-side-kicker">Need more than a link?</p>' +
-            '<div class="hub-ai-modes">' +
-              '<button type="button" class="hub-ai-mode" data-hub-digi>✦ Ask Digi <small>AI conversation</small></button>' +
-              '<button type="button" class="hub-ai-mode" data-hub-term>⌨ Terminal <small>run a command</small></button>' +
-            '</div>' +
-          '</div>' +
+        '<div class="hub-ai-chips">' +
+          ['Invoice', '手取り', 'VR games', 'What is quantum computing?'].map(function (q) {
+            return '<button type="button" data-hub-q="' + esc(q) + '">' + esc(q) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="hub-ai-foot">' +
+          '<button type="button" class="hub-ai-digi" data-hub-digi>Ask Digi in a conversation <span aria-hidden="true">→</span></button>' +
+          '<button type="button" data-hub-term>Terminal mode</button>' +
         '</div>' +
         '<div class="hub-ai-out" aria-live="polite"></div>';
       var form = el.querySelector('form');
@@ -854,7 +844,22 @@
     if (!el) return;
     opts = opts || {};
     loadCatalog(function () {
-      var top = interest.top(opts.limit || 6);
+      var limit = opts.limit || 6;
+      var exclude = opts.exclude || [];
+      var used = {};
+      var top = interest.top(limit + exclude.length + 2).filter(function (r) {
+        if (exclude.indexOf(r.path) !== -1 || used[r.path]) return false;
+        used[r.path] = 1;
+        return true;
+      }).slice(0, limit);
+      /* A first-time visitor still needs something useful here, so popular
+         starting points fill any gap left by the local log. */
+      (opts.fallback || []).forEach(function (p) {
+        if (top.length >= limit || used[p]) return;
+        var meta = sourceMeta(p);
+        used[p] = 1;
+        top.push({ path: p, title: meta.title, cat: meta.cat, popular: true });
+      });
       if (!top.length) {
         el.innerHTML = '<div class="interest-empty"><strong>' + esc(opts.emptyTitle || 'Nothing opened yet') + '</strong><p>' +
           esc(opts.emptyText || 'The pages you open are counted on this device, so the hub can surface what you actually use.') +
@@ -862,14 +867,15 @@
         return;
       }
       el.innerHTML = '<div class="interest-row">' + top.map(function (row, i) {
+        var note = row.popular ? 'Popular starting point' : ('opened ' + row.views + '× · tapped ' + row.clicks + '×');
         return '<a class="interest-card" href="' + esc(row.path) + '">' +
           '<span class="interest-rank">' + String(i + 1).padStart(2, '0') + '</span>' +
           '<span class="interest-copy"><strong>' + esc(row.title || row.path) + '</strong>' +
-          '<span>' + esc(catLabel(row.cat)) + ' · opened ' + row.views + '× · tapped ' + row.clicks + '×</span></span>' +
+          '<span>' + esc(catLabel(row.cat)) + ' · ' + esc(note) + '</span></span>' +
           '<span class="interest-arrow">→</span></a>';
       }).join('') + '</div>';
       if (opts.showNote !== false) {
-        el.insertAdjacentHTML('beforeend', '<p class="interest-note">Counted privately on this device. <a href="/terminal#interest">Open the interest board</a> for every page.</p>');
+        el.insertAdjacentHTML('beforeend', '<p class="interest-note">Counted privately on this device, never sent anywhere. <a href="/terminal#interest">Open the interest board</a> for every page.</p>');
       }
     });
   }

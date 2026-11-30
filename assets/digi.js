@@ -498,9 +498,16 @@
 
   function ask(input) {
     var ctx = pageContext();
-    var q = String(input || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    var raw = String(input || '').replace(/\s+/g, ' ').trim();
+    var q = raw.toLowerCase();
     if (!q) {
       speak(ctx.intro, ctx.actions);
+      return;
+    }
+    /* A real question deserves a real answer: hand it to the full Digi
+       conversation, which keeps the thread and can go deeper than a rule. */
+    if (!/^(close|dismiss|snooze|quiet|hide)$/.test(q)) {
+      location.href = '/digi?q=' + encodeURIComponent(raw.slice(0, 300));
       return;
     }
     if (/(^|\b)(snooze|quiet|hide)(\b|$)/.test(q)) {

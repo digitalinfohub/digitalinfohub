@@ -536,7 +536,7 @@
 (function () {
   if (window.__dihHubLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/hub.js?v=20261204';
+  script.src = '/assets/hub.js?v=20261205';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -566,7 +566,7 @@
 (function () {
   if (window.__dihDigiLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/digi.js?v=20261202';
+  script.src = '/assets/digi.js?v=20261205';
   script.defer = true;
   document.head.appendChild(script);
 })();
