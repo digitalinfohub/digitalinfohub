@@ -549,53 +549,13 @@
   <div class="ambient-glow"></div>
 
   <div class="shell">
-    <nav class="nav-shell" aria-label="Primary navigation">
-      <div class="nav-bar">
-        <div class="nav-links">
-          <a class="nav-link" href="/">🏠 Home</a>
-          <a class="nav-link" href="/blog">📝 Blog</a>
-          <a class="nav-link" href="/techtopics">💡 Tech Topics</a>
-          <a class="nav-link active" href="/software" aria-current="page">💻 Software</a>
-          <a class="nav-link" href="/games">🎮 Games</a>
-          <a class="nav-link" href="/subscribe">✉️ Subscribe</a>
-        </div>
-
-        <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
-      </div>
-
-      <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-        <a class="nav-link" href="/">🏠 Home</a>
-        <a class="nav-link" href="/blog">📝 Blog</a>
-        <a class="nav-link" href="/techtopics">💡 Tech Topics</a>
-        <a class="nav-link active" href="/software" aria-current="page">💻 Software</a>
-        <a class="nav-link" href="/games">🎮 Games</a>
-        <a class="nav-link" href="/subscribe">✉️ Subscribe</a>
-      </div>
-    </nav>
-
-    <header class="topbar">
-      <a class="brand" href="https://digitalinfohub.net">
-        <span class="brand-logo">
-          <img src="/assets/logo.png" alt="">
-        </span>
-        <span>Digital Infohub</span>
-      </a>
-
-      <button class="icon-btn" id="themeToggle" type="button" title="Toggle theme" aria-label="Toggle theme">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-        </svg>
-      </button>
-    </header>
-
     <main>
       <section class="section" aria-labelledby="pageTitle">
         <div class="section-head">
           <div>
-            <div class="eyebrow">Software Suite</div>
-            <h1 id="pageTitle">Online Tools & AI</h1>
-            <p class="section-description">Fifty-plus free tools in one place, now including a full Creative Studio: a spectrogram music maker, MIDI sequencer, drum machine, synth, layer-based photo editor, frame-by-frame animation studio and pixel-art editor. Every tool opens on its own page, runs in your browser and needs no signup.</p>
+            <div class="eyebrow">Software · 60+ free tools</div>
+            <h1 id="pageTitle">Free browser tools and AI</h1>
+            <p class="section-description">Sixty free browser tools in one place, including a full Creative Studio: a spectrogram music maker, MIDI sequencer, drum machine, synth, layer-based photo editor, frame-by-frame animation studio and pixel-art editor. Every tool opens on its own page, runs in your browser and needs no signup.</p>
           </div>
         </div>
 
@@ -684,57 +644,12 @@
       const $ = (selector, root = document) => root.querySelector(selector);
       const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-      const hamburger = $("#hamburger");
-      const mobileMenu = $("#mobileMenu");
-      const themeToggle = $("#themeToggle");
       const appsGrid = $("#appsGrid");
       const appSearch = $("#appSearch");
       const categoryFilter = $("#categoryFilter");
       const noResults = $("#noResults");
       const featuredGrid = $("#featuredApps");
       const featuredShuffle = $("#featuredShuffle");
-
-      /* MOBILE NAVIGATION */
-      function closeMobileMenu() {
-        mobileMenu.classList.remove("active");
-        mobileMenu.setAttribute("aria-hidden", "true");
-        hamburger.setAttribute("aria-expanded", "false");
-        hamburger.setAttribute("aria-label", "Open menu");
-        hamburger.textContent = "☰";
-        document.body.classList.remove("menu-open");
-      }
-
-      function toggleMobileMenu() {
-        const isOpen = mobileMenu.classList.toggle("active");
-        mobileMenu.setAttribute("aria-hidden", String(!isOpen));
-        hamburger.setAttribute("aria-expanded", String(isOpen));
-        hamburger.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
-        hamburger.textContent = isOpen ? "×" : "☰";
-        document.body.classList.toggle("menu-open", isOpen);
-      }
-
-      hamburger.addEventListener("click", event => { event.stopPropagation(); haptic(); toggleMobileMenu(); });
-      $$(".mobile-menu .nav-link").forEach(link => { link.addEventListener("click", () => { haptic(); closeMobileMenu(); }); });
-      document.addEventListener("click", event => {
-        if (mobileMenu.classList.contains("active") && !mobileMenu.contains(event.target) && !hamburger.contains(event.target)) closeMobileMenu();
-      });
-      document.addEventListener("keydown", event => {
-        if (event.key === "Escape") { closeMobileMenu(); }
-      });
-      window.addEventListener("resize", () => { if (window.innerWidth > 680) closeMobileMenu(); });
-
-      /* THEME */
-      const savedTheme = localStorage.getItem("dih_theme");
-      if (savedTheme === "light" || savedTheme === "dark") {
-        document.documentElement.dataset.theme = savedTheme;
-      }
-      themeToggle.addEventListener("click", () => {
-        haptic();
-        const currentTheme = document.documentElement.dataset.theme;
-        const nextTheme = currentTheme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = nextTheme;
-        localStorage.setItem("dih_theme", nextTheme);
-      });
 
       /* APP DATA — every app now lives on its own page under /software/ */
       const APPS = [

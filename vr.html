@@ -39,6 +39,8 @@
   }
   .vrx-btn:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.6); }
   .vrx-btn.primary { border-color: transparent; background: linear-gradient(100deg, #8b5cf6, #4c8dff); color: #fff; box-shadow: 0 12px 30px rgba(139, 92, 246, 0.28); }
+  .vrx-note { position: relative; margin: 14px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--dih-text-muted); }
+  .vrx-note b { color: var(--dih-text-sub); }
   .vrx-modes { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
   .vrx-mode { border: 1px solid var(--dih-border); border-radius: 14px; padding: 13px 14px; background: rgba(255,255,255,.025); }
   .vrx-mode b { display: block; font-size: 13px; color: var(--dih-text); }
@@ -130,12 +132,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=20261204">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/vr#webpage","url":"https://digitalinfohub.net/vr","name":"VR Hub — WebXR Games & Walk-In Experiences | Digital Infohub","description":"Three free WebXR games plus Artify Space, a walk-in 3D art museum. Headset VR, mouse, phone touch and AR in Android Chrome — no install, no signup.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/vr.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://digitalinfohub.net/games"},{"@type":"ListItem","position":3,"name":"VR Hub — WebXR Games & Walk-In Experiences","item":"https://digitalinfohub.net/vr"}]}]}</script>
 <!-- /DIH:HEAD -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 </head>
-<body data-page="games">
+<body data-page="vr">
 <!-- DIH:AMBIENT -->
 <div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=675&amp;fit=crop&amp;auto=format&amp;q=40')"></div>
 <!-- /DIH:AMBIENT -->
@@ -216,10 +218,9 @@
     <span class="vrx-eyebrow"><i></i> All VR, one door</span>
     <h1>Every <span>VR thing</span> we make, in one place</h1>
     <p class="vrx-lede">
-      Three games and one walk-in museum. Play them with a headset, on desktop with a mouse and keyboard,
-      or on a phone with touch controls. AR — the game sitting in your own room — works in Chrome on Android
-      and on passthrough headsets; iPhone Safari has no WebXR, so it plays everything in touch mode.
-      Nothing to install, no account, no fee. Pick a tab below — or start with whatever you have in your hand.
+      Three games and one walk-in museum. Play with a headset, with a mouse and keyboard, or with your thumbs
+      on a phone — nothing to install, no account, no fee. Pick a tab below, or start with whatever you have
+      in your hand.
     </p>
     <div class="vrx-actions">
       <a class="vrx-btn primary" href="#vr-tabs" data-vrx-tab="games">🎮 Play a VR game</a>
@@ -231,6 +232,7 @@
       <div class="vrx-mode"><b>📱 Phone</b><span>Touch controls and a thumbstick. No headset needed.</span></div>
       <div class="vrx-mode"><b>🌐 AR</b><span>Chrome on Android or a passthrough headset. iPhone Safari: touch mode.</span></div>
     </div>
+    <p class="vrx-note"><b>About AR:</b> AR puts the game in your own room and needs Chrome on Android or a passthrough headset. iPhone Safari has no WebXR, so it plays everything in touch mode — same games, same links.</p>
   </section>
 
   <div class="vrx-body" id="vr-tabs">
@@ -488,6 +490,6 @@
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v=20261204" defer></script>
 </body>
 </html>
