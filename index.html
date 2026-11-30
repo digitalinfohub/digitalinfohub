@@ -555,6 +555,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <link rel="preconnect" href="https://images.unsplash.com">
 <!-- /DIH:HEAD -->
 <link rel="stylesheet" href="/assets/promo.css">
+<link rel="stylesheet" href="/assets/home.css?v=20261210">
 <style>
   /* Homepage quick-start layer: large targets, plain words, one click each. */
   .home-jump { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px; margin: 0 auto; max-width: 1120px; scrollbar-width: none; }
@@ -690,17 +691,63 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       <!-- Hub Guide: instant rule-based answers, built by assets/hub.js -->
       <div class="hub-ai" id="homeGuide" aria-label="Hub Guide — instant answers"></div>
 
-      <div class="hero-actions">
-        <a class="dih-btn dih-btn-primary" href="#homeStart">Start with one click</a>
-        <a class="dih-btn dih-btn-ghost" href="/digi">Ask Digi a question</a>
-      </div>
-
       <div class="hero-stats">
         <div class="hero-stat"><b>35</b><span>Clear guides</span></div>
         <div class="hero-stat"><b>60+</b><span>Free tools</span></div>
         <div class="hero-stat"><b>4</b><span>VR games &amp; spaces</span></div>
         <div class="hero-stat"><b>0</b><span>Paywalls</span></div>
       </div>
+    </section>
+
+    <!-- One-click routes for first-time visitors, whatever they came for. -->
+    <section id="homeStart" aria-labelledby="startTitle">
+      <div class="dih-section-head">
+        <div>
+          <span class="dih-eyebrow">Start here</span>
+          <h2 id="startTitle">What would you like to do?</h2>
+          <p>No tech knowledge needed. Pick the sentence that sounds like you and you are one click from the right place.</p>
+        </div>
+        <a class="dih-view-all" href="/terminal">See every page <span>→</span></a>
+      </div>
+      <div class="start-grid">
+        <a class="start-card" href="/techtopics">
+          <span class="ico" aria-hidden="true">🧠</span>
+          <b>Understand something</b>
+          <span>What is AI, why chips matter, how to spot a scam — explained without the jargon.</span>
+          <em>Read a guide →</em>
+        </a>
+        <a class="start-card" href="/software#tools">
+          <span class="ico" aria-hidden="true">🛠️</span>
+          <b>Get a job done</b>
+          <span>Invoice, résumé, loan payment, unit conversion, password check — 60+ tools that open instantly.</span>
+          <em>Use a free tool →</em>
+        </a>
+        <a class="start-card" href="/games">
+          <span class="ico" aria-hidden="true">🎮</span>
+          <b>Take a two-minute break</b>
+          <span>Twelve small games, from Snake and 2048 to a neon highway racer. Keyboard or thumb.</span>
+          <em>Play a game →</em>
+        </a>
+        <a class="start-card is-vr" href="/vr">
+          <span class="ico" aria-hidden="true">🥽</span>
+          <b>Step into VR or AR</b>
+          <span>Three VR games and a walk-in art museum. Headset, phone or desktop — no install.</span>
+          <em>Open the VR hub →</em>
+        </a>
+        <a class="start-card" href="/digi">
+          <span class="ico" aria-hidden="true">✨</span>
+          <b>Ask a question</b>
+          <span>Type it in your own words. Digi answers, then points you at the guide or tool you need.</span>
+          <em>Ask Digi →</em>
+        </a>
+        <a class="start-card" href="/coincompass">
+          <span class="ico" aria-hidden="true">📈</span>
+          <b>Check prices</b>
+          <span>Shares and crypto with a short, plain summary — not a wall of charts.</span>
+          <em>Open the markets →</em>
+        </a>
+      </div>
+      <p class="start-note">Already know your way around? <a href="#homeExplore">Jump straight to the rooms</a>, or <a href="/terminal">open terminal mode</a> and drive the hub from the keyboard.</p>
     </section>
 
     <!-- Banner: exactly three slides -->
@@ -753,57 +800,6 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <a class="dih-view-all" href="/terminal#interest">Full board <span>→</span></a>
       </div>
       <div id="homeInterestBoard" aria-live="polite"></div>
-    </section>
-
-    <!-- One-click routes for first-time visitors, whatever they came for. -->
-    <section id="homeStart" aria-labelledby="startTitle">
-      <div class="dih-section-head">
-        <div>
-          <span class="dih-eyebrow">Start here</span>
-          <h2 id="startTitle">What would you like to do?</h2>
-          <p>No tech knowledge needed. Pick the sentence that sounds like you and you are one click from the right place.</p>
-        </div>
-        <a class="dih-view-all" href="/terminal">See every page <span>→</span></a>
-      </div>
-      <div class="start-grid">
-        <a class="start-card" href="/techtopics">
-          <span class="ico" aria-hidden="true">🧠</span>
-          <b>Understand something</b>
-          <span>What is AI, why chips matter, how to spot a scam — explained without the jargon.</span>
-          <em>Read a guide →</em>
-        </a>
-        <a class="start-card" href="/software#tools">
-          <span class="ico" aria-hidden="true">🛠️</span>
-          <b>Get a job done</b>
-          <span>Invoice, résumé, loan payment, unit conversion, password check — 60+ tools that open instantly.</span>
-          <em>Use a free tool →</em>
-        </a>
-        <a class="start-card" href="/games">
-          <span class="ico" aria-hidden="true">🎮</span>
-          <b>Take a two-minute break</b>
-          <span>Twelve small games, from Snake and 2048 to a neon highway racer. Keyboard or thumb.</span>
-          <em>Play a game →</em>
-        </a>
-        <a class="start-card is-vr" href="/vr">
-          <span class="ico" aria-hidden="true">🥽</span>
-          <b>Step into VR or AR</b>
-          <span>Three VR games and a walk-in art museum. Headset, phone or desktop — no install.</span>
-          <em>Open the VR hub →</em>
-        </a>
-        <a class="start-card" href="/digi">
-          <span class="ico" aria-hidden="true">✨</span>
-          <b>Ask a question</b>
-          <span>Type it in your own words. Digi answers, then points you at the guide or tool you need.</span>
-          <em>Ask Digi →</em>
-        </a>
-        <a class="start-card" href="/coincompass">
-          <span class="ico" aria-hidden="true">📈</span>
-          <b>Check prices</b>
-          <span>Shares and crypto with a short, plain summary — not a wall of charts.</span>
-          <em>Open the markets →</em>
-        </a>
-      </div>
-      <p class="start-note">Already know your way around? <a href="#homeExplore">Jump straight to the rooms</a>, or <a href="/terminal">open terminal mode</a> and drive the hub from the keyboard.</p>
     </section>
 
     <!-- Creative Studio + arcade cross-promotion -->
@@ -1335,6 +1331,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20261204" defer></script>
+<script src="/assets/site.js?v=20261210" defer></script>
+<script src="/assets/home-v3.js?v=20261210" defer></script>
 </body>
 </html>

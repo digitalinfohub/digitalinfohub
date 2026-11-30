@@ -349,7 +349,7 @@
     if (!document.querySelector('link[href^="/assets/hub.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = '/assets/hub.css?v=20261208';
+      link.href = '/assets/hub.css?v=20261210';
       document.head.appendChild(link);
     }
 
@@ -886,34 +886,9 @@
   }
 
   /* ------------------------------------------------------------- bootstrap */
-  /* ------------------------------------------- ocean light + interactions */
-  function initLife() {
-    if (typeReduced) return;
-
-    /* A soft light that follows the pointer across hero sections. */
-    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
-      document.querySelectorAll('.hero, .promo-hero').forEach(function (sec) {
-        if (sec.querySelector('.dih-pointer-glow')) return;
-        var glow = document.createElement('div');
-        glow.className = 'dih-pointer-glow';
-        glow.setAttribute('aria-hidden', 'true');
-        sec.insertBefore(glow, sec.firstChild);
-        sec.addEventListener('pointermove', function (e) {
-          var r = sec.getBoundingClientRect();
-          glow.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-          glow.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-          glow.classList.add('is-on');
-        });
-        sec.addEventListener('pointerleave', function () { glow.classList.remove('is-on'); });
-      });
-    }
-
-  }
-
   function boot() {
     initChrome();
     initInterest();
-    initLife();
     loadCatalog(function () {
       document.querySelectorAll('[data-hub-guide]').forEach(function (el) {
         if (!el.querySelector('.hub-ai-form')) mountGuide(el);

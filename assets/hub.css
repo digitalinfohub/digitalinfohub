@@ -719,19 +719,6 @@ html[data-dih][data-theme="light"] body {
   html[data-dih][data-theme] body { background-attachment: scroll !important; }
 }
 
-/* pointer light inside hero sections */
-.dih-pointer-glow {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
-  transition: opacity .4s ease;
-  background: radial-gradient(320px 240px at var(--mx, 50%) var(--my, 18%), rgba(93, 164, 255, .17), transparent 70%);
-}
-.dih-pointer-glow.is-on { opacity: 1; }
-/* Lift the content above the light, but never change decorative layers:
-   forcing position on .hero-glow took it out of absolute positioning and
-   added ~450px of empty space to the hero. */
-.hero > *:not(.dih-pointer-glow):not(.hero-glow),
-.promo-hero > *:not(.dih-pointer-glow) { position: relative; z-index: 1; }
-
 /* Small screens: keep the header to tools + menu so nothing runs off-screen. */
 @media (max-width: 560px) {
   .dih-actions { gap: 5px; }
