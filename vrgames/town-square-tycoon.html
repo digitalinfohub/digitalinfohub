@@ -1894,6 +1894,16 @@
       const btnEnterAR = document.getElementById('btn-enter-ar');
       const arBtnLabel = document.getElementById('ar-btn-label');
       let currentARSession = null;
+      // Resolved once at load. immersive-ar needs the tap's user activation, so
+      // the click handler must not await a fresh capability probe first.
+      const arSupport = (navigator.xr && navigator.xr.isSessionSupported)
+        ? navigator.xr.isSessionSupported('immersive-ar').catch(() => false)
+        : Promise.resolve(false);
+      arSupport.then((ok) => {
+        if (ok) return;
+        btnEnterAR.style.display = 'none';
+        btnEnterAR.setAttribute('aria-hidden', 'true');
+      });
 
       function enterARVisuals() {
         arGround.forEach((obj) => { if (obj) obj.visible = false; });
@@ -1928,9 +1938,9 @@
 
         let session = null;
         try {
-          const supported = await navigator.xr.isSessionSupported('immersive-ar');
+          const supported = await arSupport;
           if (!supported) {
-            showToast('AR needs a phone or passthrough headset with WebXR AR support.');
+            showToast('AR needs Chrome on Android with ARCore, or a passthrough headset. Touch mode still works.');
             return;
           }
           session = await navigator.xr.requestSession('immersive-ar', {
@@ -1969,7 +1979,7 @@
           updateDesktopCamera();
           arBtnLabel.textContent = 'ENTER AR';
           if (session) { try { await session.end(); } catch (_) {} }
-          showToast('AR could not start here. Try a phone or a passthrough headset with WebXR AR.');
+          showToast('AR could not start here. Try Chrome on Android with ARCore, or a passthrough headset. Touch mode still works.');
         }
       });
 

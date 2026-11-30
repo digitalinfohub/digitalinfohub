@@ -50,6 +50,10 @@
     var burger = document.getElementById('dihBurger');
     var drawer = document.getElementById('dihDrawer');
     if (!burger || !drawer) return;
+    /* The menu must survive a page that includes this file twice: two click
+       handlers would toggle it open and shut in the same tap. */
+    if (drawer.dataset.dihDrawerReady) return;
+    drawer.dataset.dihDrawerReady = '1';
 
     function setOpen(open) {
       drawer.classList.toggle('open', open);
@@ -532,7 +536,7 @@
 (function () {
   if (window.__dihHubLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/hub.js?v=20261203';
+  script.src = '/assets/hub.js?v=20261204';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -553,7 +557,7 @@
   if (window.__dihSignalLoaded) return;
   window.__dihSignalLoaded = true;
   var script = document.createElement('script');
-  script.src = '/assets/signal.js?v=20261203';
+  script.src = '/assets/signal.js?v=20261204';
   script.defer = true;
   document.head.appendChild(script);
 })();
