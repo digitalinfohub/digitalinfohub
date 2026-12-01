@@ -8,8 +8,9 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------ scroll zoom */
+  var sections = content.querySelectorAll(':scope > section, :scope > .hub-split');
+
   if (!reduced && 'IntersectionObserver' in window) {
-    var sections = content.querySelectorAll(':scope > section, :scope > .hub-split');
     if (sections.length) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -25,6 +26,58 @@
         section.classList.add('zoom');
         io.observe(section);
       });
+    }
+  }
+
+  /* ------------------------------------------------------- focus on sections */
+  /* The block crossing the middle of the screen gets the accent treatment. */
+  if ('IntersectionObserver' in window && sections.length) {
+    var focus = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle('is-focus', entry.isIntersecting);
+      });
+    }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
+    Array.prototype.forEach.call(sections, function (section) {
+      if (section.offsetHeight) focus.observe(section);
+    });
+  }
+
+  /* --------------------------------------------------------- reading progress */
+  var bar = document.createElement('div');
+  bar.className = 'home-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  bar.appendChild(document.createElement('i'));
+  document.body.appendChild(bar);
+
+  var fill = bar.firstChild;
+  var ticking = false;
+  function paintProgress() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var ratio = max > 0 ? Math.min(1, Math.max(0, (window.scrollY || window.pageYOffset) / max)) : 0;
+    fill.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+  }
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(paintProgress);
+  }, { passive: true });
+  window.addEventListener('resize', paintProgress, { passive: true });
+  paintProgress();
+
+  /* A phone-sized search field cannot fit a long placeholder. */
+  if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) {
+    var guide = document.querySelector('.hero .hub-ai');
+    var shortPlaceholder = function () {
+      var input = document.querySelector('.hero .hub-ai-input');
+      if (input) input.placeholder = 'Search the hub';
+      return !!input;
+    };
+    if (guide && !shortPlaceholder() && 'MutationObserver' in window) {
+      var mo = new MutationObserver(function () {
+        if (shortPlaceholder()) mo.disconnect();
+      });
+      mo.observe(guide, { childList: true, subtree: true });
     }
   }
 
@@ -78,7 +131,6 @@
     var card = document.createElement('aside');
     card.className = 'hd-pick';
     card.id = 'hdPick';
-    card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', "Today's three");
     card.innerHTML =
       '<button type="button" class="hd-pick-x" aria-label="Close">✕</button>' +
@@ -101,6 +153,10 @@
       sessionStorage.setItem('dih_pick_seen', '1');
     } catch (e) {}
 
+    /* One small card per corner: the "what is new" pulse also lives bottom-left. */
+    var pulse = document.querySelector('.dih-pulse');
+    if (pulse) pulse.remove();
+
     var card = buildCard();
     document.body.appendChild(card);
     requestAnimationFrame(function () { card.classList.add('is-in'); });
@@ -116,15 +172,26 @@
     return true;
   }
 
+  /* Scroll-triggered only: the card waits until the reader has left the hero and
+     reached the featured banner, so it can never land on top of the search. */
   var shown = false;
   function showOnce() {
     if (shown) return;
+    var active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
+    if ((window.scrollY || window.pageYOffset) < window.innerHeight * 0.9) return;
     shown = maybeShow();
   }
-  setTimeout(showOnce, 12000);
-  window.addEventListener('scroll', function () {
-    if (shown) return;
-    var depth = (window.scrollY + window.innerHeight) / document.body.scrollHeight;
-    if (depth > 0.42) showOnce();
-  }, { passive: true });
+
+  var anchor = document.getElementById('hubBanner') || document.getElementById('homeStart');
+  if (anchor && 'IntersectionObserver' in window) {
+    var queued = false;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || queued) return;
+        queued = true;
+        setTimeout(function () { queued = false; showOnce(); }, 500);
+      });
+    }, { threshold: 0.35 }).observe(anchor);
+  }
 })();

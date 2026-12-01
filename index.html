@@ -555,7 +555,6 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <link rel="preconnect" href="https://images.unsplash.com">
 <!-- /DIH:HEAD -->
 <link rel="stylesheet" href="/assets/promo.css">
-<link rel="stylesheet" href="/assets/home.css?v=20261210">
 <style>
   /* Homepage quick-start layer: large targets, plain words, one click each. */
   .home-jump { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px; margin: 0 auto; max-width: 1120px; scrollbar-width: none; }
@@ -578,6 +577,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   @media (max-width: 820px) { .start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 540px) { .start-grid { grid-template-columns: 1fr; } .start-card { padding: 17px; } }
 </style>
+<!-- Loaded last so the homepage layer wins over the inline rules above. -->
+<link rel="stylesheet" href="/assets/home.css?v=20261214">
 </head>
 <body data-page="home" data-home="v2">
 <!-- DIH:AMBIENT -->
@@ -701,13 +702,17 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 
     <!-- One-click routes for first-time visitors, whatever they came for. -->
     <section id="homeStart" aria-labelledby="startTitle">
-      <div class="dih-section-head">
-        <div>
+      <div class="dih-section-head chapter-head">
+        <div class="chapter-copy">
           <span class="dih-eyebrow">Start here</span>
-          <h2 id="startTitle">What would you like to do?</h2>
+          <h2 id="startTitle">What would you like <em>to do?</em></h2>
           <p>No tech knowledge needed. Pick the sentence that sounds like you and you are one click from the right place.</p>
+          <a class="dih-view-all" href="/terminal">See every page <span>→</span></a>
         </div>
-        <a class="dih-view-all" href="/terminal">See every page <span>→</span></a>
+        <figure class="chapter-art">
+          <img src="/assets/blog/what-does-tech-look-like-today.jpg" alt="Close-up of a computer circuit board" width="900" height="600" loading="lazy" decoding="async">
+          <figcaption><b>Everything runs in the tab you are in.</b> No installs, no accounts, no paywall.</figcaption>
+        </figure>
       </div>
       <div class="start-grid">
         <a class="start-card" href="/techtopics">
@@ -861,13 +866,17 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 
     <!-- Everything, without the endless scroll -->
     <section id="homeExplore" aria-labelledby="exploreTitle">
-      <div class="dih-section-head">
-        <div>
+      <div class="dih-section-head chapter-head">
+        <div class="chapter-copy">
           <span class="dih-eyebrow">The whole hub</span>
-          <h2 id="exploreTitle">Seven rooms, one page</h2>
+          <h2 id="exploreTitle">Seven rooms, <em>one page</em></h2>
           <p>The whole hub without the endless scroll. Pick a room, look at four or five things, move on.</p>
+          <a class="dih-view-all" href="/software">Open the toolbox <span>→</span></a>
         </div>
-        <a class="dih-view-all" href="/software">Open the toolbox <span>→</span></a>
+        <figure class="chapter-art">
+          <img src="/assets/blog/top-tech-headlines-sept-2026.jpg" alt="Circuit-board illustration of a human brain" width="900" height="506" loading="lazy" decoding="async">
+          <figcaption><b>Seven tabs, a handful of picks each.</b> Guides, tools, games, VR, markets, news, blog.</figcaption>
+        </figure>
       </div>
       <div class="hub-tabs" role="tablist" aria-label="Browse Digital Infohub">
         <button type="button" class="hub-tab" role="tab" id="tab-games" aria-controls="panel-games" aria-selected="true">🎮 Games</button>
@@ -1332,6 +1341,6 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 </footer>
 <!-- /DIH:FOOTER -->
 <script src="/assets/site.js?v=20261210" defer></script>
-<script src="/assets/home-v3.js?v=20261210" defer></script>
+<script src="/assets/home-v3.js?v=20261213" defer></script>
 </body>
 </html>
