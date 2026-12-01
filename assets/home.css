@@ -49,8 +49,20 @@
 }
 
 /* -------------------------------------------------------------- section rhythm */
-#homeStart, #homeInterest, #homeExplore, #homeBriefing,
+#homeAbout, #homePaths, #homeInterest, #homeExplore, #homeBriefing,
 #marketPulse, #homeNews, #homeDailyInsight, #vr, #homeApp { scroll-margin-top: 84px; }
+
+.home-jump {
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px;
+  margin: 0 auto; max-width: 1120px; scrollbar-width: none;
+}
+.home-jump::-webkit-scrollbar { display: none; }
+.home-jump a {
+  flex: 0 0 auto; padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--dih-border); background: var(--dih-surface);
+  color: var(--dih-text-sub); font-size: 12px; font-weight: 650; text-decoration: none;
+}
+.home-jump a:hover { color: var(--dih-text); border-color: var(--dih-border-strong); background: var(--dih-surface-2); }
 
 .dih-section-head { margin-bottom: 26px; }
 .dih-section-head h2 { letter-spacing: -.042em; text-wrap: balance; }
@@ -126,33 +138,145 @@
   .chapter-art figcaption { font-size: 10.5px; }
 }
 
-/* --------------------------------------------------------------- the cards */
-.start-grid { gap: 16px; }
-.start-card {
-  padding: 24px 22px 20px; border-radius: var(--home-r-lg);
-  border: 1px solid var(--dih-border);
+/* ------------------------------------------------------- what this is */
+/* An explanation and the six actions, side by side: orientation and a door. */
+.home-about {
+  display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  gap: 48px; align-items: start;
+}
+.about-copy h2 {
+  margin: 12px 0 0; max-width: 22ch;
+  font-size: clamp(28px, 3.4vw, 40px); line-height: 1.06; letter-spacing: -.046em;
+  font-weight: 830; color: var(--dih-text); text-wrap: balance;
+}
+.about-copy h2 em {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--dih-accent) 0%, #9b7bff 52%, var(--dih-accent-3) 100%);
+  background-size: 220% 100%; background-position: 0% 50%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  transition: background-position 1.4s var(--dih-ease);
+}
+.is-focus .about-copy h2 em { background-position: 100% 50%; }
+.about-copy p {
+  margin: 14px 0 0; max-width: 54ch;
+  font-size: 14px; line-height: 1.68; color: var(--dih-text-sub);
+}
+.about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
+.about-more {
+  font-size: 12.5px; font-weight: 700; color: var(--dih-accent); text-decoration: none;
+}
+.about-more:hover { text-decoration: underline; }
+.about-more span { display: inline-block; transition: transform .25s var(--dih-ease); }
+.about-more:hover span { transform: translateX(3px); }
+
+.about-do {
+  padding: 18px 16px;
+  border-radius: var(--home-r-lg); border: 1px solid var(--dih-border);
   background:
-    radial-gradient(140% 130% at 0% 0%, rgba(76, 141, 255, .11), transparent 58%),
+    radial-gradient(120% 130% at 100% 0%, rgba(76, 141, 255, .09), transparent 60%),
     linear-gradient(180deg, var(--dih-surface-2), var(--dih-surface));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 42px rgba(0, 0, 0, .16);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, .18);
 }
-.start-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(120, 160, 255, .42);
-  box-shadow: 0 28px 60px rgba(0, 0, 0, .32);
+.about-do-label {
+  margin: 2px 4px 10px; font-family: var(--dih-mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--dih-text-muted);
 }
-.start-card .ico {
-  width: 46px; height: 46px; border-radius: 15px; font-size: 22px;
-  background: rgba(76, 141, 255, .12);
-  border: 1px solid rgba(76, 141, 255, .18);
+.about-rows { display: grid; gap: 2px; }
+.about-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px;
+  border-radius: 15px; text-decoration: none; color: var(--dih-text);
+  transition: background .22s var(--dih-ease), transform .22s var(--dih-ease);
 }
-.start-card b { font-size: 17px; letter-spacing: -.02em; }
-.start-card em { margin-top: 14px; }
-html[data-theme="light"] .start-card {
-  box-shadow: 0 14px 34px rgba(30, 50, 90, .08);
+.about-row:hover { background: var(--dih-surface-3); transform: translateX(2px); }
+.about-row i {
+  flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 11px; font-style: normal; font-size: 16px;
+  background: rgba(76, 141, 255, .1); border: 1px solid rgba(76, 141, 255, .16);
+}
+.about-row span { flex: 1; min-width: 0; }
+.about-row b { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+.about-row small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--dih-text-muted); }
+.about-row em { font-style: normal; font-size: 13px; color: var(--dih-text-muted); transition: transform .22s var(--dih-ease), color .22s; }
+.about-row:hover em { color: var(--dih-accent); transform: translateX(2px); }
+html[data-theme="light"] .about-do { box-shadow: 0 14px 34px rgba(30, 50, 90, .08); }
+
+/* ------------------------------------------------------- the two paths */
+.path-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.path-card {
+  display: flex; flex-direction: column; padding: 26px 24px 22px;
+  border-radius: var(--home-r-lg); border: 1px solid var(--dih-border);
+  background: linear-gradient(180deg, var(--dih-surface-2), var(--dih-surface));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 22px 50px rgba(0, 0, 0, .18);
+}
+.path-card-start {
+  background:
+    radial-gradient(130% 120% at 0% 0%, rgba(76, 141, 255, .13), transparent 58%),
+    linear-gradient(180deg, var(--dih-surface-2), var(--dih-surface));
+}
+.path-card-pro {
+  background:
+    radial-gradient(130% 120% at 100% 0%, rgba(139, 92, 246, .16), transparent 58%),
+    linear-gradient(180deg, var(--dih-surface-2), var(--dih-surface));
+}
+.path-tag {
+  align-self: flex-start; padding: 5px 11px; border-radius: 999px;
+  font-family: var(--dih-mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dih-accent); background: rgba(76, 141, 255, .1);
+  border: 1px solid rgba(76, 141, 255, .22);
+}
+.path-card-pro .path-tag { color: #c4b5fd; background: rgba(139, 92, 246, .12); border-color: rgba(139, 92, 246, .28); }
+.path-card h3 {
+  margin: 14px 0 0; font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1.15; letter-spacing: -.036em; font-weight: 820; text-wrap: balance;
+}
+.path-card > p { margin: 10px 0 0; font-size: 13.5px; line-height: 1.62; color: var(--dih-text-sub); max-width: 46ch; }
+.path-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 6px; }
+.path-list a {
+  display: block; padding: 11px 12px; border-radius: 15px;
+  border: 1px solid transparent; text-decoration: none; color: inherit;
+  transition: background .22s var(--dih-ease), border-color .22s var(--dih-ease);
+}
+.path-list a:hover { background: rgba(255, 255, 255, .04); border-color: var(--dih-border); }
+.path-list b { display: block; font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+.path-list span { display: block; margin-top: 3px; font-size: 11.8px; line-height: 1.5; color: var(--dih-text-muted); }
+.path-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 20px; }
+
+/* ------------------------------------------------------- keep exploring */
+.home-content > .dih-explore {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  max-width: none; margin: 0; padding: 20px 22px;
+  border-radius: var(--home-r-lg); border: 1px solid var(--dih-border);
+  background: var(--dih-surface);
+}
+.home-more-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-more-links a {
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--dih-border);
+  color: var(--dih-text-sub); font-size: 12.5px; font-weight: 650; text-decoration: none;
+  transition: .22s var(--dih-ease);
+}
+.home-more-links a:hover { color: var(--dih-text); border-color: var(--dih-border-strong); background: var(--dih-surface-2); transform: translateY(-2px); }
+
+@media (max-width: 980px) {
+  .home-about { grid-template-columns: 1fr; gap: 26px; }
+  .about-copy h2 { max-width: none; }
+}
+@media (max-width: 860px) {
+  .path-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .about-copy h2 { font-size: clamp(25px, 7.2vw, 31px); }
+  .about-copy p { font-size: 13px; }
+  .about-do { padding: 14px 12px; border-radius: 22px; }
+  .about-actions .dih-btn { flex: 1 1 auto; justify-content: center; }
+  .path-card { padding: 22px 18px 18px; border-radius: 22px; }
+  .path-actions .dih-btn { flex: 1 1 auto; justify-content: center; }
+  .home-content > .dih-explore { padding: 16px; border-radius: 22px; }
 }
 
+/* --------------------------------------------------------------- the cards */
 .hub-banner { border-radius: var(--home-r-lg); }
+.vr-band .promo-card:first-child { border-color: rgba(139, 92, 246, .4); }
 
 .promo-band {
   margin: 0; padding: 32px; border-radius: var(--home-r-xl);
@@ -181,15 +305,15 @@ html[data-theme="light"] .start-card {
 }
 .dih-explore-card { border-radius: var(--home-r-md); }
 .hub-ad, .dih-ad-slot { border-radius: var(--home-r-md) !important; }
+/* Ads are flex items here: without an explicit width the unit collapses to the
+   width of its empty frame until it loads. */
+.home-content > .dih-ad-slot, .home-content > .hub-ad { width: 100%; }
 
 @media (max-width: 640px) {
   .home-content { gap: 54px; }
   .promo-band .promo-grid { grid-template-columns: 1fr; }
   .promo-band, .newsletter-band { padding: 20px; border-radius: 24px; }
-  .start-card, .article-card { border-radius: 22px; }
-  .start-card { padding: 18px 16px 16px; }
-  .start-card .ico { width: 40px; height: 40px; border-radius: 13px; font-size: 19px; }
-  .start-card b { font-size: 16px; }
+  .article-card { border-radius: 22px; }
   .hub-banner { border-radius: 20px; }
 }
 
@@ -214,7 +338,7 @@ html[data-theme="light"] .start-card {
   .home-content > .zoom.is-in { opacity: 1; transform: none; }
 
   @supports (animation-timeline: view()) {
-    .start-card, .promo-card, .tool-card, .article-card, .hub-mini, .interest-card {
+    .path-card, .promo-card, .tool-card, .article-card, .hub-mini, .interest-card {
       animation: hubCardZoom linear both;
       animation-timeline: view();
       animation-range: entry 4% entry 78%;

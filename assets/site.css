@@ -3109,3 +3109,67 @@ html[data-dih] .dih-gallery--home {
 @media (max-width: 640px) {
   body[data-page="home"] .digi-avatar { display: none; }
 }
+
+/* ==========================================================================
+   Form fields — a visible invitation
+   A text field should look like the thing to click from across the page. Each
+   one idles with a slow accent breath and lights a firm ring on focus; the
+   hub's search bar is a shell with its own shadow, so its halo is drawn by a
+   pseudo-element instead of overwriting that shadow.
+   ========================================================================== */
+
+@keyframes dihFieldBreathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(76, 141, 255, 0), 0 0 0 0 rgba(76, 141, 255, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(76, 141, 255, .10), 0 0 18px 0 rgba(76, 141, 255, .18); }
+}
+@keyframes dihShellBreathe {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+
+input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"],
+  [type="tel"], [type="number"], [type="password"], [type="date"], [type="time"]),
+textarea,
+select {
+  animation: dihFieldBreathe 4.8s ease-in-out infinite;
+  transition: box-shadow .3s var(--dih-ease), border-color .3s var(--dih-ease);
+}
+input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"],
+  [type="tel"], [type="number"], [type="password"], [type="date"], [type="time"]):hover,
+textarea:hover,
+select:hover {
+  animation-play-state: paused;
+}
+input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"],
+  [type="tel"], [type="number"], [type="password"], [type="date"], [type="time"]):focus,
+textarea:focus,
+select:focus {
+  animation: none;
+  box-shadow: 0 0 0 3px rgba(76, 141, 255, .2), 0 0 28px 0 rgba(76, 141, 255, .3);
+  border-color: rgba(120, 160, 255, .75);
+}
+
+/* The hub search bar glows as one piece. */
+.hub-ai-form { position: relative; }
+.hub-ai-form::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px rgba(76, 141, 255, .14), 0 0 26px 0 rgba(76, 141, 255, .22);
+  opacity: .35; animation: dihShellBreathe 4.8s ease-in-out infinite;
+}
+.hub-ai-form:focus-within::after {
+  opacity: 1; animation: none;
+  box-shadow: 0 0 0 4px rgba(76, 141, 255, .24), 0 0 34px 0 rgba(76, 141, 255, .34);
+}
+.hub-ai .hub-ai-input { animation: none; box-shadow: none; border-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"],
+    [type="tel"], [type="number"], [type="password"], [type="date"], [type="time"]),
+  textarea,
+  select {
+    animation: none;
+    box-shadow: 0 0 0 2px rgba(76, 141, 255, .12);
+  }
+  .hub-ai-form::after { animation: none; opacity: .6; }
+}

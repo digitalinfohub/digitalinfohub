@@ -555,30 +555,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <link rel="preconnect" href="https://images.unsplash.com">
 <!-- /DIH:HEAD -->
 <link rel="stylesheet" href="/assets/promo.css">
-<style>
-  /* Homepage quick-start layer: large targets, plain words, one click each. */
-  .home-jump { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px; margin: 0 auto; max-width: 1120px; scrollbar-width: none; }
-  .home-jump::-webkit-scrollbar { display: none; }
-  .home-jump a { flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--dih-border); background: var(--dih-surface); color: var(--dih-text-sub); font-size: 12px; font-weight: 650; text-decoration: none; }
-  .home-jump a:hover { color: var(--dih-text); border-color: var(--dih-border-strong); background: var(--dih-surface-2); }
-  #homeStart { margin: 30px auto 0; }
-  .start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .start-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 20px 20px 18px; border-radius: 18px; border: 1px solid var(--dih-border); background: linear-gradient(165deg, var(--dih-surface), var(--dih-bg-2)); color: inherit; text-decoration: none; transition: .22s var(--dih-ease); }
-  .start-card:hover { transform: translateY(-3px); border-color: var(--dih-border-strong); box-shadow: 0 18px 38px rgba(0,0,0,.28); }
-  .start-card .ico { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 12px; background: var(--dih-accent-soft); font-size: 21px; margin-bottom: 4px; }
-  .start-card b { font-size: 16.5px; color: var(--dih-text); letter-spacing: -.01em; }
-  .start-card span { font-size: 13px; line-height: 1.6; color: var(--dih-text-sub); }
-  .start-card em { margin-top: 10px; font-style: normal; font-size: 12.5px; font-weight: 750; color: #8b5cf6; }
-  .start-card.is-vr { border-color: rgba(139,92,246,.45); background: radial-gradient(420px 160px at 20% 0%, rgba(139,92,246,.2), transparent 70%), linear-gradient(165deg, var(--dih-surface), var(--dih-bg-2)); }
-  .start-card.is-vr em { color: #c4b5fd; }
-  .start-note { margin: 14px 0 0; font-size: 13px; color: var(--dih-text-muted); }
-  .start-note a { color: var(--dih-text); font-weight: 650; }
-  .vr-band .promo-card:first-child { border-color: rgba(139,92,246,.4); }
-  @media (max-width: 820px) { .start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 540px) { .start-grid { grid-template-columns: 1fr; } .start-card { padding: 17px; } }
-</style>
-<!-- Loaded last so the homepage layer wins over the inline rules above. -->
-<link rel="stylesheet" href="/assets/home.css?v=20261214">
+<!-- The homepage layer: loaded last so it wins over the shared styles. -->
+<link rel="stylesheet" href="/assets/home.css?v=20261216">
 </head>
 <body data-page="home" data-home="v2">
 <!-- DIH:AMBIENT -->
@@ -667,7 +645,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 </div>
 
 <nav class="home-jump" aria-label="Jump to a part of the homepage">
-  <a href="#homeStart">🚀 Start here</a>
+  <a href="#homeAbout">🚀 Start here</a>
   <a href="#homeExplore">🧭 Browse the hub</a>
   <a href="#vr">🥽 VR &amp; AR</a>
   <a href="#marketPulse">📈 Markets</a>
@@ -687,7 +665,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <span id="heroLine1">The digital world,</span><br>
         <span class="grad hub-typed-wrap"><span id="heroLine2" data-typed data-phrases="made easier to understand|explained without the jargon|all in one place|built for every day">made easier to understand</span><span class="hub-caret" aria-hidden="true"></span></span>
       </h1>
-      <p class="hero-sub" id="heroSubText">Digital Infohub is the calm way in: <b>clear, jargon-free guides</b>, free browser tools, twelve small games, live markets — and <b>VR you can actually walk into</b>, with or without a headset. No signup, no paywall.</p>
+      <p class="hero-sub" id="heroSubText">An independent tech publication and a free toolbox in the same tab: <b>35 plain-language guides</b>, 60+ browser tools, twelve small games, live markets and <b>VR you can walk into</b>. Nothing to install, no account, no paywall.</p>
 
       <!-- Hub Guide: instant rule-based answers, built by assets/hub.js -->
       <div class="hub-ai" id="homeGuide" aria-label="Hub Guide — instant answers"></div>
@@ -700,59 +678,76 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
     </section>
 
-    <!-- One-click routes for first-time visitors, whatever they came for. -->
-    <section id="homeStart" aria-labelledby="startTitle">
+    <!-- What the hub is, and the six things people come here to do. -->
+    <section id="homeAbout" class="home-about" aria-labelledby="aboutTitle">
+      <div class="about-copy">
+        <span class="dih-eyebrow">What this is</span>
+        <h2 id="aboutTitle">A tech publication and a toolbox, <em>in one tab.</em></h2>
+        <p>Digital Infohub is an independent site for anyone who wants a straight answer about technology: what it is, what it costs and whether it is worth your time. The guides assume no background. The tools run in the browser you already have. Nothing here asks you to sign up.</p>
+        <p>It is built and maintained by one designer and paid for by advertising rather than subscriptions, so the same pages are open to someone opening their first laptop and someone shipping software on Monday.</p>
+        <div class="about-actions">
+          <a class="dih-btn dih-btn-primary" href="/techtopics">Browse the 35 guides <span aria-hidden="true">→</span></a>
+          <a class="dih-btn dih-btn-ghost" href="/software">Open the toolbox</a>
+          <a class="about-more" href="/about">How the hub is built <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="about-do">
+        <p class="about-do-label">Six things people come here to do</p>
+        <div class="about-rows">
+          <a class="about-row" href="/techtopics"><i aria-hidden="true">🧠</i><span><b>Understand something</b><small>AI, chips, security and the cloud, explained without the jargon.</small></span><em aria-hidden="true">→</em></a>
+          <a class="about-row" href="/software#tools"><i aria-hidden="true">🛠️</i><span><b>Get a job done</b><small>Invoice, résumé, loan payment, unit conversion — 60+ free tools.</small></span><em aria-hidden="true">→</em></a>
+          <a class="about-row" href="/games"><i aria-hidden="true">🎮</i><span><b>Take a two-minute break</b><small>Twelve small games, keyboard or thumb, nothing to download.</small></span><em aria-hidden="true">→</em></a>
+          <a class="about-row" href="/vr"><i aria-hidden="true">🥽</i><span><b>Step into VR or AR</b><small>Three VR games and a walk-in art museum, headset optional.</small></span><em aria-hidden="true">→</em></a>
+          <a class="about-row" href="/digi"><i aria-hidden="true">✨</i><span><b>Ask a question</b><small>Digi answers in your own words, then points you to the guide.</small></span><em aria-hidden="true">→</em></a>
+          <a class="about-row" href="/coincompass"><i aria-hidden="true">📈</i><span><b>Check prices</b><small>Shares and crypto with a plain summary, not a wall of charts.</small></span><em aria-hidden="true">→</em></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two curated entries: no assumed background, or full depth. -->
+    <section id="homePaths" aria-labelledby="pathsTitle">
       <div class="dih-section-head chapter-head">
         <div class="chapter-copy">
-          <span class="dih-eyebrow">Start here</span>
-          <h2 id="startTitle">What would you like <em>to do?</em></h2>
-          <p>No tech knowledge needed. Pick the sentence that sounds like you and you are one click from the right place.</p>
+          <span class="dih-eyebrow">Pick a path</span>
+          <h2 id="pathsTitle">New to all this, or <em>deep in it?</em></h2>
+          <p>Two curated ways in. Both draw on the same library — the difference is how much they assume you already know.</p>
           <a class="dih-view-all" href="/terminal">See every page <span>→</span></a>
         </div>
         <figure class="chapter-art">
           <img src="/assets/blog/what-does-tech-look-like-today.jpg" alt="Close-up of a computer circuit board" width="900" height="600" loading="lazy" decoding="async">
-          <figcaption><b>Everything runs in the tab you are in.</b> No installs, no accounts, no paywall.</figcaption>
+          <figcaption><b>One library, two speeds.</b> A plain answer on top, the detail underneath.</figcaption>
         </figure>
       </div>
-      <div class="start-grid">
-        <a class="start-card" href="/techtopics">
-          <span class="ico" aria-hidden="true">🧠</span>
-          <b>Understand something</b>
-          <span>What is AI, why chips matter, how to spot a scam — explained without the jargon.</span>
-          <em>Read a guide →</em>
-        </a>
-        <a class="start-card" href="/software#tools">
-          <span class="ico" aria-hidden="true">🛠️</span>
-          <b>Get a job done</b>
-          <span>Invoice, résumé, loan payment, unit conversion, password check — 60+ tools that open instantly.</span>
-          <em>Use a free tool →</em>
-        </a>
-        <a class="start-card" href="/games">
-          <span class="ico" aria-hidden="true">🎮</span>
-          <b>Take a two-minute break</b>
-          <span>Twelve small games, from Snake and 2048 to a neon highway racer. Keyboard or thumb.</span>
-          <em>Play a game →</em>
-        </a>
-        <a class="start-card is-vr" href="/vr">
-          <span class="ico" aria-hidden="true">🥽</span>
-          <b>Step into VR or AR</b>
-          <span>Three VR games and a walk-in art museum. Headset, phone or desktop — no install.</span>
-          <em>Open the VR hub →</em>
-        </a>
-        <a class="start-card" href="/digi">
-          <span class="ico" aria-hidden="true">✨</span>
-          <b>Ask a question</b>
-          <span>Type it in your own words. Digi answers, then points you at the guide or tool you need.</span>
-          <em>Ask Digi →</em>
-        </a>
-        <a class="start-card" href="/coincompass">
-          <span class="ico" aria-hidden="true">📈</span>
-          <b>Check prices</b>
-          <span>Shares and crypto with a short, plain summary — not a wall of charts.</span>
-          <em>Open the markets →</em>
-        </a>
+      <div class="path-grid">
+        <article class="path-card path-card-start">
+          <span class="path-tag">New to tech</span>
+          <h3>Start with the words, not the wiring.</h3>
+          <p>Nothing here assumes a background. Each guide opens with the question people actually type into a search bar, defines the terms as it goes, and ends with what to do about it — so ten minutes of reading beats an afternoon of forum threads.</p>
+          <ul class="path-list">
+            <li><a href="/techtopics"><b>Tech Topics, from zero</b><span>35 explainers: what AI really is, why chips decide prices, how a scam reaches your inbox.</span></a></li>
+            <li><a href="/post/how-to-stay-safe-online-2026"><b>Stay safe online</b><span>Passkeys, session hygiene and the two habits that stop most account takeovers.</span></a></li>
+            <li><a href="/software"><b>Tools that replace paid apps</b><span>Invoice, résumé, loan payment, conversion — free, in the tab, nothing uploaded.</span></a></li>
+          </ul>
+          <div class="path-actions">
+            <a class="dih-btn dih-btn-primary" href="/techtopics">Read your first guide</a>
+            <a class="dih-btn dih-btn-ghost" href="/software">Try a tool</a>
+          </div>
+        </article>
+        <article class="path-card path-card-pro">
+          <span class="path-tag">Comfortable with tech</span>
+          <h3>Skip the intro. Go to the edges.</h3>
+          <p>You already know what a model, a fab and a CDN are. What is here for you is depth without the vendor gloss: what changed, what it costs, and what to do about it on Monday morning.</p>
+          <ul class="path-list">
+            <li><a href="/terminal"><b>Terminal mode</b><span>A working shell over the whole site — ls, cd, cat, top, ask. Drive the hub from the keyboard.</span></a></li>
+            <li><a href="/coincompass"><b>Markets without the noise</b><span>Live prices and a daily briefing with the context, not just the candles.</span></a></li>
+            <li><a href="/software#studio"><b>Creative Studio</b><span>Fifteen browser apps that used to need a subscription: spectrogram music, real MIDI export, layered photo editing.</span></a></li>
+          </ul>
+          <div class="path-actions">
+            <a class="dih-btn dih-btn-primary" href="/terminal">Open terminal mode</a>
+            <a class="dih-btn dih-btn-ghost" href="/blog">Read today's analysis</a>
+          </div>
+        </article>
       </div>
-      <p class="start-note">Already know your way around? <a href="#homeExplore">Jump straight to the rooms</a>, or <a href="/terminal">open terminal mode</a> and drive the hub from the keyboard.</p>
     </section>
 
     <!-- Banner: exactly three slides -->
@@ -1068,21 +1063,18 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 
     <!-- Where next -->
     <aside class="dih-ad-slot" data-dih-ad="1" aria-label="Advertisement" style="max-width:970px;margin:26px auto;padding:10px 10px 6px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center"><span style="display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>
-<section class="dih-explore" aria-labelledby="whereTitle">
-      <div class="dih-explore-head">
-        <h2 id="whereTitle">Where to next?</h2>
-        <p>The rest of the hub, one click away.</p>
-      </div>
-      <div class="dih-explore-grid">
-        <a class="dih-explore-card" href="/terminal"><span class="dih-explore-icon">⌨️</span><strong>Terminal mode</strong><span>Browse the hub like Linux, from the keyboard.</span><em>Open the shell →</em></a>
-        <a class="dih-explore-card" href="/software"><span class="dih-explore-icon">🛠️</span><strong>Software</strong><span>Sixty free browser tools and assistants.</span><em>Explore →</em></a>
-        <a class="dih-explore-card" href="/games"><span class="dih-explore-icon">🎮</span><strong>Pixel Palace</strong><span>Twelve games, each on its own page.</span><em>Play →</em></a>
-        <a class="dih-explore-card" href="/vr"><span class="dih-explore-icon">🥽</span><strong>VR &amp; AR</strong><span>Three VR games and a walk-in museum.</span><em>Step inside →</em></a>
-        <a class="dih-explore-card" href="/techproducts"><span class="dih-explore-icon">💻</span><strong>Tech Products</strong><span>Buying guides that earn their place.</span><em>Explore →</em></a>
-        <a class="dih-explore-card" href="/news"><span class="dih-explore-icon">📰</span><strong>News</strong><span>Headlines through the day.</span><em>Open →</em></a>
-        <a class="dih-explore-card" href="/subscribe"><span class="dih-explore-icon">✉️</span><strong>Newsletter</strong><span>One email a week, no noise.</span><em>Subscribe →</em></a>
-      </div>
-    </section>
+<section class="dih-explore" aria-labelledby="moreTitle">
+  <span class="dih-eyebrow" id="moreTitle">Keep exploring</span>
+  <nav class="home-more-links" aria-label="More of the hub">
+    <a href="/terminal">⌨️ Terminal mode</a>
+    <a href="/software">🛠️ Software</a>
+    <a href="/games">🎮 Pixel Palace</a>
+    <a href="/vr">🥽 VR &amp; AR</a>
+    <a href="/techproducts">💻 Tech products</a>
+    <a href="/news">📰 News</a>
+    <a href="/subscribe">✉️ Newsletter</a>
+  </nav>
+</section>
   </div>
 </main>
 
