@@ -3424,3 +3424,34 @@ html[data-dih] button.dih-drawer-link {
   width: 100%; text-align: left; font-family: inherit; cursor: pointer;
 }
 html[data-dih] .dih-hub-btn { flex: 0 0 36px; }
+
+/* ==========================================================================
+   Header fit
+   The search, saved and your-hub buttons make the header a little wider. Trim
+   the nav and the quieter chrome first, so all eight links stay fully visible
+   instead of scrolling out of sight between 921px and 1440px.
+   ========================================================================== */
+/* The header is capped at 1180px, so this space never grows on wider screens:
+   keep the compact nav everywhere or the last links are clipped on 1080p too. */
+html[data-dih] .dih-nav { gap: 0; }
+html[data-dih] .dih-link { padding-left: 7px; padding-right: 7px; font-size: 12.5px; }
+html[data-dih] .dih-actions { gap: 6px; }
+html[data-dih] .dih-header .dih-term,
+html[data-dih] .dih-header .dih-sound { display: none; }
+
+@media (max-width: 1120px) {
+  html[data-dih] .dih-header .dih-tools { display: none; }
+}
+
+/* Between 921px and 1200px the eight links plus the action buttons no longer
+   fit without clipping, so use the same drawer the phones use. */
+@media (max-width: 1200px) {
+  html[data-dih] .dih-nav { display: none; }
+  html[data-dih] .dih-burger { display: flex; }
+  html[data-dih] .dih-actions { margin-left: auto; }
+}
+
+/* The hero field opens the universal search panel rather than owning a second
+   input; make that affordance obvious. */
+html[data-dih] .dih-hero-search .hub-ai-form,
+html[data-dih] .dih-hero-search .hub-ai-input { cursor: pointer; }

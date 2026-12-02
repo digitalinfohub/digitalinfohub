@@ -147,6 +147,12 @@
 
   function maybeShow() {
     if (window.innerWidth < 721) return true;
+    /* Never float a card over the newsletter band. */
+    var band = document.getElementById('homeApp');
+    if (band) {
+      var br = band.getBoundingClientRect();
+      if (br.top < window.innerHeight && br.bottom > 0) return true;
+    }
     if (document.body.classList.contains('chatting')) return true;
     try {
       if (sessionStorage.getItem('dih_pick_seen') === '1') return true;
@@ -193,5 +199,20 @@
         setTimeout(function () { queued = false; showOnce(); }, 500);
       });
     }, { threshold: 0.35 }).observe(anchor);
+  }
+
+  /* The floating cards (today's three, what's new) are fixed to a corner, so
+     they would sit on top of the newsletter band while it scrolls past. Close
+     them as soon as the band comes into view. */
+  var newsletter = document.getElementById('homeApp');
+  if (newsletter && 'IntersectionObserver' in window) {
+    var guard = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      document.querySelectorAll('.hd-pick, .dih-pulse').forEach(function (el) {
+        el.classList.remove('is-in', 'show');
+        setTimeout(function () { el.remove(); }, 450);
+      });
+    }, { threshold: 0.08 });
+    guard.observe(newsletter);
   }
 })();

@@ -84,7 +84,7 @@
     return row.cat || 'page';
   }
   function cleanTitle(t) {
-    return String(t || '').split(' | ')[0].split(' — ')[0].trim();
+    return String(t || '').split(' | ')[0].split(' — ')[0].split('｜')[0].trim();
   }
 
   /* ------------------------------------------------------------- catalog */
@@ -232,23 +232,88 @@
   var START_PAGES = ['/techtopics', '/software', '/games', '/coincompass', '/blog', '/terminal'];
   var POPULAR = ['invoice', 'AI', 'passwords', '2048', 'quantum', 'travel'];
 
+  /* The hub is bilingual, so search is too: "invoice" should still find the
+     請求書メーカー, and 請求書 should find the English invoice generator. The
+     first aliases in each list are the closest equivalents; later ones are
+     looser ("business", "freelance") and rank below them. */
+  var SYNONYMS = {
+    invoice: ['請求書', 'インボイス', 'seikyusho', 'billing', 'bill', 'receipt', 'freelance', 'small business'],
+    '請求書': ['invoice', 'seikyusho', 'billing', '請求'],
+    'インボイス': ['invoice', '請求書', 'seikyusho'],
+    billing: ['invoice', '請求書', 'seikyusho', 'bill'],
+    bill: ['invoice', 'billing', '請求書'],
+    receipt: ['invoice', '領収書', 'seikyusho'],
+    freelance: ['請求書', 'seikyusho', 'invoice', 'フリーランス', '確定申告', 'kakutei', 'small business'],
+    'フリーランス': ['freelance', 'invoice', '請求書', 'seikyusho'],
+    tax: ['確定申告', 'kakutei', '税金', 'furusato', 'invoice'],
+    '確定申告': ['tax', 'kakutei', 'invoice', '請求書'],
+    resume: ['履歴書', 'rirekisho', 'cv'],
+    '履歴書': ['resume', 'rirekisho', 'cv'],
+    cv: ['resume', '履歴書', 'rirekisho'],
+    salary: ['手取り', 'tedori', '給与', 'pay'],
+    '手取り': ['salary', 'tedori', 'pay', '給与'],
+    travel: ['旅行', 'tabikumi', 'trip', 'planner'],
+    '旅行': ['travel', 'tabikumi', 'trip'],
+    card: ['名刺', 'business card'],
+    '名刺': ['business card', 'card']
+  };
+
+  /* Plain substring matching finds "tax" inside "robotaxi". For Latin words,
+     require a word start (which still allows plurals like "invoices"). CJK has
+     no spaces, so keep the simple substring test there. */
+  function hasWord(text, term) {
+    if (!term || text.indexOf(term) === -1) return false;
+    if (!/^[\x20-\x7E]+$/.test(term)) return true;
+    try { return new RegExp('(^|[^a-z0-9])' + reEsc(term)).test(text); } catch (e) { return true; }
+  }
+
+  function aliasScore(row, term, rank) {
+    var title = String(row.title || '').toLowerCase();
+    var desc = String(row.desc || '').toLowerCase();
+    var kw = String(row.kw || '').toLowerCase();
+    var path = String(row.path || '').toLowerCase();
+    term = String(term).toLowerCase();
+    var strong = rank <= 2;
+    /* Loose aliases ("small business", "freelance") help tools and reading,
+       but would drag unrelated listings and games into an invoice search. */
+    if (!strong && ['page', 'about', 'home', 'game', 'games', 'terminal'].indexOf(rowCat(row)) !== -1) return 0;
+    if (hasWord(title, term)) return strong ? 7 : 3;
+    if (hasWord(desc, term)) return strong ? 5 : 2;
+    if (hasWord(kw, term)) return strong ? 4 : 2;
+    if (hasWord(path, term)) return strong ? 3 : 1;
+    return 0;
+  }
+
   function searchRows(q) {
     var words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     return catalog.map(function (row) {
       var title = String(row.title || '').toLowerCase();
-      var hay = title + ' ' + String(row.desc || '').toLowerCase() + ' ' +
-        String(row.kw || '').toLowerCase() + ' ' + String(row.path || '').toLowerCase();
-      var score = 0;
+      var desc = String(row.desc || '').toLowerCase();
+      var kw = String(row.kw || '').toLowerCase();
+      var path = String(row.path || '').toLowerCase();
+      var score = 0, aliasOnly = 0, missed = false;
+
       words.forEach(function (w) {
-        if (hay.indexOf(w) !== -1) score += w.length > 3 ? 3 : 2;
-        if (title.indexOf(w) !== -1) score += 5;
-        if (String(row.path || '').toLowerCase().indexOf(w) !== -1) score += 1;
+        var direct = hasWord(title, w) ? 10
+          : hasWord(desc, w) ? 6
+          : hasWord(kw, w) ? 5
+          : hasWord(path, w) ? 4 : 0;
+        var best = direct;
+        (SYNONYMS[w] || []).forEach(function (alias, k) {
+          var s = aliasScore(row, alias, k);
+          if (s > best) best = s;
+        });
+        if (!best) missed = true;
+        if (!direct) aliasOnly += 1;
+        score += best;
       });
-      return { row: row, score: score };
-    }).filter(function (r) { return r.score >= 4; })
-      .sort(function (a, b) { return b.score - a.score; })
-      .slice(0, 12)
+
+      return missed || !score ? null : { row: row, score: score, aliasOnly: aliasOnly };
+    }).filter(Boolean)
+      /* Direct hits first; within each tier the best score wins. */
+      .sort(function (a, b) { return (a.aliasOnly - b.aliasOnly) || (b.score - a.score); })
+      .slice(0, 20)
       .map(function (r) { return r.row; });
   }
 
@@ -304,7 +369,8 @@
     var rows = searchRows(query);
     if (filter !== 'all') {
       rows = rows.filter(function (row) {
-        return row.cat === filter || (filter === 'app' && row.cat === 'software');
+        if (filter === 'app') return row.cat === 'app' || row.cat === 'software' || row.cat === 'japanese';
+        return row.cat === filter;
       });
     }
     if (!rows.length) {
@@ -317,16 +383,20 @@
     }
 
     var order = ['guide', 'app', 'game', 'blog', 'markets', 'news', 'japanese', 'page'];
-    var groups = {};
+    var groups = {}, groupOrder = [];
     rows.forEach(function (row) {
       var key = rowCat(row);
       if (key === 'software') key = 'app';
       if (key === 'games') key = 'game';
       if (order.indexOf(key) === -1) key = 'page';
+      if (!groups[key]) groupOrder.push(key);
       (groups[key] = groups[key] || []).push(row);
     });
     var n = 0;
-    resultsEl.innerHTML = order.filter(function (key) { return groups[key]; }).map(function (key) {
+    /* Rows already arrive best-first, so the group that appears first is the
+       most relevant one — the 請求書メーカー follows the English invoice tool
+       instead of sitting below weaker matches from other sections. */
+    resultsEl.innerHTML = groupOrder.map(function (key) {
       return '<div class="dih-search-group"><p class="dih-search-group-label">' + catMeta(key).label +
         ' <span>' + groups[key].length + '</span></p>' +
         groups[key].map(function (row) { return rowHTML(row, query, n++); }).join('') + '</div>';
@@ -470,6 +540,42 @@
     var btn = document.querySelector('.dih-search-btn');
     if (btn) btn.focus({ preventScroll: true });
     setTimeout(function () { if (!overlay.classList.contains('is-open')) overlay.hidden = true; }, reduced ? 0 : 180);
+  }
+
+  /* The homepage hero started life as the rule-based Hub Guide. Point that
+     same field at the universal search, so Ctrl+K and the hero bar share one
+     result list and one keyboard model. */
+  function wireHeroSearch() {
+    var hero = document.getElementById('homeGuide') || document.querySelector('.hero .hub-ai');
+    if (!hero) return;
+    hero.setAttribute('data-hub-ready', '1');
+    hero.classList.add('dih-hero-search');
+    var shortField = window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
+    hero.innerHTML =
+      '<form class="hub-ai-form dih-hero-form" role="search">' +
+        '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
+        '<input class="hub-ai-input" type="search" placeholder="' + (shortField ? 'Search the hub' : 'Search the hub — guides, tools, games, articles') + '" aria-label="Search Digital Infohub" autocomplete="off" maxlength="120" readonly>' +
+        '<button class="hub-ai-btn" type="submit">Search</button>' +
+      '</form>';
+    var form = hero.querySelector('form');
+    var field = hero.querySelector('.hub-ai-input');
+    if (!form || !field) return;
+    function open(e) {
+      if (e) e.preventDefault();
+      openSearch('');
+    }
+    form.addEventListener('submit', open);
+    field.addEventListener('focus', open);
+    field.addEventListener('click', open);
+
+    /* hub.js can still finish its own async mount after us on a slow first
+       visit. If it replaces the field, put the one-search version back. */
+    if (!hero.getAttribute('data-dih-search-guard') && 'MutationObserver' in window) {
+      hero.setAttribute('data-dih-search-guard', '1');
+      new MutationObserver(function () {
+        if (!hero.querySelector('.dih-hero-form')) wireHeroSearch();
+      }).observe(hero, { childList: true });
+    }
   }
 
   /* ----------------------------------------------------------- your hub */
@@ -754,6 +860,7 @@
       indexCatalog();
       injectButtons();
       buildSearch();
+      wireHeroSearch();
       buildHub();
       injectRelated();
       recordVisit();

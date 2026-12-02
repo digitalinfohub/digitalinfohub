@@ -579,7 +579,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20261211';
+  script.src = '/assets/explore.js?v=20261219';
   script.defer = true;
   document.head.appendChild(script);
 })();
