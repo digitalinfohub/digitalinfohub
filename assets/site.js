@@ -437,7 +437,10 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      /* Ctrl/Cmd+K belongs to universal search (assets/explore.js). Only fall
+         back to this dialog if that module failed to load. */
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (window.__dihExploreLoaded) return;
         e.preventDefault();
         if (open) closeOverlay(); else openOverlay();
       }
@@ -567,6 +570,16 @@
   if (window.__dihDigiLoaded) return;
   var script = document.createElement('script');
   script.src = '/assets/digi.js?v=20261210';
+  script.defer = true;
+  document.head.appendChild(script);
+})();
+
+/* Exploration layer: universal search, saved pages, Your hub and related
+   picks. Kept separate so a failure there cannot break the page chrome. */
+(function () {
+  if (window.__dihExploreLoaded) return;
+  var script = document.createElement('script');
+  script.src = '/assets/explore.js?v=20261211';
   script.defer = true;
   document.head.appendChild(script);
 })();

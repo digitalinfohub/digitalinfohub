@@ -1,0 +1,769 @@
+/* Digital Infohub — exploration layer.
+   Universal search (Ctrl/Cmd+K), saved pages, a private "Your hub" panel with
+   exploration progress, and related picks on articles and guides. Everything
+   is stored on the device; nothing is sent anywhere. */
+(function () {
+  'use strict';
+  if (window.__dihExploreLoaded) return;
+  window.__dihExploreLoaded = true;
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SAVE_KEY = 'dih::saved';
+  var VISIT_KEY = 'dih::explore';
+  var SEARCH_KEY = 'dih::searchlog';
+  var catalog = [];
+  var index = {};
+
+  /* ------------------------------------------------------------- helpers */
+  function get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function put(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+  function readJSON(key, fallback) {
+    try {
+      var v = JSON.parse(get(key) || '');
+      return v === null || v === undefined ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) { put(key, JSON.stringify(value)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function norm(path) {
+    var p = String(path || location.pathname).split('?')[0].split('#')[0];
+    p = p.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+    if (p.length > 1) p = p.replace(/\/+$/, '');
+    return p || '/';
+  }
+  function here() { return norm(location.pathname); }
+  function toast(msg) { if (typeof window.dihToast === 'function') window.dihToast(msg); }
+  function ping(name) { if (window.DIH && window.DIH.sfx) window.DIH.sfx.play(name || 'open'); }
+
+  function titleFor(path) {
+    var row = index[path];
+    if (row && row.title) return String(row.title).split(' | ')[0].trim();
+    if (path === here()) return String(document.title || '').split(' | ')[0].trim() || 'Digital Infohub';
+    return path;
+  }
+
+  function catOf(path) {
+    var row = index[path];
+    if (row && row.cat) return row.cat;
+    if (/^\/post\//.test(path)) return 'blog';
+    if (/^\/software\//.test(path) || /^\/tool-/.test(path)) return 'app';
+    if (/^\/games\//.test(path) || /^\/vrgames\//.test(path)) return 'game';
+    if (path === '/coincompass' || path === '/software/marketlens') return 'markets';
+    return 'page';
+  }
+
+  var CAT_META = {
+    guide: { label: 'Guides', icon: '🧠', short: 'Guide' },
+    app: { label: 'Software & tools', icon: '🛠️', short: 'Tool' },
+    game: { label: 'Games', icon: '🎮', short: 'Game' },
+    blog: { label: 'Articles', icon: '📝', short: 'Article' },
+    markets: { label: 'Markets', icon: '📈', short: 'Markets' },
+    software: { label: 'Software & tools', icon: '🛠️', short: 'Software' },
+    games: { label: 'Games', icon: '🎮', short: 'Games' },
+    japanese: { label: '日本語', icon: '🇯🇵', short: '日本語' },
+    news: { label: 'News', icon: '📰', short: 'News' },
+    quiz: { label: 'Quiz', icon: '🎯', short: 'Quiz' },
+    terminal: { label: 'Terminal', icon: '⌨️', short: 'Terminal' },
+    page: { label: 'Explore', icon: '◆', short: 'Page' }
+  };
+  function catMeta(cat) { return CAT_META[cat] || CAT_META.page; }
+
+  /* Listing pages are catalogued as "page"; read their real section from the
+     path so search results and saved rows carry the right icon and label. */
+  function rowCat(row) {
+    if (!row) return 'page';
+    if (row.cat && row.cat !== 'page') return row.cat;
+    var p = norm(row.path || '');
+    if (/^\/software/.test(p)) return 'software';
+    if (/^\/games|^\/vrgames/.test(p)) return 'games';
+    if (/^\/blog|^\/post\//.test(p)) return 'blog';
+    return row.cat || 'page';
+  }
+  function cleanTitle(t) {
+    return String(t || '').split(' | ')[0].split(' — ')[0].trim();
+  }
+
+  /* ------------------------------------------------------------- catalog */
+  function loadCatalog(cb) {
+    if (catalog.length) { cb(catalog); return; }
+    if (window.DIH_CATALOG) { catalog = window.DIH_CATALOG; cb(catalog); return; }
+    var s = document.createElement('script');
+    s.src = '/assets/catalog.js?v=20261204';
+    s.async = true;
+    s.onload = function () { catalog = window.DIH_CATALOG || []; cb(catalog); };
+    s.onerror = function () { catalog = []; cb(catalog); };
+    document.head.appendChild(s);
+  }
+  function indexCatalog() {
+    index = {};
+    catalog.forEach(function (row) {
+      if (row && row.path) index[norm(row.path)] = row;
+    });
+  }
+
+  /* -------------------------------------------------------- visit memory */
+  function state() {
+    var s = readJSON(VISIT_KEY, null);
+    if (!s || typeof s !== 'object' || Array.isArray(s)) s = {};
+    if (!Array.isArray(s.visits)) s.visits = [];
+    if (!Array.isArray(s.days)) s.days = [];
+    if (typeof s.searches !== 'number') s.searches = 0;
+    if (!s.unlocked || typeof s.unlocked !== 'object') s.unlocked = {};
+    return s;
+  }
+  function saveState(s) { writeJSON(VISIT_KEY, s); }
+
+  function recordVisit() {
+    var s = state();
+    var path = here();
+    var now = Date.now();
+    var recent = s.visits[0];
+    if (!recent || recent.path !== path || now - recent.at > 60000) {
+      s.visits.unshift({ path: path, title: titleFor(path), cat: catOf(path), at: now });
+    }
+    s.visits = s.visits.slice(0, 80);
+    var day = new Date().toDateString();
+    if (s.days.indexOf(day) === -1) s.days.push(day);
+    s.days = s.days.slice(-90);
+    saveState(s);
+    checkAchievements(s, true);
+  }
+
+  function uniqueVisits(s) {
+    var seen = {}, out = [];
+    s.visits.forEach(function (v) {
+      if (!v || !v.path || seen[v.path]) return;
+      seen[v.path] = 1;
+      out.push(v);
+    });
+    return out;
+  }
+  function visitsOfCat(s, cats) {
+    return uniqueVisits(s).filter(function (v) { return cats.indexOf(v.cat) !== -1; }).length;
+  }
+
+  /* --------------------------------------------------------- achievements */
+  var ACHIEVEMENTS = [
+    { id: 'first-steps', name: 'First steps', icon: '🌱', desc: 'Open three different pages.',
+      progress: function (s) { return [uniqueVisits(s).length, 3]; } },
+    { id: 'tool-explorer', name: 'Tool explorer', icon: '🛠️', desc: 'Open five of the free browser tools.',
+      progress: function (s) { return [visitsOfCat(s, ['app', 'software']), 5]; } },
+    { id: 'knowledge-seeker', name: 'Knowledge seeker', icon: '📚', desc: 'Read three tech guides.',
+      progress: function (s) { return [visitsOfCat(s, ['guide']), 3]; } },
+    { id: 'game-explorer', name: 'Game explorer', icon: '🎮', desc: 'Try two games from the arcade.',
+      progress: function (s) { return [visitsOfCat(s, ['game']), 2]; } },
+    { id: 'market-watcher', name: 'Market watcher', icon: '📈', desc: 'Check the markets or MarketLens.',
+      progress: function (s) {
+        var hit = uniqueVisits(s).filter(function (v) {
+          return v.cat === 'markets' || v.path === '/coincompass' || v.path === '/software/marketlens';
+        }).length;
+        return [hit, 1];
+      } },
+    { id: 'curator', name: 'Curator', icon: '⭐', desc: 'Save three pages to your hub.',
+      progress: function () { return [saved().length, 3]; } },
+    { id: 'pathfinder', name: 'Pathfinder', icon: '🔎', desc: 'Search the whole hub from the keyboard.',
+      progress: function (s) { return [s.searches, 1]; } },
+    { id: 'regular', name: 'Regular', icon: '🗓️', desc: 'Visit on three different days.',
+      progress: function (s) { return [s.days.length, 3]; } }
+  ];
+
+  function checkAchievements(s, announce) {
+    s = s || state();
+    var changed = false;
+    ACHIEVEMENTS.forEach(function (a) {
+      var p = a.progress(s);
+      if (p[0] >= p[1] && !s.unlocked[a.id]) {
+        s.unlocked[a.id] = Date.now();
+        changed = true;
+        if (announce) {
+          toast(a.icon + ' ' + a.name + ' — achievement unlocked');
+          ping('open');
+        }
+      }
+    });
+    if (changed) saveState(s);
+    return s;
+  }
+  function achievedCount(s) {
+    s = s || state();
+    return ACHIEVEMENTS.filter(function (a) { return !!s.unlocked[a.id]; }).length;
+  }
+
+  /* --------------------------------------------------------------- saved */
+  function saved() {
+    var list = readJSON(SAVE_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+  function isSaved(path) { return saved().some(function (r) { return r.path === path; }); }
+  function toggleSave() {
+    var path = here();
+    var list = saved();
+    var at = list.findIndex(function (r) { return r.path === path; });
+    if (at === -1) {
+      list.unshift({ path: path, title: titleFor(path), cat: catOf(path), at: Date.now() });
+      toast('⭐ Saved to your hub');
+      ping('click');
+    } else {
+      list.splice(at, 1);
+      toast('Removed from saved');
+      ping('click');
+    }
+    writeJSON(SAVE_KEY, list.slice(0, 60));
+    paintSaveButton();
+    checkAchievements(state(), true);
+  }
+  function paintSaveButton() {
+    var btn = document.querySelector('.dih-save-btn');
+    if (!btn) return;
+    var on = isSaved(here());
+    btn.classList.toggle('is-saved', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Remove this page from your saved pages' : 'Save this page');
+    btn.title = on ? 'Saved — click to remove' : 'Save this page';
+  }
+
+  /* -------------------------------------------------------------- search */
+  var overlay, input, resultsEl, filtersEl, active = -1, hits = [], lastQuery = '', filter = 'all';
+
+  var START_PAGES = ['/techtopics', '/software', '/games', '/coincompass', '/blog', '/terminal'];
+  var POPULAR = ['invoice', 'AI', 'passwords', '2048', 'quantum', 'travel'];
+
+  function searchRows(q) {
+    var words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return catalog.map(function (row) {
+      var title = String(row.title || '').toLowerCase();
+      var hay = title + ' ' + String(row.desc || '').toLowerCase() + ' ' +
+        String(row.kw || '').toLowerCase() + ' ' + String(row.path || '').toLowerCase();
+      var score = 0;
+      words.forEach(function (w) {
+        if (hay.indexOf(w) !== -1) score += w.length > 3 ? 3 : 2;
+        if (title.indexOf(w) !== -1) score += 5;
+        if (String(row.path || '').toLowerCase().indexOf(w) !== -1) score += 1;
+      });
+      return { row: row, score: score };
+    }).filter(function (r) { return r.score >= 4; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, 12)
+      .map(function (r) { return r.row; });
+  }
+
+  function mark(text, q) {
+    var safe = esc(text);
+    var words = String(q || '').toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
+    if (!words.length) return safe;
+    var pat = words.sort(function (a, b) { return b.length - a.length; }).map(reEsc).join('|');
+    try { return safe.replace(new RegExp('(' + pat + ')', 'gi'), '<mark>$1</mark>'); } catch (e) { return safe; }
+  }
+
+  function rowHTML(row, q, i) {
+    var meta = catMeta(rowCat(row));
+    return '<a class="dih-search-hit" role="option" aria-selected="false" data-hit="' + i + '" href="' + esc(row.path) + '">' +
+      '<span class="dih-search-ico" aria-hidden="true">' + meta.icon + '</span>' +
+      '<span class="dih-search-copy"><strong>' + mark(cleanTitle(row.title), q) + '</strong>' +
+      '<span>' + mark(String(row.desc || '').slice(0, 120), q) + '</span></span>' +
+      '<span class="dih-search-kind">' + esc(meta.short) + '</span>' +
+    '</a>';
+  }
+
+  function renderResults(q) {
+    lastQuery = q;
+    active = -1;
+    var query = String(q || '').trim();
+    if (!query) {
+      var recents = readJSON(SEARCH_KEY, []);
+      var savedList = saved();
+      var html = '';
+      if (recents.length) {
+        html += '<div class="dih-search-group"><p class="dih-search-group-label">Recent searches</p><div class="dih-search-chips">' +
+          recents.map(function (r) { return '<button type="button" data-search-chip="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
+          '</div></div>';
+      }
+      if (savedList.length) {
+        html += '<div class="dih-search-group"><p class="dih-search-group-label">Saved by you</p>' +
+          savedList.slice(0, 3).map(function (row, i) { return rowHTML(row, '', i); }).join('') + '</div>';
+      }
+      html += '<div class="dih-search-group"><p class="dih-search-group-label">Start here</p>' +
+        START_PAGES.map(function (p, i) {
+          var row = index[p];
+          return row ? rowHTML(row, '', 100 + i) : '';
+        }).join('') + '</div>';
+      html += '<div class="dih-search-group"><p class="dih-search-group-label">Popular right now</p><div class="dih-search-chips">' +
+        POPULAR.map(function (p) { return '<button type="button" data-search-chip="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') +
+        '</div></div>';
+      resultsEl.innerHTML = html;
+      wireResults();
+      hits = [];
+      return;
+    }
+
+    var rows = searchRows(query);
+    if (filter !== 'all') {
+      rows = rows.filter(function (row) {
+        return row.cat === filter || (filter === 'app' && row.cat === 'software');
+      });
+    }
+    if (!rows.length) {
+      resultsEl.innerHTML = '<div class="dih-search-empty"><strong>Nothing matched “' + esc(query) + '”.</strong>' +
+        '<p>Try a shorter word, a tool name, or ask Digi in plain English.</p>' +
+        '<div class="dih-search-actions"><a class="is-primary" href="/digi?q=' + encodeURIComponent(query.slice(0, 300)) + '">Ask Digi about this →</a>' +
+        '<a href="/techtopics">Browse 35 guides</a><a href="/software">Browse software</a></div></div>';
+      hits = [];
+      return;
+    }
+
+    var order = ['guide', 'app', 'game', 'blog', 'markets', 'news', 'japanese', 'page'];
+    var groups = {};
+    rows.forEach(function (row) {
+      var key = rowCat(row);
+      if (key === 'software') key = 'app';
+      if (key === 'games') key = 'game';
+      if (order.indexOf(key) === -1) key = 'page';
+      (groups[key] = groups[key] || []).push(row);
+    });
+    var n = 0;
+    resultsEl.innerHTML = order.filter(function (key) { return groups[key]; }).map(function (key) {
+      return '<div class="dih-search-group"><p class="dih-search-group-label">' + catMeta(key).label +
+        ' <span>' + groups[key].length + '</span></p>' +
+        groups[key].map(function (row) { return rowHTML(row, query, n++); }).join('') + '</div>';
+    }).join('') +
+      '<div class="dih-search-group"><p class="dih-search-group-label">Not finding it?</p>' +
+      '<a class="dih-search-hit dih-search-ask" role="option" aria-selected="false" href="/digi?q=' + encodeURIComponent(query.slice(0, 300)) + '">' +
+        '<span class="dih-search-ico" aria-hidden="true">✨</span>' +
+        '<span class="dih-search-copy"><strong>Ask Digi about “' + esc(query) + '”</strong><span>An answer in plain English, with links back into the hub.</span></span>' +
+        '<span class="dih-search-kind">AI</span></a></div>';
+    wireResults();
+    hits = Array.prototype.slice.call(resultsEl.querySelectorAll('.dih-search-hit'));
+    setActive(0, false);
+  }
+
+  function wireResults() {
+    resultsEl.querySelectorAll('[data-search-chip]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        input.value = chip.getAttribute('data-search-chip');
+        renderResults(input.value);
+        input.focus();
+      });
+    });
+    resultsEl.querySelectorAll('.dih-search-hit').forEach(function (a) {
+      a.addEventListener('click', function () {
+        pushSearch(lastQuery);
+        closeSearch();
+      });
+    });
+  }
+
+  function setActive(i, scroll) {
+    if (!hits.length) return;
+    if (i < 0) i = hits.length - 1;
+    if (i >= hits.length) i = 0;
+    hits.forEach(function (h, k) {
+      h.classList.toggle('is-active', k === i);
+      h.setAttribute('aria-selected', k === i ? 'true' : 'false');
+    });
+    active = i;
+    if (scroll !== false) hits[i].scrollIntoView({ block: 'nearest' });
+  }
+
+  function pushSearch(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    var log = readJSON(SEARCH_KEY, []);
+    if (!Array.isArray(log)) log = [];
+    log = log.filter(function (x) { return String(x).toLowerCase() !== q.toLowerCase(); });
+    log.unshift(q);
+    writeJSON(SEARCH_KEY, log.slice(0, 6));
+    var s = state();
+    s.searches += 1;
+    saveState(s);
+    checkAchievements(s, true);
+  }
+
+  function applyFilter(next) {
+    filter = next || 'all';
+    filtersEl.querySelectorAll('[data-filter]').forEach(function (b) {
+      var on = b.getAttribute('data-filter') === filter;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderResults(input.value);
+  }
+
+  function buildSearch() {
+    overlay = document.createElement('div');
+    overlay.className = 'dih-search';
+    overlay.id = 'dihSearch';
+    overlay.hidden = true;
+    overlay.innerHTML =
+      '<div class="dih-search-panel" role="dialog" aria-modal="true" aria-labelledby="dihSearchTitle">' +
+        '<h2 class="dih-sr-only" id="dihSearchTitle">Search Digital Infohub</h2>' +
+        '<div class="dih-search-bar">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+          '<input id="dihSearchInput" type="search" placeholder="Search guides, tools, games and articles…" aria-label="Search Digital Infohub" autocomplete="off" maxlength="120" role="combobox" aria-expanded="true" aria-controls="dihSearchResults">' +
+          '<button type="button" class="dih-search-close" aria-label="Close search">Esc</button>' +
+        '</div>' +
+        '<div class="dih-search-filters" role="tablist" aria-label="Filter results by type">' +
+          [['all', 'Everything'], ['guide', 'Guides'], ['app', 'Tools'], ['game', 'Games'], ['blog', 'Articles']].map(function (f, i) {
+            return '<button type="button" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '" class="' + (i === 0 ? 'is-on' : '') + '" data-filter="' + f[0] + '">' + f[1] + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="dih-search-body" id="dihSearchResults" role="listbox" aria-label="Search results"></div>' +
+        '<div class="dih-search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>↵</kbd> to open · <kbd>Esc</kbd> to close</span>' +
+        '<a href="/digi">Ask Digi instead ✨</a></div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    input = overlay.querySelector('#dihSearchInput');
+    resultsEl = overlay.querySelector('#dihSearchResults');
+    filtersEl = overlay.querySelector('.dih-search-filters');
+
+    var timer = null;
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { renderResults(input.value); }, 70);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter') {
+        /* A fast typist can hit Enter before the 70ms render lands; resolve
+           the current query first so the top result opens, not Digi. */
+        if (input.value.trim() && input.value.trim() !== lastQuery) renderResults(input.value);
+        if (hits.length && active >= 0) { e.preventDefault(); hits[active].click(); }
+        else if (input.value.trim()) {
+          e.preventDefault();
+          pushSearch(input.value);
+          location.href = '/digi?q=' + encodeURIComponent(input.value.trim().slice(0, 300));
+        }
+      } else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+    });
+    filtersEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-filter]');
+      if (btn) applyFilter(btn.getAttribute('data-filter'));
+    });
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeSearch();
+      if (e.target.closest('.dih-search-close')) closeSearch();
+    });
+    var btn = document.querySelector('.dih-search-btn');
+    if (btn) btn.addEventListener('click', function () { openSearch(''); });
+    renderResults('');
+  }
+
+  function openSearch(q) {
+    if (!overlay) return;
+    overlay.hidden = false;
+    document.body.classList.add('dih-searching');
+    if (typeof q === 'string' && q) input.value = q;
+    renderResults(input.value);
+    requestAnimationFrame(function () { overlay.classList.add('is-open'); });
+    setTimeout(function () { input.focus({ preventScroll: true }); if (input.value) input.select(); }, 40);
+  }
+  function closeSearch() {
+    if (!overlay || overlay.hidden) return;
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('dih-searching');
+    var btn = document.querySelector('.dih-search-btn');
+    if (btn) btn.focus({ preventScroll: true });
+    setTimeout(function () { if (!overlay.classList.contains('is-open')) overlay.hidden = true; }, reduced ? 0 : 180);
+  }
+
+  /* ----------------------------------------------------------- your hub */
+  var mine, mineTabs, mineBody, mineTab = 'saved';
+
+  function hubHTML() {
+    var s = state();
+    var savedList = saved();
+    var recents = uniqueVisits(s).slice(0, 12);
+    var earned = achievedCount(s);
+    var body = '';
+
+    if (mineTab === 'saved') {
+      body = savedList.length
+        ? '<div class="dih-mine-list">' + savedList.map(function (row) {
+            return '<div class="dih-mine-row"><a href="' + esc(row.path) + '">' +
+              '<span class="dih-mine-ico">' + catMeta(rowCat(row)).icon + '</span>' +
+              '<span><strong>' + esc(cleanTitle(row.title)) + '</strong><em>' + esc(catMeta(rowCat(row)).short) + '</em></span></a>' +
+              '<button type="button" class="dih-mine-remove" data-unsave="' + esc(row.path) + '" aria-label="Remove ' + esc(row.title) + ' from saved">✕</button></div>';
+          }).join('') + '</div>'
+        : '<div class="dih-mine-empty"><strong>No saved pages yet.</strong><p>Use the ⭐ in the header on anything worth keeping — a guide, a tool, a game. It stays on this device.</p></div>';
+    } else if (mineTab === 'recent') {
+      body = recents.length
+        ? '<div class="dih-mine-list">' + recents.map(function (row) {
+            return '<a class="dih-mine-row" href="' + esc(row.path) + '">' +
+              '<span class="dih-mine-ico">' + catMeta(rowCat(row)).icon + '</span>' +
+              '<span><strong>' + esc(cleanTitle(row.title)) + '</strong><em>' + esc(catMeta(rowCat(row)).short) + '</em></span></a>';
+          }).join('') + '</div>'
+        : '<div class="dih-mine-empty"><strong>Nothing here yet.</strong><p>Pages you open show up here, newest first, so you can pick up where you left off.</p></div>';
+    } else {
+      body = '<p class="dih-mine-progress">' + earned + ' of ' + ACHIEVEMENTS.length + ' unlocked' +
+        '<span><i style="width:' + Math.round(earned / ACHIEVEMENTS.length * 100) + '%"></i></span></p>' +
+        '<div class="dih-ach-grid">' + ACHIEVEMENTS.map(function (a) {
+          var p = a.progress(s);
+          var done = !!s.unlocked[a.id];
+          var pct = Math.min(100, Math.round(p[0] / p[1] * 100));
+          return '<div class="dih-ach' + (done ? ' is-done' : '') + '">' +
+            '<span class="dih-ach-icon">' + a.icon + '</span>' +
+            '<strong>' + a.name + '</strong><p>' + a.desc + '</p>' +
+            '<span class="dih-ach-bar"><i style="width:' + pct + '%"></i></span>' +
+            '<em>' + (done ? 'Unlocked' : Math.min(p[0], p[1]) + ' / ' + p[1]) + '</em></div>';
+        }).join('') + '</div>' +
+        '<p class="dih-mine-note">Progress is stored on this device only. Nothing is uploaded and there is no account.</p>';
+    }
+
+    mineBody.innerHTML = body;
+    mineBody.querySelectorAll('[data-unsave]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var path = b.getAttribute('data-unsave');
+        writeJSON(SAVE_KEY, saved().filter(function (r) { return r.path !== path; }));
+        paintSaveButton();
+        renderHub();
+      });
+    });
+    mineBody.querySelectorAll('a[href]').forEach(function (a) {
+      a.addEventListener('click', function () { closeHub(); });
+    });
+    mineTabs.querySelectorAll('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === mineTab;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function renderHub() { hubHTML(); }
+
+  function openHub(tab) {
+    if (!mine) return;
+    if (tab) mineTab = tab;
+    renderHub();
+    mine.hidden = false;
+    document.body.classList.add('dih-searching');
+    requestAnimationFrame(function () { mine.classList.add('is-open'); });
+    setTimeout(function () {
+      var b = mine.querySelector('[data-tab].is-on');
+      if (b) b.focus({ preventScroll: true });
+    }, 40);
+  }
+  function closeHub() {
+    if (!mine || mine.hidden) return;
+    mine.classList.remove('is-open');
+    document.body.classList.remove('dih-searching');
+    var btn = document.querySelector('.dih-save-btn');
+    if (btn) btn.focus({ preventScroll: true });
+    setTimeout(function () { if (!mine.classList.contains('is-open')) mine.hidden = true; }, reduced ? 0 : 180);
+  }
+
+  function buildHub() {
+    mine = document.createElement('div');
+    mine.className = 'dih-search dih-mine';
+    mine.hidden = true;
+    mine.innerHTML =
+      '<div class="dih-search-panel" role="dialog" aria-modal="true" aria-labelledby="dihMineTitle">' +
+        '<div class="dih-mine-head">' +
+          '<div><span class="dih-mine-kicker">Private to this device</span><h2 id="dihMineTitle">Your hub</h2></div>' +
+          '<button type="button" class="dih-search-close" data-close-hub aria-label="Close your hub">Esc</button>' +
+        '</div>' +
+        '<div class="dih-mine-tabs" role="tablist" aria-label="Your hub sections">' +
+          '<button type="button" role="tab" data-tab="saved" class="is-on" aria-selected="true">⭐ Saved</button>' +
+          '<button type="button" role="tab" data-tab="recent" aria-selected="false">🕘 Recent</button>' +
+          '<button type="button" role="tab" data-tab="progress" aria-selected="false">🏆 Progress</button>' +
+        '</div>' +
+        '<div class="dih-mine-body"></div>' +
+      '</div>';
+    document.body.appendChild(mine);
+    mineTabs = mine.querySelector('.dih-mine-tabs');
+    mineBody = mine.querySelector('.dih-mine-body');
+    mineTabs.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]');
+      if (!b) return;
+      mineTab = b.getAttribute('data-tab');
+      renderHub();
+    });
+    mine.addEventListener('click', function (e) {
+      if (e.target === mine || e.target.closest('[data-close-hub]')) closeHub();
+    });
+  }
+
+  /* ------------------------------------------------- header buttons + keys */
+  function icon(paths) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+
+  function injectButtons() {
+    var actions = document.querySelector('.dih-actions');
+    if (!actions) return;
+    if (!actions.querySelector('.dih-search-btn')) {
+      var searchBtn = document.createElement('button');
+      searchBtn.type = 'button';
+      searchBtn.className = 'dih-icon dih-search-btn';
+      searchBtn.setAttribute('aria-label', 'Search Digital Infohub (Ctrl K)');
+      searchBtn.title = 'Search the hub (⌘K)';
+      searchBtn.innerHTML = icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>');
+      var tools = actions.querySelector('.dih-tools');
+      if (tools) actions.insertBefore(searchBtn, tools); else actions.insertBefore(searchBtn, actions.firstChild);
+    }
+    if (!actions.querySelector('.dih-save-btn')) {
+      var saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'dih-icon dih-save-btn';
+      saveBtn.setAttribute('aria-pressed', 'false');
+      saveBtn.setAttribute('aria-label', 'Save this page');
+      saveBtn.title = 'Save this page';
+      saveBtn.innerHTML = icon('<path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 17l-5.6 3 1.3-6.1L3 9.6l6.3-.7L12 3Z"/>');
+      saveBtn.addEventListener('click', function (e) {
+        if (e.shiftKey) { openHub('progress'); return; }
+        toggleSave();
+      });
+      var theme = actions.querySelector('[data-dih-theme]');
+      if (theme) actions.insertBefore(saveBtn, theme); else actions.appendChild(saveBtn);
+    }
+    if (!actions.querySelector('.dih-hub-btn')) {
+      var hubBtn = document.createElement('button');
+      hubBtn.type = 'button';
+      hubBtn.className = 'dih-icon dih-hub-btn';
+      hubBtn.setAttribute('aria-label', 'Your hub — saved pages, recent pages and progress');
+      hubBtn.title = 'Your hub';
+      hubBtn.innerHTML = icon('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v18l-7.5-4.5L4 21V4.5Z"/>');
+      hubBtn.addEventListener('click', function () { openHub('saved'); });
+      var saveBtn = actions.querySelector('.dih-save-btn');
+      if (saveBtn) actions.insertBefore(hubBtn, saveBtn.nextSibling); else actions.appendChild(hubBtn);
+    }
+
+    /* Mobile: the header only keeps search and saved, so the drawer gets an
+       explicit way into the same panel. */
+    var drawerSub = document.querySelector('.dih-drawer-sub');
+    if (drawerSub && !drawerSub.querySelector('[data-open-hub]')) {
+      var link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'dih-drawer-link';
+      link.setAttribute('data-open-hub', '');
+      link.textContent = '⭐ Your hub';
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var drawer = document.getElementById('dihDrawer');
+        if (drawer) drawer.classList.remove('open');
+        document.body.style.overflow = '';
+        openHub('saved');
+      });
+      drawerSub.insertBefore(link, drawerSub.firstChild);
+    }
+
+    paintSaveButton();
+  }
+
+  function bindKeys() {
+    document.addEventListener('keydown', function (e) {
+      var t = e.target || {};
+      var typing = /^(input|textarea|select)$/i.test(t.tagName || '') || t.isContentEditable;
+      if ((e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === 'k') {
+        e.preventDefault();
+        if (overlay && !overlay.hidden) closeSearch(); else openSearch('');
+        return;
+      }
+      if (typing) return;
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        openSearch('');
+      }
+      if ((e.key === 'Escape')) {
+        if (overlay && !overlay.hidden) closeSearch();
+        if (mine && !mine.hidden) closeHub();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------ related */
+  var STOP = ('the a an and or of to in for on with from by as is are be this that these those ' +
+    'your you our we it its at how what why when who which will can more most all about into ' +
+    'digital infohub guide guides free best new 2026').split(' ');
+  function tokens(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9faf]+/g, ' ')
+      .split(' ').filter(function (w) { return w.length > 3 && STOP.indexOf(w) === -1; });
+  }
+
+  function relatedPicks() {
+    var path = here();
+    var row = index[path] || {
+      path: path,
+      title: String(document.title || '').split(' | ')[0],
+      desc: (document.querySelector('meta[name="description"]') || {}).content || '',
+      cat: catOf(path)
+    };
+    var myWords = tokens(row.title + ' ' + (row.desc || '') + ' ' + (row.kw || ''));
+    var existing = {};
+    document.querySelectorAll('.related a[href], .dih-related a[href]').forEach(function (a) {
+      existing[norm(a.getAttribute('href'))] = 1;
+    });
+    var picks = catalog.map(function (c) {
+      if (!c || norm(c.path) === path || existing[norm(c.path)]) return null;
+      if (c.cat === 'about' || c.cat === 'home' || c.cat === 'page' || c.cat === 'terminal') return null;
+      var words = tokens(c.title + ' ' + (c.desc || '') + ' ' + (c.kw || ''));
+      var score = 0;
+      if (c.cat === row.cat) score += 3;
+      else if ((row.cat === 'guide' || row.cat === 'blog') && c.cat === 'app') score += 2;
+      myWords.forEach(function (w) {
+        if (words.indexOf(w) !== -1) score += 2;
+        if (String(c.title).toLowerCase().indexOf(w) !== -1) score += 2;
+      });
+      return { row: c, score: score };
+    }).filter(function (x) { return x && x.score >= 4; })
+      .sort(function (a, b) { return b.score - a.score; });
+
+    var out = picks.slice(0, 4).map(function (p) { return p.row; });
+    if (out.length && out.every(function (r) { return r.cat === row.cat; })) {
+      var cross = picks.filter(function (p) { return p.row.cat !== row.cat; })[0];
+      if (cross) out[out.length - 1] = cross.row;
+    }
+    return out;
+  }
+
+  function injectRelated() {
+    var path = here();
+    if (path === '/' || !/^\/post\//.test(path) && !document.querySelector('article.article')) return;
+    if (document.querySelector('.dih-related')) return;
+    var picks = relatedPicks();
+    if (picks.length < 2) return;
+    var section = document.createElement('section');
+    section.className = 'dih-related';
+    section.setAttribute('aria-labelledby', 'dihRelatedTitle');
+    section.innerHTML =
+      '<div class="dih-related-head"><span class="dih-related-kicker">Keep exploring</span>' +
+      '<h2 id="dihRelatedTitle">More from across the hub</h2></div>' +
+      '<div class="dih-related-grid">' + picks.map(function (row) {
+        var meta = catMeta(rowCat(row));
+        return '<a class="dih-related-card" href="' + esc(row.path) + '">' +
+          '<span class="dih-related-ico" aria-hidden="true">' + meta.icon + '</span>' +
+          '<span class="dih-related-cat">' + esc(meta.short) + '</span>' +
+          '<strong>' + esc(cleanTitle(row.title)) + '</strong>' +
+          '<span class="dih-related-desc">' + esc(String(row.desc || '').slice(0, 110)) + '</span>' +
+          '<em>Open →</em></a>';
+      }).join('') + '</div>';
+    var footer = document.querySelector('.dih-footer');
+    if (footer && footer.parentNode) footer.parentNode.insertBefore(section, footer);
+    else document.body.appendChild(section);
+  }
+
+  /* --------------------------------------------------------------- init */
+  function boot() {
+    if (!document.querySelector('.dih-header')) return;
+    loadCatalog(function () {
+      indexCatalog();
+      injectButtons();
+      buildSearch();
+      buildHub();
+      injectRelated();
+      recordVisit();
+      bindKeys();
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('q') || ''; } catch (e) {}
+      if (q) openSearch(q);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
