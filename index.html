@@ -45,6 +45,7 @@
 <script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <script>try{var hl=localStorage.getItem('dih_home_lang');if(hl==='ja'||hl==='zh'){document.documentElement.lang=hl==='ja'?'ja':'zh-Hans';window.DIH_HOME_LANG=hl;}}catch(e){}</script>
 <link rel="stylesheet" href="/assets/site.css?v=20261222">
+<link rel="stylesheet" href="/assets/hub-feed.css?v=20261227">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -768,12 +769,39 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
     </section>
 
+    <!-- Your hub: the personalized discovery feed, rendered in the browser by
+         assets/hub-feed.js from assets/hub-data.js. Preferences live only in
+         localStorage (see /settings). A plain list shows if JS is off. -->
+    <section id="homeFeed" class="hub-feed" aria-labelledby="feedTitle">
+      <div class="feed-inner">
+        <div class="feed-head">
+          <div>
+            <span class="dih-eyebrow">Your hub</span>
+            <h2 id="feedTitle">Built around you, <em>not a feed that farms you</em></h2>
+            <p class="feed-sub" id="feedSub">Pick a few shelves and interests and this page becomes your own discovery feed. Everything is scored in your browser and saved on this device — no account, no tracking.</p>
+          </div>
+          <div class="feed-head-actions">
+            <button type="button" class="dih-btn dih-btn-primary" data-hub-open-onboarding>Build my algorithm</button>
+            <a class="dih-btn dih-btn-ghost" href="/settings">Settings</a>
+          </div>
+        </div>
+        <div class="feed-dock" id="feedDock" hidden></div>
+        <div class="feed-recent" id="feedRecent" hidden></div>
+        <div class="feed-filters" id="feedFilters" role="group" aria-label="Filter your feed"></div>
+        <div class="feed-list" id="feedList" aria-live="polite"><p class="feed-loading">Building your feed…</p></div>
+        <div class="feed-foot"><button type="button" class="dih-btn dih-btn-ghost" id="feedMore" hidden>Load more</button></div>
+        <noscript>
+          <p class="feed-loading">The personalized feed needs JavaScript. <a href="/software">Browse every tool</a>, <a href="/techtopics">the guides</a> or <a href="/games">the games</a> instead.</p>
+        </noscript>
+      </div>
+    </section>
+
     <!-- The brand idea: the physical world, given a working digital twin. -->
     <section id="homeBridge" class="bridge" aria-labelledby="bridgeTitle">
       <div class="bridge-copy">
         <span class="dih-eyebrow">The bridge</span>
         <h2 id="bridgeTitle">Your physical life, <em>with a working digital twin.</em></h2>
-        <p class="bridge-lead">Digital Infohub is the bridge between the two worlds you already live in. The invoice on your desk, the shoebox of photographs, the shelf of CDs, the class notes, the trip you keep planning — every one of them has a digital counterpart. This site builds that counterpart in the browser you already have, so the digital version is not a copy you look at. It is the one you use.</p>
+        <p class="bridge-lead">Digital Infohub is the bridge between the two worlds you already live in. The invoice on your desk, the shoebox of photographs, the melody in your head, the class notes, the trip you keep planning — every one of them has a digital counterpart. This site builds that counterpart in the browser you already have, so the digital version is not a copy you look at. It is the one you use.</p>
         <div class="bridge-pillars">
           <div class="bridge-pillar"><b>Nothing to install</b><small>every tool runs in the tab you have open</small></div>
           <div class="bridge-pillar"><b>Nothing uploaded</b><small>your files stay on your device</small></div>
@@ -787,17 +815,17 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
           <a class="bridge-row" role="listitem" href="/software/invoice">
             <span class="bridge-phys"><i aria-hidden="true">🧾</i><span><b>A paper invoice</b><small>Carbon copy, filing cabinet</small></span></span>
             <span class="bridge-arrow" aria-hidden="true">→</span>
-            <span class="bridge-digi"><b>Invoice &amp; receipt maker</b><small>Numbered, tax-ready, PDF in the tab</small></span>
+            <span class="bridge-digi"><b>Invoice generator</b><small>Line items, one VAT/GST rate, print or save as PDF</small></span>
           </a>
           <a class="bridge-row" role="listitem" href="/software/layershop">
             <span class="bridge-phys"><i aria-hidden="true">🖼️</i><span><b>A shoebox of photographs</b><small>Prints, negatives, a drawer</small></span></span>
             <span class="bridge-arrow" aria-hidden="true">→</span>
-            <span class="bridge-digi"><b>Layered photo editor</b><small>Crop, retouch and export without an app</small></span>
+            <span class="bridge-digi"><b>Layered photo editor</b><small>Layers, 12 blend modes, editable filters, PNG export</small></span>
           </a>
-          <a class="bridge-row" role="listitem" href="/software/spectrogram-studio">
-            <span class="bridge-phys"><i aria-hidden="true">💿</i><span><b>A shelf of CDs</b><small>Jewel cases and a stereo</small></span></span>
+          <a class="bridge-row" role="listitem" href="/software/midi-sequencer">
+            <span class="bridge-phys"><i aria-hidden="true">🎼</i><span><b>A melody in your head</b><small>Hummed once, then forgotten</small></span></span>
             <span class="bridge-arrow" aria-hidden="true">→</span>
-            <span class="bridge-digi"><b>Spectrogram music studio</b><small>Draw sound, then export a real MIDI file</small></span>
+            <span class="bridge-digi"><b>MIDI sequencer</b><small>Piano roll, BPM, a .mid any DAW opens</small></span>
           </a>
           <a class="bridge-row" role="listitem" href="/techtopics">
             <span class="bridge-phys"><i aria-hidden="true">📓</i><span><b>A stack of class notes</b><small>Margins, highlighter, guesswork</small></span></span>
@@ -807,7 +835,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
           <a class="bridge-row" role="listitem" href="/software/tabikumi">
             <span class="bridge-phys"><i aria-hidden="true">🧳</i><span><b>A trip sketched on paper</b><small>Printouts and currency maths</small></span></span>
             <span class="bridge-arrow" aria-hidden="true">→</span>
-            <span class="bridge-digi"><b>たび組 travel planner</b><small>Budget in yen, pack, check the route</small></span>
+            <span class="bridge-digi"><b>たび組 travel planner</b><small>Yen budget, live exchange rate, packing list</small></span>
           </a>
           <a class="bridge-row" role="listitem" href="/vrexperiences/artify-space">
             <span class="bridge-phys"><i aria-hidden="true">🎟️</i><span><b>A museum ticket</b><small>One afternoon, one city</small></span></span>
@@ -1535,6 +1563,9 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
+<script src="/assets/hub-data.js?v=20261227" defer></script>
+<script src="/assets/hub-prefs.js?v=20261227" defer></script>
+<script src="/assets/hub-feed.js?v=20261227" defer></script>
 <script src="/assets/home-lang.js?v=20261225" defer></script>
 <script src="/assets/site.js?v=20261219" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>

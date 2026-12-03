@@ -187,6 +187,7 @@
       <a class="term-pill" href="/">← back to the site</a>
       <a class="term-pill" href="#top" id="topLink">interest board</a>
       <button class="term-pill" type="button" id="themeCmd">theme</button>
+      <button class="term-pill" type="button" id="prefsCmd">prefs</button>
     </div>
   </header>
 
@@ -368,6 +369,63 @@
     document.head.appendChild(script);
   }
 
+  /* ------------------------------------------------------ local profile
+     The hub's personalisation is a localStorage profile. These helpers read it
+     through assets/hub-prefs.js when that is loaded, and fall back to the raw
+     key so terminal mode works on its own. */
+  var PROFILE_KEY = 'dih_hub_profile';
+  function readProfile() {
+    try {
+      if (window.DIH_HUB_PREFS && typeof window.DIH_HUB_PREFS.get === 'function') {
+        var live = window.DIH_HUB_PREFS.get();
+        if (live && typeof live === 'object') return live;
+      }
+    } catch (e) {}
+    try {
+      var raw = localStorage.getItem(PROFILE_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function profileName(p) {
+    var name = p && typeof p.name === 'string' ? p.name.trim() : '';
+    return name ? name.slice(0, 40) : 'Explorer';
+  }
+  function profileInterests(p) {
+    return p && Array.isArray(p.interests) ? p.interests.filter(function (v) { return typeof v === 'string' && v; }) : [];
+  }
+  function normaliseHex(value) {
+    var m = String(value == null ? '' : value).trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) return null;
+    var hex = m[1].toLowerCase();
+    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    return '#' + hex;
+  }
+  function profileAccent(p) { return normaliseHex(p && p.color) || '#4c8dff'; }
+  function accentSwatch(hex) {
+    return '<span style="display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:middle;background:' + hex + '"></span> <span style="color:' + hex + '">' + hex + '</span>';
+  }
+  function applyAccent(hex) {
+    try {
+      if (window.DIH_HUB_PREFS && typeof window.DIH_HUB_PREFS.setAccent === 'function') { window.DIH_HUB_PREFS.setAccent(hex); return; }
+    } catch (e) {}
+    document.documentElement.style.setProperty('--hub-accent', hex);
+    try {
+      var raw = localStorage.getItem(PROFILE_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (!p || typeof p !== 'object') p = {};
+      p.color = hex;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+    } catch (e) {}
+  }
+  function applyTheme(next) {
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('dih_theme', next); } catch (e) {}
+    var btn = document.querySelector('[data-dih-theme]');
+    if (btn) btn.textContent = next === 'dark' ? '☀' : '☾';
+    out('<span class="ok">Theme: ' + next + '</span>');
+  }
+
   var COMMANDS = {
     help: function () {
       out('<span class="hl">Commands</span>');
@@ -385,7 +443,10 @@
         ['digi <question>', 'force the AI reply'],
         ['ask --rules <q>', 'rulebook answer only'],
         ['recent', 'pages you opened last'],
-        ['theme', 'switch light / dark'],
+        ['theme [#hex]', 'set your accent; theme light|dark switches palette'],
+        ['whoami', 'your saved name, interests and accent'],
+        ['prefs', 'settings: name, interests, accent, feed mix'],
+        ['settings', 'alias for prefs'],
         ['sound', 'toggle interface sound'],
         ['neofetch', 'system info'],
         ['clear', 'clear the screen'],
@@ -505,14 +566,24 @@
         out('  ' + new Date(r.last).toLocaleTimeString() + '  ' + link(r.path, r.title || r.path));
       });
     },
-    theme: function () {
-      var root = document.documentElement;
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('dih_theme', next); } catch (e) {}
-      var btn = document.querySelector('[data-dih-theme]');
-      if (btn) btn.textContent = next === 'dark' ? '☀' : '☾';
-      out('<span class="ok">Theme: ' + next + '</span>');
+    theme: function (arg) {
+      var a = String(arg || '').trim().toLowerCase();
+      var current = document.documentElement.getAttribute('data-theme') || 'dark';
+      if (a === 'toggle') { applyTheme(current === 'dark' ? 'light' : 'dark'); return; }
+      if (a === 'light' || a === 'dark') { applyTheme(a); return; }
+      if (a) {
+        var hex = normaliseHex(a);
+        if (hex) {
+          applyAccent(hex);
+          out('<span class="ok">Accent set to </span>' + accentSwatch(hex) + '<span class="dim"> — saved in this browser and applied across the hub.</span>');
+          return;
+        }
+        out('<span class="err">theme: ' + esc(a) + ': expected #rgb or #rrggbb, or light / dark</span>');
+        return;
+      }
+      out('<span class="hl">Accent</span> ' + accentSwatch(profileAccent(readProfile())) + '<span class="dim"> · palette: ' + esc(current) + '</span>');
+      out('<span class="dim">Set the accent with </span><span class="hl">theme #22d3ee</span><span class="dim">, or switch the palette with </span><span class="hl">theme light</span><span class="dim"> / </span><span class="hl">theme dark</span><span class="dim">.</span>');
+      out('<span class="dim">Suggestions: </span>#22d3ee  #34d399  #8b5cf6  #fb7185  #f59e0b  #a3e635');
     },
     sound: function () {
       if (window.DIH && DIH.sfx) { DIH.sfx.toggle(); out('<span class="ok">Sound: ' + (DIH.sfx.enabled() ? 'on' : 'off') + '</span>'); }
@@ -543,7 +614,25 @@
     sudo: function () {
       out('<span class="warn">guest is not in the sudoers file. This incident has been reported to nobody.</span>');
     },
-    whoami: function () { out('guest — curious visitor, full read access'); },
+    whoami: function () {
+      var p = readProfile();
+      var interests = profileInterests(p).slice(0, 3);
+      var pins = p && Array.isArray(p.pins) ? p.pins.filter(Boolean).length : 0;
+      out('<span class="hl">' + esc(profileName(p)) + '</span><span class="dim">@digitalinfohub — profile stored in this browser only</span>');
+      out('  interests: ' + (interests.length ? esc(interests.join(', ')) : '<span class="dim">none saved yet</span>'));
+      out('  accent:    ' + accentSwatch(profileAccent(p)));
+      out('  pinned:    ' + pins + (pins === 1 ? ' tool' : ' tools'));
+      out('<span class="dim">Change any of it with </span><span class="hl">prefs</span><span class="dim">, or set the accent with </span><span class="hl">theme #hex</span><span class="dim">.</span>');
+    },
+    prefs: function () {
+      out('<span class="ok">Opening settings…</span>');
+      if (window.DIH_HUB_PREFS && typeof window.DIH_HUB_PREFS.openSettings === 'function') {
+        window.DIH_HUB_PREFS.openSettings();
+        return;
+      }
+      setTimeout(function () { location.href = '/settings'; }, 280);
+    },
+    settings: function () { COMMANDS.prefs(); },
     date: function () { out(new Date().toString()); },
     uname: function () { out('Infohub 1.0 web shell (no kernel, no mercy for slow pages)'); },
     man: function (arg) { out('<span class="dim">No manual entries. This is a website pretending to be a shell. Try </span><span class="hl">help</span>.'); },
@@ -701,7 +790,9 @@
       body.innerHTML = '';
     }
   });
-  document.getElementById('themeCmd').addEventListener('click', function () { COMMANDS.theme(); });
+  document.getElementById('themeCmd').addEventListener('click', function () { COMMANDS.theme('toggle'); });
+  var prefsCmd = document.getElementById('prefsCmd');
+  if (prefsCmd) prefsCmd.addEventListener('click', function () { COMMANDS.prefs(); });
   var topLink = document.getElementById('topLink');
   if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); COMMANDS.top(); });
 

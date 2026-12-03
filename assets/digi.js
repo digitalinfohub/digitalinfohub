@@ -133,6 +133,187 @@
     };
   }
 
+  /* --------------------------------------------------- local personalisation
+     The homepage builder saves a small profile in this browser only. Digi
+     reads it to greet a returning visitor by name and to lead with what they
+     picked; with no profile every answer stays exactly as it was. */
+  var GREET_KEY = 'dih_digi_greeted';
+  var PROFILE_KEY = 'dih_hub_profile';
+
+  var CATEGORY_LABELS = {
+    utility: 'Everyday utilities',
+    creative: 'Creative Studio',
+    guide: 'Plain-language guides',
+    news: 'Tech news & markets',
+    japan: 'Japan Desk',
+    games: 'Pixel Palace games',
+    xr: 'VR & 3D worlds',
+    dev: 'Power-user tools'
+  };
+  var CATEGORY_LINKS = {
+    utility: ['Open the everyday tools', '/software'],
+    creative: ['Open Creative Studio', '/software#studio'],
+    guide: ['Browse the guides', '/techtopics'],
+    news: ['Live news & markets', '/news'],
+    japan: ['Open the Japan Desk', '/software/tabikumi'],
+    games: ['Enter the arcade', '/games'],
+    xr: ['Step into VR', '/vr'],
+    dev: ['Open the dev tools', '/terminal']
+  };
+  var INTEREST_LABELS = {
+    'ai-tools': 'AI & smart tools',
+    design: 'Design & photo editing',
+    music: 'Music & audio making',
+    money: 'Freelancing & money',
+    japan: 'Japan travel & culture',
+    gaming: 'Gaming & 3D worlds',
+    coding: 'Web building & coding',
+    privacy: 'Privacy & security',
+    'life-hacks': 'Everyday life hacks',
+    gadgets: 'Gadgets & tech news'
+  };
+  var INTEREST_LINKS = {
+    'ai-tools': ['Read the AI guide', '/artificialintelligence'],
+    design: ['Open LayerShop', '/software/layershop'],
+    music: ['Open the MIDI Sequencer', '/software/midi-sequencer'],
+    money: ['Open the invoice maker', '/software/invoice'],
+    japan: ['Open the Japan Desk', '/software/tabikumi'],
+    gaming: ['Play a two-minute game', '/games'],
+    coding: ['Open Terminal Mode', '/terminal'],
+    privacy: ['Open the password tool', '/software/password'],
+    'life-hacks': ['Browse the everyday tools', '/software'],
+    gadgets: ['Read the product guides', '/techproducts']
+  };
+
+  function stringList(value) {
+    return Object.prototype.toString.call(value) === '[object Array]'
+      ? value.filter(function (entry) { return typeof entry === 'string' && entry; })
+      : [];
+  }
+
+  function linkList(value) {
+    return Object.prototype.toString.call(value) === '[object Array]'
+      ? value.filter(function (entry) { return entry && entry.title && entry.url; })
+      : [];
+  }
+
+  function readProfile() {
+    var raw = null;
+    try {
+      if (window.DIH_HUB_PREFS && typeof window.DIH_HUB_PREFS.get === 'function') {
+        raw = window.DIH_HUB_PREFS.get();
+      } else {
+        var saved = read(PROFILE_KEY);
+        raw = saved ? JSON.parse(saved) : null;
+      }
+    } catch (e) {
+      raw = null;
+    }
+    if (!raw || typeof raw !== 'object') return null;
+    var profile = {
+      name: typeof raw.name === 'string' ? clip(raw.name, 40) : '',
+      categories: stringList(raw.categories),
+      interests: stringList(raw.interests),
+      color: typeof raw.color === 'string' ? raw.color : '',
+      pins: linkList(raw.pins).slice(0, 6),
+      recent: linkList(raw.recent).slice(0, 2)
+    };
+    if (!profile.name && !profile.categories.length && !profile.interests.length && !profile.pins.length) return null;
+    return profile;
+  }
+
+  function hasGreeted() {
+    try { return window.sessionStorage.getItem(GREET_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function markGreeted() {
+    try { window.sessionStorage.setItem(GREET_KEY, '1'); } catch (e) {}
+  }
+
+  function joinWords(words) {
+    if (!words.length) return '';
+    if (words.length === 1) return words[0];
+    return words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
+  }
+
+  function profileActions(profile, limit) {
+    if (!profile) return [];
+    var out = [];
+    var seen = {};
+    function push(action) {
+      if (!action || !action.label || !action.href || seen[action.href]) return;
+      seen[action.href] = true;
+      out.push(action);
+    }
+    profile.pins.forEach(function (pin) { push(A(clip(pin.title, 32), pin.url)); });
+    profile.categories.forEach(function (id) {
+      var pair = CATEGORY_LINKS[id];
+      if (pair) push(A(pair[0], pair[1]));
+    });
+    profile.interests.forEach(function (id) {
+      var pair = INTEREST_LINKS[id];
+      if (pair) push(A(pair[0], pair[1]));
+    });
+    return out.slice(0, limit || 3);
+  }
+
+  /* One plain sentence per fact, used in greeting copy. */
+  function profileSentences(profile) {
+    if (!profile) return [];
+    var sentences = [];
+    var categories = profile.categories.map(function (id) { return CATEGORY_LABELS[id]; }).filter(Boolean).slice(0, 2);
+    if (categories.length) sentences.push('You picked ' + joinWords(categories) + '.');
+    var interests = profile.interests.map(function (id) { return INTEREST_LABELS[id]; }).filter(Boolean).slice(0, 2);
+    if (interests.length) sentences.push('You are into ' + joinWords(interests) + '.');
+    if (profile.pins.length) sentences.push('You pinned ' + clip(profile.pins[0].title, 28) + '.');
+    return sentences;
+  }
+
+  /* The context line other Digi surfaces (the /digi page) can seed a prompt
+     with. No model runs in this file, so this is the honest equivalent: the
+     same facts, phrased as instructions for whichever matcher handles it. */
+  function promptContext(profile) {
+    if (!profile) return '';
+    var pieces = [];
+    if (profile.name) pieces.push('The visitor is ' + profile.name + '.');
+    var categories = profile.categories.map(function (id) { return CATEGORY_LABELS[id]; }).filter(Boolean);
+    if (categories.length) pieces.push('They chose ' + joinWords(categories) + '.');
+    var interests = profile.interests.map(function (id) { return INTEREST_LABELS[id]; }).filter(Boolean);
+    if (interests.length) pieces.push('They like ' + joinWords(interests) + '.');
+    if (profile.pins.length) pieces.push('They pinned ' + profile.pins.map(function (pin) { return pin.title; }).slice(0, 3).join(', ') + '.');
+    if (profile.recent.length) pieces.push('Recently explored: ' + profile.recent.map(function (entry) { return entry.title; }).slice(0, 2).join(', ') + '.');
+    pieces.push('Prefer recommending those first.');
+    return pieces.join(' ');
+  }
+
+  /* Personalised suggestions go first; the page's own actions fill the rest. */
+  function personalisedActions(context) {
+    var extra = profileActions(readProfile(), 3);
+    if (!extra.length) return context.actions;
+    var seen = {};
+    var merged = [];
+    extra.concat(context.actions || []).forEach(function (action) {
+      if (!action) return;
+      var key = action.href || action.label;
+      if (seen[key]) return;
+      seen[key] = true;
+      merged.push(action);
+    });
+    return merged.slice(0, 3);
+  }
+
+  /* Greets by name once per session; returns '' when there is nothing to say. */
+  function greetingLine() {
+    var profile = readProfile();
+    if (!profile || !profile.name || hasGreeted()) return '';
+    markGreeted();
+    var sentences = profileSentences(profile);
+    var summary = sentences.join(' ');
+    if (summary) summary = summary.charAt(0).toLowerCase() + summary.slice(1);
+    return 'Hi ' + profile.name + ' — ' + (summary ? summary + ' ' : '') +
+      'I can take you straight to those, or answer anything about the hub.';
+  }
+
   var RULES = [
     {
       keys: ['ai', 'artificial intelligence', 'machine learning', 'ml', 'llm', 'model', 'neural', 'deep learning'],
@@ -460,8 +641,9 @@
       return;
     }
     var ctx = pageContext();
-    var text = Math.random() < 0.55 ? ctx.fact : ctx.intro;
-    speak(text, ctx.actions);
+    var greeting = greetingLine();
+    var text = greeting || (Math.random() < 0.55 ? ctx.fact : ctx.intro);
+    speak(text, greeting ? personalisedActions(ctx) : ctx.actions);
     playChime();
   }
 
@@ -479,8 +661,9 @@
     overlay.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('digi-modal-open');
     document.body.classList.add('digi-modal-open');
-    typeInto(modalSpeech, ctx.intro + ' ' + ctx.fact);
-    renderActions(modalActions, ctx.actions);
+    var greeting = greetingLine();
+    typeInto(modalSpeech, greeting || ctx.intro + ' ' + ctx.fact);
+    renderActions(modalActions, greeting ? personalisedActions(ctx) : ctx.actions);
     playChime();
     setTimeout(function () { if (overlayOpen) modalClose.focus(); }, 70);
   }
@@ -519,7 +702,9 @@
       return;
     }
     if (/(^|\b)(hello|hi|hey|yo)(\b|$)/.test(q)) {
-      speak("Hi — I'm Digi. I can route you to a guide, the quiz, the live news desk or a free tool. What do you need?", ctx.actions);
+      var helloGreeting = greetingLine();
+      speak(helloGreeting || "Hi — I'm Digi. I can route you to a guide, the quiz, the live news desk or a free tool. What do you need?",
+        helloGreeting ? personalisedActions(ctx) : ctx.actions);
       return;
     }
     if (/(did you know|surprise me|something new|^fact$)/.test(q)) {
@@ -535,7 +720,9 @@
       return;
     }
     if (/(help|what can you do|how do you work)/.test(q)) {
-      speak('I know 30 guides, 12 free tools, six quizzes, eight games and the live news desk. Ask about a topic, or tap one of these.', ctx.actions);
+      var known = profileSentences(readProfile());
+      speak('I know 30 guides, 12 free tools, six quizzes, eight games and the live news desk. Ask about a topic, or tap one of these.' +
+        (known.length ? ' ' + known.join(' ') : ''), personalisedActions(ctx));
       return;
     }
     if (/(thank|thanks|cheers)/.test(q)) {
@@ -548,11 +735,7 @@
       speak(rule.text, rule.actions);
       return;
     }
-    speak("I don't have a rule for that one yet. I know this site's topics best: AI, security, cloud, chips, robotics, quantum, markets, news, tools, games and the quiz.", [
-      A('Browse all 30 guides', '/techtopics'),
-      A('Try a quiz', '/quiz'),
-      A('Live tech news', '/news')
-    ]);
+    speak("I don't have a rule for that one yet. I know this site's topics best: AI, security, cloud, chips, robotics, quantum, markets, news, tools, games and the quiz.", personalisedActions(ctx));
   }
 
   function buildUI() {
@@ -718,7 +901,9 @@
           bubbleOpen: bubble.classList.contains('is-open'),
           centerOpen: overlayOpen
         };
-      }
+      },
+      profile: function () { return readProfile(); },
+      personalContext: function () { return promptContext(readProfile()); }
     };
   }
 

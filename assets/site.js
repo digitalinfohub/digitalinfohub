@@ -583,3 +583,94 @@
   script.defer = true;
   document.head.appendChild(script);
 })();
+
+/* ------------------------------------------- personalized hub (local only)
+   Reads localStorage['dih_hub_profile'] if the visitor has built one, applies
+   their accent to the shared chrome, adds a Settings entry to the drawer and
+   remembers the last four item pages for the homepage's "pick up where you
+   left off" strip. No network, no tracking — the same local profile the feed,
+   Digi and Terminal Mode use. */
+(function () {
+  'use strict';
+  var KEY = 'dih_hub_profile';
+  var RECENT = 'dih_recent';
+  var HUBS = ['/', '/index.html', '/blog', '/news', '/software', '/games', '/vr', '/techproducts',
+    '/coincompass', '/techtopics', '/app', '/about', '/contact', '/services', '/subscribe',
+    '/quiz', '/extension', '/advertise', '/privacy-policy', '/settings', '/settings.html', '/offline'];
+
+  function readProfile() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function applySavedAccent() {
+    var p = readProfile();
+    if (!p || typeof p.color !== 'string') return;
+    var raw = p.color.trim().replace('#', '');
+    if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw)) return;
+    if (raw.length === 3) raw = raw.split('').map(function (c) { return c + c; }).join('');
+    var h = '#' + raw.toLowerCase();
+    var rgb = [parseInt(raw.slice(0, 2), 16), parseInt(raw.slice(2, 4), 16), parseInt(raw.slice(4, 6), 16)];
+    function lin(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    var lum = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+    var ink = lum > 0.42 ? '#12161f' : '#ffffff';
+    var root = document.documentElement;
+    root.style.setProperty('--hub-accent', h);
+    root.style.setProperty('--hub-accent-contrast', ink);
+    root.style.setProperty('--hub-accent-soft', 'rgba(' + rgb.join(',') + ',0.14)');
+    root.style.setProperty('--hub-accent-line', 'rgba(' + rgb.join(',') + ',0.42)');
+    var style = document.getElementById('dih-hub-accent');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'dih-hub-accent';
+      document.head.appendChild(style);
+    }
+    style.textContent = '.dih-btn-primary{background:linear-gradient(135deg,' + h +
+      ',color-mix(in srgb,' + h + ' 74%,#000))!important;color:' + ink +
+      '!important;border-color:transparent!important}';
+  }
+
+  function addSettingsLink() {
+    var sub = document.querySelector('.dih-drawer-sub');
+    if (!sub || sub.querySelector('[data-dih-settings]')) return;
+    var a = document.createElement('a');
+    a.className = 'dih-drawer-link';
+    a.href = '/settings';
+    a.setAttribute('data-dih-settings', '');
+    a.textContent = '⚙️ Settings & feed';
+    sub.appendChild(a);
+  }
+
+  function recordVisit() {
+    var path = location.pathname;
+    if (HUBS.indexOf(path) > -1) return;
+    var title = (document.title || '').split(' | ')[0].split(' — ')[0].trim();
+    if (!title) return;
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT) || '[]'); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function (r) { return r && r.url !== path; });
+    list.unshift({ url: path, title: title.slice(0, 90), ts: Date.now() });
+    list = list.slice(0, 4);
+    try { localStorage.setItem(RECENT, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function addFooterSettings() {
+    var nav = document.querySelector('.dih-footer-bottom nav');
+    if (!nav || nav.querySelector('[data-dih-footer-settings]')) return;
+    var a = document.createElement('a');
+    a.href = '/settings';
+    a.setAttribute('data-dih-footer-settings', '');
+    a.textContent = 'Settings';
+    nav.appendChild(a);
+  }
+
+  function boot() {
+    applySavedAccent();
+    addSettingsLink();
+    addFooterSettings();
+    recordVisit();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
