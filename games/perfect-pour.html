@@ -13,11 +13,11 @@
 <meta property="og:title" content="Perfect Pour — Make Coffee Perfectly | Digital Infohub">
 <meta property="og:description" content="Play Perfect Pour free: hold to pour espresso into five cups, stop inside the green target zone and chase three stars without spilling a drop.">
 <meta property="og:url" content="https://digitalinfohub.net/games/perfect-pour">
-<meta property="og:image" content="https://digitalinfohub.net/assets/og/games-perfect-pour.jpg">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Perfect Pour — Make Coffee Perfectly | Digital Infohub">
 <meta name="twitter:description" content="Play Perfect Pour free: hold to pour espresso into five cups, stop inside the green target zone and chase three stars without spilling a drop.">
-<meta name="twitter:image" content="https://digitalinfohub.net/assets/og/games-perfect-pour.jpg">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Perfect Pour","url":"https://digitalinfohub.net/games/perfect-pour","description":"Play Perfect Pour free: hold to pour espresso into five cups, stop inside the green target zone and chase three stars without spilling a drop.","genre":"Skill","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en","publisher":{"@type":"Organization","name":"Digital Infohub","url":"https://digitalinfohub.net"},"isPartOf":{"@type":"WebSite","name":"Digital Infohub","url":"https://digitalinfohub.net"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -413,10 +413,11 @@
     }
   </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/imnav.css?v=20261221">
 <style id="dih-ad-style">.dih-ad{box-sizing:border-box;width:100%;max-width:520px;margin:18px auto 0;padding:8px 10px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);overflow:hidden;text-align:left;color:inherit}.dih-ad small{display:block;font:600 9px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-bottom:4px}.dih-ad-light{background:rgba(74,44,30,.05);border-color:rgba(74,44,30,.18);color:#4a2c1e}.dih-end-ad{margin:12px auto 14px;max-width:520px}.dih-end-ad:empty{display:none}
 #start-overlay .modal-card,#result-overlay .modal-card,#victory-overlay .modal-card{max-height:calc(100dvh - 2rem);overflow-y:auto}</style>
 </head>
-<body>
+<body class="im-perfect-pour"><script src="/assets/imnav.js?v=20261221"></script>
 
   <main id="game-shell">
     <!-- Top HUD -->
@@ -1003,10 +1004,8 @@
       }
 
       function stopPouring(e) {
-        // Only swallow the touchend when a pour is actually in progress. Doing
-        // it unconditionally cancels the synthetic click on Start / Next buttons.
-        if (!state.isPouring) return;
         if (e && e.cancelable) e.preventDefault();
+        if (!state.isPouring) return;
         state.isPouring = false;
         sound.updatePourSound(false, state.fillHeightRatio);
 

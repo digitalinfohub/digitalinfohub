@@ -36,7 +36,8 @@
 </script>
 
 <script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="/assets/site.css?v=20261219">
+<script>try{var hl=localStorage.getItem('dih_home_lang');if(hl==='ja'||hl==='zh'){document.documentElement.lang=hl==='ja'?'ja':'zh-Hans';window.DIH_HOME_LANG=hl;}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/site.css?v=20261222">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -98,6 +99,16 @@ body.chatting main.os-desktop{padding-bottom:120px}
 }
 @keyframes dihGlow{from{opacity:.55;transform:translateX(-50%) scale(.94)}to{opacity:.95;transform:translateX(-50%) scale(1.06)}}
 .hero .dih-pill{margin-bottom:20px;background:rgba(76,141,255,.08);border-color:rgba(76,141,255,.24);color:var(--dih-accent)}
+
+/* Homepage language switcher: English is the default. */
+.home-lang{display:inline-flex;align-items:center;gap:2px;padding:3px;margin-bottom:12px;border:1px solid var(--dih-border);border-radius:var(--dih-pill);background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-theme="light"] .home-lang{background:rgba(255,255,255,.7)}
+.home-lang-globe{display:inline-flex;align-items:center;justify-content:center;width:24px;font-size:11px;opacity:.75;line-height:1}
+.home-lang button{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--dih-text-muted);font:inherit;font-size:11.5px;font-weight:650;line-height:1.2;padding:6px 10px;border-radius:var(--dih-pill);cursor:pointer;white-space:nowrap;transition:background .18s var(--dih-ease),color .18s var(--dih-ease)}
+.home-lang button:hover{color:var(--dih-text);background:rgba(255,255,255,.06)}
+.home-lang button[aria-pressed="true"]{background:var(--dih-accent-soft);color:var(--dih-accent);box-shadow:inset 0 0 0 1px rgba(76,141,255,.35)}
+.home-lang button:focus-visible{outline:2px solid var(--dih-accent);outline-offset:2px}
+@media(max-width:420px){.home-lang{margin-bottom:10px}.home-lang button{font-size:11px;padding:5px 8px}.home-lang-globe{width:20px;font-size:10px}}
 .hero h1{
   margin:0 0 18px;font-size:clamp(34px,6.2vw,64px);font-weight:900;
   letter-spacing:-.045em;line-height:1.03;
@@ -660,6 +671,12 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
     <!-- Hero -->
     <section class="hero" id="homeHero">
       <div class="hero-glow" aria-hidden="true"></div>
+      <div class="home-lang" data-lang-switch role="group" aria-label="Homepage language">
+        <span class="home-lang-globe" aria-hidden="true">🌐</span>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+        <button type="button" data-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
+      </div>
       <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">One calm place for the whole digital world</span></span>
       <h1 data-typed-headline>
         <span id="heroLine1">The digital world,</span><br>
@@ -1137,35 +1154,58 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   }
 
   /* --------------------------------------------------------- typed headline */
+  /* Runs in whichever language the homepage switcher has chosen. */
   var typed = document.querySelector('[data-typed]');
   if (typed) {
-    var phrases = (typed.getAttribute('data-phrases') || typed.textContent || '').split('|');
-    var pIndex = 0, chars = 0, deleting = false;
-    var say = function (n) { typed.textContent = phrases[pIndex].slice(0, n); };
-    if (!reduced) {
-      say(phrases[0].length);
-      setTimeout(step, 2200);
-    }
-    function step() {
-      var phrase = phrases[pIndex];
-      if (!deleting && chars < phrase.length) {
-        chars += 1;
-        say(chars);
-        if (chars % 7 === 0 && window.DIH && window.DIH.sfx) window.DIH.sfx.play('type');
-        setTimeout(step, 42);
-      } else if (!deleting) {
-        deleting = true;
-        setTimeout(step, 2000);
-      } else if (chars > 0) {
-        chars -= 1;
-        say(chars);
-        setTimeout(step, 18);
+    var TYPED = {
+      en: (typed.getAttribute('data-phrases') || typed.textContent || '').split('|'),
+      ja: ['もっとわかりやすく', '専門用語なしで', 'ひとつの場所に', '毎日のために'],
+      zh: ['变得更容易理解', '不用术语也能看懂', '都在一个地方', '为每天而做']
+    };
+    var tLang = TYPED[window.DIH_HOME_LANG] ? window.DIH_HOME_LANG : 'en';
+    var tPhrases = TYPED[tLang], tIndex = 0, tChars = tPhrases[0].length, tDeleting = false, tTimer = null, tAlive = false;
+    function tSay(n) { typed.textContent = tPhrases[tIndex].slice(0, n); }
+    function tStep() {
+      if (!tAlive) return;
+      var phrase = tPhrases[tIndex];
+      if (!tDeleting && tChars < phrase.length) {
+        tChars += 1;
+        tSay(tChars);
+        if (tChars % 7 === 0 && window.DIH && window.DIH.sfx) window.DIH.sfx.play('type');
+        tTimer = setTimeout(tStep, 42);
+      } else if (!tDeleting) {
+        tDeleting = true;
+        tTimer = setTimeout(tStep, 2000);
+      } else if (tChars > 0) {
+        tChars -= 1;
+        tSay(tChars);
+        tTimer = setTimeout(tStep, 18);
       } else {
-        deleting = false;
-        pIndex = (pIndex + 1) % phrases.length;
-        setTimeout(step, 320);
+        tDeleting = false;
+        tIndex = (tIndex + 1) % tPhrases.length;
+        tTimer = setTimeout(tStep, 320);
       }
     }
+    function tStart() {
+      if (reduced || tAlive) return;
+      tAlive = true;
+      tTimer = setTimeout(tStep, 1400);
+    }
+    tSay(tChars);
+    tStart();
+    window.DIH_TYPED = {
+      setLang: function (lang) {
+        clearTimeout(tTimer);
+        tAlive = false;
+        tLang = TYPED[lang] ? lang : 'en';
+        tPhrases = TYPED[tLang];
+        tIndex = 0;
+        tDeleting = false;
+        tChars = tPhrases[0].length;
+        tSay(tChars);
+        tStart();
+      }
+    };
   }
 
   /* -------------------------------------------------------------- home tabs */
@@ -1332,6 +1372,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
+<script src="/assets/home-lang.js?v=20261223" defer></script>
 <script src="/assets/site.js?v=20261219" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 </body>

@@ -23,6 +23,7 @@ GAMES = [
         "title": "Block Defender — Cyber Block Defense | Digital Infohub",
         "desc": "Play Block Defender free: a five-sector neon block defense game with glitch bugs, saboteur drones, power cells and laser, EMP, freeze and purify upgrades.",
         "genre": "Puzzle",
+        "body_class": "im-block-defender",
         "keywords": "block defender, falling blocks game, browser puzzle game, neon arcade, free online game",
         "ad_anchor": '<button class="primary-btn" id="startBtn">INITIALIZE SYSTEM</button>',
         "ad_css": "@media (max-height:900px){#mainOverlay{justify-content:flex-start;overflow-y:auto}}",
@@ -36,6 +37,7 @@ GAMES = [
         "title": "Neon Horizon: 3D Highway Racer | Digital Infohub",
         "desc": "Play Neon Horizon free: a 3D neon highway racer built with Three.js. Weave through traffic, grab fuel cans and chase a high score across the synthwave horizon.",
         "genre": "Racing",
+        "body_class": "im-neon-horizon",
         "keywords": "neon horizon, highway racer, 3d driving game, browser racing game, endless racer",
         "ad_anchor": "Start Engine\n            </button>",
         "ad_css": "#start-screen>div{max-height:calc(100dvh - 2rem);overflow-y:auto}#gameover-screen>.hud-glass{max-height:calc(100dvh - 2rem);overflow-y:auto}",
@@ -49,6 +51,7 @@ GAMES = [
         "title": "Perfect Pour — Make Coffee Perfectly | Digital Infohub",
         "desc": "Play Perfect Pour free: hold to pour espresso into five cups, stop inside the green target zone and chase three stars without spilling a drop.",
         "genre": "Skill",
+        "body_class": "im-perfect-pour",
         "keywords": "perfect pour, coffee game, pouring game, browser skill game, free online game",
         "ad_anchor": '<button class="btn-primary" id="btn-start-game">Start Brewing</button>',
         "ad_css": "#start-overlay .modal-card,#result-overlay .modal-card,#victory-overlay .modal-card{max-height:calc(100dvh - 2rem);overflow-y:auto}",
@@ -70,6 +73,16 @@ ADSENSE_LOADER = (
     '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     '?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>'
 )
+
+# The shared compact site bar (see assets/imnav.css). Each game's own top HUD is
+# moved below it by the page-class rules in that stylesheet, so no gameplay or
+# HUD is covered and the game's own code stays untouched.
+SITE_CHROME_HEAD = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+    '<link rel="stylesheet" href="/assets/imnav.css?v=20261221">'
+)
+SITE_CHROME_SCRIPT = '<script src="/assets/imnav.js?v=20261221"></script>'
 
 AD_CSS = (
     ".dih-ad{box-sizing:border-box;width:100%;max-width:520px;margin:18px auto 0;"
@@ -157,11 +170,26 @@ def build(game):
     doc = doc.replace("</title>", "</title>\n" + "\n".join(meta), 1)
 
     # AdSense: loader in the head, one unit on the start screen.
-    head_extra = "%s\n<style id=\"dih-ad-style\">%s\n%s</style>\n</head>" % (
-        ADSENSE_LOADER, AD_CSS, game["ad_css"])
+    head_extra = "%s\n%s\n<style id=\"dih-ad-style\">%s\n%s</style>\n</head>" % (
+        ADSENSE_LOADER, SITE_CHROME_HEAD, AD_CSS, game["ad_css"])
     doc, n_head = re.subn(r"</head>", lambda m: head_extra, doc, count=1, flags=re.I)
     if n_head != 1:
         raise SystemExit(f"{slug}: no </head> found")
+
+    # Site chrome: body class for the HUD shift, nav script right at the top.
+    def add_body(m):
+        attrs = m.group(1)
+        if 'class="' in attrs:
+            attrs = re.sub(r'class="([^"]*)"',
+                           lambda c: 'class="%s %s"' % (game["body_class"], c.group(1)),
+                           attrs, count=1)
+        else:
+            attrs += ' class="%s"' % game["body_class"]
+        return '<body%s>%s' % (attrs, SITE_CHROME_SCRIPT)
+
+    doc, n_body = re.subn(r'<body([^>]*)>', add_body, doc, count=1, flags=re.I)
+    if n_body != 1:
+        raise SystemExit(f"{slug}: no <body> found")
 
     anchor = game["ad_anchor"]
     if doc.count(anchor) != 1:

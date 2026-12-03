@@ -3455,3 +3455,22 @@ html[data-dih] .dih-header .dih-sound { display: none; }
    input; make that affordance obvious. */
 html[data-dih] .dih-hero-search .hub-ai-form,
 html[data-dih] .dih-hero-search .hub-ai-input { cursor: pointer; }
+
+/* 320px phones: the logo alone leaves room for search, saved, Your hub, theme
+   and the menu button; the wordmark would push the last one off screen. */
+@media (max-width: 380px) {
+  html[data-dih] .dih-brand-text { display: none; }
+}
+
+/* Several tool pages embed their own app stylesheet with a bare
+   `button { margin: .5rem; padding: .75rem 1.5rem }`. That leaks into the
+   shared header and drawer and adds 8px on both sides of every header button,
+   which clipped the last nav links at 1440px and pushed the menu button off a
+   phone screen. Reclaim the chrome we own. */
+html[data-dih] .dih-header a,
+html[data-dih] .dih-header button,
+html[data-dih] .dih-drawer a,
+html[data-dih] .dih-drawer button { margin: 0; }
+
+html[data-dih] .dih-header .dih-icon,
+html[data-dih] .dih-header .dih-burger { padding: 0; }

@@ -1,0 +1,310 @@
+/* ==========================================================================
+   Immersive chrome — compact site navigation for full-screen pages
+   Digi, the standalone arcade games and the WebXR pages run edge to edge, so
+   they cannot carry the sticky site header. This bar sits at the very top,
+   matches the site header's type and colours, and each page's own HUD is moved
+   below it (see the shift rules at the end) so nothing is covered.
+   ========================================================================== */
+
+:root { --dih-imnav-h: 46px; }
+
+.dih-imnav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9000;
+  height: var(--dih-imnav-h);
+  background: rgba(8, 8, 14, 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #eef1f8;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+.dih-imnav *,
+.dih-imnav-panel * { box-sizing: border-box; }
+
+.dih-imnav-inner {
+  max-width: 1180px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dih-imnav-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: #eef1f8;
+  border-radius: 10px;
+}
+
+.dih-imnav-brand img {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.dih-imnav-brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.dih-imnav-brand-text b {
+  font-weight: 800;
+  background: linear-gradient(100deg, #4c8dff, #9d7bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dih-imnav-links {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+  margin-left: 4px;
+}
+
+.dih-imnav-links a {
+  position: relative;
+  padding: 7px 9px;
+  border-radius: 8px;
+  color: #aeb7cb;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.18s, background 0.18s;
+}
+
+.dih-imnav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+
+.dih-imnav-links a.is-active {
+  color: #fff;
+  background: rgba(76, 141, 255, 0.18);
+}
+
+.dih-imnav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.dih-imnav-cta {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #4c8dff, #7c5cff);
+  color: #fff !important;
+  font-size: 11.5px;
+  font-weight: 750;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(76, 141, 255, 0.28);
+}
+
+.dih-imnav-burger,
+.dih-imnav-trigger {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #dbe2f0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dih-imnav-burger span {
+  width: 15px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.25s, opacity 0.2s;
+}
+
+.dih-imnav-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.dih-imnav-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.dih-imnav-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* Digi keeps its own top bar and only borrows the menu button + sheet. */
+.dih-imnav-trigger {
+  display: inline-flex;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+.dih-imnav-trigger span { width: 14px; height: 2px; border-radius: 2px; background: currentColor; }
+
+/* Menu sheet ------------------------------------------------------------- */
+.dih-imnav-panel {
+  position: fixed;
+  inset: var(--dih-imnav-h) 0 0;
+  z-index: 8999;
+  display: block;
+  overflow-y: auto;
+  padding: 14px;
+  background: rgba(4, 5, 10, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.dih-imnav-panel[hidden] { display: none; }
+
+/* Pages that keep their own top bar (Digi) have no site bar to sit under. */
+body[data-imnav-inline] .dih-imnav-panel { inset: 0; }
+
+.dih-imnav-sheet {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0d0f18;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+  color: #eef1f8;
+}
+
+.dih-imnav-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.dih-imnav-grid a {
+  display: flex;
+  align-items: center;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #eef1f8;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dih-imnav-grid a:hover { background: rgba(255, 255, 255, 0.09); }
+.dih-imnav-grid a.is-active { border-color: #4c8dff; background: rgba(76, 141, 255, 0.16); color: #cfe0ff; }
+
+.dih-imnav-sub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.dih-imnav-sub a {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3cbdc;
+  font-size: 12.5px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.dih-imnav-sub a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+.dih-imnav-sheet .dih-imnav-cta {
+  height: auto;
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 13px;
+  justify-content: center;
+  font-size: 13.5px;
+}
+
+@media (max-width: 419px) {
+  .dih-imnav-grid,
+  .dih-imnav-sub { grid-template-columns: 1fr; }
+}
+
+/* Responsive bar --------------------------------------------------------- */
+@media (max-width: 1119px) {
+  .dih-imnav-links { display: none; }
+  .dih-imnav-burger { display: flex; }
+}
+
+@media (max-width: 520px) {
+  :root { --dih-imnav-h: 44px; }
+  .dih-imnav-inner { padding: 0 10px; gap: 8px; }
+  .dih-imnav-brand-text { font-size: 13px; }
+  .dih-imnav-cta { height: 28px; padding: 0 11px; font-size: 11px; }
+}
+
+@media (max-width: 380px) {
+  .dih-imnav-brand-text { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dih-imnav-burger span { transition: none; }
+}
+
+/* ==========================================================================
+   HUD shifts — keep each page's own top bars clear of the site bar
+   ========================================================================== */
+
+/* Block Defender: the whole app column starts under the bar. */
+body.im-block-defender #app { padding-top: calc(8px + var(--dih-imnav-h)); }
+
+/* Perfect Pour: centre the shell in the space left below the bar. */
+body.im-perfect-pour { padding-top: var(--dih-imnav-h); box-sizing: border-box; }
+body.im-perfect-pour #game-shell { height: calc(100% - var(--dih-imnav-h)); }
+
+@media (min-width: 500px) {
+  body.im-perfect-pour #game-shell { height: calc(94vh - var(--dih-imnav-h)); }
+}
+
+/* Neon Horizon: the HUD overlay starts below the bar; overlays stay centred. */
+body.im-neon-horizon #hud-container { top: var(--dih-imnav-h); }
+
+/* WebXR scenes: their fixed top HUD moves down with the bar. */
+body.im-poltergust > header.fixed,
+body.im-artify > header.fixed { top: var(--dih-imnav-h); }
+
+body.im-artify #lounge-drawer { top: calc(5rem + var(--dih-imnav-h)); }
+
+body.im-town-square #hud-root { padding-top: calc(0.75rem + var(--dih-imnav-h)); }
+
+@media (min-width: 640px) {
+  body.im-town-square #hud-root { padding-top: calc(1.25rem + var(--dih-imnav-h)); }
+}
+
+body.im-neon-breach #ui-root { padding-top: calc(1rem + var(--dih-imnav-h)); }
+
+@media (min-width: 640px) {
+  body.im-neon-breach #ui-root { padding-top: calc(1.5rem + var(--dih-imnav-h)); }
+}
