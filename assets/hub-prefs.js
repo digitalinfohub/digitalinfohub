@@ -77,12 +77,14 @@
     if (!current.created) next.created = Date.now();
     next.updated = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) {}
+    /* Mirrored key read by the head-level initializer on every page. */
+    try { localStorage.setItem('hub_accent_color', next.color || ''); } catch (e) {}
     applyTheme(next.color);
     notify(next);
     return next;
   }
   function reset() {
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem('hub_accent_color'); } catch (e) {}
     applyTheme('');
     notify(get());
   }
@@ -114,6 +116,13 @@
     var c = channels(hex);
     return 'rgba(' + c[0] + ', ' + c[1] + ', ' + c[2] + ', ' + alpha + ')';
   }
+  /* Hover state: dark accents lighten, light accents darken. */
+  function hoverFor(hex) {
+    var c = channels(hex);
+    var target = luminance(hex) < 0.2 ? 255 : 0;
+    var out = c.map(function (v) { return Math.round(v + (target - v) * 0.16); });
+    return 'rgb(' + out.join(',') + ')';
+  }
   function accentStyle(hex) {
     var style = document.getElementById('dih-hub-accent');
     if (!style) {
@@ -133,7 +142,8 @@
       '}',
       '.dih-btn-primary{background:linear-gradient(135deg,' + h + ',color-mix(in srgb,' + h + ' 74%,#000))!important;',
       'color:' + ink + '!important;border-color:transparent!important}',
-      '.dih-btn-primary:hover{filter:brightness(1.06)}'
+      '.dih-btn-primary:hover{filter:brightness(1.06)}',
+      '.dih-progress{background:var(--hub-accent)!important}'
     ].join('');
   }
   function applyTheme(hex) {
@@ -141,12 +151,17 @@
     if (validHex(hex)) {
       var h = toHex(hex);
       root.style.setProperty('--hub-accent', h);
+      root.style.setProperty('--hub-accent-hover', hoverFor(h));
       root.style.setProperty('--hub-accent-contrast', contrastFor(h));
       root.style.setProperty('--hub-accent-soft', rgba(h, 0.14));
       root.style.setProperty('--hub-accent-line', rgba(h, 0.42));
+      /* Site-wide tokens the tool pages already use. */
+      root.style.setProperty('--dih-accent', h);
+      root.style.setProperty('--dih-accent-soft', rgba(h, 0.13));
+      root.style.setProperty('--dih-accent-glow', rgba(h, 0.3));
       root.setAttribute('data-hub-color', h);
     } else {
-      ['--hub-accent', '--hub-accent-contrast', '--hub-accent-soft', '--hub-accent-line'].forEach(function (p) {
+      ['--hub-accent', '--hub-accent-hover', '--hub-accent-contrast', '--hub-accent-soft', '--hub-accent-line', '--dih-accent', '--dih-accent-soft', '--dih-accent-glow'].forEach(function (p) {
         root.style.removeProperty(p);
       });
       root.removeAttribute('data-hub-color');
@@ -155,18 +170,23 @@
   }
 
   /* ------------------------------------------------------------------ builders */
+  var L = window.DIH_HUB_LANG;
+  function T(key, vars) { return L ? L.t(key, vars) : key; }
+  function Llabel(kind, id, fallback) { return L && L.label ? L.label(kind, id, fallback) : fallback; }
+  function Lblurb(kind, id, fallback) { return L && L.blurb ? L.blurb(kind, id, fallback) : fallback; }
+
   function optionCardHTML(box, on) {
     return '' +
       '<button type="button" class="hub-option" data-box="' + esc(box.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
         '<span class="hub-option-check" aria-hidden="true">✓</span>' +
         '<span class="hub-option-icon" aria-hidden="true">' + box.icon + '</span>' +
-        '<b>' + esc(box.label) + '</b>' +
-        '<small>' + esc(box.blurb) + '</small>' +
+        '<b>' + esc(Llabel('boxes', box.id, box.label)) + '</b>' +
+        '<small>' + esc(Lblurb('boxes', box.id, box.blurb)) + '</small>' +
       '</button>';
   }
   function tagHTML(tag, on) {
     return '<button type="button" class="hub-tag" data-interest="' + esc(tag.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span aria-hidden="true">' + tag.icon + '</span> ' + esc(tag.label) + '</button>';
+      '<span aria-hidden="true">' + tag.icon + '</span> ' + esc(Llabel('interests', tag.id, tag.label)) + '</button>';
   }
   function swatchesHTML(color) {
     var list = DATA.accents.length ? DATA.accents : [{ hex: DEFAULT_ACCENT, label: 'Blue' }];
@@ -174,44 +194,51 @@
       return '<button type="button" class="hub-swatch" data-hex="' + a.hex + '" title="' + esc(a.label) + '" aria-label="' + esc(a.label) + '" aria-pressed="' + (toHex(color || DEFAULT_ACCENT) === toHex(a.hex) ? 'true' : 'false') + '" style="background:' + a.hex + '"></button>';
     }).join('');
     return html +
-      '<label class="hub-custom">Custom <input type="color" data-hub-color-input value="' + toHex(color || DEFAULT_ACCENT) + '"></label>';
+      '<label class="hub-custom">' + T('custom') + ' <input type="color" data-hub-color-input value="' + toHex(color || DEFAULT_ACCENT) + '"></label>' +
+      '<button type="button" class="hub-tag hub-default-colour" data-hub-default-colour>' + T('defaultColour') + '</button>';
+  }
+
+  function handle() {
+    var h = '';
+    try { h = localStorage.getItem('hub_handle') || ''; } catch (e) {}
+    return h || get().name || T('explorer');
   }
 
   function formHTML(p, opts) {
     opts = opts || {};
     var boxes = DATA.boxes.map(function (b) { return optionCardHTML(b, p.categories.indexOf(b.id) > -1); }).join('');
-    var tags = DATA.interests.map(function (t) { return tagHTML(t, p.interests.indexOf(t.id) > -1); }).join('');
+    var tags = DATA.interests.map(function (tag) { return tagHTML(tag, p.interests.indexOf(tag.id) > -1); }).join('');
     var mix = p.mix || 'balanced';
     return '' +
       '<div class="hub-step">' +
-        '<div class="hub-step-head"><span class="hub-step-num">01</span><h3>What should we call you?</h3></div>' +
-        '<input class="hub-input" type="text" maxlength="40" data-hub-name placeholder="What should we call you?" value="' + esc(p.name) + '" autocomplete="off">' +
-        '<p class="hub-step-note">Leave it blank and we will call you Explorer.</p>' +
+        '<div class="hub-step-head"><span class="hub-step-num">01</span><h3>' + T('step1') + '</h3></div>' +
+        '<input class="hub-input" type="text" maxlength="40" data-hub-name placeholder="' + T('nameph') + '" value="' + esc(p.name) + '" autocomplete="off">' +
+        '<p class="hub-step-note">' + T('step1hint') + '</p>' +
       '</div>' +
       '<div class="hub-step">' +
-        '<div class="hub-step-head"><span class="hub-step-num">02</span><h3>What do you want on your hub?</h3></div>' +
-        '<p class="hub-step-note">Pick as many as you like. Each one adds a whole shelf to your feed.</p>' +
+        '<div class="hub-step-head"><span class="hub-step-num">02</span><h3>' + T('step2') + '</h3></div>' +
+        '<p class="hub-step-note">' + T('step2hint') + '</p>' +
         '<div class="hub-options">' + boxes + '</div>' +
       '</div>' +
       '<div class="hub-step">' +
-        '<div class="hub-step-head"><span class="hub-step-num">03</span><h3>Your interests</h3></div>' +
-        '<p class="hub-step-note">Subtler signals than the shelves above — they reorder cards instead of adding categories.</p>' +
+        '<div class="hub-step-head"><span class="hub-step-num">03</span><h3>' + T('step3') + '</h3></div>' +
+        '<p class="hub-step-note">' + T('step3hint') + '</p>' +
         '<div class="hub-tags">' + tags + '</div>' +
       '</div>' +
       '<div class="hub-step">' +
-        '<div class="hub-step-head"><span class="hub-step-num">04</span><h3>Favourite colour</h3></div>' +
-        '<p class="hub-step-note">Used for buttons, pills and card highlights. Text contrast adjusts automatically.</p>' +
+        '<div class="hub-step-head"><span class="hub-step-num">04</span><h3>' + T('step4') + '</h3></div>' +
+        '<p class="hub-step-note">' + T('step4hint') + '</p>' +
         '<div class="hub-swatches">' + swatchesHTML(p.color) + '</div>' +
         '<span class="hub-preview" data-hub-preview style="background:' + toHex(p.color || DEFAULT_ACCENT) + ';color:' + contrastFor(p.color || DEFAULT_ACCENT) + '">' +
-          '<b data-hub-preview-name>' + esc(p.name || 'Explorer') + '</b><span>· your hub</span></span>' +
+          '<b data-hub-preview-name>' + esc(p.name || T('explorer')) + '</b><span>' + T('yourHub') + '</span></span>' +
       '</div>' +
       (opts.withMix === false ? '' :
       '<div class="hub-step">' +
-        '<div class="hub-step-head"><span class="hub-step-num">05</span><h3>Feed mix</h3></div>' +
+        '<div class="hub-step-head"><span class="hub-step-num">05</span><h3>' + T('step5') + '</h3></div>' +
         '<div class="hub-tags" data-hub-mix>' +
-          '<button type="button" class="hub-tag" data-mix="tools" aria-pressed="' + (mix === 'tools') + '">More tools &amp; apps</button>' +
-          '<button type="button" class="hub-tag" data-mix="balanced" aria-pressed="' + (mix === 'balanced') + '">Balanced mix</button>' +
-          '<button type="button" class="hub-tag" data-mix="guides" aria-pressed="' + (mix === 'guides') + '">More guides &amp; news</button>' +
+          '<button type="button" class="hub-tag" data-mix="tools" aria-pressed="' + (mix === 'tools') + '">' + T('mixTools') + '</button>' +
+          '<button type="button" class="hub-tag" data-mix="balanced" aria-pressed="' + (mix === 'balanced') + '">' + T('mixBalanced') + '</button>' +
+          '<button type="button" class="hub-tag" data-mix="guides" aria-pressed="' + (mix === 'guides') + '">' + T('mixGuides') + '</button>' +
         '</div>' +
       '</div>');
   }
@@ -232,7 +259,7 @@
       badge.style.background = hex;
       badge.style.color = contrastFor(hex);
       var nameEl = $('[data-hub-preview-name]', root);
-      if (nameEl) nameEl.textContent = draft.name.trim() || 'Explorer';
+      if (nameEl) nameEl.textContent = draft.name.trim() || T('explorer');
     }
     var nameInput = $('[data-hub-name]', root);
     if (nameInput) {
@@ -265,6 +292,15 @@
         preview();
         if (onDirty) onDirty(draft);
       });
+    });
+    var resetColour = $('[data-hub-default-colour]', root);
+    if (resetColour) resetColour.addEventListener('click', function () {
+      draft.color = '';
+      $$('[data-hex]', root).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      var input = $('[data-hub-color-input]', root);
+      if (input) input.value = DEFAULT_ACCENT;
+      preview();
+      if (onDirty) onDirty(draft);
     });
     var colorInput = $('[data-hub-color-input]', root);
     if (colorInput) {
@@ -303,34 +339,35 @@
       '<div class="hub-modal-scrim" data-hub-close></div>' +
       '<div class="hub-modal-card">' +
         '<div class="hub-modal-head">' +
-          '<span class="hub-privacy"><span aria-hidden="true">🔒</span> Stored locally in your browser — no login, no tracking, change anytime.</span>' +
-          '<button type="button" class="hub-x" data-hub-close aria-label="Close personalization">✕</button>' +
+          (L ? L.switcherHTML() : '') +
+          '<span class="hub-privacy" data-hub-i18n="privacy"><span aria-hidden="true">🔒</span> ' + T('privacy') + '</span>' +
+          '<button type="button" class="hub-x" data-hub-close aria-label="' + T('close') + '">✕</button>' +
         '</div>' +
         '<div class="hub-modal-body">' +
           '<div class="hub-onboard">' +
             '<div>' +
-              '<div class="hub-kicker">Build your algorithm</div>' +
-              '<h2 class="hub-title" id="hubModalTitle">Your feed, <em>your algorithm.</em></h2>' +
-              '<p class="hub-lead">Ten seconds here and the homepage becomes a shelf built around you — the tools, guides, games and briefings you actually want, in a mix that never turns into a wall of news. Everything is saved on this device, and you can change it whenever you like.</p>' +
+              '<div class="hub-kicker" data-hub-i18n="kicker">' + T('kicker') + '</div>' +
+              '<h2 class="hub-title" id="hubModalTitle" data-hub-i18n="title" data-hub-i18n-html="1">' + T('title') + '</h2>' +
+              '<p class="hub-lead" data-hub-i18n="lead">' + T('lead') + '</p>' +
             '</div>' +
             '<div data-hub-form>' + formHTML(p) + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="hub-modal-foot">' +
-          '<button type="button" class="dih-btn dih-btn-primary" data-hub-launch>Launch my personalized hub</button>' +
-          '<button type="button" class="dih-btn dih-btn-ghost" data-hub-skip>Skip for now (explore everything)</button>' +
-          '<span class="hub-foot-note">No account, no email, no cookie banner.</span>' +
+          '<button type="button" class="dih-btn dih-btn-primary" data-hub-launch data-hub-i18n="launch">' + T('launch') + '</button>' +
+          '<button type="button" class="dih-btn dih-btn-ghost" data-hub-skip data-hub-i18n="skip">' + T('skip') + '</button>' +
+          '<span class="hub-foot-note" data-hub-i18n="foot">' + T('foot') + '</span>' +
         '</div>' +
       '</div>';
     document.body.appendChild(modal);
 
-    var draft = bindForm(modal, p);
+    modalDraft = bindForm(modal, p);
     $$('[data-hub-close]', modal).forEach(function (b) { b.addEventListener('click', close); });
     var launch = $('[data-hub-launch]', modal);
     if (launch) launch.addEventListener('click', function () {
       save({
-        name: draft.name.trim(), categories: draft.categories, interests: draft.interests,
-        color: draft.color, mix: draft.mix, skipped: false
+        name: modalDraft.name.trim(), categories: modalDraft.categories, interests: modalDraft.interests,
+        color: modalDraft.color, mix: modalDraft.mix, skipped: false
       });
       close();
       if (window.DIH_HUB_FEED) window.DIH_HUB_FEED.render();
@@ -346,10 +383,12 @@
   }
 
   var lastFocus = null;
+  var modalDraft = null;
   function openOnboarding() {
     var m = buildModal();
     lastFocus = document.activeElement;
     m.hidden = false;
+    if (L) { L.apply(m); L.bindSwitchers(m); L.mark(m); }
     document.body.classList.add('hub-locked');
     document.documentElement.style.overflow = 'hidden';
     var first = $('[data-hub-name]', m);
@@ -367,25 +406,31 @@
   function settingsHTML(p) {
     return '' +
       '<div class="hub-settings-head">' +
-        '<h2>Settings</h2>' +
-        '<span class="hub-saved" data-hub-saved>Saved</span>' +
-        '<button type="button" class="hub-x" data-hub-close aria-label="Close settings">✕</button>' +
+        '<h2 data-hub-i18n="settings">' + T('settings') + '</h2>' +
+        '<span class="hub-saved" data-hub-saved data-hub-i18n="saved">' + T('saved') + '</span>' +
+        '<button type="button" class="hub-x" data-hub-close aria-label="' + T('close') + '">✕</button>' +
       '</div>' +
-      '<span class="hub-privacy"><span aria-hidden="true">🔒</span> Stored locally in your browser — no login, no tracking, change anytime.</span>' +
+      '<span class="hub-privacy" data-hub-i18n="privacy"><span aria-hidden="true">🔒</span> ' + T('privacy') + '</span>' +
+      '<div class="hub-settings-lang">' + (L ? L.switcherHTML() : '') + '</div>' +
       '<div class="hub-settings-form" style="margin-top:18px">' +
         formHTML(p) +
         '<div class="hub-step">' +
-          '<div class="hub-step-head"><span class="hub-step-num">06</span><h3>Move your setup</h3></div>' +
-          '<p class="hub-step-note">Copy a setup code to bring your feed, pins and colour to another device — no account involved.</p>' +
-          '<div class="hub-settings-row"><button type="button" class="dih-btn dih-btn-ghost" data-hub-export>Copy setup code</button>' +
-          '<button type="button" class="dih-btn dih-btn-ghost" data-hub-import-toggle>Restore setup</button></div>' +
-          '<textarea class="hub-code" data-hub-import placeholder="Paste a setup code here, then press Restore" hidden></textarea>' +
-          '<div class="hub-settings-row"><button type="button" class="dih-btn dih-btn-ghost" data-hub-import-run hidden>Restore this setup</button></div>' +
+          '<div class="hub-step-head"><span class="hub-step-num">06</span><h3 data-hub-i18n="cHandle">' + T('cHandle') + '</h3></div>' +
+          '<input class="hub-input" type="text" maxlength="24" data-hub-handle value="' + esc(handle()) + '" placeholder="' + T('cHandle') + '" autocomplete="off">' +
+          '<p class="hub-step-note" data-hub-i18n="cSignupNote">' + T('cSignupNote') + '</p>' +
+        '</div>' +
+        '<div class="hub-step">' +
+          '<div class="hub-step-head"><span class="hub-step-num">07</span><h3 data-hub-i18n="move">' + T('move') + '</h3></div>' +
+          '<p class="hub-step-note" data-hub-i18n="moveHint">' + T('moveHint') + '</p>' +
+          '<div class="hub-settings-row"><button type="button" class="dih-btn dih-btn-ghost" data-hub-export>' + T('export') + '</button>' +
+          '<button type="button" class="dih-btn dih-btn-ghost" data-hub-import-toggle>' + T('restore') + '</button></div>' +
+          '<textarea class="hub-code" data-hub-import placeholder="' + T('restorePh') + '" hidden></textarea>' +
+          '<div class="hub-settings-row"><button type="button" class="dih-btn dih-btn-ghost" data-hub-import-run hidden>' + T('restoreRun') + '</button></div>' +
         '</div>' +
         '<div class="hub-settings-actions">' +
-          '<button type="button" class="dih-btn dih-btn-primary" data-hub-save>Save changes</button>' +
-          '<button type="button" class="dih-btn dih-btn-ghost" data-hub-reopen>Re-open welcome</button>' +
-          '<button type="button" class="dih-btn dih-btn-ghost hub-danger" data-hub-reset>Reset algorithm</button>' +
+          '<button type="button" class="dih-btn dih-btn-primary" data-hub-save data-hub-i18n="save">' + T('save') + '</button>' +
+          '<button type="button" class="dih-btn dih-btn-ghost" data-hub-reopen data-hub-i18n="reopen">' + T('reopen') + '</button>' +
+          '<button type="button" class="dih-btn dih-btn-ghost hub-danger" data-hub-reset data-hub-i18n="reset">' + T('reset') + '</button>' +
         '</div>' +
       '</div>';
   }
@@ -393,6 +438,12 @@
   function wireSettings(root, rerender) {
     var p = get();
     var draft = bindForm(root, p);
+    if (L) { L.bindSwitchers(root); L.mark(root); }
+    var handleInput = $('[data-hub-handle]', root);
+    if (handleInput) handleInput.addEventListener('input', function () {
+      try { localStorage.setItem('hub_handle', handleInput.value.trim().slice(0, 24)); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('dih:handle', { detail: { handle: handleInput.value.trim() } }));
+    });
     var saved = $('[data-hub-saved]', root);
     function flash() {
       if (!saved) return;
@@ -412,7 +463,7 @@
     if (reopen) reopen.addEventListener('click', function () { openOnboarding(); });
     var resetBtn = $('[data-hub-reset]', root);
     if (resetBtn) resetBtn.addEventListener('click', function () {
-      if (!window.confirm('Reset your saved name, choices, colour and pins? This only affects this browser.')) return;
+      if (!window.confirm(T('resetConfirm'))) return;
       reset();
       if (window.DIH_HUB_FEED) window.DIH_HUB_FEED.render();
       if (rerender) rerender();
@@ -421,11 +472,11 @@
     var exportBtn = $('[data-hub-export]', root);
     if (exportBtn) exportBtn.addEventListener('click', function () {
       var code = exportCode();
-      var done = function () { exportBtn.textContent = 'Copied ✓'; setTimeout(function () { exportBtn.textContent = 'Copy setup code'; }, 1800); };
+      var done = function () { exportBtn.textContent = T('copied'); setTimeout(function () { exportBtn.textContent = T('export'); }, 1800); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(done, function () { window.prompt('Copy your setup code:', code); });
+        navigator.clipboard.writeText(code).then(done, function () { window.prompt(T('copyHint'), code); });
       } else {
-        window.prompt('Copy your setup code:', code);
+        window.prompt(T('copyHint'), code);
       }
     });
     var importToggle = $('[data-hub-import-toggle]', root);
@@ -440,7 +491,7 @@
       });
       importRun.addEventListener('click', function () {
         var ok = importCode(importArea.value);
-        if (!ok) { window.alert('That setup code could not be read. Check you copied all of it.'); return; }
+        if (!ok) { window.alert(T('badCode')); return; }
         if (window.DIH_HUB_FEED) window.DIH_HUB_FEED.render();
         if (rerender) rerender();
         flash();
@@ -527,6 +578,24 @@
     var p = get();
     applyTheme(p.color);
 
+    /* Language switch re-renders the dynamic parts in place. Static labels
+       carry data-hub-i18n and are handled by hub-lang's apply(). */
+    if (L && L.on) L.on(function () {
+      if (modal && !modal.hidden) {
+        var f = $('[data-hub-form]', modal);
+        if (f) { var base = modalDraft || get(); f.innerHTML = formHTML(base); modalDraft = bindForm(f, base); }
+      }
+      var pf = $('[data-hub-page-form]');
+      if (pf) { pf.innerHTML = settingsHTML(get()); wireSettings(pf, function () { pf.innerHTML = settingsHTML(get()); wireSettings(pf); }); }
+      if (drawer && !drawer.hidden) {
+        drawer.innerHTML = '<div class="hub-settings-scrim" data-hub-close></div><div class="hub-settings-panel">' + settingsHTML(get()) + '</div>';
+        wireSettings(drawer, function () {
+          drawer.innerHTML = '<div class="hub-settings-scrim" data-hub-close></div><div class="hub-settings-panel">' + settingsHTML(get()) + '</div>';
+          wireSettings(drawer);
+        });
+      }
+    });
+
     $$('[data-hub-open-onboarding]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.preventDefault(); openOnboarding(); });
     });
@@ -544,9 +613,40 @@
       });
     }
 
-    /* Homepage: welcome the first-time visitor once. */
+    /* Homepage: welcome the first-time visitor after a little engagement,
+       never on landing. Google treats an entry interstitial as a bad ad
+       experience, so we wait for a real scroll, a deliberate key press or a
+       specific tap, with a long-dwell fallback. "Build my algorithm" always
+       opens it immediately. */
     if ($('#homeFeed') && !hasProfile()) {
-      setTimeout(function () { if (!hasProfile()) openOnboarding(); }, 700);
+      (function scheduleWelcome() {
+        var fired = false;
+        var timer = setTimeout(fire, 15000);
+        function fire() {
+          if (fired || hasProfile()) return;
+          fired = true;
+          cleanup();
+          openOnboarding();
+        }
+        function onScroll() {
+          if (window.scrollY > Math.max(360, window.innerHeight * 0.5)) fire();
+        }
+        function onKey(e) {
+          if (['Tab', 'ArrowDown', 'PageDown', 'End', ' '].indexOf(e.key) > -1) fire();
+        }
+        function onTap(e) {
+          if (e.target.closest('[data-filter], .feed-card a, .dock-chip, [data-hub-open-onboarding]')) fire();
+        }
+        function cleanup() {
+          clearTimeout(timer);
+          window.removeEventListener('scroll', onScroll);
+          document.removeEventListener('keydown', onKey);
+          document.removeEventListener('pointerdown', onTap, true);
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('pointerdown', onTap, true);
+      })();
     }
   }
 

@@ -11,6 +11,13 @@
 
   var DATA = window.DIH_HUB_DATA || { items: [], boxes: [], interests: [], categories: {} };
   var PREFS = window.DIH_HUB_PREFS;
+  var L = window.DIH_HUB_LANG;
+  function T(key, vars) { return L ? L.t(key, vars) : key; }
+  function Llabel(kind, id, fallback) { return L && L.label ? L.label(kind, id, fallback) : fallback; }
+  var ACTION_KEY = {
+    'Open Tool': 'open', 'Launch Studio': 'launch', 'Open Desk': 'desk', 'Track Markets': 'markets',
+    'Read 3-Min Guide': 'read', 'Play Now': 'play', 'Enter VR': 'vr', 'Read Briefing': 'briefing'
+  };
   var PAGE = 12;
   var WILDCARD_RATE = 0.18;
 
@@ -41,7 +48,11 @@
   }
   function categoryLabel(id) {
     var c = DATA.categories[id];
-    return c ? c.label : id;
+    return Llabel('cats', id, c ? c.label : id);
+  }
+  function actionLabel(item) {
+    var key = ACTION_KEY[item.actionLabel];
+    return key ? Llabel('actions', key, item.actionLabel) : item.actionLabel;
   }
   function boxFor(item) {
     return DATA.boxes.filter(function (b) { return b.match.indexOf(item.category) > -1; })[0];
@@ -68,26 +79,26 @@
   }
 
   function explain(item, profile, isWildcard) {
-    if (isWildcard) return { text: 'Discover something new on the hub', wildcard: true };
+    if (isWildcard) return { text: T('wildcard'), wildcard: true };
     var pin = (profile.pins || []).filter(function (p) { return p.url === item.url; })[0];
-    if (pin) return { text: 'Pinned in your toolbox', wildcard: false };
+    if (pin) return { text: T('whyPinned'), wildcard: false };
     var shelf = boxFor(item);
     if (shelf && (profile.categories || []).indexOf(shelf.id) > -1) {
-      return { text: 'Because you chose ' + shelf.label, wildcard: false };
+      return { text: T('whyShelf', { x: Llabel('boxes', shelf.id, shelf.label) }), wildcard: false };
     }
     for (var i = 0; i < (item.tags || []).length; i++) {
       var tag = DATA.interests.filter(function (t) { return t.id === item.tags[i]; })[0];
       if (tag && (profile.interests || []).indexOf(tag.id) > -1) {
-        return { text: 'Because you like ' + tag.label, wildcard: false };
+        return { text: T('whyInterest', { x: Llabel('interests', tag.id, tag.label) }), wildcard: false };
       }
     }
     if (profile.mix === 'tools' && ['utility', 'creative', 'dev'].indexOf(item.category) > -1) {
-      return { text: 'From your tools-first mix', wildcard: false };
+      return { text: T('whyToolsMix'), wildcard: false };
     }
     if (profile.mix === 'guides' && ['guide', 'news', 'markets'].indexOf(item.category) > -1) {
-      return { text: 'From your guides-and-news mix', wildcard: false };
+      return { text: T('whyGuidesMix'), wildcard: false };
     }
-    return { text: 'Popular ' + categoryLabel(item.category).toLowerCase(), wildcard: false };
+    return { text: T('whyPopular', { x: categoryLabel(item.category).toLowerCase() }), wildcard: false };
   }
 
   /* ---------------------------------------------------------------- selection */
@@ -131,21 +142,21 @@
     return picked;
   }
 
+  function communityPosts() {
+    var C = window.DIH_COMMUNITY;
+    if (!C || !C.feedPosts) return [];
+    try { return C.feedPosts() || []; } catch (e) { return []; }
+  }
+
   function buildFeed(profile) {
     var items;
-    if (state.filter === 'all') {
-      /* Explore: everything, deliberately mixed, not personalised. */
+    if (state.filter === 'community') { return []; }
+    if (state.filter === 'hub') {
+      /* Everything the hub publishes, deliberately mixed, not personalised. */
       items = interleave(DATA.items.slice().sort(function (a, b) { return a.title.localeCompare(b.title); }));
-      return items.map(function (item) { return { item: item, why: { text: 'From across the hub', wildcard: false } }; });
+      return items.map(function (item) { return { item: item, why: { text: '', wildcard: false } }; });
     }
-    var filterCats = {
-      tools: ['utility', 'dev'],
-      creative: ['creative'],
-      guides: ['guide'],
-      games: ['games', 'xr'],
-      japan: ['japan'],
-      news: ['news', 'markets']
-    }[state.filter];
+    var filterCats = null;
 
     var pool = filterCats ? DATA.items.filter(function (i) { return filterCats.indexOf(i.category) > -1; }) : DATA.items;
     var sorted = ranked(profile).filter(function (i) { return pool.indexOf(i) > -1; });
@@ -168,6 +179,16 @@
       if (at < 0) return;
       cards[at] = { item: item, why: explain(item, profile, true) };
     });
+    /* Community posts join the same stream, clearly badged, at most two per
+       screenful so the shelves still lead. */
+    var posts = communityPosts();
+    if (posts.length) {
+      var slots = [3, Math.min(cards.length - 1, 9)];
+      posts.slice(0, 2).forEach(function (post, i) {
+        var at = slots[i];
+        if (at != null && at >= 0 && at < cards.length) cards.splice(at, 0, { community: true, post: post });
+      });
+    }
     return cards;
   }
 
@@ -178,7 +199,36 @@
     return map;
   }
 
+  function communityCardHTML(post) {
+    var media = '';
+    if (post.mediaUrl) {
+      media = post.mediaType === 'video'
+        ? '<video class="post-media" src="' + esc(post.mediaUrl) + '" controls muted playsinline preload="metadata"></video>'
+        : '<img class="post-media" src="' + esc(post.mediaUrl) + '" alt="" loading="lazy">';
+    }
+    var link = post.link
+      ? '<a class="post-link" href="' + esc(post.link) + '" target="_blank" rel="noopener nofollow ugc">🔗 ' + esc(post.link.replace(/^https:\/\//, '').slice(0, 60)) + '</a>'
+      : '';
+    var tags = (post.tags || []).slice(0, 3).map(function (t) { return '<span class="post-tag">#' + esc(t) + '</span>'; }).join('');
+    return '' +
+      '<article class="feed-card is-community" data-cid="' + esc(post.id) + '">' +
+        '<div class="feed-top">' +
+          '<span class="feed-badge" aria-hidden="true">💬</span>' +
+          '<div class="feed-meta">' +
+            '<span class="feed-cat">' + T('cBadge') + '</span>' +
+            '<span class="feed-why">' + esc(post.handle) + ' · ' + esc(post.timeLabel || '') + '</span>' +
+          '</div>' +
+          '<button type="button" class="feed-pin" data-report="' + esc(post.id) + '" title="' + T('cReport') + '" aria-label="' + T('cReport') + '">⚑</button>' +
+        '</div>' +
+        '<p class="post-body">' + esc(post.body) + '</p>' +
+        media +
+        (link || tags ? '<div class="post-foot">' + link + tags + '</div>' : '') +
+        (post.local ? '<span class="post-local">' + T('cLocal') + '</span>' : '') +
+      '</article>';
+  }
+
   function cardHTML(card, profile, pinned) {
+    if (card.community) return communityCardHTML(card.post);
     var item = card.item;
     var why = card.why;
     var isPinned = !!pinned[item.url];
@@ -244,31 +294,31 @@
     var name = (profile.name || '').trim();
     var shelves = boxesOf(profile).length;
     var tags = interestsOf(profile).length;
-    var parts = [];
-    if (name) parts.push('Hi ' + name + ' —');
-    if (shelves) parts.push('your mix draws on ' + shelves + (shelves === 1 ? ' shelf' : ' shelves') + (tags ? ' and ' + tags + ' interest' + (tags === 1 ? '' : 's') : ''));
-    else parts.push('a balanced mix of the whole hub');
-    var mix = profile.mix === 'tools' ? ', weighted toward tools and apps.' : profile.mix === 'guides' ? ', weighted toward guides and news.' : '.';
-    sub.textContent = parts.join(' ') + mix + ' Tune it any time — everything stays on this device.';
+    var text = '';
+    if (name) text += T('greetHi', { name: name });
+    if (shelves) text += T(shelves === 1 ? 'greetShelf1' : 'greetShelf', { n: shelves });
+    if (tags) text += T(tags === 1 ? 'greetAnd1' : 'greetAnd', { n: tags });
+    text += profile.mix === 'tools' ? T('mixToolsEnd') : profile.mix === 'guides' ? T('mixGuidesEnd') : T('mixBalancedEnd');
+    if (name || shelves || tags) text += T('greetTail');
+    else text = T('feedSub');
+    sub.textContent = text;
     var title = els.title;
-    if (title && name) title.innerHTML = esc(name) + '’s hub, <em>built around you</em>';
+    if (title) {
+      title.innerHTML = name ? esc(name) + '’s hub, <em>' + T('feedKicker') + '</em>' : T('feedTitle');
+    }
   }
 
   function renderFilters(profile) {
     if (!els.filters) return;
     var filters = [
-      ['foryou', 'For You'],
-      ['all', 'Explore All'],
-      ['tools', 'Quick Tools'],
-      ['creative', 'Creative'],
-      ['guides', 'Guides'],
-      ['games', 'Games & VR'],
-      ['japan', 'Japan Desk'],
-      ['news', 'Tech News']
+      ['foryou', T('fForyou')],
+      ['hub', T('fAll')],
+      ['community', T('fCommunity')],
+      ['chat', T('fChat') + ' ↗']
     ];
     els.filters.innerHTML = filters.map(function (f) {
       return '<button type="button" class="feed-pill" data-filter="' + f[0] + '" aria-pressed="' + (state.filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
-    }).join('') + '<button type="button" class="feed-pill tune" data-hub-open-settings>⚙️ Tune feed</button>';
+    }).join('') + '<button type="button" class="feed-pill tune" data-hub-open-settings>⚙️ ' + T('tune') + '</button>';
   }
 
   function render() {
@@ -281,9 +331,17 @@
     var feed = buildFeed(state.profile);
     var shown = feed.slice(0, state.limit);
     var pinned = pinIndex(state.profile);
+    if (state.filter === 'community') {
+      var posts = communityPosts();
+      els.list.innerHTML = posts.length
+        ? posts.map(function (p) { return communityCardHTML(p); }).join('')
+        : '<p class="feed-empty">' + T('cEmpty') + '</p>';
+      if (els.more) els.more.hidden = true;
+      return;
+    }
     els.list.innerHTML = shown.length
       ? shown.map(function (card) { return cardHTML(card, state.profile, pinned); }).join('')
-      : '<p class="feed-empty">Nothing in this filter yet. Try <b>Explore All</b> or build your algorithm.</p>';
+      : '<p class="feed-empty">' + T('empty') + '</p>';
     if (els.more) els.more.hidden = feed.length <= shown.length;
   }
 
@@ -369,7 +427,12 @@
       els.filters.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-filter]');
         if (!btn) return;
-        state.filter = btn.getAttribute('data-filter');
+        var next = btn.getAttribute('data-filter');
+        if (next === 'chat') {
+          if (window.DIH_COMMUNITY) window.DIH_COMMUNITY.openChat();
+          return;
+        }
+        state.filter = next;
         state.limit = PAGE;
         render();
         var head = $('#homeFeed');
@@ -406,6 +469,8 @@
       els.more.addEventListener('click', function () { state.limit += PAGE; render(); });
     }
     if (PREFS && PREFS.onChange) PREFS.onChange(function () { render(); });
+    if (L && L.on) L.on(function () { renderFilters(state.profile); renderGreeting(state.profile); render(); });
+    document.addEventListener('dih:community', function () { render(); });
     render();
   }
 

@@ -70,6 +70,15 @@ window.DIH_HUB_DATA = {
    "match": [
     "dev"
    ]
+  },
+  {
+   "id": "community",
+   "match": [
+    "community"
+   ],
+   "label": "Community & chat",
+   "blurb": "Showcase, questions, live lounge",
+   "icon": "💬"
   }
  ],
  "interests": [
@@ -207,7 +216,7 @@ window.DIH_HUB_DATA = {
    "badge": "🧾",
    "highlights": [
     "VAT/GST or sales tax lines with discounts",
-    "Print or save as PDF",
+    "Print or save as PDF from the browser dialog",
     "No signup, nothing uploaded"
    ]
   },
@@ -224,9 +233,9 @@ window.DIH_HUB_DATA = {
    "url": "/software/resume",
    "badge": "📄",
    "highlights": [
-    "ATS-friendly single-column layout",
+    "One column, no tables — easier for parsers",
     "Print to PDF in the browser",
-    "Plain-text export for application forms"
+    "Copy as plain text"
    ]
   },
   {
@@ -344,7 +353,7 @@ window.DIH_HUB_DATA = {
    "highlights": [
     "Per-task time boxes with a countdown",
     "Sound when the timer ends",
-    "Saves on your device, works offline"
+    "Saves on your device"
    ]
   },
   {
@@ -482,8 +491,8 @@ window.DIH_HUB_DATA = {
    "badge": "🔊",
    "highlights": [
     "Uses your device speech voices",
-    "Words highlight as they are read",
-    "Works offline once loaded"
+    "The spoken sentence is highlighted",
+    "Runs in the tab"
    ]
   },
   {
@@ -730,7 +739,7 @@ window.DIH_HUB_DATA = {
    "badge": "📋",
    "highlights": [
     "Add, tick off and remove tasks",
-    "Saves locally, works offline",
+    "Saves locally in your browser",
     "No signup"
    ]
   },
@@ -817,7 +826,7 @@ window.DIH_HUB_DATA = {
    "highlights": [
     "Write notes on a piano roll",
     "Import a .mid from any DAW",
-    "Download a .mid for GarageBand, Ableton, FL Studio or Logic"
+    "Download a standard .mid (format 0)"
    ]
   },
   {
@@ -1130,7 +1139,7 @@ window.DIH_HUB_DATA = {
    "badge": "🖋️",
    "highlights": [
     "JIS layout with education and work history",
-    "Print, PDF and text export",
+    "Print or save as PDF, copy as text",
     "Draft wording for the motivation section"
    ]
   },
@@ -1256,7 +1265,7 @@ window.DIH_HUB_DATA = {
    "badge": "📈",
    "highlights": [
     "Live prices with a quiet summary",
-    "Daily market briefing",
+    "Plain-language read on the move",
     "Free, no account"
    ]
   },
@@ -2192,8 +2201,7 @@ window.DIH_HUB_DATA = {
    "badge": "💻",
    "highlights": [
     "Local inference on personal devices",
-    "Smart glasses and custom silicon",
-    "What it changes for buyers"
+    "Smart glasses and custom silicon"
    ]
   },
   {
@@ -2229,8 +2237,7 @@ window.DIH_HUB_DATA = {
    "badge": "⚔️",
    "highlights": [
     "Side-by-side model comparison",
-    "Cost and accessibility trade-offs",
-    "Practical takeaways"
+    "Cost and accessibility trade-offs"
    ]
   },
   {
@@ -2303,7 +2310,6 @@ window.DIH_HUB_DATA = {
    "badge": "🛡️",
    "highlights": [
     "Threat landscape and spending",
-    "Investment framing, not advice",
     "Sectors covered"
    ]
   },
@@ -2375,8 +2381,7 @@ window.DIH_HUB_DATA = {
    "badge": "🎮",
    "highlights": [
     "Creator profile",
-    "Community-building approach",
-    "Recent festival talks"
+    "Community-building approach"
    ]
   }
  ]

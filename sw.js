@@ -1,5 +1,5 @@
 /* Digital Infohub service worker — installable PWA + offline shell. */
-const VERSION = 'dih-v15';
+const VERSION = 'dih-v16';
 const CORE = [
   '/',
   '/blog',
@@ -17,6 +17,9 @@ const CORE = [
   '/assets/home-lang.js',
   '/assets/hub-data.js',
   '/assets/hub-prefs.js',
+  '/assets/community-config.js',
+  '/assets/community.js',
+  '/assets/hub-lang.js',
   '/assets/hub-feed.js',
   '/assets/hub-feed.css',
   '/settings',
