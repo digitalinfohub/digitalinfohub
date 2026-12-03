@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Digital Infohub — the digital world, made easier to understand</title>
-<meta name="description" content="Digital Infohub makes the digital world easier to understand: 35 tech guides, 60+ free browser tools, live markets, tech news and a VR hub. Free, no signup.">
+<title>Digital Infohub — the physical world, given a digital life</title>
+<meta name="description" content="Digital Infohub turns the physical things you handle — invoices, photographs, music, notes, trips — into free browser tools, with 35 plain-language tech guides, live markets and VR you can walk into. No signup.">
 <meta name="color-scheme" content="dark light">
 
 <link rel="preload" as="image" href="/assets/logo.png">
@@ -18,9 +18,16 @@
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context."},
+ {"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication that bridges the physical and digital worlds: free browser tools, plain-language guides, live market context and walk-in VR.","slogan":"The physical world, given a digital life."},
  {"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},
- {"@type":"CollectionPage","@id":"https://digitalinfohub.net/#webpage","url":"https://digitalinfohub.net/","name":"Digital Infohub — the digital world, made easier to understand","description":"Technology guides, free browser tools, live market context, tech news and twelve browser games in one calm place.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"inLanguage":"en"},
+ {"@type":"CollectionPage","@id":"https://digitalinfohub.net/#webpage","url":"https://digitalinfohub.net/","name":"Digital Infohub — the physical world, given a digital life","description":"The bridge between the physical and digital world: paper invoices, photographs, music, notes and trips become working browser tools, alongside plain-language tech guides, live market context and walk-in VR.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"inLanguage":["en","ja","zh-Hans"]},
+ {"@type":"FAQPage","@id":"https://digitalinfohub.net/#faq","isPartOf":{"@id":"https://digitalinfohub.net/#webpage"},"mainEntity":[
+   {"@type":"Question","name":"What is Digital Infohub?","acceptedAnswer":{"@type":"Answer","text":"Digital Infohub is a free, independent site that gives the physical things in daily life a working digital counterpart. A paper invoice becomes a numbered PDF, a shoebox of photographs becomes a layered editor, a shelf of CDs becomes a music studio, a question you would ask a person becomes a plain-language guide, and a planned trip becomes a yen budget — all in the browser, with nothing to install and nothing uploaded."}},
+   {"@type":"Question","name":"Is everything here really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every guide, tool, game and VR room is free and needs no account, email or card. The site is paid for by advertising rather than subscriptions, and no page sits behind a paywall."}},
+   {"@type":"Question","name":"Do I have to upload my files?","acceptedAnswer":{"@type":"Answer","text":"No. The tools are built to run inside your browser, so invoices, photographs, audio and documents stay on your device. There is no upload step and no server copy of your work."}},
+   {"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Anyone who wants a straight answer about technology: someone opening a first laptop, a professional who needs an invoice or a Japanese résumé today, or a reader who wants to understand AI and chips without the jargon."}},
+   {"@type":"Question","name":"What can I do in five minutes?","acceptedAnswer":{"@type":"Answer","text":"Make an invoice or a Japanese résumé, compress an image, plan a trip budget in yen, play a two-minute game, or read one guide that explains a term you keep hearing."}}
+ ]},
  {"@type":"ItemList","name":"Free apps and games at Digital Infohub","itemListElement":[
    {"@type":"ListItem","position":1,"url":"https://digitalinfohub.net/software","name":"Free software and tools"},
    {"@type":"ListItem","position":2,"url":"https://digitalinfohub.net/games","name":"Pixel Palace browser games"},
@@ -109,6 +116,72 @@ html[data-theme="light"] .home-lang{background:rgba(255,255,255,.7)}
 .home-lang button[aria-pressed="true"]{background:var(--dih-accent-soft);color:var(--dih-accent);box-shadow:inset 0 0 0 1px rgba(76,141,255,.35)}
 .home-lang button:focus-visible{outline:2px solid var(--dih-accent);outline-offset:2px}
 @media(max-width:420px){.home-lang{margin-bottom:10px}.home-lang button{font-size:11px;padding:5px 8px}.home-lang-globe{width:20px;font-size:10px}}
+
+/* ===== The bridge: the physical world, given a working digital twin. ===== */
+.bridge{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:40px 54px;align-items:start}
+.bridge h2{font-size:clamp(25px,3.1vw,38px);line-height:1.14;letter-spacing:-.025em;margin:12px 0 14px;text-wrap:balance}
+.bridge h2 em{font-style:normal;color:var(--dih-accent)}
+.bridge-lead{font-size:15px;line-height:1.7;margin:0;max-width:56ch;text-wrap:pretty}
+.bridge-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px}
+.bridge-pillar{border:1px solid var(--dih-border);border-radius:14px;padding:11px 12px;background:rgba(255,255,255,.03)}
+.bridge-pillar b{display:block;font-size:12.5px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.bridge-pillar small{display:block;margin-top:4px;font-size:11px;line-height:1.45;color:var(--dih-text-muted)}
+
+.bridge-board{position:relative;border:1px solid var(--dih-border);border-radius:22px;padding:12px 12px 14px;background:linear-gradient(165deg,rgba(76,141,255,.11),rgba(76,141,255,.02) 58%);overflow:hidden}
+.bridge-board::after{content:"";position:absolute;left:-25%;right:-25%;bottom:-55%;height:75%;background:radial-gradient(closest-side,rgba(76,141,255,.20),transparent 70%);pointer-events:none}
+.bridge-labels{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:6px;padding:2px 9px 9px;font-family:var(--dih-mono);font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dih-text-muted)}
+.bridge-rows{position:relative;display:flex;flex-direction:column;gap:2px}
+.bridge-row{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;gap:6px;padding:11px 9px;border-radius:13px;text-decoration:none;color:inherit;transition:background .2s var(--dih-ease)}
+.bridge-row:hover{background:rgba(255,255,255,.05)}
+.bridge-phys{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.bridge-phys > span{min-width:0}
+.bridge-digi{display:block;min-width:0}
+.bridge-phys i{font-style:normal;font-size:15px;line-height:1.35;flex:none;opacity:.9}
+.bridge-phys b,.bridge-digi b{display:block;font-size:13px;font-weight:650;line-height:1.35;letter-spacing:-.01em}
+.bridge-phys small,.bridge-digi small{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:var(--dih-text-muted)}
+.bridge-digi b{color:var(--dih-accent)}
+.bridge-arrow{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 auto;border:1px solid rgba(76,141,255,.35);border-radius:50%;color:var(--dih-accent);font-size:11px;line-height:1;background:rgba(76,141,255,.08);transition:background .2s var(--dih-ease),color .2s var(--dih-ease),transform .2s var(--dih-ease)}
+.bridge-row:hover .bridge-arrow{background:var(--dih-accent);color:#fff;transform:translateX(2px)}
+
+.bridge-manifesto{grid-column:1 / -1;margin-top:8px;padding-top:26px;border-top:1px solid var(--dih-border)}
+.bridge-quote{margin:0;font-size:clamp(19px,2.2vw,26px);font-weight:600;line-height:1.28;letter-spacing:-.02em;max-width:34ch;text-wrap:balance}
+.bridge-quote span{color:var(--dih-accent)}
+.bridge-note{margin:12px 0 0;font-size:13.5px;line-height:1.7;color:var(--dih-text-muted);max-width:64ch}
+.bridge-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+/* ===== Straight answers ===== */
+.home-faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px 48px;align-items:start}
+.home-faq h2{font-size:clamp(23px,2.7vw,32px);line-height:1.16;letter-spacing:-.025em;margin:12px 0 10px}
+.home-faq h2 em{font-style:normal;color:var(--dih-accent)}
+.faq-lead{margin:0;font-size:13.5px;line-height:1.65;color:var(--dih-text-muted);max-width:34ch}
+.faq-list{display:flex;flex-direction:column;gap:8px}
+.faq-item{border:1px solid var(--dih-border);border-radius:16px;background:rgba(255,255,255,.02);overflow:hidden}
+.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;font-size:13.5px;font-weight:650;letter-spacing:-.01em;cursor:pointer;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";font-family:var(--dih-mono);font-size:14px;color:var(--dih-accent);flex:none;transition:transform .2s var(--dih-ease)}
+.faq-item[open] summary::after{content:"–"}
+.faq-item summary:focus-visible{outline:2px solid var(--dih-accent);outline-offset:-3px}
+.faq-item p{margin:0;padding:0 16px 15px;font-size:13px;line-height:1.68;color:var(--dih-text-muted);max-width:70ch}
+html[data-theme="light"] .bridge-pillar,html[data-theme="light"] .faq-item{background:rgba(255,255,255,.7)}
+html[data-theme="light"] .bridge-row:hover{background:rgba(12,18,34,.04)}
+
+@media(max-width:980px){.bridge{grid-template-columns:minmax(0,1fr);gap:28px}.home-faq{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:700px){.bridge-pillars{grid-template-columns:minmax(0,1fr);gap:8px}.bridge-pillar{display:flex;align-items:baseline;gap:8px}.bridge-pillar small{margin-top:0}}
+@media(max-width:620px){
+  .bridge-labels{display:none}
+  .bridge-board{padding:10px}
+  .bridge-row{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 10px}
+  .bridge-arrow{transform:rotate(90deg);margin:1px 0 1px 14px;justify-self:start}
+  .bridge-row:hover .bridge-arrow{transform:rotate(90deg) translateY(2px)}
+  .bridge-digi{padding-top:2px}
+  .bridge-quote{max-width:none}
+  .bridge-rows{gap:0}
+  .bridge-row{padding:13px 8px;border-radius:0}
+  .bridge-row + .bridge-row{border-top:1px solid var(--dih-border)}
+  .bridge-row:first-child{border-radius:12px 12px 0 0}
+  .bridge-row:last-child{border-radius:0 0 12px 12px}
+}
+@media(prefers-reduced-motion:reduce){.bridge-row,.bridge-arrow,.faq-item summary::after{transition:none!important}.bridge-row:hover .bridge-arrow{transform:none}}
 .hero h1{
   margin:0 0 18px;font-size:clamp(34px,6.2vw,64px);font-weight:900;
   letter-spacing:-.045em;line-height:1.03;
@@ -541,21 +614,21 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <link rel="canonical" href="https://digitalinfohub.net/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Infohub">
-<meta property="og:title" content="Digital Infohub — the digital world, made easier to understand">
-<meta property="og:description" content="35 clear guides, 60+ free browser tools, live markets, tech news, twelve games, VR games and a walk-in art museum — all in one calm place. No signup, no paywall.">
+<meta property="og:title" content="Digital Infohub — the physical world, given a digital life">
+<meta property="og:description" content="Invoices, photographs, music, notes and trips get a working digital twin in the browser — plus 35 plain-language guides, live markets and VR you can walk into. Free, no signup.">
 <meta property="og:url" content="https://digitalinfohub.net/">
 <meta property="og:image" content="https://digitalinfohub.net/assets/og/home.jpg">
 <meta property="og:image:secure_url" content="https://digitalinfohub.net/assets/og/home.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Digital Infohub - the digital world, made easier to understand — Digital Infohub">
+<meta property="og:image:alt" content="Digital Infohub — the physical world, given a digital life">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Digital Infohub — the digital world, made easier to understand">
-<meta name="twitter:description" content="35 clear guides, 60+ free browser tools, live markets, tech news, twelve games, VR games and a walk-in art museum — all in one calm place.">
+<meta name="twitter:title" content="Digital Infohub — the physical world, given a digital life">
+<meta name="twitter:description" content="Invoices, photographs, music, notes and trips get a working digital twin in the browser — with plain-language guides, live markets and VR you can walk into.">
 <meta name="twitter:image" content="https://digitalinfohub.net/assets/og/home.jpg">
-<meta name="twitter:image:alt" content="Digital Infohub - the digital world, made easier to understand — Digital Infohub">
+<meta name="twitter:image:alt" content="Digital Infohub — the physical world, given a digital life">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
@@ -656,7 +729,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 </div>
 
 <nav class="home-jump" aria-label="Jump to a part of the homepage">
-  <a href="#homeAbout">🚀 Start here</a>
+  <a href="#homeBridge">🚀 Start here</a>
   <a href="#homeExplore">🧭 Browse the hub</a>
   <a href="#vr">🥽 VR &amp; AR</a>
   <a href="#marketPulse">📈 Markets</a>
@@ -677,7 +750,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <button type="button" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
         <button type="button" data-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
       </div>
-      <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">One calm place for the whole digital world</span></span>
+      <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">The physical world, given a digital life</span></span>
       <h1 data-typed-headline>
         <span id="heroLine1">The digital world,</span><br>
         <span class="grad hub-typed-wrap"><span id="heroLine2" data-typed data-phrases="made easier to understand|explained without the jargon|all in one place|built for every day">made easier to understand</span><span class="hub-caret" aria-hidden="true"></span></span>
@@ -692,6 +765,96 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <div class="hero-stat"><b>60+</b><span>Free tools</span></div>
         <div class="hero-stat"><b>4</b><span>VR games &amp; spaces</span></div>
         <div class="hero-stat"><b>0</b><span>Paywalls</span></div>
+      </div>
+    </section>
+
+    <!-- The brand idea: the physical world, given a working digital twin. -->
+    <section id="homeBridge" class="bridge" aria-labelledby="bridgeTitle">
+      <div class="bridge-copy">
+        <span class="dih-eyebrow">The bridge</span>
+        <h2 id="bridgeTitle">Your physical life, <em>with a working digital twin.</em></h2>
+        <p class="bridge-lead">Digital Infohub is the bridge between the two worlds you already live in. The invoice on your desk, the shoebox of photographs, the shelf of CDs, the class notes, the trip you keep planning — every one of them has a digital counterpart. This site builds that counterpart in the browser you already have, so the digital version is not a copy you look at. It is the one you use.</p>
+        <div class="bridge-pillars">
+          <div class="bridge-pillar"><b>Nothing to install</b><small>every tool runs in the tab you have open</small></div>
+          <div class="bridge-pillar"><b>Nothing uploaded</b><small>your files stay on your device</small></div>
+          <div class="bridge-pillar"><b>Nothing paid</b><small>no account, no email, no paywall</small></div>
+        </div>
+      </div>
+
+      <div class="bridge-board">
+        <div class="bridge-labels" aria-hidden="true"><span>In the physical world</span><span></span><span>In the digital one</span></div>
+        <div class="bridge-rows" role="list">
+          <a class="bridge-row" role="listitem" href="/software/invoice">
+            <span class="bridge-phys"><i aria-hidden="true">🧾</i><span><b>A paper invoice</b><small>Carbon copy, filing cabinet</small></span></span>
+            <span class="bridge-arrow" aria-hidden="true">→</span>
+            <span class="bridge-digi"><b>Invoice &amp; receipt maker</b><small>Numbered, tax-ready, PDF in the tab</small></span>
+          </a>
+          <a class="bridge-row" role="listitem" href="/software/layershop">
+            <span class="bridge-phys"><i aria-hidden="true">🖼️</i><span><b>A shoebox of photographs</b><small>Prints, negatives, a drawer</small></span></span>
+            <span class="bridge-arrow" aria-hidden="true">→</span>
+            <span class="bridge-digi"><b>Layered photo editor</b><small>Crop, retouch and export without an app</small></span>
+          </a>
+          <a class="bridge-row" role="listitem" href="/software/spectrogram-studio">
+            <span class="bridge-phys"><i aria-hidden="true">💿</i><span><b>A shelf of CDs</b><small>Jewel cases and a stereo</small></span></span>
+            <span class="bridge-arrow" aria-hidden="true">→</span>
+            <span class="bridge-digi"><b>Spectrogram music studio</b><small>Draw sound, then export a real MIDI file</small></span>
+          </a>
+          <a class="bridge-row" role="listitem" href="/techtopics">
+            <span class="bridge-phys"><i aria-hidden="true">📓</i><span><b>A stack of class notes</b><small>Margins, highlighter, guesswork</small></span></span>
+            <span class="bridge-arrow" aria-hidden="true">→</span>
+            <span class="bridge-digi"><b>35 plain-language guides</b><small>The terms, explained in the order you meet them</small></span>
+          </a>
+          <a class="bridge-row" role="listitem" href="/software/tabikumi">
+            <span class="bridge-phys"><i aria-hidden="true">🧳</i><span><b>A trip sketched on paper</b><small>Printouts and currency maths</small></span></span>
+            <span class="bridge-arrow" aria-hidden="true">→</span>
+            <span class="bridge-digi"><b>たび組 travel planner</b><small>Budget in yen, pack, check the route</small></span>
+          </a>
+          <a class="bridge-row" role="listitem" href="/vrexperiences/artify-space">
+            <span class="bridge-phys"><i aria-hidden="true">🎟️</i><span><b>A museum ticket</b><small>One afternoon, one city</small></span></span>
+            <span class="bridge-arrow" aria-hidden="true">→</span>
+            <span class="bridge-digi"><b>Walk-in VR museum</b><small>Artify Space, headset optional</small></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="bridge-manifesto">
+        <p class="bridge-quote">“The physical world is not going away. <span>It is being doubled.</span>”</p>
+        <p class="bridge-note">One life, two worlds — and the digital half should work as hard as you do. Not a metaverse you visit once: a digital life you actually use, every week, for the paperwork and the photographs and the music and the questions.</p>
+        <div class="bridge-actions">
+          <a class="dih-btn dih-btn-primary" href="/software">Start with the toolbox <span aria-hidden="true">→</span></a>
+          <a class="dih-btn dih-btn-ghost" href="/vrexperiences/artify-space">Walk into the museum</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Short, quotable answers: written for readers and for answer engines. -->
+    <section id="homeFaq" class="home-faq" aria-labelledby="faqTitle">
+      <div class="faq-head">
+        <span class="dih-eyebrow">Straight answers</span>
+        <h2 id="faqTitle">What this is, <em>in plain words</em></h2>
+        <p class="faq-lead">The five questions people ask before they stay. No marketing answers.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>What is Digital Infohub?</summary>
+          <p>Digital Infohub is a free, independent site that gives the physical things in daily life a working digital counterpart. A paper invoice becomes a numbered PDF, a shoebox of photographs becomes a layered editor, a shelf of CDs becomes a music studio, a question you would ask a person becomes a plain-language guide, and a planned trip becomes a yen budget — all in the browser, with nothing to install and nothing uploaded.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is everything here really free?</summary>
+          <p>Yes. Every guide, tool, game and VR room is free and needs no account, email or card. The site is paid for by advertising rather than subscriptions, and no page sits behind a paywall.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do I have to upload my files?</summary>
+          <p>No. The tools are built to run inside your browser, so invoices, photographs, audio and documents stay on your device. There is no upload step and no server copy of your work.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Who is it for?</summary>
+          <p>Anyone who wants a straight answer about technology: someone opening a first laptop, a professional who needs an invoice or a Japanese résumé today, or a reader who wants to understand AI and chips without the jargon.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What can I do in five minutes?</summary>
+          <p>Make an invoice or a Japanese résumé, compress an image, plan a trip budget in yen, play a two-minute game, or read one guide that explains a term you keep hearing.</p>
+        </details>
       </div>
     </section>
 
@@ -1372,7 +1535,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/home-lang.js?v=20261223" defer></script>
+<script src="/assets/home-lang.js?v=20261225" defer></script>
 <script src="/assets/site.js?v=20261219" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 </body>
