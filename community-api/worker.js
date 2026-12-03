@@ -149,6 +149,13 @@ async function allowed(env, subject, action, windowMs, max) {
   if (row && Number(row.n) >= max) return false;
   await env.DB.prepare('INSERT INTO hits (subject, action, at) VALUES (?, ?, ?)')
     .bind(subject, action, now).run();
+  /* Keep the rate-limit ledger from growing forever: occasionally drop rows that
+     no window can still look at. */
+  if (Math.random() < 0.02) {
+    try {
+      await env.DB.prepare('DELETE FROM hits WHERE at < ?').bind(now - 48 * 3600 * 1000).run();
+    } catch (e) {}
+  }
   return true;
 }
 
