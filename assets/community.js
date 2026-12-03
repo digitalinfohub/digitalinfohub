@@ -1,19 +1,25 @@
 /* Digital Infohub — anonymous-first community feed and Hub Lounge chat.
 
    Two modes, chosen in assets/community-config.js:
-     mode: 'local'     everything stays in this browser (IndexedDB + localStorage).
-     mode: 'supabase'  posts and chat go to your own Supabase project through the
-                       public anon key, with RLS, a rate-limit function and a
-                       server-side domain allowlist (see community/schema.sql).
+     mode: 'remote'  posts and chat go to the shared community API
+                     (community-api/worker.js on Freebuff Sites) so every visitor
+                     sees the same lounge. No account: a random per-browser token
+                     is the identity and the server stores only its hash.
+     mode: 'local'   everything stays in this browser (IndexedDB + localStorage).
+                     Used when there is no API configured, and as the fallback
+                     while offline: a post written offline is queued on the
+                     device and published when the connection comes back.
 
    Safety rails, both modes:
      - text is never inserted as HTML; every string goes through esc()
      - links must be https and on the trusted-domain allowlist; shorteners are
-       rejected outright, on the client and again in the database trigger
+       rejected outright here and again by the server
      - images are re-encoded to WebP on a canvas (which also drops EXIF/GPS)
      - video is MP4/WebM only, checked for duration and size before it is kept
-     - 5 posts / hour, 1 chat message / 3 s, 20 / minute per session
-     - report and block hide content immediately, per device */
+     - 5 posts / hour, 1 chat message / 3 s, 20 / minute per session; the server
+       repeats every one of those checks and adds per-connection ceilings
+     - report and block hide content immediately, per device; three distinct
+       reports hide an item for everyone */
 (function () {
   'use strict';
 
@@ -25,6 +31,8 @@
     posts: 'dih_community_posts',
     msgs: 'dih_community_msgs',
     session: 'dih_community_session',
+    token: 'dih_community_token',
+    pending: 'dih_community_pending',
     blocked: 'dih_community_blocked',
     reported: 'dih_community_reported',
     handle: 'hub_handle'
@@ -35,11 +43,28 @@
   var MAX_IMAGE_BYTES = 12 * 1024 * 1024;   /* pre-compression ceiling */
   var MAX_VIDEO_BYTES = 18 * 1024 * 1024;
   var MAX_VIDEO_SECONDS = 30;
+  var CHAT_POLL_MS = 5000;
+  var FEED_POLL_MS = 60000;
 
   var ALLOWED = ['youtube.com', 'youtu.be', 'x.com', 'twitter.com', 'instagram.com', 'threads.net', 'bsky.app', 'tiktok.com', 'reddit.com', 'linkedin.com', 'twitch.tv', 'github.com', 'gitlab.com', 'itch.io', 'gd.games', 'codepen.io', 'figma.com', 'behance.net', 'dribbble.com', 'etsy.com', 'shopify.com', 'gumroad.com', 'ko-fi.com', 'patreon.com', 'digitalinfohub.net'];
   var SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'rebrand.ly', 'cutt.ly', 'shorturl.at'];
 
-  var state = { channel: 'general', media: null, blocked: [], reported: [], videos: {} };
+  var state = {
+    channel: 'general',
+    media: null,
+    blocked: [],
+    reported: [],
+    videos: {},
+    posts: [],              /* shared posts, newest first */
+    msgs: {},               /* room -> messages, oldest first */
+    chatLast: {},           /* room -> newest created_at seen, for polling */
+    chatTimer: null,
+    feedTimer: null
+  };
+
+  function remote() {
+    return CFG.mode === 'remote' && /^https?:\/\//.test(CFG.apiBase || '');
+  }
 
   /* ------------------------------------------------------------- persistence */
   function read(key, fallback) {
@@ -47,6 +72,9 @@
   }
   function write(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function randomId(prefix) {
+    return (prefix || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
   function sessionId() {
     var id = '';
@@ -56,6 +84,15 @@
       try { localStorage.setItem(K.session, id); } catch (e) {}
     }
     return id;
+  }
+  /* The shared API never sees this token, only its SHA-256. */
+  function token() {
+    var t = '';
+    try { t = localStorage.getItem(K.token) || ''; } catch (e) {}
+    if (/^[A-Za-z0-9_-]{16,128}$/.test(t)) return t;
+    t = randomId('') + randomId('') + randomId('');
+    try { localStorage.setItem(K.token, t); } catch (e) {}
+    return t;
   }
   function handle() {
     var chosen = '';
@@ -163,6 +200,150 @@
     done(T('cWrongType'));
   }
 
+  /* ---------------------------------------------------------------- transport */
+  function api(path, opts) {
+    if (!remote()) return Promise.reject(new Error('local mode'));
+    opts = opts || {};
+    var headers = { 'X-DIH-Session': token() };
+    var body;
+    if (opts.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(opts.body);
+    }
+    return fetch(CFG.apiBase.replace(/\/$/, '') + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: body,
+      cache: 'no-store',
+      credentials: 'omit',
+      mode: 'cors'
+    }).then(function (r) {
+      return r.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (!r.ok) {
+          var err = new Error((data && data.error && data.error.message) || ('HTTP ' + r.status));
+          err.status = r.status;
+          err.code = (data && data.error && data.error.code) || '';
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function dataUrlBytes(dataUrl) {
+    var base64 = String(dataUrl).split(',')[1] || '';
+    var binary = atob(base64);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function uploadMedia(media) {
+    if (!remote()) return Promise.resolve(null);
+    var body, type;
+    if (media.type === 'image') {
+      body = dataUrlBytes(media.data);
+      type = 'image/webp';
+    } else {
+      body = media.blob;
+      type = /webm/.test(media.blob.type) ? 'video/webm' : 'video/mp4';
+    }
+    return fetch(CFG.apiBase.replace(/\/$/, '') + '/api/media', {
+      method: 'POST',
+      headers: { 'X-DIH-Session': token(), 'Content-Type': type },
+      body: body,
+      mode: 'cors'
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (data) {
+        if (!r.ok) {
+          var err = new Error((data && data.error && data.error.message) || ('upload ' + r.status));
+          err.status = r.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ shaping */
+  function toCard(post) {
+    return {
+      id: post.id,
+      body: post.body,
+      handle: post.handle,
+      createdAt: post.createdAt,
+      mediaType: post.mediaType || null,
+      mediaUrl: post.mediaUrl || '',
+      link: post.link || null,
+      tags: post.tags || [],
+      local: false
+    };
+  }
+  function decorate(post) {
+    var mediaUrl = post.mediaUrl || (post.mediaKey ? state.videos[post.mediaKey] : '') || post.mediaData || '';
+    return {
+      id: post.id,
+      body: post.body,
+      handle: post.handle,
+      createdAt: post.createdAt,
+      timeLabel: timeAgo(post.createdAt),
+      mediaUrl: mediaUrl,
+      mediaType: post.mediaType || null,
+      link: post.link || null,
+      tags: post.tags || [],
+      local: !!post.local,
+      pending: !!post.pending
+    };
+  }
+
+  function pendingItems() { return read(K.pending, []); }
+
+  function refreshPosts() {
+    if (!remote()) return Promise.resolve();
+    return api('/api/posts?limit=30').then(function (data) {
+      if (data && Array.isArray(data.posts)) {
+        state.posts = data.posts.map(toCard);
+        renderAll();
+      }
+    }).catch(function () {});
+  }
+
+  function flushPending() {
+    if (!remote()) return Promise.resolve();
+    var queue = pendingItems();
+    if (!queue.length) return Promise.resolve();
+    var keep = [];
+    var chain = Promise.resolve();
+    queue.forEach(function (item) {
+      chain = chain.then(function () {
+        var prepared;
+        if (item.mediaType === 'video' && item.mediaKey) {
+          prepared = idbGet(item.mediaKey).then(function (blob) {
+            if (!blob) throw new Error('missing video');
+            return uploadMedia({ type: 'video', blob: blob });
+          });
+        } else if (item.mediaType === 'image' && item.mediaData) {
+          prepared = uploadMedia({ type: 'image', data: item.mediaData });
+        } else {
+          prepared = Promise.resolve(null);
+        }
+        return prepared.then(function (uploaded) {
+          var payload = { body: item.body, link: item.link, tags: item.tags, handle: item.handle };
+          if (uploaded && uploaded.key) payload.media = { key: uploaded.key };
+          return api('/api/posts', { method: 'POST', body: payload }).then(function (data) {
+            if (data && data.post) state.posts.unshift(toCard(data.post));
+          });
+        }).catch(function () { keep.push(item); });
+      });
+    });
+    return chain.then(function () {
+      write(K.pending, keep.slice(0, 5));
+      renderAll();
+    });
+  }
+
   /* --------------------------------------------------------------- moderation */
   function hiddenSet() { return read(K.blocked, []); }
   function isHidden(item) {
@@ -171,68 +352,74 @@
     if (state.reported.indexOf(item.id) > -1) return true;
     return false;
   }
-  function report(id) {
-    var item = null;
-    var posts = read(K.posts, []);
-    for (var i = 0; i < posts.length; i++) if (posts[i].id === id) item = posts[i];
-    if (!item) {
-      var msgs = read(K.msgs, {});
-      Object.keys(msgs).forEach(function (ch) {
-        msgs[ch].forEach(function (m) { if (m.id === id) item = m; });
-      });
-    }
-    if (item) {
-      state.reported.push(id);
-      write(K.reported, state.reported);
-      /* Reporting hides that item. Blocking the author is separate, and never
-         applies to your own session: otherwise one mistaken self-report would
-         hide everything you ever posted here. */
-      if (item.session && item.session !== sessionId() && state.blocked.indexOf(item.session) === -1) {
-        state.blocked.push(item.session);
-        write(K.blocked, state.blocked);
+  function findItem(id) {
+    var i;
+    for (i = 0; i < state.posts.length; i++) if (state.posts[i].id === id) return { item: state.posts[i], type: 'post' };
+    var pending = pendingItems();
+    for (i = 0; i < pending.length; i++) if (pending[i].id === id) return { item: pending[i], type: 'post' };
+    var local = read(K.posts, []);
+    for (i = 0; i < local.length; i++) if (local[i].id === id) return { item: local[i], type: 'post' };
+    var msgs = state.msgs;
+    var rooms = Object.keys(msgs);
+    var ch, j;
+    for (ch = 0; ch < rooms.length; ch++) {
+      for (j = 0; j < msgs[rooms[ch]].length; j++) {
+        if (msgs[rooms[ch]][j].id === id) return { item: msgs[rooms[ch]][j], type: 'message' };
       }
     }
-    if (CFG.mode === 'supabase' && item) {
-      rest('reports', { method: 'POST', body: { target_type: item.body ? 'post' : 'message', target_id: id, reason: 'user', session_id: sessionId() } });
+    var stored = read(K.msgs, {});
+    var allRooms = Object.keys(stored);
+    for (ch = 0; ch < allRooms.length; ch++) {
+      for (j = 0; j < stored[allRooms[ch]].length; j++) {
+        if (stored[allRooms[ch]][j].id === id) return { item: stored[allRooms[ch]][j], type: 'message' };
+      }
     }
+    return null;
+  }
+  function dropLocal(id, type) {
+    if (type === 'post') {
+      state.posts = state.posts.filter(function (p) { return p.id !== id; });
+      write(K.pending, pendingItems().filter(function (p) { return p.id !== id; }));
+      write(K.posts, read(K.posts, []).filter(function (p) { return p.id !== id; }));
+    } else {
+      Object.keys(state.msgs).forEach(function (room) {
+        state.msgs[room] = state.msgs[room].filter(function (m) { return m.id !== id; });
+      });
+      var stored = read(K.msgs, {});
+      Object.keys(stored).forEach(function (room) {
+        stored[room] = stored[room].filter(function (m) { return m.id !== id; });
+      });
+      write(K.msgs, stored);
+    }
+  }
+  function report(id) {
+    var found = findItem(id);
+    if (!found) { pushToast(T('cReported')); return; }
+    var item = found.item;
+    state.reported.push(id);
+    write(K.reported, state.reported);
+    /* Reporting hides that item. Blocking the author is separate, and never
+       applies to your own session: otherwise one mistaken self-report would
+       hide everything you ever posted here. */
+    if (item.session && item.session !== sessionId() && state.blocked.indexOf(item.session) === -1) {
+      state.blocked.push(item.session);
+      write(K.blocked, state.blocked);
+    }
+    dropLocal(id, found.type);
     pushToast(T('cReported'));
     renderAll();
-  }
 
-  /* ---------------------------------------------------------------- transport */
-  function rest(path, opts) {
-    if (CFG.mode !== 'supabase' || !CFG.url) return Promise.resolve(null);
-    opts = opts || {};
-    var headers = {
-      'apikey': CFG.anonKey,
-      'Authorization': 'Bearer ' + CFG.anonKey,
-      'Content-Type': 'application/json'
-    };
-    if (opts.prefer) headers.Prefer = opts.prefer;
-    return fetch(CFG.url.replace(/\/$/, '') + '/rest/v1/' + path, {
-      method: opts.method || 'GET',
-      headers: headers,
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    }).then(function (r) {
-      if (!r.ok) throw new Error('community ' + r.status);
-      return r.status === 204 ? null : r.json().catch(function () { return null; });
-    });
-  }
-  function uploadMedia(media) {
-    if (CFG.mode !== 'supabase' || !CFG.bucket) return Promise.resolve('');
-    var ext = media.type === 'image' ? 'webp' : (media.blob.type.indexOf('webm') > -1 ? 'webm' : 'mp4');
-    var path = 'anon/' + sessionId() + '/' + Date.now() + '.' + ext;
-    var body = media.type === 'image'
-      ? (function () { var b = atob(media.data.split(',')[1]); var a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; })()
-      : media.blob;
-    return fetch(CFG.url.replace(/\/$/, '') + '/storage/v1/object/' + CFG.bucket + '/' + path, {
-      method: 'POST',
-      headers: { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey, 'Content-Type': media.type === 'image' ? 'image/webp' : media.blob.type, 'x-upsert': 'false' },
-      body: body
-    }).then(function (r) {
-      if (!r.ok) throw new Error('upload ' + r.status);
-      return CFG.url.replace(/\/$/, '') + '/storage/v1/object/public/' + CFG.bucket + '/' + path;
-    });
+    if (remote()) {
+      api('/api/report', {
+        method: 'POST',
+        body: { targetType: found.type, targetId: id, reason: 'user' }
+      }).then(function (data) {
+        if (data && data.hidden) {
+          dropLocal(id, found.type);
+          renderAll();
+        }
+      }).catch(function () {});
+    }
   }
 
   /* ----------------------------------------------------------------- posting */
@@ -245,6 +432,40 @@
     var times = read('dih_community_post_times', []).filter(function (t) { return Date.now() - t < 3600 * 1000; });
     times.push(Date.now());
     write('dih_community_post_times', times);
+  }
+
+  function queuePending(draft) {
+    var item = {
+      id: 'q' + randomId(''),
+      body: draft.body,
+      link: draft.link || null,
+      tags: draft.tags || [],
+      handle: handle(),
+      createdAt: new Date().toISOString(),
+      pending: true
+    };
+    if (draft.media && draft.media.type === 'image') {
+      item.mediaType = 'image';
+      item.mediaData = draft.media.data;
+    } else if (draft.media && draft.media.type === 'video') {
+      item.mediaType = 'video';
+      item.mediaKey = 'q' + item.id;
+      idbPut(item.mediaKey, draft.media.blob).then(function () { renderAll(); });
+    }
+    write(K.pending, [item].concat(pendingItems()).slice(0, 5));
+    state.media = null;
+    renderAll();
+  }
+
+  function postError(err, done) {
+    if (err && err.status === 429) return done(T('cRatePost'));
+    if (err && (err.status === 413 || err.code === 'media')) return done(T('cTooBig'));
+    if (err && err.status === 409) return done(T('cDup'));
+    if (err && err.status === 401) return done(T('cOffline'));
+    if (err && err.status === 400) {
+      return done(err.code === 'link' ? T('cBad') : T('cTooLong', { n: MAX_BODY }));
+    }
+    return null;
   }
 
   function submitPost(fields, done) {
@@ -260,6 +481,34 @@
     }
     var tags = (fields.tags || []).filter(function (t) { return TAGS.indexOf(t) > -1; }).slice(0, 3);
     var media = state.media;
+
+    if (remote()) {
+      var send = function (uploaded) {
+        var payload = { body: body, link: link || null, tags: tags, handle: handle() };
+        if (uploaded && uploaded.key) payload.media = { key: uploaded.key };
+        api('/api/posts', { method: 'POST', body: payload }).then(function (data) {
+          state.media = null;
+          if (data && data.post) state.posts.unshift(toCard(data.post));
+          markPost();
+          renderAll();
+          done('', { queued: false });
+        }, function (err) {
+          if (postError(err, done)) return;
+          /* No status means the network failed: keep the post on this device and
+             publish it when the connection returns. */
+          queuePending({ body: body, link: link, tags: tags, media: media });
+          done('', { queued: true });
+        });
+      };
+      if (!media) return send(null);
+      uploadMedia(media).then(send, function (err) {
+        if (postError(err, done)) return;
+        queuePending({ body: body, link: link, tags: tags, media: media });
+        done('', { queued: true });
+      });
+      return;
+    }
+
     var finish = function (mediaUrl) {
       var post = {
         id: 'p' + Date.now().toString(36),
@@ -271,32 +520,27 @@
         mediaType: media ? media.type : null,
         mediaUrl: mediaUrl || null,
         createdAt: new Date().toISOString(),
-        local: CFG.mode !== 'supabase'
+        local: true
       };
-      if (media && media.type === 'video' && CFG.mode !== 'supabase') {
+      if (media && media.type === 'video') {
         idbPut('m' + post.id, media.blob).then(function () {
           post.mediaKey = 'm' + post.id;
           post.mediaUrl = '';
-          storePost(post);
+          storeLocalPost(post);
           done('');
         });
       } else {
-        storePost(post);
+        storeLocalPost(post);
         done('');
       }
       markPost();
     };
     if (!media) return finish('');
-    if (CFG.mode === 'supabase') {
-      uploadMedia(media).then(finish, function () { done(T('cTooBig')); });
-    } else if (media.type === 'image') {
-      finish(media.data);
-    } else {
-      finish('');
-    }
+    if (media.type === 'image') return finish(media.data);
+    finish('');
   }
 
-  function storePost(post) {
+  function storeLocalPost(post) {
     var posts = read(K.posts, []);
     posts.unshift(post);
     write(K.posts, posts.slice(0, 40));
@@ -306,17 +550,41 @@
 
   /* -------------------------------------------------------------------- chat */
   function chatMessages() {
-    var all = read(K.msgs, {});
-    return (all[state.channel] || []).filter(function (m) { return !isHidden(m); });
+    var list;
+    if (remote()) {
+      list = state.msgs[state.channel] || [];
+    } else {
+      list = read(K.msgs, {})[state.channel] || [];
+    }
+    return list.filter(function (m) { return !isHidden(m); });
   }
   function canSend() {
     var now = Date.now();
-    var mine = chatMessages().filter(function (m) { return m.session === sessionId(); });
+    var mine = chatMessages().filter(function (m) { return m.session === sessionId() || m.mine; });
     var last = mine[mine.length - 1];
     if (last && now - new Date(last.createdAt).getTime() < 3000) return false;
     var minute = mine.filter(function (m) { return now - new Date(m.createdAt).getTime() < 60000; });
     return minute.length < 20;
   }
+  function loadChat(channel) {
+    if (!remote()) return Promise.resolve();
+    channel = channel || state.channel;
+    var after = state.chatLast[channel] || 0;
+    var query = '/api/chat?channel=' + encodeURIComponent(channel) + (after ? '&after=' + after : '&limit=60');
+    return api(query).then(function (data) {
+      var list = state.msgs[channel] || [];
+      (data && data.messages ? data.messages : []).forEach(function (m) {
+        m.mine = false;
+        if (!list.some(function (x) { return x.id === m.id; })) list.push(m);
+        var at = new Date(m.createdAt).getTime();
+        if (at > (state.chatLast[channel] || 0)) state.chatLast[channel] = at;
+      });
+      list.sort(function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
+      state.msgs[channel] = list.slice(-150);
+      if (channel === state.channel) renderChat();
+    }).catch(function () {});
+  }
+
   function sendMessage(text, done) {
     var body = String(text || '').trim();
     if (!body) return done('');
@@ -329,16 +597,43 @@
       var problem = linkProblem(link);
       if (problem) return done(T('cBad'));
     }
-    var msg = { id: 'm' + Date.now().toString(36), session: sessionId(), handle: handle(), body: body, link: link || null, channel: state.channel, createdAt: new Date().toISOString() };
+
+    if (remote()) {
+      api('/api/chat', {
+        method: 'POST',
+        body: { channel: state.channel, body: body, link: link || null, handle: handle() }
+      }).then(function (data) {
+        if (data && data.message) {
+          data.message.mine = true;
+          var list = state.msgs[state.channel] || [];
+          if (!list.some(function (x) { return x.id === data.message.id; })) list.push(data.message);
+          state.msgs[state.channel] = list.slice(-150);
+          state.chatLast[state.channel] = new Date(data.message.createdAt).getTime();
+        }
+        done('');
+        renderChat();
+      }, function (err) {
+        if (err.status === 429) return done(T('cRate'));
+        if (err.status === 400) return done(err.code === 'link' ? T('cBad') : T('cTooLong', { n: 400 }));
+        if (err.status === 401) return done(T('cOffline'));
+        done(T('cOffline'));
+      });
+      return null;
+    }
+
+    var msg = {
+      id: 'm' + Date.now().toString(36),
+      session: sessionId(),
+      handle: handle(),
+      body: body,
+      link: link || null,
+      channel: state.channel,
+      createdAt: new Date().toISOString(),
+      mine: true
+    };
     var all = read(K.msgs, {});
     all[state.channel] = (all[state.channel] || []).concat(msg).slice(-120);
     write(K.msgs, all);
-    if (CFG.mode === 'supabase') {
-      rest('messages', { method: 'POST', body: { session_id: msg.session, handle: msg.handle, channel: msg.channel, body: msg.body, link: msg.link } })
-        .then(function (rows) {
-          if (Array.isArray(rows) && rows[0] && rows[0].id) { msg.id = rows[0].id; }
-        }, function () {});
-    }
     done('');
     renderChat();
     return msg;
@@ -360,16 +655,19 @@
     return Math.round(h / 24) + 'd';
   }
   function feedPosts() {
-    return read(K.posts, [])
+    var list;
+    if (remote()) {
+      list = state.posts.slice();
+      pendingItems().forEach(function (p) { list.unshift(p); });
+    } else {
+      list = read(K.posts, []);
+    }
+    return list
       .filter(function (p) { return !isHidden(p); })
-      .map(function (p) {
-        var url = p.mediaUrl || state.videos[p.mediaKey] || '';
-        return {
-          id: p.id, body: p.body, handle: p.handle, createdAt: p.createdAt, timeLabel: timeAgo(p.createdAt),
-          mediaUrl: url, mediaType: p.mediaType, link: p.link, tags: p.tags, local: p.local
-        };
-      });
+      .map(decorate);
   }
+
+  function modeNote() { return remote() ? T('cLive') : T('cLocal'); }
 
   function pushToast(message) {
     var t = document.getElementById('hubToast');
@@ -377,7 +675,7 @@
     t.textContent = message;
     t.style.opacity = '1';
     clearTimeout(t._c);
-    t._c = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+    t._c = setTimeout(function () { t.style.opacity = '0'; }, 2600);
   }
 
   /* ------------------------------------------------------------------ composer */
@@ -391,7 +689,7 @@
       '<div class="hub-modal-scrim" data-comm-close></div>' +
       '<div class="hub-modal-card comm-card">' +
         '<div class="hub-modal-head">' +
-          '<span class="hub-privacy">💬 ' + T('cLocal') + '</span>' +
+          '<span class="hub-privacy">💬 ' + esc(modeNote()) + '</span>' +
           '<button type="button" class="hub-x" data-comm-close aria-label="' + T('close') + '">✕</button>' +
         '</div>' +
         '<div class="hub-modal-body">' +
@@ -453,7 +751,7 @@
         body: bodyEl.value,
         link: composer.querySelector('[data-comm-link]').value,
         tags: tags
-      }, function (error) {
+      }, function (error, info) {
         btn.disabled = false;
         if (error) { errEl.textContent = error; errEl.hidden = false; return; }
         bodyEl.value = '';
@@ -462,7 +760,7 @@
         preview.innerHTML = '';
         composer.querySelector('[data-comm-link]').value = '';
         closeComposer();
-        pushToast(T('cPost') + ' ✓');
+        pushToast(info && info.queued ? T('cPending') : T('cPost') + ' ✓');
         renderAll();
       });
     });
@@ -502,7 +800,7 @@
         '<button type="button" class="dih-btn dih-btn-primary" data-lounge-send>' + T('cSend') + '</button>' +
       '</div>' +
       '<p class="comm-error" data-lounge-error hidden></p>' +
-      '<div class="lounge-foot">' + T('cHandle') + ': <b>' + esc(handle()) + '</b> <span class="anon-tag">#anon</span> · ' + T('cLocal') + '</div>';
+      '<div class="lounge-foot">' + T('cHandle') + ': <b>' + esc(handle()) + '</b> <span class="anon-tag">#anon</span> · ' + esc(modeNote()) + '</div>';
     document.body.appendChild(lounge);
 
     lounge.querySelector('[data-lounge-close]').addEventListener('click', closeChat);
@@ -511,6 +809,7 @@
         state.channel = b.getAttribute('data-channel');
         lounge.querySelectorAll('[data-channel]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         renderChat();
+        loadChat(state.channel);
       });
     });
     var input = lounge.querySelector('[data-lounge-input]');
@@ -529,6 +828,7 @@
   function renderChat() {
     if (!lounge) return;
     var log = lounge.querySelector('[data-lounge-log]');
+    if (!log) return;
     var msgs = chatMessages();
     log.innerHTML = msgs.length
       ? msgs.map(function (m) {
@@ -540,18 +840,28 @@
           '</div>';
         }).join('')
       : '<p class="lounge-empty">' + T('cChatPh') + '</p>';
-    log.scrollTop = log.scrollHeight;
+    var atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    if (atBottom) log.scrollTop = log.scrollHeight;
   }
   function openChat() {
     if (!lounge) buildLounge();
     lounge.hidden = false;
     document.body.classList.add('lounge-open');
+    loadChat(state.channel);
+    if (state.chatTimer) clearInterval(state.chatTimer);
+    if (remote()) {
+      state.chatTimer = setInterval(function () {
+        if (document.visibilityState === 'hidden') return;
+        loadChat(state.channel);
+      }, CHAT_POLL_MS);
+    }
     var input = lounge.querySelector('[data-lounge-input]');
     if (input) setTimeout(function () { input.focus({ preventScroll: true }); }, 80);
   }
   function closeChat() {
     if (lounge) lounge.hidden = true;
     document.body.classList.remove('lounge-open');
+    if (state.chatTimer) { clearInterval(state.chatTimer); state.chatTimer = null; }
   }
 
   function renderAll() {
@@ -562,6 +872,7 @@
   /* --------------------------------------------------------------------- boot */
   function boot() {
     sessionId();
+    token();
     state.blocked = hiddenSet();
     state.reported = read(K.reported, []);
     /* Trusted-domain list is data, not code: fetch it when present. */
@@ -581,6 +892,28 @@
         });
       }
     });
+    pendingItems().forEach(function (p) {
+      if (p.mediaKey) {
+        idbGet(p.mediaKey).then(function (blob) {
+          if (blob) { state.videos[p.mediaKey] = URL.createObjectURL(blob); renderAll(); }
+        });
+      }
+    });
+
+    if (remote()) {
+      refreshPosts();
+      flushPending().then(refreshPosts);
+      state.feedTimer = setInterval(function () {
+        if (document.visibilityState === 'hidden') return;
+        refreshPosts();
+        flushPending();
+      }, FEED_POLL_MS);
+      window.addEventListener('online', function () {
+        flushPending().then(refreshPosts);
+        if (lounge && !lounge.hidden) loadChat(state.channel);
+      });
+    }
+
     document.addEventListener('click', function (e) {
       var open = e.target.closest('[data-comm-open]');
       if (open) { e.preventDefault(); openComposer(); return; }
@@ -603,7 +936,9 @@
     submitPost: submitPost,
     linkProblem: linkProblem,
     rootHost: rootHost,
-    mode: function () { return CFG.mode; }
+    refresh: refreshPosts,
+    loadChat: loadChat,
+    mode: function () { return remote() ? 'remote' : 'local'; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

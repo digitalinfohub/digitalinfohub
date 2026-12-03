@@ -1,159 +1,92 @@
-# Digital Infohub — community backend
+# Community: shared posts and Hub Lounge chat
 
-Anonymous-first posts and live chat for a static site. The browser talks to
-**Supabase PostgREST and Storage with the public anon key**; every rule that
-matters is enforced in PostgreSQL (RLS, triggers, a security-definer rate
-limiter), so there is no server of ours to keep patched or awake.
+The homepage community is real: every visitor sees the same posts and the same
+four lounges, with no account and no tracking. This folder holds the client-side
+moderation data; the server lives in [`community-api/`](../community-api).
 
-| Piece | What it is |
-|---|---|
-| `schema.sql` | Tables, indices, RLS policies, rate limiting, link allowlist trigger, storage bucket + policies. Run once. |
-| `trusted-domains.json` | Same allowlist in machine-readable form, for the client's early validation and for docs. |
-| Storage bucket | `community`, public read, anonymous upload into `anon/…`. |
+## How it runs
 
-## 1. Setup (15 minutes, free)
+| Piece | Where |
+| --- | --- |
+| Client | `assets/community.js`, configured by `assets/community-config.js` |
+| API | `community-api/worker.js` on Freebuff Sites |
+| Database | Cloudflare D1 (`env.DB`): posts, messages, reports, rate-limit hits |
+| Media | Cloudflare R2 (`env.FILES`): WebP images, MP4/WebM video |
+| Allowlist | `community/trusted-domains.json`, mirrored server-side |
 
-1. Create a project at <https://supabase.com> (free tier). Note the project URL
-   (`https://<ref>.supabase.co`) and the **anon public** key from
-   *Project Settings → API*. Never use the `service_role` key in a browser.
-2. Open **SQL Editor**, paste all of `community/schema.sql`, run it. It is
-   idempotent: tables use `if not exists`, policies are dropped and recreated,
-   and the domain seeds are `on conflict do nothing`.
-3. Confirm **Storage → buckets** now shows `community` with `public = true`,
-   and that `allowed_domains` has 25 rows and `blocked_domains` 10.
-4. Create `assets/community-config.js` in the site (the site's lead agent owns
-   that file):
+`assets/community-config.js` points at the deployed API:
 
-   ```js
-   window.DIH_COMMUNITY_CONFIG = {
-     mode: 'supabase',                    // 'local' keeps everything on-device
-     url: 'https://YOUR-REF.supabase.co', // project URL, no trailing slash
-     anonKey: 'eyJhbGciOi…'               // the *public anon* key only
-   };
-   ```
-
-5. Deploy the static site as usual. No build step, no server, no CORS setup —
-   PostgREST and Storage answer `https` from any origin by default.
-6. Optional but recommended: **Database → Extensions → pg_cron**, then schedule
-   the cleanup in §7 so rate events and old media do not accumulate.
-
-## 2. What the anon key can and cannot do
-
-Can: `select` visible posts and messages (no `session_id`, no `client_hash`),
-`insert` posts and messages (only through the rate-limited policies), insert
-reports and blocks, call `hide_own_post` / `hide_own_message`, upload media to
-`community/anon/…` within the MIME and size caps, read the two domain lists.
-
-Cannot: read hidden content, read anyone's `session_id`, update or delete rows
-directly, read `rate_events`, write the allowlists, touch any other table or
-bucket, or escalate to `service_role`. All of that is denied by `revoke all` +
-RLS, not by client code.
-
-## 3. Moderation workflow
-
-- **Report** — `insert into reports (target_type, target_id, reason, session_id)`.
-  One report per session per target is enforced by a unique index, so a single
-  visitor cannot bury a post. A trigger increments `reports` and sets
-  `hidden = true` at three independent reports. Hidden content disappears from
-  every client immediately because the `select` policies filter on
-  `hidden = false`.
-- **Unhide / delete** — do it in the Supabase table editor or SQL editor as the
-  project owner. Nobody anonymous can.
-- **Self-delete** — `select hide_own_post('<uuid>', '<session>')` returns
-  `true` when the caller proved ownership with the session id; the post is
-  soft-hidden, not destroyed, so you can still review it.
-- **Block** — the client keeps the mute list in `localStorage`; rows in
-  `blocks` are write-only for anon (no select policy), so they are moderation
-  telemetry today and become portable mutes once optional accounts exist.
-- **Panic switch** — `update posts set hidden = true;` (or the same on
-  `messages`) stops all community content without touching the code.
-
-## 4. Free-tier reality check
-
-Supabase free includes ~500 MB Postgres, 1 GB storage, ~5 GB egress/month and a
-limited number of concurrent Realtime connections; idle projects can be paused.
-Text is tiny (500 chars ≈ 0.5 KB), so the constraints that matter are **media**:
-5 MB per image / 18 MB per video adds up fast. The client compresses images to
-WebP and caps video length before upload. If the bucket fills, the cheapest fix
-is deleting old `anon/` objects — posts whose `media_url` 404s should still
-render, so the client must tolerate broken media.
-
-Deliberate simplification: **chat uses short polling** (one `select … after
-timestamp` every few seconds) rather than Realtime websockets. It survives
-free-tier connection limits, needs no client library, and is trivial to debug.
-Switching to Supabase Realtime later is a client-only change.
-
-## 5. Rate limiting, as implemented
-
-`rate_limit_ok(session, kind)` runs inside the INSERT policies and holds a
-per-session advisory lock for the duration of the transaction:
-
-| Kind | Limit |
-|---|---|
-| message | 1 per 3 seconds |
-| message | 20 per minute |
-| post | 5 per hour |
-
-Events live in `rate_events` and are pruned opportunistically (older than two
-hours). Rejected inserts roll back, so they do not consume quota.
-
-## 6. Threat model
-
-| Risk | Mitigation here | Residual |
-|---|---|---|
-| Spam / floods | per-session limits in SQL, unique report index, auto-hide at 3 reports | A script that rotates session ids is not stopped; add Cloudflare Turnstile or a Supabase Edge Function with IP limits if it happens. |
-| XSS via post text | Text is stored as plain UTF-8; the client renders with `textContent`, never `innerHTML`. Handles reject `<` and `>`. | Any *future* client that renders HTML must sanitise; the DB cannot know how you render. |
-| Malicious links | Trigger extracts the root hostname, requires `https://`, rejects userinfo/IP literals and 10 known shorteners, and requires an exact match in `allowed_domains`. Enforced again client-side for friendly errors. | An allowed platform (e.g. a YouTube comment) can still lead somewhere unpleasant; that is a platform-trust decision, not a URL one. |
-| Oversized / wrong uploads | Bucket MIME allowlist + per-type size policy (5 MB image / 18 MB video), client re-encodes before upload. | Storage policies cannot inspect real pixel dimensions or duration; a 15-second 18 MB video is fine, a 3-minute one with a spoofed MIME is not detectable in SQL. Enforce duration client-side. |
-| EXIF / GPS leakage | Client draws the image to a canvas and exports WebP, which strips all metadata. | If a client uploads the original bytes directly, EXIF survives: the server cannot strip it without an image pipeline. |
-| Identity spoofing | `session_id` is a random 128-bit value in `localStorage`; it is not a credential and grants nothing beyond its own posts. | Anyone can claim any handle, and the same person can open two browsers. Optional accounts are the fix, not RLS. |
-| Report bombing | Unique `(target, session)` index; three independent reports hide content. | Coordinated sessions can still hide a post; unhide manually. |
-
-## 7. Optional housekeeping
-
-```sql
--- keep rate bookkeeping small
-delete from rate_events where created_at < now() - interval '2 days';
-
--- prune storage older than 90 days (list via the dashboard first)
--- select * from storage.objects where bucket_id = 'community'
---   and created_at < now() - interval '90 days';
+```js
+window.DIH_COMMUNITY_CONFIG = {
+  mode: 'remote',
+  apiBase: 'https://digitalinfohub-community-6knlj1.freebuff.site'
+};
 ```
 
-With pg_cron enabled, schedule the first statement hourly.
+Set `mode: 'local'` to keep everything on the device instead. Posts written while
+the API is unreachable are queued in the browser and published when it returns.
 
-## 8. Client contract (what the site calls)
+## Identity
 
-```text
-POST {url}/rest/v1/posts?select=id,created_at,handle,channel,body,link,media_url,media_type,tags
-  headers: apikey, Authorization: Bearer <anon>, Content-Type: application/json
-  body: {session_id, handle, channel, body, link, media_url, media_type, tags}
+No sign-up. The browser generates a random token, keeps it in `localStorage`
+(`dih_community_token`) and sends it as `X-DIH-Session`. The server stores only
+`SHA-256(token)`, so the database cannot be replayed as anyone's identity. A
+handle is display-only: it comes from the optional handle in Settings or defaults
+to `Guest_xxxx`.
 
-POST {url}/rest/v1/messages?select=id,created_at,handle,channel,body,link
-  body: {session_id, handle, channel, body, link}
+## Endpoints
 
-GET  {url}/rest/v1/posts?hidden=eq.false&order=created_at.desc&limit=40
-GET  {url}/rest/v1/messages?channel=eq.general&hidden=eq.false&order=created_at.desc&limit=50
-POST {url}/storage/v1/object/community/anon/<uuid>.webp   (binary body, Content-Type)
-POST {url}/rest/v1/reports    body: {target_type, target_id, reason, session_id}
-POST {url}/rest/v1/blocks     body: {session_id, blocked_session_id}
-POST {url}/rest/v1/rpc/hide_own_post  body: {p_id, p_session}
+All responses are JSON with CORS for `digitalinfohub.net` and preview origins.
+`GET` requests need no token; writes do.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/health` | liveness plus visible post count |
+| `GET /api/posts?limit=30` | newest visible posts |
+| `POST /api/posts` | `{body, link, tags, handle, media:{key}}` |
+| `GET /api/chat?channel=general[&after=<ms>]` | last 60, or everything newer |
+| `POST /api/chat` | `{channel, body, link, handle}` |
+| `POST /api/media` | raw WebP/MP4/WebM body, returns `{url, key}` |
+| `GET /media/<key>` | the stored file, immutable cache headers |
+| `POST /api/report` | `{targetType, targetId}`; 3 distinct reports hide an item |
+| `POST /api/remove` | authors hide and delete their own item plus its media |
+
+Chat is near-live: the lounge polls every 5 seconds while it is open and the tab
+is visible, and the feed refreshes once a minute.
+
+## Rules enforced by the server
+
+- text: 500 characters per post, 400 per chat message
+- links: `https` only, root hostname must be on the allowlist, shorteners refused
+- media: WebP/MP4/WebM, 18 MB, 30 s video (duration checked in the browser)
+- rate limits: 5 posts/hour, 1 chat message/3 s and 20/minute, 10 uploads/hour
+  per session, with looser per-IP ceilings on top
+- duplicates: identical post text from the same session within 10 minutes is
+  refused
+- reports: three different sessions hide an item; reporting your own content
+  never counts as a strike
+
+## Deploying or moving the API
+
+```bash
+# local: real D1 + R2 bindings, no Cloudflare account needed
+npx wrangler dev -c community-api/wrangler.jsonc --port 8788
+
+# hosted: Freebuff Sites, manifest in community-api/manifest.json
+#   site: digitalinfohub-community
+#   preview     https://digitalinfohub-community-6knlj1-preview.freebuff.site
+#   production  https://digitalinfohub-community-6knlj1.freebuff.site
 ```
 
-A `409`/`23505` on reports means "already reported" — treat it as success in the
-UI. A `403`/`42501` or a `check_violation` message comes from the triggers and is
-safe to show to the user verbatim.
+The Worker creates its own tables on first request (`ensureSchema`), so a fresh
+D1 database needs no migration step. If the API ever moves, change `apiBase` in
+`assets/community-config.js` and bump its `?v=` in `index.html` and `sw.js`.
 
-## 9. Not expressible in pure RLS
+Local development against the Worker: set `apiBase` to
+`http://127.0.0.1:8788` — localhost origins are allowed by CORS.
 
-- **Verified upload ownership.** An anonymous request has no identity, so the
-  `anon/` prefix is client-asserted. Only optional accounts would let a policy
-  prove "this session uploaded this file".
-- **Real spam resistance.** Session ids are self-issued; rate limits stop
-  accidents and casual abuse, not a determined script. A captcha or an
-  Edge Function with IP-based limits is the next step.
-- **Content classification.** Nothing here detects nudity, harassment or
-  malware in an image/video. Human review via reports is the current process.
-- **True message ordering under clock skew.** `created_at` is server-side, so
-  ordering is consistent, but delivery is poll-based and can be a few seconds
-  behind.
+## schema.sql
+
+`community/schema.sql` is the older Supabase draft and is **not** used by the
+shipped Worker. The live schema is created from `community-api/schema.sql` /
+`ensureSchema()` in `community-api/worker.js`.

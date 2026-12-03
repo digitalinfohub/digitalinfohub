@@ -223,7 +223,9 @@
         '<p class="post-body">' + esc(post.body) + '</p>' +
         media +
         (link || tags ? '<div class="post-foot">' + link + tags + '</div>' : '') +
-        (post.local ? '<span class="post-local">' + T('cLocal') + '</span>' : '') +
+        (post.pending
+          ? '<span class="post-local">' + T('cPending') + '</span>'
+          : (post.local ? '<span class="post-local">' + T('cLocal') + '</span>' : '')) +
       '</article>';
   }
 
