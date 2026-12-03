@@ -298,7 +298,10 @@
     if (name) text += T('greetHi', { name: name });
     if (shelves) text += T(shelves === 1 ? 'greetShelf1' : 'greetShelf', { n: shelves });
     if (tags) text += T(tags === 1 ? 'greetAnd1' : 'greetAnd', { n: tags });
-    text += profile.mix === 'tools' ? T('mixToolsEnd') : profile.mix === 'guides' ? T('mixGuidesEnd') : T('mixBalancedEnd');
+    /* The mix sentence only makes sense once there is a mix to describe. */
+    if (shelves || tags) {
+      text += profile.mix === 'tools' ? T('mixToolsEnd') : profile.mix === 'guides' ? T('mixGuidesEnd') : T('mixBalancedEnd');
+    }
     if (name || shelves || tags) text += T('greetTail');
     else text = T('feedSub');
     sub.textContent = text;
