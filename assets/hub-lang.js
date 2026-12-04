@@ -2,9 +2,9 @@
    feed, navigation). Content titles and article text stay in their own
    language; this translates the chrome around them.
 
-   Four priority languages, matching where the audience actually is: English
-   (UK, US, Canada, Australia, India, Nigeria, South Africa), German (Germany,
-   Austria), Japanese and Korean. The site-wide switcher lives in the header
+   Five priority languages, matching where the audience actually is: English
+   (UK, US, Canada, Australia, India, Nigeria, South Africa), Japanese, Simplified
+   Chinese, German (Germany, Austria) and Korean. The site-wide switcher lives in the header
    (assets/site.js, window.DIH_LANG) and writes the single key `dih_lang`;
    this file follows it, so one choice applies to every page.
 
@@ -17,8 +17,8 @@
   'use strict';
 
   var KEY = 'dih_lang';
-  var NAMES = { en: 'English', ja: '日本語', de: 'Deutsch', ko: '한국어' };
-  var ORDER = ['en', 'ja', 'de', 'ko'];
+  var NAMES = { en: 'English', ja: '日本語', zh: '简体中文', de: 'Deutsch', ko: '한국어' };
+  var ORDER = ['en', 'ja', 'zh', 'de', 'ko'];
 
   var EN = {
     lang: 'Language',
@@ -148,8 +148,15 @@
     cVideoLong: 'Clips must be 30 seconds or shorter.',
     cSignup: 'Claim a handle (optional)',
     cSignupNote: 'Reading, posting and chat never need an account.',
-    cReq: 'Request a domain'
+    cReq: 'Request a domain',
+    searchPh: 'Search the hub — guides, tools, pages',
+    searchPhShort: 'Search the hub',
+    search: 'Search',
+    searchAria: 'Search Digital Infohub',
+    askDigiFoot: 'Ask Digi in a conversation',
+    interestNote: 'Counted privately on this device, never sent anywhere. <a href="/terminal#interest">Open the interest board</a> for every page.'
   };
+
 
   var DICT = { en: EN };
 
@@ -315,8 +322,140 @@
     cSignup: '핸들 예약(선택)', cSignupNote: '읽기·게시·채팅에는 계정이 필요 없습니다.', cReq: '도메인 요청'
   };
 
-  /* ---------------------------------------------------------------- Chinese */
-  
+  /* --------------------------------------------------------------- Chinese */
+  /* Simplified Chinese first; a missing key falls back to the English entry,
+     never to a raw key. Traditional-script readers get the same page and can
+     switch to English from the header at any time. */
+  DICT.zh = {
+    lang: '语言',
+    privacy: '只保存在此浏览器中——无需登录、不追踪，随时可改。',
+    kicker: '构建你的算法',
+    title: '你的信息流，<em>你的算法。</em>',
+    lead: '在这里花十秒，首页就会变成为你搭好的书架——你想要工具、指南、游戏和简报，以不会变成新闻墙的比例混合。一切保存在这台设备上，随时可以修改。',
+    step1: '我们该怎么称呼你？',
+    step1hint: '留空也可以，我们会叫你 Explorer。',
+    nameph: '我们该怎么称呼你？',
+    step2: '你想在枢纽里看到什么？',
+    step2hint: '可以多选。每选一项，信息流里就多一整层内容。',
+    step3: '你的兴趣',
+    step3hint: '比上面的书架更细的信号——它们调整卡片顺序，而不是增加分类。',
+    step4: '喜欢的颜色',
+    step4hint: '用于按钮、标签和卡片高亮。文字对比度会自动调整。',
+    step5: '信息流配比',
+    mixTools: '更多工具与应用',
+    mixBalanced: '均衡配比',
+    mixGuides: '更多指南与新闻',
+    launch: '启动我的个性化枢纽',
+    skip: '先跳过（浏览全部内容）',
+    foot: '没有账户、没有邮箱、没有 Cookie 弹窗。',
+    close: '关闭',
+    settings: '设置',
+    saved: '已保存',
+    save: '保存修改',
+    reopen: '重新打开欢迎页',
+    reset: '重置算法',
+    move: '迁移你的设置',
+    moveHint: '复制一段设置代码，把信息流、置顶和颜色带到另一台设备——不需要账户。',
+    export: '复制设置代码',
+    restore: '恢复设置',
+    restoreRun: '恢复这套设置',
+    restorePh: '把设置代码粘贴到这里，然后点恢复',
+    defaultColour: '恢复默认青色',
+    feedKicker: '你的枢纽',
+    feedTitle: '为你而建，<em>不是收割你的信息流</em>',
+    feedSub: '选几个书架和兴趣，这一页就会变成你自己的发现流。所有排序都在浏览器里完成并存在这台设备上——没有账户，没有追踪。',
+    build: '构建我的算法',
+    tune: '调整信息流',
+    fForyou: '为你推荐',
+    fAll: '枢纽工具与指南',
+    fCommunity: '社区作品',
+    fChat: '实时聊天',
+    more: '多来点这类',
+    less: '少显示这类',
+    loadMore: '加载更多',
+    dock: '你的快捷栏',
+    dockHint: '置顶后一键打开',
+    recent: '接着上次继续',
+    clear: '清除',
+    empty: '这个筛选里还没有内容。',
+    loading: '正在构建你的信息流…',
+    wildcard: '在枢纽里发现点新东西',
+    whyShelf: '因为你选择了 {x}',
+    whyInterest: '因为你喜欢 {x}',
+    whyPinned: '已置顶在你的工具箱',
+    whyToolsMix: '来自“工具优先”配比',
+    whyGuidesMix: '来自“指南与新闻”配比',
+    whyPopular: '热门 {x}',
+    pin: '保存到工具箱',
+    unpin: '从工具箱移除',
+    toastPin: '已置顶到快捷栏',
+    toastUnpin: '已从快捷栏移除',
+    toastFull: '工具箱已满——替换了最早置顶的一个',
+    toastDock: '快捷栏已清空',
+    toastRecent: '最近浏览已清空',
+    toastMore: '多显示 {x}——信息流已更新',
+    toastLess: '少显示 {x}——信息流已更新',
+    greetHi: '你好，{name} — ',
+    greetShelf: '你的配比来自 {n} 个书架',
+    greetShelf1: '你的配比来自 1 个书架',
+    greetAnd: '和 {n} 个兴趣',
+    greetAnd1: '和 1 个兴趣',
+    mixToolsEnd: '，更偏重工具与应用。',
+    mixGuidesEnd: '，更偏重指南与新闻。',
+    mixBalancedEnd: '。',
+    greetTail: ' 随时可以调整——一切都留在这台设备上。',
+    cCompose: '分享点什么',
+    cTitle: '社区作品',
+    cSub: '发布作品、截图或问题。默认匿名，你随时可以删除自己的帖子。',
+    cLocal: '仅限本机：帖子和聊天目前不会对外共享。',
+    cLive: '公开休息室：帖子和聊天对所有访客可见，不需要账户。',
+    cPending: '已保存在本机——恢复联网后会立即发布。',
+    cOffline: '无法连接共享休息室。请检查网络后重试。',
+    cDup: '你刚发过同样的内容——稍等一分钟。',
+    cPost: '发布',
+    cBody: '你做了什么或发现了什么？',
+    cTags: '话题',
+    cLink: '链接（可选）',
+    cLinkPh: 'https://github.com/…',
+    cMedia: '图片或短视频',
+    cMediaHint: '图片会转成 WebP（最大 5 MB）。视频支持 MP4/WebM，最长 30 秒、18 MB。会移除 GPS 信息。',
+    cHandle: '你的昵称',
+    cAnon: '#匿名',
+    cBad: '链接必须是普通的 https 地址——不能是其他协议，@ 前面也不能带登录信息。',
+    cRate: '慢一点——每 3 秒只能发一条。',
+    cRatePost: '这一小时你已经发了 5 条。休息一会儿再来。',
+    cEmpty: '还没有社区帖子。来发第一条。',
+    cBadge: '社区帖子',
+    cChat: '枢纽休息室',
+    cChatSub: '实时聊天，四个房间，默认匿名。',
+    cSend: '发送',
+    cChatPh: '说点友善又有用的话…',
+    cReport: '举报',
+    cBlock: '屏蔽',
+    cBlocked: '已屏蔽。这个人在本设备上的帖子和消息会被隐藏。',
+    cReported: '已举报。谢谢——对你已隐藏。',
+    cViews: '次浏览',
+    cReply: '回复',
+    cReplyPh: '写一条回复…',
+    cReplySend: '发送回复',
+    cReplySent: '回复已发布。',
+    cNoReplies: '还没有回复——来写第一条。',
+    cDelete: '删除',
+    cDeleteAsk: '要对所有人删除这条吗？无法撤销。',
+    cDeleted: '已删除。',
+    cNotYours: '只能删除自己发布的内容。',
+    cRateReply: '每小时最多 12 条回复。休息一会儿再来。',
+    cNewMsg: '休息室有 {n} 条新消息',
+    cOpen: '打开',
+    cTooBig: '这个文件对免费额度来说太大了。',
+    cWrongType: '这里不允许这种文件类型。',
+    cTooLong: '请控制在 {n} 个字符以内。',
+    cVideoLong: '视频必须不超过 30 秒。',
+    cSignup: '预留昵称（可选）',
+    cSignupNote: '阅读、发帖和聊天永远不需要账户。',
+    cReq: '申请域名'
+  };
+
   /* Micro-keys and the data labels used by the registry-driven UI. Merged
      into DICT below so t('save') and label('boxes','japan') both work. */
   var EXTRA = {
@@ -382,6 +521,54 @@
     },
   };
 
+  EXTRA.zh = {
+    custom: '自定义', explorer: 'Explorer', yourHub: '· 你的枢纽', copied: '已复制 ✓', copyHint: '复制你的设置代码:',
+    badCode: '无法读取这段设置代码。请检查是否完整复制。',
+    resetConfirm: '要重置已保存的名字、选择、颜色和置顶吗？只影响这个浏览器。',
+    boxes: {
+      utility: { l: '日常工具', b: '发票、换算、压缩、PDF' },
+      creative: { l: '创意工作室', b: '图层、MIDI、鼓机、动画' },
+      dev: { l: '开发工具', b: '颜色、JSON、正则' },
+      guides: { l: '通俗指南', b: '事情到底怎么运作' },
+      japan: { l: '日本编辑台', b: '日元预算、履历书、旅行' },
+      games: { l: '游戏与 VR', b: '街机、像素、WebXR' },
+      news: { l: '科技新闻与行情', b: '简报和实时价格' },
+      community: { l: '社区与聊天', b: '作品、问题、休息室' }
+    },
+    interests: { music: '音乐与音频', design: '设计与照片', code: '代码与开发', ai: 'AI', privacy: '隐私', japan: '日本与旅行', money: '金钱与预算', games: '游戏', productivity: '效率', writing: '写作' },
+    cats: { utility: '工具', creative: '创意工作室', dev: '开发工具', japan: '日本编辑台', markets: '行情', guide: '指南', games: '游戏', xr: 'VR', news: '简报', community: '社区' },
+    actions: { open: '打开工具', launch: '打开', read: '阅读', play: '开始游戏', vr: '进入展厅', desk: '打开日本编辑台', briefing: '读简报', markets: '实时价格', share: '查看帖子' }
+  };
+
+  /* Search and interest-board chrome: assigned after every dictionary exists. */
+  DICT.zh.searchPh = '搜索枢纽——指南、工具、页面';
+  DICT.zh.searchPhShort = '搜索枢纽';
+  DICT.zh.search = '搜索';
+  DICT.zh.searchAria = '搜索 Digital Infohub';
+  DICT.zh.askDigiFoot = '和 Digi 对话提问';
+  DICT.zh.interestNote = '只在这台设备上统计，绝不外传。<a href="/terminal#interest">打开兴趣面板</a>查看所有页面。';
+
+  DICT.ja.searchPh = 'ハブを検索 — ガイド・ツール・ページ';
+  DICT.ja.searchPhShort = 'ハブを検索';
+  DICT.ja.search = '検索';
+  DICT.ja.searchAria = 'Digital Infohub を検索';
+  DICT.ja.askDigiFoot = 'Digi と会話して聞く';
+  DICT.ja.interestNote = 'この端末だけで数え、どこにも送信しません。すべてのページは<a href="/terminal#interest">関心ボード</a>で。';
+
+  DICT.de.searchPh = 'Hub durchsuchen — Guides, Tools, Seiten';
+  DICT.de.searchPhShort = 'Hub durchsuchen';
+  DICT.de.search = 'Suchen';
+  DICT.de.searchAria = 'Digital Infohub durchsuchen';
+  DICT.de.askDigiFoot = 'Digi im Gespräch fragen';
+  DICT.de.interestNote = 'Nur auf diesem Gerät gezählt, nie gesendet. Alle Seiten im <a href="/terminal#interest">Interesse-Board</a>.';
+
+  DICT.ko.searchPh = '허브 검색 — 가이드, 도구, 페이지';
+  DICT.ko.searchPhShort = '허브 검색';
+  DICT.ko.search = '검색';
+  DICT.ko.searchAria = 'Digital Infohub 검색';
+  DICT.ko.askDigiFoot = 'Digi와 대화로 묻기';
+  DICT.ko.interestNote = '이 기기에서만 세고 어디에도 보내지 않습니다. 모든 페이지는 <a href="/terminal#interest">관심 보드</a>에서.';
+
   Object.keys(EXTRA).forEach(function (code) {
     if (!DICT[code]) DICT[code] = {};
     Object.keys(EXTRA[code]).forEach(function (k) {
@@ -407,7 +594,6 @@
       if (saved && NAMES[saved]) return saved;
       /* One-time migration from the two older keys. */
       var legacy = localStorage.getItem('hub_lang') || localStorage.getItem('dih_home_lang');
-      if (legacy === 'zh') legacy = 'ja';
       if (legacy && NAMES[legacy]) {
         localStorage.setItem(KEY, legacy);
         return legacy;
@@ -415,6 +601,7 @@
     } catch (e) {}
     var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
     if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('zh') === 0) return 'zh';
     if (nav.indexOf('de') === 0) return 'de';
     if (nav.indexOf('ko') === 0) return 'ko';
     return 'en';
@@ -465,7 +652,8 @@
     en: { '/': 'Home', '/blog': 'Blog', '/techtopics': 'Tech Topics', '/software': 'Software', '/games': 'Games', '/vr': 'VR', '/coincompass': 'Markets', '/app': 'More' },
     ja: { '/': 'ホーム', '/blog': 'ブログ', '/techtopics': '技術ガイド', '/software': 'ソフトウェア', '/games': 'ゲーム', '/vr': 'VR', '/coincompass': 'マーケット', '/app': 'その他' },
     de: { '/': 'Start', '/blog': 'Blog', '/techtopics': 'Guides', '/software': 'Software', '/games': 'Spiele', '/vr': 'VR', '/coincompass': 'Märkte', '/app': 'Mehr' },
-    ko: { '/': '홈', '/blog': '블로그', '/techtopics': '가이드', '/software': '소프트웨어', '/games': '게임', '/vr': 'VR', '/coincompass': '마켓', '/app': '더보기' }
+    ko: { '/': '홈', '/blog': '블로그', '/techtopics': '가이드', '/software': '소프트웨어', '/games': '게임', '/vr': 'VR', '/coincompass': '마켓', '/app': '더보기' },
+    zh: { '/': '首页', '/blog': '博客', '/techtopics': '技术指南', '/software': '软件', '/games': '游戏', '/vr': 'VR', '/coincompass': '行情', '/app': '更多' }
   };
 
   function translateNav() {

@@ -96,6 +96,20 @@
     s.async = true;
     s.onload = function () { catalog = window.DIH_CATALOG || []; cb(catalog); };
     s.onerror = function () { catalog = []; cb(catalog); };
+    window.__dihCatalogQueue = window.__dihCatalogQueue || [];
+    window.__dihCatalogQueue.push(cb);
+    /* One tag for both loaders: hub.js and explore.js can ask for the catalog on
+       the same page, and two tags would fetch and parse it twice. */
+    if (document.querySelector('script[src*="catalog.js"]')) return;
+    var waiters = window.__dihCatalogQueue;
+    s.onload = function () {
+      catalog = window.DIH_CATALOG || [];
+      waiters.splice(0).forEach(function (fn) { fn(catalog); });
+    };
+    s.onerror = function () {
+      catalog = [];
+      waiters.splice(0).forEach(function (fn) { fn(catalog); });
+    };
     document.head.appendChild(s);
   }
   function indexCatalog() {
@@ -551,15 +565,26 @@
     hero.setAttribute('data-hub-ready', '1');
     hero.classList.add('dih-hero-search');
     var shortField = window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
+    var LT = window.DIH_HUB_LANG;
+    var tx = function (key, fallback) { return LT && LT.t ? (LT.t(key) || fallback) : fallback; };
     hero.innerHTML =
       '<form class="hub-ai-form dih-hero-form" role="search">' +
         '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
-        '<input class="hub-ai-input" type="search" placeholder="' + (shortField ? 'Search the hub' : 'Search the hub — guides, tools, games, articles') + '" aria-label="Search Digital Infohub" autocomplete="off" maxlength="120" readonly>' +
-        '<button class="hub-ai-btn" type="submit">Search</button>' +
+        '<input class="hub-ai-input" type="search" placeholder="' + (shortField ? tx('searchPhShort', 'Search the hub') : tx('searchPh', 'Search the hub — guides, tools, games, articles')) + '" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '" autocomplete="off" maxlength="120" readonly>' +
+        '<button class="hub-ai-btn" type="submit">' + tx('search', 'Search') + '</button>' +
       '</form>';
     var form = hero.querySelector('form');
     var field = hero.querySelector('.hub-ai-input');
     if (!form || !field) return;
+    document.addEventListener('dih:langchange', function () {
+      var L2 = window.DIH_HUB_LANG;
+      var t2 = function (key, fallback) { return L2 && L2.t ? (L2.t(key) || fallback) : fallback; };
+      var short2 = window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
+      field.placeholder = short2 ? t2('searchPhShort', 'Search the hub') : t2('searchPh', 'Search the hub — guides, tools, games, articles');
+      field.setAttribute('aria-label', t2('searchAria', 'Search Digital Infohub'));
+      var b = hero.querySelector('.hub-ai-btn');
+      if (b) b.textContent = t2('search', 'Search');
+    });
     function open(e) {
       if (e) e.preventDefault();
       openSearch('');

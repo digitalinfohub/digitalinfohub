@@ -336,6 +336,92 @@
 
   /* ------------------------------------------------------- Ask Digi launcher */
   function initAskDigi() {
+    /* The launcher is built at runtime, after the homepage has already painted
+       itself, so it picks its words from the active language here rather than
+       waiting for a repaint it would miss. */
+    var askLang = 'en';
+    /* Only the page that really translates speaks another language here; an
+       English page keeps its English launcher even if the visitor chose
+       Japanese for the hub home. */
+    if (window.DIH_LANG_SCOPE === 'full') {
+      try {
+        var askQ = new URLSearchParams(location.search).get('lang');
+        var askSaved = localStorage.getItem('dih_lang');
+        var pick = (askQ || askSaved || 'en').slice(0, 2);
+        if (['en', 'ja', 'zh', 'de', 'ko'].indexOf(pick) > -1) askLang = pick;
+      } catch (e) {}
+    }
+    var ASK = {
+      en: {
+        key: 'Ask', pill: 'Ask Digi <b>anything</b>', close: 'Close Ask Digi', title: 'Ask Digi <span>anything.</span>',
+        sub: 'Tech news, markets, development, design, everyday questions — <b>and so much more.</b> Digi answers clearly, then shows you the best of Digital Infohub.',
+        ph: 'e.g. Explain AI agents, or how are the markets doing?', aria: 'Ask Digi a question',
+        submit: 'Ask <span aria-hidden="true">→</span>',
+        chips: ['📰 Tech news', '📈 Markets', '⚛️ Explain quantum', '💻 Pick a laptop'],
+        note: 'Free · no signup · live AI with a built-in backup'
+      },
+      zh: {
+        key: '提问', pill: '问 Digi <b>任何问题</b>', close: '关闭 Ask Digi', title: '问 Digi <span>任何问题。</span>',
+        sub: '科技新闻、行情、开发、设计、日常问题——<b>还有更多。</b> Digi 会清楚地回答，然后带你看枢纽里最合适的内容。',
+        ph: '例如：解释 AI 智能体，或者现在行情怎么样？', aria: '向 Digi 提问',
+        submit: '提问 <span aria-hidden="true">→</span>',
+        chips: ['📰 科技新闻', '📈 行情', '⚛️ 解释量子', '💻 选笔记本'],
+        note: '免费 · 无需注册 · 实时 AI，内置备用'
+      },
+      ja: {
+        key: '聞く', pill: 'Digi に<b>何でも聞く</b>', close: 'Ask Digi を閉じる', title: 'Digi に<span>何でも。</span>',
+        sub: '技術ニュース、相場、開発、デザイン、日常の疑問 — <b>それ以上も。</b> Digi が明快に答え、ハブの最適なページへ案内します。',
+        ph: '例: AIエージェントとは？ 相場は今どうなっている？', aria: 'Digi に質問する',
+        submit: '質問 <span aria-hidden="true">→</span>',
+        chips: ['📰 技術ニュース', '📈 相場', '⚛️ 量子をやさしく', '💻 ノートPC選び'],
+        note: '無料 · 登録不要 · ライブAIと予備の回答'
+      },
+      de: {
+        key: 'Fragen', pill: 'Frag Digi <b>alles</b>', close: 'Ask Digi schließen', title: 'Frag Digi <span>alles.</span>',
+        sub: 'Tech-News, Märkte, Entwicklung, Design, Alltagsfragen — <b>und mehr.</b> Digi antwortet klar und zeigt dir die passenden Seiten im Hub.',
+        ph: 'z. B. AI-Agenten erklären oder wie stehen die Märkte?', aria: 'Digi eine Frage stellen',
+        submit: 'Fragen <span aria-hidden="true">→</span>',
+        chips: ['📰 Tech-News', '📈 Märkte', '⚛️ Quanten einfach', '💻 Laptop wählen'],
+        note: 'Kostenlos · keine Anmeldung · Live-KI mit Backup'
+      },
+      ko: {
+        key: '질문', pill: 'Digi에게 <b>무엇이든</b>', close: 'Ask Digi 닫기', title: 'Digi에게 <span>무엇이든.</span>',
+        sub: '기술 뉴스, 시세, 개발, 디자인, 일상 질문 — <b>그리고 더 많은 것.</b> Digi가 명확하게 답하고 허브의 알맞은 페이지로 안내합니다.',
+        ph: '예: AI 에이전트를 설명해 줘, 지금 시세는 어때?', aria: 'Digi에게 질문하기',
+        submit: '질문 <span aria-hidden="true">→</span>',
+        chips: ['📰 기술 뉴스', '📈 시세', '⚛️ 양자 쉽게', '💻 노트북 고르기'],
+        note: '무료 · 가입 없음 · 실시간 AI와 예비 답변'
+      }
+    };
+    var A = ASK[askLang] || ASK.en;
+
+    function askLangNow() {
+      if (window.DIH_LANG_SCOPE !== 'full') return 'en';
+      var code = (document.documentElement.getAttribute('data-lang') || 'en').slice(0, 2);
+      return ASK[code] ? code : 'en';
+    }
+
+    /* A language switch after load must reach the launcher too: it is built
+       once, so it repaints itself from the same table. */
+    function applyAskLang() {
+      var B = ASK[askLangNow()] || ASK.en;
+      var set = function (sel, html) { var el = document.querySelector(sel); if (el) el.innerHTML = html; };
+      var attr = function (sel, name, value) { var el = document.querySelector(sel); if (el) el.setAttribute(name, value); };
+      set('.dih-ask-label', B.pill);
+      set('.dih-ask-key', B.key);
+      set('#dihAskTitle', B.title);
+      set('.dih-ask-sub', B.sub);
+      set('.dih-ask-submit', B.submit);
+      set('.dih-ask-note', B.note);
+      attr('#dihAskClose', 'aria-label', B.close);
+      var input = document.getElementById('dihAskInput');
+      if (input) { input.placeholder = B.ph; input.setAttribute('aria-label', B.aria); }
+      document.querySelectorAll('.dih-ask-chips button').forEach(function (btn, i) {
+        if (B.chips[i]) btn.textContent = B.chips[i];
+      });
+    }
+    document.addEventListener('dih:langchange', applyAskLang);
+
     var path = location.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
     if (path === '/index') path = '/';
     /* /digi is the full experience; it does not need a second way in. */
@@ -347,8 +433,8 @@
     launch.innerHTML =
       '<button type="button" class="dih-ask-pill" id="dihAskOpen" aria-haspopup="dialog" aria-controls="dihAskOverlay">' +
         '<span class="dih-ask-spark" aria-hidden="true">✨</span>' +
-        '<span class="dih-ask-label">Ask Digi <b>anything</b></span>' +
-        '<span class="dih-ask-key" aria-hidden="true">Ask</span>' +
+        '<span class="dih-ask-label">' + A.pill + '</span>' +
+        '<span class="dih-ask-key" aria-hidden="true">' + A.key + '</span>' +
       '</button>';
     document.body.appendChild(launch);
 
@@ -358,24 +444,24 @@
     overlay.setAttribute('aria-hidden', 'true');
     overlay.innerHTML =
       '<div class="dih-ask-modal" role="dialog" aria-modal="true" aria-labelledby="dihAskTitle">' +
-        '<button type="button" class="dih-ask-close" id="dihAskClose" aria-label="Close Ask Digi">✕</button>' +
+        '<button type="button" class="dih-ask-close" id="dihAskClose" aria-label="' + A.close + '">✕</button>' +
         '<div class="dih-ask-art" aria-hidden="true">' +
           '<img src="/assets/digi.png" alt="" width="92" height="112" decoding="async">' +
         '</div>' +
         '<span class="dih-ask-kicker"><span class="dih-ask-pip"></span> DIGI · AI GUIDE</span>' +
-        '<h2 id="dihAskTitle">Ask Digi <span>anything.</span></h2>' +
-        '<p class="dih-ask-sub">Tech news, markets, development, design, everyday questions — <b>and so much more.</b> Digi answers clearly, then shows you the best of Digital Infohub.</p>' +
+        '<h2 id="dihAskTitle">' + A.title + '</h2>' +
+        '<p class="dih-ask-sub">' + A.sub + '</p>' +
         '<form class="dih-ask-form" action="/digi" method="get" id="dihAskForm" role="search">' +
-          '<input class="dih-ask-input" id="dihAskInput" name="q" type="search" placeholder="e.g. Explain AI agents, or how are the markets doing?" aria-label="Ask Digi a question" autocomplete="off" maxlength="500">' +
-          '<button class="dih-ask-submit" type="submit">Ask <span aria-hidden="true">→</span></button>' +
+          '<input class="dih-ask-input" id="dihAskInput" name="q" type="search" placeholder="' + A.ph + '" aria-label="' + A.aria + '" autocomplete="off" maxlength="500">' +
+          '<button class="dih-ask-submit" type="submit">' + A.submit + '</button>' +
         '</form>' +
         '<div class="dih-ask-chips">' +
-          '<button type="button" data-ask-q="What&#39;s happening in tech today?">📰 Tech news</button>' +
-          '<button type="button" data-ask-q="How are the markets doing right now?">📈 Markets</button>' +
-          '<button type="button" data-ask-q="Explain quantum computing simply">⚛️ Explain quantum</button>' +
-          '<button type="button" data-ask-q="Help me choose a laptop for work and study">💻 Pick a laptop</button>' +
+          A.chips.map(function (label, i) {
+            var q = ['What&#39;s happening in tech today?', 'How are the markets doing right now?', 'Explain quantum computing simply', 'Help me choose a laptop for work and study'][i];
+            return '<button type="button" data-ask-q="' + q + '">' + label + '</button>';
+          }).join('') +
         '</div>' +
-        '<p class="dih-ask-note">Free · no signup · live AI with a built-in backup</p>' +
+        '<p class="dih-ask-note">' + A.note + '</p>' +
       '</div>';
     document.body.appendChild(overlay);
 
@@ -539,7 +625,7 @@
 (function () {
   if (window.__dihHubLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/hub.js?v=20261210';
+  script.src = '/assets/hub.js?v=20270117';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -579,7 +665,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20261219';
+  script.src = '/assets/explore.js?v=20270117';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -668,13 +754,15 @@
   /* One switcher for the whole site. The chosen code lands in
      localStorage['dih_lang'], sets <html lang> and fires `dih:langchange`,
      which assets/hub-lang.js, assets/home-lang.js and the recommendation
-     scoring listen to. Only the four priority languages are offered: every
-     other market the site reaches is served by English. */
+     scoring listen to. Five priority languages are offered: English, Japanese,
+     Simplified Chinese, German and Korean. Every other market is served by
+     English, and a missing key falls back to English instead of a raw key. */
   var LANG_KEY = 'dih_lang';
   var docEl = document.documentElement;
   var LANGS = [
     { code: 'en', label: 'English', short: 'EN' },
     { code: 'ja', label: '日本語', short: 'JA' },
+    { code: 'zh', label: '简体中文', short: 'ZH' },
     { code: 'de', label: 'Deutsch', short: 'DE' },
     { code: 'ko', label: '한국어', short: 'KO' }
   ];
@@ -695,16 +783,20 @@
   var LANG_META = {
     '/': {
       ja: {
-        title: 'Digital Infohub — 物理の世界に、デジタルの相方を',
-        desc: '机の上の請求書も、写真の箱も、頭の中のメロディも、ブラウザの中で使える形に。無料ツール60以上、やさしい技術ガイド35本、ライブ相場、歩いて入れるVR。登録は不要です。'
+        title: 'Digital Infohub — 無料のブラウザツールとやさしい技術ガイド',
+        desc: '請求書・PDF・写真・音声・単位変換をタブの中で。無料ツール64、やさしいガイド35本、ゲーム12本、WebXR空間4つ、ライブ相場とコミュニティ。ダウンロードもアカウントも不要です。'
+      },
+      zh: {
+        title: 'Digital Infohub — 免费浏览器工具、易懂技术指南',
+        desc: '发票、PDF、照片整理、音频、笔记和旅行预算，都在当前标签页里完成：64 个免费浏览器工具、35 篇通俗技术指南、12 个小游戏、4 个 WebXR 空间，还有实时行情与社区。无需下载、无需账户、没有付费墙。'
       },
       de: {
-        title: 'Digital Infohub — die physische Welt, mit einem digitalen Zwilling',
-        desc: 'Rechnungen, Fotos, Notizen und Reisepläne bekommen im Browser eine nutzbare digitale Fassung: über 60 kostenlose Werkzeuge, 35 verständliche Leitfäden, Live-Märkte und VR. Ohne Anmeldung.'
+        title: 'Digital Infohub — kostenlose Browser-Tools und verständliche Tech-Guides',
+        desc: 'Rechnungen, PDFs, Fotos, Audio und Einheiten direkt im Tab: 64 kostenlose Tools, 35 verständliche Guides, 12 Spiele, 4 WebXR-Räume, Live-Märkte und Community. Ohne Download, ohne Konto.'
       },
       ko: {
-        title: 'Digital Infohub — 일상의 물건에 디지털 짝을',
-        desc: '종이 영수증, 사진, 메모, 여행 계획을 브라우저에서 바로 쓸 수 있는 디지털 형태로. 무료 도구 60개 이상, 쉬운 기술 가이드 35편, 실시간 시세, 설치 없이 즐기는 VR. 가입 없이 무료.'
+        title: 'Digital Infohub — 무료 브라우저 도구와 쉬운 기술 가이드',
+        desc: '청구서·PDF·사진·오디오·단위 변환을 탭 안에서. 무료 도구 64개, 쉬운 가이드 35편, 게임 12개, WebXR 공간 4곳, 실시간 시세와 커뮤니티. 다운로드도 계정도 없습니다.'
       }
     },
     /* The community pages are English-only (their chat and posting UI is not
@@ -721,6 +813,7 @@
     if (LANG_CODES.indexOf(code) > -1) return code;
     var nav = (navigator.language || 'en').toLowerCase();
     if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('zh') === 0) return 'zh';
     if (nav.indexOf('de') === 0) return 'de';
     if (nav.indexOf('ko') === 0) return 'ko';
     return 'en';
@@ -756,7 +849,7 @@
 
   function applyLangMeta(code) {
     var meta = langMeta(code);
-    var locale = { en: 'en_US', ja: 'ja_JP', de: 'de_DE', ko: 'ko_KR' }[code] || 'en_US';
+    var locale = { en: 'en_US', ja: 'ja_JP', zh: 'zh_CN', de: 'de_DE', ko: 'ko_KR' }[code] || 'en_US';
     setMeta('meta[property="og:locale"]', 'content', locale);
     if (!meta) {
       if (code === 'en' && ORIGINAL_META) {
@@ -936,7 +1029,9 @@
   function initLang() {
     /* Where the language came from decides what the note may claim. A browser
        preference is not a choice, and must not be written to storage as one. */
-    var chosen = savedLang() || queryLang();
+    /* ?lang= wins: it is the address of a translation, so a shared link opens
+       in the language it names even when this browser has another stored. */
+    var chosen = queryLang() || savedLang();
     var code = langCode();
     rememberMeta();
     if (chosen) {
@@ -963,6 +1058,10 @@
     /* Pages that paint their own copy (homepage, hub feed) read the same key at
        boot; this only re-applies the meta tags those pages did not touch. */
     applyLangMeta(code);
+    /* The language was decided once, here. Announce it so the homepage copy, the
+       feed, the search box and the Ask launcher all paint the same language on a
+       first visit instead of each re-deriving it differently. */
+    document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
   }
 
   window.DIH_LANG = {

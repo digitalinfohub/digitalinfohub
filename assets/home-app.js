@@ -165,6 +165,24 @@
       { icon: '📈', label: 'Markets', title: 'Separate signal from noise', text: 'One headline is noise. A shift in guidance, capex or hiring is signal. Ask what changed in the next four quarters.' },
       { icon: '⚡', label: 'Shortcut', title: 'Win + V / Cmd + Shift + V', text: 'Windows clipboard history and macOS paste-and-match will save you hundreds of context switches a week.' }
     ];
+    var lang = window.DIH_HOME_LANG || 'en';
+    var ZH_TIPS = [
+      { icon: '💡', label: '生产力', title: '试试两分钟规则', text: '如果一件事两分钟内能做完，现在就做，别加进清单。未来的你会感谢你。' },
+      { icon: '🔐', label: '安全', title: '打开通行密钥', text: '通行密钥能防钓鱼，也比密码快。先给邮箱、银行和主要 SaaS 账号启用。' },
+      { icon: '🤖', label: 'AI 提示', title: '给模型一个角色', text: '“扮演资深工程师，检查这段代码的性能瓶颈”永远比“把它改好一点”有效。' },
+      { icon: '📈', label: '市场', title: '区分信号与噪音', text: '一条标题是噪音。指引、资本开支或招聘的变化才是信号。问问未来四个季度什么变了。' },
+      { icon: '⚡', label: '快捷键', title: 'Win + V / Cmd + Shift + V', text: 'Windows 剪贴板历史和 macOS 的粘贴匹配，每周能省下几百次切换。' }
+    ];
+    if (lang === 'zh') tips = ZH_TIPS;
+    var insightWords = {
+      en: { label: 'Daily insight · ', copy: 'Copy this insight', aria: 'Copy this insight', toast: 'Insight copied. Share it with your team.' },
+      zh: { label: '每日提示 · ', copy: '复制这条提示', aria: '复制这条提示', toast: '提示已复制，可以分享给同事。' },
+      ja: { label: '今日のヒント · ', copy: 'このヒントをコピー', aria: 'このヒントをコピー', toast: 'コピーしました。チームに共有できます。' },
+      de: { label: 'Tipp des Tages · ', copy: 'Diesen Tipp kopieren', aria: 'Diesen Tipp kopieren', toast: 'Tipp kopiert. Teile ihn mit deinem Team.' },
+      ko: { label: '오늘의 팁 · ', copy: '이 팁 복사', aria: '이 팁 복사', toast: '복사했습니다. 팀과 공유해 보세요.' }
+    };
+    var IW = insightWords[lang] || insightWords.en;
+
     var day = new Date().toDateString();
     var idx = 0;
     if (store.get('dih_insight_day', '') === day) {
@@ -176,57 +194,20 @@
     }
     var tip = tips[idx];
     host.innerHTML = '<div class="insight"><div class="insight-icon">' + tip.icon + '</div>' +
-      '<div class="insight-body"><div class="insight-label">Daily insight · ' + esc(tip.label) + '</div>' +
+      '<div class="insight-body"><div class="insight-label">' + esc(IW.label) + esc(tip.label) + '</div>' +
       '<h3>' + esc(tip.title) + '</h3><p>' + esc(tip.text) + '</p></div>' +
-      '<button class="insight-copy" id="insightCopy" title="Copy this insight" aria-label="Copy this insight">📋</button></div>';
+      '<button class="insight-copy" id="insightCopy" title="' + esc(IW.copy) + '" aria-label="' + esc(IW.aria) + '">📋</button></div>';
     var btn = $('#insightCopy');
     if (btn) {
       btn.addEventListener('click', function () {
         var text = tip.title + ' — ' + tip.text;
         if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () {
-          if (window.dihToast) window.dihToast('Insight copied. Share it with your team.');
+          if (window.dihToast) window.dihToast(IW.toast);
           btn.textContent = '✅';
           setTimeout(function () { btn.textContent = '📋'; }, 1800);
         });
       });
     }
-  }
-
-  /* ---------------------------------------------------- hero, per visit */
-  function rotateHero() {
-    /* The homepage types its own headline now; never overwrite it. */
-    if (document.querySelector('[data-typed-headline]')) return;
-    var l1 = document.getElementById('heroLine1');
-    var l2 = document.getElementById('heroLine2');
-    var sub = document.getElementById('heroSubText');
-    var badge = document.getElementById('dynamicBadge');
-    if (!l1 || !l2) return;
-    var variants = [
-      { a: 'Tech is easier', b: "when it's simple.", k: 'Tech made simple · for everyone',
-        s: 'Clear guides, free tools and live prices — plus <b>Digi</b>, the AI guide that answers anything.' },
-      { a: 'Big tech ideas.', b: 'Clear English.', k: 'Guides · tools · live prices',
-        s: 'AI, chips, money and everyday gadgets, explained without the jargon.' },
-      { a: 'Everything tech.', b: 'Nothing confusing.', k: 'Free · no signup',
-        s: 'Read a guide, use a free tool or ask <b>Digi</b>. Free, fast and built for everyone.' },
-      { a: 'Curious about tech?', b: 'Start here.', k: '35 guides · 30+ tools',
-        s: 'Thirty-five clear guides, thirty-plus free tools and live prices. Pick a path and go.' },
-      { a: 'Tech, without', b: 'the jargon.', k: 'For curious humans',
-        s: 'Short guides and browser tools for real life, plus <b>Digi</b> when you want a straight answer.' },
-      { a: 'Learn tech.', b: 'Use it better.', k: 'Practical · independent',
-        s: 'Know-how for phones, privacy, money and the tools you use every day.' },
-      { a: 'Tech made simple.', b: 'For everyone.', k: 'No paywall · no signup',
-        s: 'Clear answers, useful tools and live market context — all in one calm place.' }
-    ];
-    var last = -1;
-    try { last = parseInt(sessionStorage.getItem('dih_hero_last'), 10); } catch (e) {}
-    var idx = Math.floor(Math.random() * variants.length);
-    if (idx === last) idx = (idx + 1) % variants.length;
-    try { sessionStorage.setItem('dih_hero_last', String(idx)); } catch (e) {}
-    var pick = variants[idx];
-    l1.textContent = pick.a;
-    l2.textContent = pick.b;
-    if (sub) sub.innerHTML = pick.s;
-    if (badge) badge.textContent = pick.k;
   }
 
   /* Give each visit a different reading order, without hiding any card. */
@@ -269,9 +250,9 @@
 
   /* --------------------------------------------------------------- bootstrap */
   document.addEventListener('DOMContentLoaded', function () {
-    rotateHero();
     shuffleGallery();
     dailyInsight();
+    document.addEventListener('dih:langchange', dailyInsight);
     initResume();
     loadMarkets();
 

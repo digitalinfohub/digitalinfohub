@@ -811,3 +811,34 @@ html[data-theme="light"] .hub-ai-answer { background: #f7f9ff; border-color: rgb
 #homeInterest .interest-note { margin-top: 10px; }
 @media (max-width: 1020px) { #homeInterest .interest-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { #homeInterest .interest-row { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------------------------
+   Homepage pillars: four things the site actually is, each with its real count.
+   Counts are stamped from assets/site-data.js by scripts/build_site_data.py.
+--------------------------------------------------------------------------- */
+.home-pillars{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  max-width:1040px;margin:24px auto 4px;text-align:left;
+}
+.home-pillar{
+  display:flex;flex-direction:column;gap:7px;padding:15px 16px 14px;
+  border:1px solid var(--dih-border);border-radius:var(--dih-radius);
+  background:var(--dih-surface);color:inherit;text-decoration:none;
+  transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.home-pillar:hover,.home-pillar:focus-visible{
+  border-color:var(--dih-accent);transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+.home-pillar-badge{
+  align-self:flex-start;padding:4px 9px;border-radius:999px;
+  font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--dih-accent);background:color-mix(in srgb,var(--dih-accent) 12%,transparent);
+}
+.home-pillar b{font-size:14.5px;line-height:1.3;letter-spacing:-.01em}
+.home-pillar p{margin:0;font-size:12.5px;line-height:1.55;color:var(--dih-text-muted)}
+.home-pillar-cta{margin-top:auto;padding-top:2px;font-size:12px;font-weight:700;color:var(--dih-accent);text-decoration:none}
+.home-pillar-links{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:auto;padding-top:2px}
+.home-pillar-links .home-pillar-cta{margin:0;padding:0}
+@media (max-width:900px){.home-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.home-pillars{grid-template-columns:1fr;gap:10px}.home-pillar{padding:14px}}

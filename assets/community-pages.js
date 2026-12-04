@@ -38,13 +38,8 @@
     { value: 'Showcase', label: '#Showcase' }
   ];
 
-  /* One tap, three choices, counts from the server. Must match REACTIONS in
-     community-api/worker.js. */
-  var REACTIONS = [
-    { kind: 'like', icon: '👍', label: 'Helpful' },
-    { kind: 'fire', icon: '🔥', label: 'Fire' },
-    { kind: 'idea', icon: '💡', label: 'Idea' }
-  ];
+  /* Reactions live in assets/dih-reactions.js, shared with the homepage block. */
+  var REACT = window.DIHReact;
 
   var K = {
     token: 'dih_community_token',
@@ -101,13 +96,10 @@
     return id;
   }
 
-  /* The shared API never sees this token, only its SHA-256. */
+  /* The shared API never sees this token, only its SHA-256. assets/dih-reactions.js
+     owns it so the homepage and the feed are the same visitor. */
   function token() {
-    var t = readLS(K.token);
-    if (/^[A-Za-z0-9_-]{16,128}$/.test(t)) return t;
-    t = randomId('') + randomId('') + randomId('');
-    writeLS(K.token, t);
-    return t;
+    return window.DIHReact ? window.DIHReact.token(true) : '';
   }
 
   function handle() {
@@ -660,7 +652,11 @@
     function loadFeed() {
       setStatus(status, state.loaded ? 'Refreshing…' : 'Loading the shared feed…');
       api('/api/posts?limit=30').then(function (data) {
-        state.posts = (data && data.posts) || [];
+        state.posts = ((data && data.posts) || []).filter(function (post) {
+          /* Scratch rows from development ("Test post", "Test post 2") are not
+             something a visitor came for. The homepage block already filters them. */
+          return !/^test\s*post\b/i.test(String(post.body || '').trim());
+        });
         state.loaded = true;
         renderFeed();
         setStatus(status, state.posts.length
@@ -717,75 +713,33 @@
     }
 
     function reactionTotal(post) {
-      var r = post.reactions || {};
-      return (r.like || 0) + (r.fire || 0) + (r.idea || 0);
+      return REACT ? REACT.total(post) : 0;
     }
 
-    function reactionButton(post, meta) {
-      var count = (post.reactions && post.reactions[meta.kind]) || 0;
-      var on = (post.reacted || []).indexOf(meta.kind) > -1;
-      var button = h('button', {
-        type: 'button',
-        class: 'post-react' + (on ? ' is-on' : ''),
-        'data-react': meta.kind,
-        'aria-pressed': on ? 'true' : 'false',
-        title: meta.label,
-        'aria-label': meta.label + ', ' + count + (count === 1 ? ' reaction' : ' reactions')
-      }, [
-        h('span', { class: 'post-react-icon', 'aria-hidden': 'true', text: meta.icon }),
-        h('span', { class: 'post-react-n', text: String(count) })
-      ]);
-      button.addEventListener('click', function () { toggleReaction(post, meta.kind); });
-      return button;
-    }
-
-    /* Repaint one card's buttons in place: a full re-render would close an open
-       reply box and lose what the visitor had typed. */
-    function paintReactions(post) {
-      var scope = q('[data-post="' + post.id + '"]');
-      if (!scope) return;
-      qa('.post-react', scope).forEach(function (button) {
-        var kind = button.getAttribute('data-react');
-        var count = (post.reactions && post.reactions[kind]) || 0;
-        var on = (post.reacted || []).indexOf(kind) > -1;
-        var meta = REACTIONS.filter(function (r) { return r.kind === kind; })[0] || { label: kind };
-        button.classList.toggle('is-on', on);
-        button.setAttribute('aria-pressed', on ? 'true' : 'false');
-        button.setAttribute('aria-label', meta.label + ', ' + count + (count === 1 ? ' reaction' : ' reactions'));
-        var n = q('.post-react-n', button);
-        if (n) n.textContent = String(count);
+    function reactionNodes(post) {
+      if (!REACT || !remote()) return null;
+      var buttons = REACT.nodes(post, h, { button: 'post-react' });
+      buttons.forEach(function (button) {
+        var kind = button.getAttribute('data-react').split(':')[1];
+        button.addEventListener('click', function () { tapReaction(post, kind); });
       });
+      return h('div', { class: 'post-reacts', role: 'group', 'aria-label': 'React to this post' }, buttons);
     }
 
-    function toggleReaction(post, kind) {
-      if (!remote()) return;
-      var key = post.id + ':' + kind;
-      /* Two taps racing each other can land out of order and leave the button
-         disagreeing with the row. One request at a time per reaction. */
-      if (state.reacting[key]) return;
-      state.reacting[key] = true;
-      var reactions = post.reactions || (post.reactions = { like: 0, fire: 0, idea: 0 });
-      var mine = post.reacted || [];
-      var on = mine.indexOf(kind) > -1;
-      /* Paint the tap before the network answers; the server is the source of
-         truth and the reply overwrites this guess. */
-      post.reacted = on ? mine.filter(function (k) { return k !== kind; }) : mine.concat(kind);
-      reactions[kind] = Math.max(0, (reactions[kind] || 0) + (on ? -1 : 1));
-      paintReactions(post);
-      api('/api/react', { method: 'POST', body: { postId: post.id, kind: kind } }).then(function (data) {
-        if (data && data.counts) {
-          post.reactions = data.counts;
-          post.reacted = data.reacted || [];
-        }
-      }).catch(function (err) {
-        reactions[kind] = Math.max(0, reactions[kind] + (on ? 1 : -1));
-        post.reacted = on
-          ? post.reacted.concat(kind)
-          : post.reacted.filter(function (k) { return k !== kind; });
-        setStatus(status, err.message || 'Could not save that reaction.', true);
-      }).then(function () {
-        delete state.reacting[key];
+    /* Repaint one card in place: a full re-render would close an open reply box
+       and lose what the visitor had typed. */
+    function paintReactions(post) {
+      if (REACT) REACT.paintScope(document, post);
+    }
+
+    function tapReaction(post, kind) {
+      if (!REACT || !remote()) return;
+      paintReactions(post); /* optimistic: the module has already moved the count */
+      REACT.toggle(post, kind).then(function () {
         paintReactions(post);
+      }, function (err) {
+        paintReactions(post);
+        setStatus(status, err.message || 'Could not save that reaction.', true);
       });
     }
 
@@ -861,9 +815,7 @@
         return h('span', { class: 'post-tag', text: '#' + tag });
       });
 
-      var reactions = remote() ? h('div', {
-        class: 'post-reacts', role: 'group', 'aria-label': 'React to this post'
-      }, REACTIONS.map(function (meta) { return reactionButton(post, meta); })) : null;
+      var reactions = reactionNodes(post);
 
       var stats = h('div', { class: 'post-card-stats' }, [
         h('button', {

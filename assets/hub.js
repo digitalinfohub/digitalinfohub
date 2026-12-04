@@ -38,10 +38,24 @@
     if (catalog) { cb(catalog); return; }
     if (window.DIH_CATALOG) { catalog = window.DIH_CATALOG; cb(catalog); return; }
     var s = document.createElement('script');
-    s.src = '/assets/catalog.js?v=20261202';
+    s.src = '/assets/catalog.js?v=20261204';
     s.async = true;
     s.onload = function () { catalog = window.DIH_CATALOG || []; cb(catalog); };
     s.onerror = function () { catalog = []; cb(catalog); };
+    window.__dihCatalogQueue = window.__dihCatalogQueue || [];
+    window.__dihCatalogQueue.push(cb);
+    /* One tag for both loaders: hub.js and explore.js can ask for the catalog on
+       the same page, and two tags would fetch and parse it twice. */
+    if (document.querySelector('script[src*="catalog.js"]')) return;
+    var waiters = window.__dihCatalogQueue;
+    s.onload = function () {
+      catalog = window.DIH_CATALOG || [];
+      waiters.splice(0).forEach(function (fn) { fn(catalog); });
+    };
+    s.onerror = function () {
+      catalog = [];
+      waiters.splice(0).forEach(function (fn) { fn(catalog); });
+    };
     document.head.appendChild(s);
   }
 
@@ -661,11 +675,13 @@
     loadCatalog(function () {
       el.setAttribute('data-hub-ready', '1');
       el.classList.add('hub-ai');
+      var LT = window.DIH_HUB_LANG;
+      var tx = function (key, fallback) { return LT && LT.t ? (LT.t(key) || fallback) : fallback; };
       el.innerHTML =
         '<form class="hub-ai-form" role="search">' +
           '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
-          '<input class="hub-ai-input" type="search" placeholder="Search the hub — guides, tools, pages" aria-label="Search Digital Infohub" autocomplete="off" maxlength="200">' +
-          '<button class="hub-ai-btn" type="submit">Search</button>' +
+          '<input class="hub-ai-input" type="search" placeholder="' + tx('searchPh', 'Search the hub — guides, tools, pages') + '" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '" autocomplete="off" maxlength="200">' +
+          '<button class="hub-ai-btn" type="submit">' + tx('search', 'Search') + '</button>' +
         '</form>' +
         '<div class="hub-ai-chips">' +
           ['Invoice', '手取り', 'VR games', 'What is quantum computing?'].map(function (q) {
@@ -673,7 +689,7 @@
           }).join('') +
         '</div>' +
         '<div class="hub-ai-foot">' +
-          '<button type="button" class="hub-ai-digi" data-hub-digi>Ask Digi in a conversation <span aria-hidden="true">→</span></button>' +
+          '<button type="button" class="hub-ai-digi" data-hub-digi>' + tx('askDigiFoot', 'Ask Digi in a conversation') + ' <span aria-hidden="true">→</span></button>' +
           '<button type="button" data-hub-term>Terminal mode</button>' +
         '</div>' +
         '<div class="hub-ai-out" aria-live="polite"></div>';
@@ -870,7 +886,8 @@
           '<span class="interest-arrow">→</span></a>';
       }).join('') + '</div>';
       if (opts.showNote !== false) {
-        el.insertAdjacentHTML('beforeend', '<p class="interest-note">Counted privately on this device, never sent anywhere. <a href="/terminal#interest">Open the interest board</a> for every page.</p>');
+        var LTn = window.DIH_HUB_LANG;
+        el.insertAdjacentHTML('beforeend', '<p class="interest-note">' + ((LTn && LTn.t && LTn.t('interestNote')) || 'Counted privately on this device, never sent anywhere. <a href="/terminal#interest">Open the interest board</a> for every page.') + '</p>');
       }
     });
   }

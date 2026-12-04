@@ -73,7 +73,7 @@
        which reactions are already pressed. It is a random local value, not an
        account. */
     var headers = { Accept: 'application/json' };
-    var known = token(false);
+    var known = REACT ? REACT.token(false) : '';
     if (known) headers['X-DIH-Session'] = known;
     return fetch(BASE + path, { headers: headers, credentials: 'omit' })
       .then(function (res) {
@@ -82,113 +82,10 @@
       });
   }
 
-  var REACTIONS = [
-    { kind: 'like', icon: '👍', label: 'Helpful' },
-    { kind: 'fire', icon: '🔥', label: 'Fire' },
-    { kind: 'idea', icon: '💡', label: 'Idea' }
-  ];
-  var TOKEN_KEY = 'dih_community_token';
+  /* Reactions, the anonymous token and the toggle live in assets/dih-reactions.js,
+     shared with /community/post so the two surfaces cannot drift. */
+  var REACT = window.DIHReact;
   var lastPosts = [];
-  var reacting = {};
-
-  function randomId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  }
-
-  /* Same key and shape as assets/community-pages.js, so the two surfaces share
-     one anonymous identity and the server can mark a tap as already made. */
-  function token(create) {
-    var value = '';
-    try { value = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
-    if (/^[A-Za-z0-9_-]{16,128}$/.test(value)) return value;
-    /* Reading the feed stays anonymous: only a deliberate tap mints the random
-       token the server sees hashed. */
-    if (!create) return '';
-    value = randomId() + randomId() + randomId();
-    try { localStorage.setItem(TOKEN_KEY, value); } catch (e) {}
-    return value;
-  }
-
-  function postJSON(path, body) {
-    if (!BASE) return Promise.reject(new Error('no api'));
-    return fetch(BASE + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-DIH-Session': token(true) },
-      body: JSON.stringify(body),
-      credentials: 'omit',
-      cache: 'no-store'
-    }).then(function (res) {
-      return res.json().catch(function () { return null; }).then(function (data) {
-        if (!res.ok) throw new Error((data && data.error && data.error.message) || ('http ' + res.status));
-        return data;
-      });
-    });
-  }
-
-  function reactHTML(post) {
-    if (!BASE) return '';
-    return '<div class="home-comm-react" role="group" aria-label="React to this post">' +
-      REACTIONS.map(function (meta) {
-        var on = (post.reacted || []).indexOf(meta.kind) > -1;
-        var count = (post.reactions && post.reactions[meta.kind]) || 0;
-        return '<button type="button" class="home-comm-react-btn' + (on ? ' is-on' : '') + '"' +
-          ' data-react="' + esc(post.id) + ':' + meta.kind + '"' +
-          ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
-          ' aria-label="' + esc(meta.label) + ', ' + count + (count === 1 ? ' reaction' : ' reactions') + '">' +
-          '<span aria-hidden="true">' + meta.icon + '</span><b>' + count + '</b></button>';
-      }).join('') + '</div>';
-  }
-
-  function paintReact(id, kind, on, count) {
-    if (!postsEl) return;
-    var card = postsEl.querySelector('[data-post="' + id + '"]');
-    var button = card && card.querySelector('[data-react="' + id + ':' + kind + '"]');
-    if (!button) return;
-    var meta = REACTIONS.filter(function (r) { return r.kind === kind; })[0] || { label: kind };
-    button.classList.toggle('is-on', on);
-    button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    button.setAttribute('aria-label', meta.label + ', ' + count + (count === 1 ? ' reaction' : ' reactions'));
-    var n = button.querySelector('b');
-    if (n) n.textContent = String(count);
-  }
-
-  /* Tap first, network second: the button moves at once and is corrected from
-     the server's answer, or put back if the request fails. */
-  function reactTo(id, kind, button) {
-    var post = null;
-    for (var i = 0; i < lastPosts.length; i += 1) {
-      if (lastPosts[i].id === id) post = lastPosts[i];
-    }
-    if (!post) return;
-    var key = id + ':' + kind;
-    if (reacting[key]) return;
-    reacting[key] = true;
-    var reactions = post.reactions || (post.reactions = { like: 0, fire: 0, idea: 0 });
-    var mine = post.reacted || [];
-    var on = mine.indexOf(kind) > -1;
-    post.reacted = on ? mine.filter(function (k) { return k !== kind; }) : mine.concat(kind);
-    reactions[kind] = Math.max(0, (reactions[kind] || 0) + (on ? -1 : 1));
-    paintReact(id, kind, post.reacted.indexOf(kind) > -1, reactions[kind]);
-    if (button) button.setAttribute('aria-busy', 'true');
-    postJSON('/api/react', { postId: id, kind: kind }).then(function (data) {
-      if (data && data.counts) {
-        post.reactions = data.counts;
-        post.reacted = data.reacted || [];
-      }
-      paintReact(id, kind, (post.reacted || []).indexOf(kind) > -1,
-        (post.reactions && post.reactions[kind]) || 0);
-    }).catch(function () {
-      reactions[kind] = Math.max(0, reactions[kind] + (on ? 1 : -1));
-      post.reacted = on
-        ? post.reacted.concat(kind)
-        : post.reacted.filter(function (k) { return k !== kind; });
-      paintReact(id, kind, on, reactions[kind]);
-      if (button) button.title = 'Could not save that reaction — try again.';
-    }).then(function () {
-      if (button) button.removeAttribute('aria-busy');
-      delete reacting[key];
-    });
-  }
 
   function empty(el, message) {
     el.innerHTML = '<p class="home-comm-empty">' + esc(message) + '</p>';
@@ -220,7 +117,7 @@
               ' <i>' + esc(ago(post.createdAt)) + '</i>' + tags + '</span>' +
             '<span class="home-comm-body">' + esc(clip(post.body, 180)) + '</span>' +
           '</a>' +
-          reactHTML(post) +
+          (REACT ? REACT.html(post, { group: 'home-comm-react', button: 'home-comm-react-btn' }) : '') +
           '<span class="home-comm-meta">💬 ' + replies + ' replies · 👁 ' + views + '</span>' +
         '</article>';
     }).join('');
@@ -332,12 +229,26 @@
     renderRooms();
     refresh();
 
-    if (postsEl) {
+    if (postsEl && REACT) {
       postsEl.addEventListener('click', function (event) {
         var button = event.target.closest('[data-react]');
         if (!button) return;
         var bits = button.getAttribute('data-react').split(':');
-        reactTo(bits[0], bits[1], button);
+        var post = null;
+        for (var i = 0; i < lastPosts.length; i += 1) {
+          if (lastPosts[i].id === bits[0]) post = lastPosts[i];
+        }
+        if (!post) return;
+        button.setAttribute('aria-busy', 'true');
+        REACT.paintScope(postsEl, post); /* the module has already moved the count */
+        REACT.toggle(post, bits[1]).then(function () {
+          REACT.paintScope(postsEl, post);
+        }, function () {
+          REACT.paintScope(postsEl, post);
+          button.title = 'Could not save that reaction — try again.';
+        }).then(function () {
+          button.removeAttribute('aria-busy');
+        });
       });
     }
 

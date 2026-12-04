@@ -155,3 +155,16 @@ both need no manual migration step. If the API ever moves, change `apiBase` in
 
 Local development against the Worker: set `apiBase` to
 `http://127.0.0.1:8788` — localhost origins are allowed by CORS.
+
+
+## Reactions
+
+Both the posting feed and the homepage block call the same client module,
+`assets/dih-reactions.js`: the three kinds (`like`/`fire`/`idea`), the anonymous
+session token, the optimistic toggle with its one-request-per-reaction guard, and
+the DOM painting all live there. `community-pages.js` and `community-home.js`
+only build markup and call in, so the two views cannot drift.
+
+`POST /api/react {postId, kind}` toggles one reaction for the calling session and
+returns `{added, counts, reacted}`. Reads (`GET /api/posts`, `/api/replies`)
+carry `reactions` and `reacted`, so a reload keeps the pressed state.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Digital Infohub — the physical world, given a digital life</title>
-<meta name="description" content="Digital Infohub turns the physical things you handle — invoices, photographs, music, notes, trips — into free browser tools, with 35 plain-language tech guides, live markets and VR you can walk into. No signup.">
+<title>Digital Infohub — free browser tools and plain guides</title>
+<meta name="description" content="64 free browser tools, 35 plain-language tech guides, 12 games, 4 WebXR spaces, live markets and a community — all in your browser. No account, no paywall.">
 <meta name="color-scheme" content="dark light">
 
 <link rel="preload" as="image" href="/assets/logo.png">
@@ -18,11 +18,12 @@
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication that bridges the physical and digital worlds: free browser tools, plain-language guides, live market context and walk-in VR.","slogan":"The physical world, given a digital life."},
+ {"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"A free, independent browser toolbox and plain-language tech guide hub: everyday tools, 35 guides, small games, WebXR rooms, live markets and a public community — no downloads, no account, no paywall.","slogan":"Useful tools, plain answers, no sign-up."},
+ {"@type":"WebApplication","@id":"https://digitalinfohub.net/#app","name":"Digital Infohub browser toolbox","url":"https://digitalinfohub.net/software","applicationCategory":"UtilitiesApplication","operatingSystem":"Any device with a modern web browser","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@id":"https://digitalinfohub.net/#website"},"description":"64 free browser tools for invoices, PDFs, photos, audio, notes and unit conversion. Everything runs in the tab; nothing is uploaded and no account is needed."},
  {"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},
- {"@type":"CollectionPage","@id":"https://digitalinfohub.net/#webpage","url":"https://digitalinfohub.net/","name":"Digital Infohub — the physical world, given a digital life","description":"The bridge between the physical and digital world: paper invoices, photographs, music, notes and trips become working browser tools, alongside plain-language tech guides, live market context and interactive 3D in the browser.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"inLanguage":["en","ja","de","ko"],"datePublished":"2026-01-12","dateModified":"2026-12-04"},
+ {"@type":"CollectionPage","@id":"https://digitalinfohub.net/#webpage","url":"https://digitalinfohub.net/","name":"Digital Infohub — free browser tools, plain-language tech guides, games and markets","description":"A free browser toolbox and plain-language tech guide hub: 64 everyday tools, 35 guides, 12 games, 4 WebXR spaces, live markets and a public community. No downloads, no account, no paywall.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"inLanguage":["en","ja","zh","de","ko"],"datePublished":"2026-01-12","dateModified":"2026-12-04"},
  {"@type":"FAQPage","@id":"https://digitalinfohub.net/#faq","isPartOf":{"@id":"https://digitalinfohub.net/#webpage"},"mainEntity":[
-   {"@type":"Question","name":"What is Digital Infohub?","acceptedAnswer":{"@type":"Answer","text":"Digital Infohub is a free, independent site that gives the physical things in daily life a working digital counterpart. A paper invoice becomes a numbered PDF, a shoebox of photographs becomes a layered editor, a shelf of CDs becomes a music studio, a question you would ask a person becomes a plain-language guide, and a planned trip becomes a yen budget — all in the browser, with nothing to install and nothing uploaded."}},
+   {"@type":"Question","name":"What is Digital Infohub?","acceptedAnswer":{"@type":"Answer","text":"Digital Infohub is a free, independent site with a browser toolbox and a plain-language tech guide library. An invoice becomes a numbered PDF, a folder of photos becomes a layered editor, a melody becomes a MIDI file, a question about AI or chips becomes a short guide, and a planned trip becomes a yen budget — all in the browser, with nothing to install, no account, and no paywall."}},
    {"@type":"Question","name":"Is everything here really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every guide, tool, game and VR room is free and needs no account, email or card. The site is paid for by advertising rather than subscriptions, and no page sits behind a paywall."}},
    {"@type":"Question","name":"Do I have to upload my files?","acceptedAnswer":{"@type":"Answer","text":"No. The tools are built to run inside your browser, so invoices, photographs, audio and documents stay on your device. There is no upload step and no server copy of your work."}},
    {"@type":"Question","name":"Who is it for?","acceptedAnswer":{"@type":"Answer","text":"Anyone who wants a straight answer about technology: someone opening a first laptop, a professional who needs an invoice or a Japanese résumé today, or a reader who wants to understand AI and chips without the jargon."}},
@@ -52,8 +53,8 @@ var dl=ql||localStorage.getItem('dih_lang')||localStorage.getItem('dih_home_lang
 if(dl==='zh')dl='ja';if(dl!=='ja'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
-<link rel="stylesheet" href="/assets/site.css?v=20270107">
-<link rel="stylesheet" href="/assets/hub-feed.css?v=20270107">
+<link rel="stylesheet" href="/assets/site.css?v=20270118">
+<link rel="stylesheet" href="/assets/hub-feed.css?v=20270118">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -125,7 +126,7 @@ body.chatting main.os-desktop{padding-bottom:120px}
 .home-live-links{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){.hero-answer{font-size:12px}.home-live-links{width:100%}}
 
-/* ===== The bridge: the physical world, given a working digital twin. ===== */
+/* ===== Everyday tasks: the paper version and the working version. ===== */
 .bridge{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:40px 54px;align-items:start}
 .bridge h2{font-size:clamp(25px,3.1vw,38px);line-height:1.14;letter-spacing:-.025em;margin:12px 0 14px;text-wrap:balance}
 .bridge h2 em{font-style:normal;color:var(--dih-accent)}
@@ -152,9 +153,6 @@ body.chatting main.os-desktop{padding-bottom:120px}
 .bridge-row:hover .bridge-arrow{background:var(--dih-accent);color:#fff;transform:translateX(2px)}
 
 .bridge-manifesto{grid-column:1 / -1;margin-top:8px;padding-top:26px;border-top:1px solid var(--dih-border)}
-.bridge-quote{margin:0;font-size:clamp(19px,2.2vw,26px);font-weight:600;line-height:1.28;letter-spacing:-.02em;max-width:34ch;text-wrap:balance}
-.bridge-quote span{color:var(--dih-accent)}
-.bridge-note{margin:12px 0 0;font-size:13.5px;line-height:1.7;color:var(--dih-text-muted);max-width:64ch}
 .bridge-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 
 /* ===== Straight answers ===== */
@@ -182,7 +180,6 @@ html[data-theme="light"] .bridge-row:hover{background:rgba(12,18,34,.04)}
   .bridge-arrow{transform:rotate(90deg);margin:1px 0 1px 14px;justify-self:start}
   .bridge-row:hover .bridge-arrow{transform:rotate(90deg) translateY(2px)}
   .bridge-digi{padding-top:2px}
-  .bridge-quote{max-width:none}
   .bridge-rows{gap:0}
   .bridge-row{padding:13px 8px;border-radius:0}
   .bridge-row + .bridge-row{border-top:1px solid var(--dih-border)}
@@ -624,26 +621,27 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
      for crawlers, with the header switcher painting the same copy in place. -->
 <link rel="alternate" hreflang="en" href="https://digitalinfohub.net/">
 <link rel="alternate" hreflang="ja" href="https://digitalinfohub.net/?lang=ja">
+<link rel="alternate" hreflang="zh" href="https://digitalinfohub.net/?lang=zh">
 <link rel="alternate" hreflang="de" href="https://digitalinfohub.net/?lang=de">
 <link rel="alternate" hreflang="ko" href="https://digitalinfohub.net/?lang=ko">
 <link rel="alternate" hreflang="x-default" href="https://digitalinfohub.net/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Infohub">
-<meta property="og:title" content="Digital Infohub — the physical world, given a digital life">
-<meta property="og:description" content="Invoices, photographs, music, notes and trips get a working digital twin in the browser — plus 35 plain-language guides, live markets and VR you can walk into. Free, no signup.">
+<meta property="og:title" content="Digital Infohub — free browser tools and plain guides">
+<meta property="og:description" content="64 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets and a public community — all in the tab you already have. No downloads, no account, no paywall.">
 <meta property="og:url" content="https://digitalinfohub.net/">
 <meta property="og:image" content="https://digitalinfohub.net/assets/og/home.jpg">
 <meta property="og:image:secure_url" content="https://digitalinfohub.net/assets/og/home.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Digital Infohub — the physical world, given a digital life">
+<meta property="og:image:alt" content="Digital Infohub — free browser tools, guides, games and markets">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Digital Infohub — the physical world, given a digital life">
-<meta name="twitter:description" content="Invoices, photographs, music, notes and trips get a working digital twin in the browser — with plain-language guides, live markets and VR you can walk into.">
+<meta name="twitter:title" content="Digital Infohub — free browser tools and plain guides">
+<meta name="twitter:description" content="64 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets and a public community. No account, no paywall.">
 <meta name="twitter:image" content="https://digitalinfohub.net/assets/og/home.jpg">
-<meta name="twitter:image:alt" content="Digital Infohub — the physical world, given a digital life">
+<meta name="twitter:image:alt" content="Digital Infohub — free browser tools, guides, games and markets">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
@@ -655,7 +653,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <!-- /DIH:HEAD -->
 <link rel="stylesheet" href="/assets/promo.css">
 <!-- The homepage layer: loaded last so it wins over the shared styles. -->
-<link rel="stylesheet" href="/assets/home.css?v=20270107">
+<link rel="stylesheet" href="/assets/home.css?v=20270118">
 <script data-hub-accent-boot>/* saved favourite colour, applied before first paint */(function(){try{var c=localStorage.getItem('hub_accent_color');if(!c){var p=JSON.parse(localStorage.getItem('dih_hub_profile')||'null');c=p&&p.color||''}if(!c)return;var h=c.trim().replace('#','');if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h))return;if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}var L=.2126*f(r)+.7152*f(g)+.0722*f(b),ink=L>.42?'#111827':'#fff',t=L<.2?255:0,hr=Math.round(r+(t-r)*.16),hg=Math.round(g+(t-g)*.16),hb=Math.round(b+(t-b)*.16),s=document.documentElement.style;s.setProperty('--hub-accent','#'+h);s.setProperty('--hub-accent-hover','rgb('+hr+','+hg+','+hb+')');s.setProperty('--hub-accent-soft','rgba('+r+','+g+','+b+',.14)');s.setProperty('--hub-accent-line','rgba('+r+','+g+','+b+',.42)');s.setProperty('--hub-accent-contrast',ink);s.setProperty('--dih-accent','#'+h);s.setProperty('--dih-accent-soft','rgba('+r+','+g+','+b+',.13)');s.setProperty('--dih-accent-glow','rgba('+r+','+g+','+b+',.3)');document.documentElement.setAttribute('data-hub-color','#'+h)}catch(e){}})();</script>
 </head>
 <body data-page="home" data-home="v2">
@@ -750,25 +748,59 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
     <!-- Hero -->
     <section class="hero" id="homeHero">
       <div class="hero-glow" aria-hidden="true"></div>
-      <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">The physical world, given a digital life</span></span>
+      <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">Free · no account · no paywall</span></span>
       <h1 data-typed-headline>
         <span id="heroLine1">The digital world,</span><br>
         <span class="grad hub-typed-wrap"><span id="heroLine2" data-typed data-phrases="made easier to understand|explained without the jargon|all in one place|built for every day">made easier to understand</span><span class="hub-caret" aria-hidden="true"></span></span>
       </h1>
-      <p class="hero-sub" id="heroSubText">An independent tech publication and a free toolbox in the same tab: <b>35 plain-language guides</b>, 60+ browser tools, twelve small games, live markets and <b>VR you can walk into</b>. Nothing to install, no account, no paywall.</p>
+      <p class="hero-sub" id="heroSubText">Digital Infohub gives you practical browser tools for the everyday tasks you already do. Writing an invoice, cleaning up photos, sketching a melody, organizing study notes, or mapping out a trip — you can handle all of it right here in your tab, with no downloads, no accounts, and no paywalls.</p>
 
       <!-- Hub Guide: instant rule-based answers, built by assets/hub.js -->
       <div class="hub-ai" id="homeGuide" aria-label="Hub Guide — instant answers"></div>
 
       <div class="hero-stats">
-        <div class="hero-stat"><b>35</b><span>Clear guides</span></div>
-        <div class="hero-stat"><b>60+</b><span>Free tools</span></div>
-        <div class="hero-stat"><b>4</b><span>3D games &amp; spaces</span></div>
-        <div class="hero-stat"><b>0</b><span>Paywalls</span></div>
+        <div class="hero-stat"><b data-site-count="guides">35</b><span>Clear guides</span></div>
+        <div class="hero-stat"><b data-site-count="tools">64</b><span>Free tools</span></div>
+        <div class="hero-stat"><b data-site-count="games">12</b><span>Small games</span></div>
+        <div class="hero-stat"><b data-site-count="spaces">4</b><span>WebXR spaces</span></div>
+        
       </div>
+      <!-- Four pillars, each with its real count. The numbers come from
+           assets/site-data.js (generated by scripts/build_site_data.py) and are
+           stamped into the HTML by the same script, so the page and the JS agree. -->
+      <div class="home-pillars" id="homePillars" aria-label="What Digital Infohub is">
+        <a class="home-pillar" href="/software">
+          <span class="home-pillar-badge">🧰 Tools</span>
+          <b><span data-site-count="tools">64</span> <span class="home-pillar-label">browser tools</span></b>
+          <p>Invoices, PDFs, photo cleanup, audio, notes and unit conversion — finished in the tab.</p>
+          <span class="home-pillar-cta">Open the toolbox <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="home-pillar" href="/techtopics">
+          <span class="home-pillar-badge">📚 Guides</span>
+          <b><span data-site-count="guides">35</span> <span class="home-pillar-label">plain-language guides</span></b>
+          <p>How AI, chips, security and the web actually work, without a jargon wall.</p>
+          <span class="home-pillar-cta">Read the guides <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="home-pillar" href="/games">
+          <span class="home-pillar-badge">🎮 Games &amp; 3D/WebXR</span>
+          <b><span data-site-count="games">12</span> <span class="home-pillar-label">games</span> · <span data-site-count="spaces">4</span> <span class="home-pillar-label">WebXR spaces</span></b>
+          <p>A two-minute arcade break, or a room you can walk into without a headset.</p>
+          <span class="home-pillar-cta">Play something <span aria-hidden="true">→</span></span>
+        </a>
+        <div class="home-pillar">
+          <span class="home-pillar-badge">📈 Markets &amp; Community</span>
+          <b><span class="home-pillar-label">Live prices · public lounge</span></b>
+          <p>Plain market summaries, plus posts and chat from other visitors — no account needed.</p>
+          <div class="home-pillar-links">
+            <a class="home-pillar-cta" href="/coincompass">Markets <span aria-hidden="true">→</span></a>
+            <a class="home-pillar-cta" href="/community/post">Community <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+
       <!-- Answer-first summary and a visible freshness date: what this page is,
            in the first hundred words, for readers and for answer engines. -->
-      <p class="hero-answer" id="homeAnswer"><b>In short:</b> Digital Infohub is a free, independent tech publication and browser toolbox. The guides explain how technology works in plain language, the tools turn everyday paper, photo, music and travel tasks into something you can do in the tab, live markets and news give the context, and the 3D and AR pieces let you look around a space before you commit to it — no downloads, no accounts. <span class="hero-updated">Last updated <time datetime="2026-12-04">4 December 2026</time></span></p>
+      <p class="hero-answer" id="homeAnswer"><b>In short:</b> Digital Infohub is a free, independent tech publication and a browser toolbox. The tools finish ordinary tasks — invoices, PDFs, photo cleanup, audio, unit conversion — inside the tab; the guides explain how technology works in plain words; games and WebXR rooms are there for a break; live markets, news and the community feed add context. No downloads, no accounts, no paywalls. <span class="hero-updated">Last updated <time datetime="2026-12-04">4 December 2026</time></span></p>
     </section>
 
     <!-- Community: the live half of the hub. Rendered by assets/community-home.js
@@ -833,12 +865,13 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
     </section>
 
-    <!-- The brand idea: the physical world, given a working digital twin. -->
+    <!-- The practical pitch: the paper version on the left, the working version
+         on the right. Concrete examples, not a metaphor. -->
     <section id="homeBridge" class="bridge" aria-labelledby="bridgeTitle">
       <div class="bridge-copy">
-        <span class="dih-eyebrow">The bridge</span>
-        <h2 id="bridgeTitle">Your physical life, <em>with a working digital twin.</em></h2>
-        <p class="bridge-lead">Digital Infohub is the bridge between the two worlds you already live in. The invoice on your desk, the shoebox of photographs, the melody in your head, the class notes, the trip you keep planning — every one of them has a digital counterpart. This site builds that counterpart in the browser you already have, so the digital version is not a copy you look at. It is the one you use.</p>
+        <span class="dih-eyebrow">What you can do here</span>
+        <h2 id="bridgeTitle">Everyday tasks, <em>finished in your tab.</em></h2>
+        <p class="bridge-lead">Digital Infohub gives you practical browser tools for the everyday tasks you already do. Writing an invoice, cleaning up photos, sketching a melody, organizing study notes, or mapping out a trip — you can handle all of it right here in your tab, with no downloads, no accounts, and no paywalls. On the left is the paper version, on the right the working one.</p>
         <div class="bridge-pillars">
           <div class="bridge-pillar"><b>Nothing to install</b><small>every tool runs in the tab you have open</small></div>
           <div class="bridge-pillar"><b>Nothing uploaded</b><small>your files stay on your device</small></div>
@@ -847,7 +880,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
 
       <div class="bridge-board">
-        <div class="bridge-labels" aria-hidden="true"><span>In the physical world</span><span></span><span>In the digital one</span></div>
+        <div class="bridge-labels" aria-hidden="true"><span>On paper</span><span></span><span>In the browser</span></div>
         <div class="bridge-rows" role="list">
           <a class="bridge-row" role="listitem" href="/software/invoice">
             <span class="bridge-phys"><i aria-hidden="true">🧾</i><span><b>A paper invoice</b><small>Carbon copy, filing cabinet</small></span></span>
@@ -855,7 +888,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
             <span class="bridge-digi"><b>Invoice generator</b><small>Line items, one VAT/GST rate, print or save as PDF</small></span>
           </a>
           <a class="bridge-row" role="listitem" href="/software/layershop">
-            <span class="bridge-phys"><i aria-hidden="true">🖼️</i><span><b>A shoebox of photographs</b><small>Prints, negatives, a drawer</small></span></span>
+            <span class="bridge-phys"><i aria-hidden="true">🖼️</i><span><b>A folder of photographs</b><small>Prints, negatives, a drawer</small></span></span>
             <span class="bridge-arrow" aria-hidden="true">→</span>
             <span class="bridge-digi"><b>Layered photo editor</b><small>Layers, 12 blend modes, editable filters, PNG export</small></span>
           </a>
@@ -883,8 +916,6 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
 
       <div class="bridge-manifesto">
-        <p class="bridge-quote">“The physical world is not going away. <span>It is being doubled.</span>”</p>
-        <p class="bridge-note">One life, two worlds — and the digital half should work as hard as you do. Not a metaverse you visit once: a digital life you actually use, every week, for the paperwork and the photographs and the music and the questions.</p>
         <div class="bridge-actions">
           <a class="dih-btn dih-btn-primary" href="/software">Start with the toolbox <span aria-hidden="true">→</span></a>
           <a class="dih-btn dih-btn-ghost" href="/vrexperiences/artify-space">Walk into the museum</a>
@@ -902,7 +933,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       <div class="faq-list">
         <details class="faq-item" open>
           <summary>What is Digital Infohub?</summary>
-          <p>Digital Infohub is a free, independent site that gives the physical things in daily life a working digital counterpart. A paper invoice becomes a numbered PDF, a shoebox of photographs becomes a layered editor, a shelf of CDs becomes a music studio, a question you would ask a person becomes a plain-language guide, and a planned trip becomes a yen budget — all in the browser, with nothing to install and nothing uploaded.</p>
+          <p>Digital Infohub is a free, independent site with a browser toolbox and a plain-language tech guide library. An invoice becomes a numbered PDF, a folder of photos becomes a layered editor, a melody becomes a MIDI file, a question about AI or chips becomes a short guide, and a planned trip becomes a yen budget — all in the browser, with nothing to install, no account, and no paywall.</p>
         </details>
         <details class="faq-item">
           <summary>Is everything here really free?</summary>
@@ -1379,7 +1410,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       en: (typed.getAttribute('data-phrases') || typed.textContent || '').split('|'),
       ja: ['もっとわかりやすく', '専門用語なしで', 'ひとつの場所に', '毎日のために'],
       de: ['leichter zu verstehen', 'ohne Fachchinesisch', 'an einem Ort', 'für jeden Tag'],
-      ko: ['더 쉽게 이해할 수 있게', '전문용어 없이', '한 곳에서', '매일 쓰도록']
+      ko: ['더 쉽게 이해할 수 있게', '전문용어 없이', '한 곳에서', '매일 쓰도록'],
+      zh: ['更容易理解', '没有术语', '都在一个地方', '为每天而做']
     };
     var tLang = TYPED[window.DIH_HOME_LANG] ? window.DIH_HOME_LANG : 'en';
     var tPhrases = TYPED[tLang], tIndex = 0, tChars = tPhrases[0].length, tDeleting = false, tTimer = null, tAlive = false;
@@ -1504,8 +1536,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   <div id="toast-container"></div>
 
 
-<script src="/assets/news.js" defer></script>
-<script src="/assets/home-app.js" defer></script>
+<script src="/assets/news.js?v=20270118" defer></script>
+<script src="/assets/home-app.js?v=20270118" defer></script>
 
 
 <!-- DIH:EXPLORE -->
@@ -1563,15 +1595,17 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/hub-lang.js?v=20270107" defer></script>
+<script src="/assets/hub-lang.js?v=20270118" defer></script>
 <script src="/assets/hub-data.js?v=20261228" defer></script>
 <script src="/assets/hub-prefs.js?v=20261228" defer></script>
 <script src="/assets/community-config.js?v=20261230" defer></script>
-<script src="/assets/community.js?v=20270107" defer></script>
-<script src="/assets/community-home.js?v=20270107" defer></script>
-<script src="/assets/hub-feed.js?v=20270107" defer></script>
-<script src="/assets/home-lang.js?v=20270107" defer></script>
-<script src="/assets/site.js?v=20270107" defer></script>
+<script src="/assets/community.js?v=20270118" defer></script>
+<script src="/assets/dih-reactions.js?v=20270118" defer></script>
+<script src="/assets/community-home.js?v=20270118" defer></script>
+<script src="/assets/hub-feed.js?v=20270118" defer></script>
+<script src="/assets/home-lang.js?v=20270118" defer></script>
+<script src="/assets/site.js?v=20270118" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
+<script src="/assets/site-data.js?v=20270118" defer></script>
 </body>
 </html>

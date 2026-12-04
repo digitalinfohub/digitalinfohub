@@ -69,6 +69,11 @@
      language-specific shelf is the Japan desk (Japanese calculators, résumé,
      invoice and travel tools), so it leads for Japanese readers and steps
      back for everyone else instead of filling the first row. */
+  function T(key, fallback) {
+    var L = window.DIH_HUB_LANG;
+    return L && L.t ? (L.t(key) || fallback) : fallback;
+  }
+
   function activeLang() {
     /* English-only pages rank in English even if the visitor chose Japanese on
        the hub home: the feed there is not translated, so a Japanese ranking
@@ -262,8 +267,8 @@
     if (!pins.length) { dock.hidden = true; dock.innerHTML = ''; return; }
     dock.hidden = false;
     dock.innerHTML = '' +
-      '<div class="feed-strip-label"><b>Your quick dock</b><span>· pinned for one click</span>' +
-        '<button type="button" class="dock-clear" data-dock-clear>clear</button></div>' +
+      '<div class="feed-strip-label"><b>' + T('dock', 'Your quick dock') + '</b><span>· ' + T('dockHint', 'pinned for one click') + '</span>' +
+        '<button type="button" class="dock-clear" data-dock-clear>' + T('clear', 'clear') + '</button></div>' +
       '<div class="feed-strip-items">' + pins.map(function (p) {
         return '<a class="dock-chip" href="' + esc(p.url) + '"><i aria-hidden="true">' + (p.badge || '★') + '</i>' + esc(p.title) + '</a>';
       }).join('') + '</div>';
@@ -278,8 +283,8 @@
     if (!items.length) { strip.hidden = true; strip.innerHTML = ''; return; }
     strip.hidden = false;
     strip.innerHTML = '' +
-      '<div class="feed-strip-label"><b>Pick up where you left off</b>' +
-        '<button type="button" class="dock-clear" data-recent-clear>clear</button></div>' +
+      '<div class="feed-strip-label"><b>' + T('recent', 'Pick up where you left off') + '</b>' +
+        '<button type="button" class="dock-clear" data-recent-clear>' + T('clear', 'clear') + '</button></div>' +
       '<div class="feed-strip-items">' + items.map(function (r) {
         return '<a class="dock-chip" href="' + esc(r.url) + '"><i aria-hidden="true">↩</i>' + esc(r.title || r.url) + '</a>';
       }).join('') + '</div>';

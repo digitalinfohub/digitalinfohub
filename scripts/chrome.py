@@ -292,4 +292,4 @@ def footer_html() -> str:
 def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
     # behaviour alive after the gate changed (assets/site.js).
-    return '<script src="/assets/site.js?v=20270107" defer></script>'
+    return '<script src="/assets/site.js?v=20270118" defer></script>'
