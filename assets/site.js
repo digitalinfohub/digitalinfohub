@@ -959,7 +959,7 @@
     }
     if (code === 'en') return;
     var tag = document.createElement('script');
-    tag.src = '/assets/chrome-lang.js?v=20270120';
+    tag.src = '/assets/chrome-lang.js?v=20270130';
     tag.defer = true;
     tag.setAttribute('data-dih-chrome-src', '');
     tag.onload = function () {
@@ -1124,7 +1124,7 @@
   (function loadPlatform() {
     if (window.__dihPlatform || document.querySelector('script[data-dih-platform]')) return;
     var tag = document.createElement('script');
-    tag.src = '/assets/platform.js?v=20270128';
+    tag.src = '/assets/platform.js?v=20270134';
     tag.defer = true;
     tag.setAttribute('data-dih-platform', '');
     document.head.appendChild(tag);

@@ -68,7 +68,7 @@
       '@media (max-width:640px){.dih-related{padding:16px;margin:24px 12px}.dih-ad-reserve{margin:18px 12px}}',
       /* full-viewport game stage */
       'body.dih-play{overflow:hidden;height:100dvh;overscroll-behavior:none}',
-      'body.dih-play .dih-header,body.dih-play .dih-footer,body.dih-play .dih-ambient,body.dih-play .dih-gallery,body.dih-play .dih-explore,body.dih-play .dih-drawer,body.dih-play .dih-top,body.dih-play .dih-pulse,body.dih-play .dih-ask-launch,body.dih-play .dih-ask-overlay,body.dih-play .digi-overlay,body.dih-play .dih-cookie,body.dih-play #dih-lang-note{display:none!important}',
+      'body.dih-play .dih-header,body.dih-play .dih-footer,body.dih-play .dih-ambient,body.dih-play .dih-gallery,body.dih-play .dih-explore,body.dih-play .dih-drawer,body.dih-play .dih-top,body.dih-play .dih-pulse,body.dih-play .dih-ask-launch,body.dih-play .dih-ask-overlay,body.dih-play .digi-overlay,body.dih-play .dih-cookie,body.dih-play #dih-lang-note,body.dih-play .fc-consent-root,body.dih-play .fc-dialog-container,body.dih-play .fc-choice-dialog,body.dih-play [id^="google-consent"],body.dih-play iframe[src*="fundingchoicesmessages"]{display:none!important}',
       'body.dih-play main.hub-app{height:100dvh;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1 0 auto}',
       'body.dih-play .dih-stage-bar{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px calc(6px + env(safe-area-inset-top));border-bottom:1px solid rgba(255,255,255,.10);background:rgba(7,8,14,.86);backdrop-filter:blur(10px)}',
       'body.dih-play .dih-stage-bar a{color:var(--dih-text-sub,#b5bccb);text-decoration:none;font-size:12px;font-weight:700;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12)}',
@@ -90,11 +90,13 @@
       '.dih-stage-sheet .hub-card{margin:0 0 10px}',
       /* full-viewport spectrogram */
       'body.dih-studio-full{overflow:hidden;height:100dvh}',
-      'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-ad-slot,body.dih-studio-full .dih-ad,body.dih-studio-full .ad-container,body.dih-studio-full .adsbygoogle,body.dih-studio-full .google-auto-placed,body.dih-studio-full [id^="google_ads_iframe"],body.dih-studio-full [id^="aswift"],body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie{display:none!important}',
+      'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-ad-slot,body.dih-studio-full .dih-ad,body.dih-studio-full .ad-container,body.dih-studio-full .adsbygoogle,body.dih-studio-full .google-auto-placed,body.dih-studio-full [id^="google_ads_iframe"],body.dih-studio-full [id^="aswift"],body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie,body.dih-studio-full .fc-consent-root,body.dih-studio-full .fc-dialog-container,body.dih-studio-full .fc-choice-dialog,body.dih-studio-full [id^="google-consent"],body.dih-studio-full iframe[src*="fundingchoicesmessages"]{display:none!important}',
       'body.dih-studio-full main.st{max-width:none;margin:0;padding:8px;height:100dvh;display:flex;flex-direction:column;gap:6px}',
       'body.dih-studio-full .st-panel{flex:1;min-height:0;margin:0;padding:8px;display:flex;flex-direction:column;overflow:auto}',
       'body.dih-studio-full .st-spectro{flex:1;min-height:0;display:flex;flex-direction:column}',
-      'body.dih-studio-full #grid{flex:1;min-height:240px;height:auto;width:100%}',
+      'body.dih-studio-full #grid{flex:1;min-height:320px;height:auto;width:100%}',
+      'body.dih-studio-full .st-panel:nth-of-type(2){display:none!important}',
+      'body.dih-studio-full .st-panel:first-of-type{flex:1}',
       'body.dih-studio-full .st-live.on{max-height:22dvh;height:auto}',
       'body.dih-studio-full .st-bar{flex:0 0 auto}',
       '.dih-studio-bar{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:4px 2px 0}',
@@ -457,6 +459,15 @@
       });
     }
 
+    var seenLinks = {};
+    links = links.filter(function (html) {
+      var match = /href="([^"]+)"/.exec(html);
+      var title = /<b>([\s\S]*?)<\/b>/.exec(html);
+      var key = title ? title[1].replace(/<[^>]+>/g, '').toLowerCase() : (match ? match[1] : html);
+      if (seenLinks[key]) return false;
+      seenLinks[key] = true;
+      return true;
+    });
     var all = here.kind === 'tool'
       ? '<a class="dih-related-all" href="/software#tools">All free tools →</a>'
       : '<a class="dih-related-all" href="/techtopics">All 35 guides →</a>';
