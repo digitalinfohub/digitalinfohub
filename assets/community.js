@@ -464,6 +464,14 @@
     if (!found) return;
     if (typeof window.confirm === 'function' && !window.confirm(T('cDeleteAsk'))) return;
     var finish = function () {
+      /* Removing a reply takes one off its parent's counter straight away; the
+         server does the same, this just avoids waiting for the next refresh. */
+      var parentId = found.item && found.item.parentId;
+      if (found.type === 'post' && parentId) {
+        state.posts.forEach(function (p) {
+          if (p.id === parentId) p.replyCount = Math.max(0, Number(p.replyCount || 0) - 1);
+        });
+      }
       dropLocal(id, found.type);
       pushToast(T('cDeleted'));
       renderAll();
@@ -502,7 +510,7 @@
         if (!data || !data.ok) return;
         state.posts.forEach(function (p) { if (p.id === postId) p.views = data.views; });
         var el = document.querySelector('[data-views="' + postId + '"]');
-        if (el) el.textContent = viewLabel(data.views);
+        if (el) el.textContent = '👁 ' + viewLabel(data.views);
       }).catch(function () {});
     });
   }
