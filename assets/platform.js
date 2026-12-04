@@ -99,7 +99,7 @@
       'body.dih-tool-full main.st{display:block!important}',
       'body.dih-tool-full main.st>.st-head{display:none!important}',
       'body.dih-tool-full main.st .st-panel{height:auto!important;min-height:0!important;margin:0 0 12px!important;max-height:none!important}',
-      'body.dih-tool-full main.st .st-panel:first-of-type{min-height:calc(100dvh - 100px)}',
+      'body.dih-tool-full main.st .st-panel:first-of-type{min-height:calc(100dvh - 100px)!important}',
       'body.dih-tool-full .dih-tool-bar{position:fixed;top:0;left:0;right:0;height:52px;z-index:9600;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(7,8,14,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.10);color:#eef;font:600 13px/1.2 Inter,system-ui,sans-serif}',
       'body.dih-tool-full .dih-tool-bar a{color:#9fb4ff;text-decoration:none;white-space:nowrap}',
       'body.dih-tool-full .dih-tool-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
