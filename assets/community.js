@@ -972,7 +972,7 @@
         '</form>'
       : '';
     return '' +
-      '<article class="feed-card is-community" data-cid="' + id + '">' +
+      '<article class="feed-card is-community' + (media ? ' is-media' : '') + '" data-cid="' + id + '">' +
         '<div class="feed-top">' +
           '<span class="feed-badge" aria-hidden="true">💬</span>' +
           '<div class="feed-meta">' +
@@ -981,8 +981,8 @@
           '</div>' +
           '<button type="button" class="feed-pin" data-report="' + id + '" title="' + T('cReport') + '" aria-label="' + T('cReport') + '">⚑</button>' +
         '</div>' +
-        '<p class="post-body">' + esc(post.body) + '</p>' +
         media +
+        '<p class="post-body">' + esc(post.body) + '</p>' +
         (link || tags ? '<div class="post-foot">' + link + tags + '</div>' : '') +
         stats +
         thread +

@@ -68,7 +68,7 @@
       '@media (max-width:640px){.dih-related{padding:16px;margin:24px 12px}.dih-ad-reserve{margin:18px 12px}}',
       /* full-viewport game stage */
       'body.dih-play{overflow:hidden;height:100dvh;overscroll-behavior:none}',
-      'body.dih-play .dih-header,body.dih-play .dih-footer,body.dih-play .dih-ambient,body.dih-play .dih-gallery,body.dih-play .dih-explore,body.dih-play .dih-drawer,body.dih-play .dih-top,body.dih-play .dih-pulse,body.dih-play .dih-ask-launch,body.dih-play .dih-ask-overlay,body.dih-play .digi-overlay,body.dih-play .dih-cookie{display:none!important}',
+      'body.dih-play .dih-header,body.dih-play .dih-footer,body.dih-play .dih-ambient,body.dih-play .dih-gallery,body.dih-play .dih-explore,body.dih-play .dih-drawer,body.dih-play .dih-top,body.dih-play .dih-pulse,body.dih-play .dih-ask-launch,body.dih-play .dih-ask-overlay,body.dih-play .digi-overlay,body.dih-play .dih-cookie,body.dih-play #dih-lang-note{display:none!important}',
       'body.dih-play main.hub-app{height:100dvh;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1 0 auto}',
       'body.dih-play .dih-stage-bar{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px calc(6px + env(safe-area-inset-top));border-bottom:1px solid rgba(255,255,255,.10);background:rgba(7,8,14,.86);backdrop-filter:blur(10px)}',
       'body.dih-play .dih-stage-bar a{color:var(--dih-text-sub,#b5bccb);text-decoration:none;font-size:12px;font-weight:700;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12)}',
@@ -90,11 +90,11 @@
       '.dih-stage-sheet .hub-card{margin:0 0 10px}',
       /* full-viewport spectrogram */
       'body.dih-studio-full{overflow:hidden;height:100dvh}',
-      'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie{display:none!important}',
+      'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-ad-slot,body.dih-studio-full .dih-ad,body.dih-studio-full .ad-container,body.dih-studio-full .adsbygoogle,body.dih-studio-full .google-auto-placed,body.dih-studio-full [id^="google_ads_iframe"],body.dih-studio-full [id^="aswift"],body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie{display:none!important}',
       'body.dih-studio-full main.st{max-width:none;margin:0;padding:8px;height:100dvh;display:flex;flex-direction:column;gap:6px}',
-      'body.dih-studio-full .st-panel{flex:1;min-height:0;margin:0;padding:8px;display:flex;flex-direction:column}',
+      'body.dih-studio-full .st-panel{flex:1;min-height:0;margin:0;padding:8px;display:flex;flex-direction:column;overflow:auto}',
       'body.dih-studio-full .st-spectro{flex:1;min-height:0;display:flex;flex-direction:column}',
-      'body.dih-studio-full #grid{flex:1;min-height:160px;height:auto;width:100%}',
+      'body.dih-studio-full #grid{flex:1;min-height:240px;height:auto;width:100%}',
       'body.dih-studio-full .st-live.on{max-height:22dvh;height:auto}',
       'body.dih-studio-full .st-bar{flex:0 0 auto}',
       '.dih-studio-bar{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:4px 2px 0}',
@@ -108,7 +108,10 @@
       'body.dih-play--pour{display:block!important}',
       'body.dih-play--pour main#game-shell{width:100%;max-width:min(100%,520px);height:100dvh;max-height:none;margin:0 auto;padding-top:52px;box-sizing:border-box;border:0;border-radius:0;flex:0 0 auto}',
       'body.dih-play--pour main#game-shell .hud-header{padding-top:6px}',
-      'body.dih-play [aria-label="Advertisement"],body.dih-play .dih-ad-slot,body.dih-play .dih-ad-reserve,body.dih-play .adsbygoogle,body.dih-play .ad-container,body.dih-play iframe[id^="aswift"],body.dih-play iframe[id^="google_ads_iframe"],body.dih-play [id^="google_ads_iframe"]{display:none!important}'
+      'body.dih-play--pour main#game-shell canvas#game-canvas{width:auto;height:calc(100dvh - 250px);aspect-ratio:3/4;max-width:100%;max-height:calc(100dvh - 250px);margin:0 auto}',
+      'body.dih-play--bare .fixed.top-0.left-0.right-0.z-2{padding-top:46px}',
+      'body.dih-play--bare #game-canvas{position:absolute;inset:0;width:100%;height:100%}',
+      'body.dih-play [aria-label="Advertisement"],body.dih-play .dih-ad-slot,body.dih-play .dih-ad-reserve,body.dih-play .adsbygoogle,body.dih-play .ad-container,body.dih-play iframe[id^="aswift"],body.dih-play iframe[id^="google_ads_iframe"],body.dih-play [id^="google_ads_iframe"],body.dih-play #google-anno-sa,body.dih-play .google-auto-placed{display:none!important}'
     ].join('\n');
     document.head.appendChild(css);
   }
@@ -151,19 +154,34 @@
        /settings without coupling the two scripts. */
     var form = q('[data-hub-page-form]');
     if (!form || form.querySelector('[data-dih-motion-toggle]')) return;
+    if (!form.children.length) return;
     var box = document.createElement('div');
     box.className = 'hub-step';
     box.innerHTML = '<div class="hub-step-head"><span class="hub-step-num">08</span><h3>Page transitions</h3></div>' +
       '<p class="hub-step-note">A short zoom between pages. Turn it off for instant navigation; reduced-motion settings always win.</p>' +
       '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px"><input type="checkbox" data-dih-motion-toggle> Use wormhole transitions</label>';
     var actions = form.querySelector('.hub-settings-actions');
-    form.insertBefore(box, actions || null);
+    /* The actions row lives inside .hub-settings-form, not directly under the
+       page form; inserting against the wrong parent throws and loses the box. */
+    var host = actions ? actions.parentElement : form;
+    host.insertBefore(box, actions || null);
     var input = box.querySelector('input');
     input.checked = store(MOTION_KEY) !== '1';
     on(input, 'change', function () { save(MOTION_KEY, input.checked ? '0' : '1'); });
     document.addEventListener('dih:langchange', function () {
       if (document.getElementById('hubSettings')) setTimeout(wireMotionToggle, 30);
     });
+    /* hub-prefs replaces the form's innerHTML after this module boots; watch it
+       so the toggle survives the rebuild instead of being erased. */
+    if (window.MutationObserver) {
+      var seen = false;
+      new MutationObserver(function () {
+        if (seen) return;
+        seen = true;
+        setTimeout(function () { seen = false; wireMotionToggle(); }, 30);
+      }).observe(form, { childList: true });
+    }
+    setTimeout(wireMotionToggle, 600);
   }
 
   /* ----------------------------------------------------- 2. read more */
@@ -278,6 +296,10 @@
      `why` is the sentence a reader sees, so a link never appears without a
      reason to click it. */
   var GUIDES = {
+    digitalidentity: ['Digital identity', 'Passkeys, verification and who holds proof of you.'],
+    datacenters: ['Data centres', 'The buildings behind every cloud request.'],
+    humanoidrobots: ['Humanoid robots', 'Why legs, hands and balance are still hard.'],
+    autonomousvehicles: ['Autonomous vehicles', 'Sensors, edge cases and the path to no driver.'],
     artificialintelligence: ['AI, in plain English', 'How models learn, where they fail and what they change.'],
     machinelearning: ['Machine learning', 'The three approaches behind recommendations, fraud checks and forecasts.'],
     cybersecurity: ['Cybersecurity basics', 'The habits that stop most account takeovers.'],
@@ -343,7 +365,11 @@
     'tool-quick-notes': ['cloudcomputing', 'digitaltwins'], 'typing-test': ['machinelearning', 'artificialintelligence'],
     'travel-planner': ['5gnetworks', 'smartcities'], 'cookinstep': ['bigdata', 'internetofthings'],
     'graphic-design': ['augmentedreality', 'digitaltwins'], 'mockup': ['augmentedreality', 'digitaltwins'],
-    'aspect-ratio': ['augmentedreality', 'virtualreality']
+    'aspect-ratio': ['augmentedreality', 'virtualreality'],
+    'marketlens': ['bigdata', 'blockchain'], 'seo-preview': ['apis', 'bigdata'],
+    'task-timer': ['cloudcomputing', 'machinelearning'], 'taskygpt': ['artificialintelligence', 'machinelearning'],
+    'text-to-speech': ['artificialintelligence', 'wearabletechnology'], 'timezone': ['5gnetworks', 'cloudcomputing'],
+    'kayakmeocean': ['5gnetworks', 'spacetechnology']
   };
 
   function titleFrom(slug) {
@@ -361,7 +387,10 @@
       'pomodoro': 'Pomodoro Timer', 'todo': 'To-do List', 'typing-test': 'Typing Test',
       'travel-planner': 'Travel Planner', 'color-picker': 'Colour Picker', 'gradient-studio': 'Gradient Studio',
       'font-maker': 'Font Maker', 'icon-forge': 'Icon Forge', 'pixel-studio': 'Pixel Studio',
-      'animate-studio': 'Animation Studio', 'word-counter': 'Word Counter', 'graphic-design': 'Graphic Design'
+      'animate-studio': 'Animation Studio', 'word-counter': 'Word Counter', 'graphic-design': 'Graphic Design',
+      'marketlens': 'Market Lens', 'seo-preview': 'SEO Preview', 'task-timer': 'Task Timer',
+      'taskygpt': 'TaskyGPT', 'text-to-speech': 'Text to Speech', 'timezone': 'Timezone Converter',
+      'kayakmeocean': 'Kayak Me Ocean'
     };
     if (map[slug]) return map[slug];
     return slug.replace(/^tool-/, '').replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
@@ -518,6 +547,20 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
   }
 
+  /* Neon Horizon is a single full-screen canvas with its own HUD; it only
+     needs the site header removed and a way back. */
+  function wireBareGameStage() {
+    if (document.body.getAttribute('data-page') !== 'games') return;
+    if (document.body.classList.contains('dih-play')) return;
+    if (!document.getElementById('game-canvas')) return;
+    if (document.querySelector('main')) return;
+    document.body.classList.add('dih-play', 'dih-play--bare');
+    var bar = document.createElement('div');
+    bar.className = 'dih-stage-bar';
+    bar.innerHTML = '<a href="/games">← Arcade</a><b>Neon Horizon</b>';
+    document.body.appendChild(bar);
+  }
+
   /* Some cabinets (Block Defender, Perfect Pour) use their own full-height
      shell rather than the shared arcade mount. Give them the same exit bar and
      let their existing layout take the viewport. */
@@ -544,6 +587,10 @@
     var main = document.querySelector('main.st');
     if (!main) return;
     document.body.classList.add('dih-studio-full');
+    /* Auto ads can stamp height:auto !important on the main element; take the
+       viewport back so the editor, not an ad, owns the first screen. */
+    main.style.setProperty('height', '100dvh', 'important');
+    main.style.setProperty('overflow', 'hidden', 'important');
     var bar = document.createElement('div');
     bar.className = 'dih-studio-bar';
     bar.innerHTML = '<a href="/software">← Software</a><span>Spectrogram Music Maker · full page</span>';
@@ -558,8 +605,19 @@
     wireAds();
     wireGameStage();
     wireAltGameStage();
+    wireBareGameStage();
     wireStudio();
     wireMotionToggle();
+    /* hub-prefs renders the settings form asynchronously; retry briefly so the
+       toggle is inserted after that render rather than before it. */
+    var tries = 0;
+    var motionTimer = setInterval(function () {
+      if (document.querySelector('[data-dih-motion-toggle]') || ++tries > 12) {
+        clearInterval(motionTimer);
+        return;
+      }
+      wireMotionToggle();
+    }, 300);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

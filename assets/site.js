@@ -1003,10 +1003,14 @@
       try { sessionStorage.setItem('dih_lang_note', code); } catch (e) {}
       note.remove();
     });
-    if (main) main.insertBefore(note, main.firstChild);
+    /* Keep the note out of <main>: a full-page game or studio owns that box,
+       and a 200px banner inside it crushes the playfield. */
+    var anchor = main ? main.parentNode : document.body;
+    if (main && main.parentNode) main.parentNode.insertBefore(note, main);
     else {
       var header = document.querySelector('.dih-header') || document.body.firstElementChild;
       if (header && header.parentNode) header.parentNode.insertBefore(note, header.nextSibling);
+      else if (anchor) anchor.insertBefore(note, anchor.firstChild);
     }
   }
 
@@ -1120,7 +1124,7 @@
   (function loadPlatform() {
     if (window.__dihPlatform || document.querySelector('script[data-dih-platform]')) return;
     var tag = document.createElement('script');
-    tag.src = '/assets/platform.js?v=20270125';
+    tag.src = '/assets/platform.js?v=20270128';
     tag.defer = true;
     tag.setAttribute('data-dih-platform', '');
     document.head.appendChild(tag);

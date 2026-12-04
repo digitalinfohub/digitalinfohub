@@ -86,7 +86,7 @@
 
   function translate() {
     var lang = code();
-    var dict = T[lang];
+    var dict = T[lang] || {};
     var nodes = document.querySelectorAll('.dih-nav a, .dih-drawer-grid a, .dih-drawer-sub a, .dih-footer a, .dih-footer h3, .dih-footer p, .dih-footer-bottom span, .dih-cta, .dih-drawer-cta');
     Array.prototype.forEach.call(nodes, function (node) {
       if (node.hasAttribute('data-dih-original')) {
@@ -104,6 +104,13 @@
         setLangAttr(node, lang);
       }
     });
+
+    if (lang === 'en') {
+      document.documentElement.removeAttribute('data-dih-chrome');
+      var note = document.getElementById('dih-lang-note');
+      if (note) note.remove();
+      return;
+    }
 
     var burger = document.querySelector('.dih-burger');
     if (burger && LABELS[lang]) burger.setAttribute('aria-label', LABELS[lang].menu);

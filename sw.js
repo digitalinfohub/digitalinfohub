@@ -1,5 +1,5 @@
 /* Digital Infohub service worker — installable PWA + offline shell. */
-const VERSION = 'dih-v37';
+const VERSION = 'dih-v39';
 const CORE = [
   '/',
   '/blog',
