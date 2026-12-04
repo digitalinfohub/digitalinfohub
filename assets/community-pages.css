@@ -443,3 +443,17 @@ html[data-theme="light"] .post-field input[type="file"] { background: #fff; }
   .chat-list { scroll-behavior: auto; }
   .comm-btn:hover { transform: none; }
 }
+
+/* Reactions on the posting feed (assets/community-pages.js). */
+.post-reacts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.post-react {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 11px;
+  border-radius: 999px; border: 1px solid var(--dih-border); background: transparent;
+  color: var(--dih-text-muted); font: 600 12px/1 Inter, system-ui, sans-serif; cursor: pointer;
+  transition: color .16s, border-color .16s, background .16s;
+}
+.post-react:hover { color: var(--dih-accent); border-color: rgba(76, 141, 255, .4); }
+.post-react.is-on { background: var(--dih-accent-soft); border-color: rgba(76, 141, 255, .5); color: var(--dih-accent); }
+.post-react-icon { font-size: 13px; }
+.post-react-n { min-width: 9px; text-align: center; }
+html[data-theme="light"] .post-react.is-on { color: #1d4ed8; }

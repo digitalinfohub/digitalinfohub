@@ -4,8 +4,8 @@
    messages are shared by every visitor, with no accounts and no tracking.
 
    Storage
-     D1  (env.DB)     posts (incl. replies), messages, reports, views, ip salts,
-                      rate-limit hits
+     D1  (env.DB)     posts (incl. replies), messages, reactions, reports,
+                      views, ip salts, rate-limit hits
      R2  (env.FILES)  images (WebP) and video (MP4/WebM)
 
    Identity
@@ -29,6 +29,8 @@
      - 5 posts/hour, 12 replies/hour, 1 chat message/3 s and 20/minute per
        session, plus looser per-IP ceilings; media 10/hour; a view counts once
        per session. Duplicate bodies within 10 minutes are refused
+     - one-tap reactions (get a reaction in the table only once per session,
+       toggled off by a second tap)
      - three distinct reports hide an item; authors cannot hide their own
        content by reporting it, but may delete it outright */
 
@@ -44,6 +46,10 @@ const HIDE_AT = 3;
    Older rows used the first-release room names; ensureSchema() re-points them. */
 const CHANNELS = ['general', 'ai-tech', 'tools-and-workflows', 'markets', 'games-and-vr'];
 const TAGS = ['TechTips', 'AI', 'Markets', 'Tools', 'Games', 'CreativeStudio', 'JapanDesk', 'GameDev', 'Showcase', 'Question'];
+
+/* One tap per reaction, three to choose from. Kept small on purpose: a feed
+   with twenty emoji is a feed nobody uses. */
+const REACTIONS = ['like', 'fire', 'idea'];
 
 const ORIGINS = [
   /^https:\/\/(www\.)?digitalinfohub\.net$/,
@@ -251,6 +257,13 @@ async function ensureSchema(env) {
       at INTEGER NOT NULL,
       PRIMARY KEY (post_id, session_hash)
     )`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS reactions (
+      post_id TEXT NOT NULL,
+      session_hash TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (post_id, session_hash, kind)
+    )`),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ip_salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS hits (subject TEXT NOT NULL, action TEXT NOT NULL, at INTEGER NOT NULL)')
   ]);
@@ -269,6 +282,7 @@ async function ensureSchema(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_feed ON posts (hidden, created_at)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_replies ON posts (parent_id, created_at)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS messages_room ON messages (channel, hidden, created_at)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS reactions_post ON reactions (post_id)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS hits_lookup ON hits (subject, action, at)')
   ]);
   schemaReady = true;
@@ -290,8 +304,50 @@ function postOut(row, viewerHash) {
     replyCount: Number(row.reply_count || 0),
     createdAt: new Date(Number(row.created_at)).toISOString(),
     reports: Number(row.reports || 0),
+    reactions: { like: 0, fire: 0, idea: 0 },
+    reacted: [],
     mine: !!viewerHash && row.session_hash === viewerHash
   };
+}
+
+/* Counts for a page of posts in two queries, not one per card. The `mine` list
+   is what draws the pressed state, so a visitor sees their own taps. */
+async function reactionMaps(env, ids, viewerHash) {
+  const out = {};
+  if (!ids.length) return out;
+  const marks = ids.map(function () { return '?'; }).join(',');
+  const empty = function () {
+    const counts = {};
+    REACTIONS.forEach(function (kind) { counts[kind] = 0; });
+    return { counts: counts, mine: [] };
+  };
+  ids.forEach(function (id) { out[id] = empty(); });
+  const grouped = await env.DB.prepare(
+    `SELECT post_id, kind, COUNT(*) AS n FROM reactions WHERE post_id IN (${marks}) GROUP BY post_id, kind`
+  ).bind(...ids).all();
+  (grouped.results || []).forEach(function (row) {
+    const slot = out[row.post_id];
+    if (slot && REACTIONS.indexOf(row.kind) > -1) slot.counts[row.kind] = Number(row.n) || 0;
+  });
+  if (viewerHash) {
+    const mine = await env.DB.prepare(
+      `SELECT post_id, kind FROM reactions WHERE session_hash = ? AND post_id IN (${marks})`
+    ).bind(viewerHash, ...ids).all();
+    (mine.results || []).forEach(function (row) {
+      if (out[row.post_id] && REACTIONS.indexOf(row.kind) > -1) out[row.post_id].mine.push(row.kind);
+    });
+  }
+  return out;
+}
+
+function attachReactions(posts, maps) {
+  return posts.map(function (post) {
+    const slot = maps[post.id];
+    if (!slot) return post;
+    post.reactions = slot.counts;
+    post.reacted = slot.mine;
+    return post;
+  });
 }
 
 function messageOut(row, viewerHash) {
@@ -449,10 +505,12 @@ async function listPosts(env, url, cors, request) {
     `SELECT * FROM posts WHERE hidden = 0 AND reports < ? AND parent_id IS NULL
      ORDER BY created_at DESC LIMIT ?`
   ).bind(HIDE_AT, limit).all();
-  return json({
-    posts: (results || []).map((row) => postOut(row, who && who.hash)),
-    serverTime: Date.now()
-  }, 200, cors);
+  const rows = results || [];
+  const posts = await attachReactions(
+    rows.map((row) => postOut(row, who && who.hash)),
+    await reactionMaps(env, rows.map((row) => row.id), who && who.hash)
+  );
+  return json({ posts, serverTime: Date.now() }, 200, cors);
 }
 
 async function listReplies(env, url, cors, request) {
@@ -464,7 +522,12 @@ async function listReplies(env, url, cors, request) {
     `SELECT * FROM posts WHERE parent_id = ? AND hidden = 0 AND reports < ?
      ORDER BY created_at ASC LIMIT ?`
   ).bind(parentId, HIDE_AT, limit).all();
-  return json({ replies: (results || []).map((row) => postOut(row, who && who.hash)) }, 200, cors);
+  const rows = results || [];
+  const replies = await attachReactions(
+    rows.map((row) => postOut(row, who && who.hash)),
+    await reactionMaps(env, rows.map((row) => row.id), who && who.hash)
+  );
+  return json({ replies }, 200, cors);
 }
 
 /* One view per session per post: reloading the page must not inflate the count,
@@ -567,6 +630,48 @@ async function createMessage(request, env, cors) {
   return json({ message: messageOut(row, who.hash) }, 201, cors);
 }
 
+/* One tap adds a reaction; a second tap takes it back. The row is keyed by
+   (post, session, kind), so a double tap cannot stack and a refresh cannot
+   inflate anything. */
+async function reactToPost(request, env, cors) {
+  const who = await identity(request);
+  if (!who) return fail(cors, 401, 'auth', 'Missing session token');
+
+  let input;
+  try { input = await request.json(); } catch (e) { return fail(cors, 400, 'body', 'Malformed request'); }
+  const id = String((input && input.postId) || '');
+  const kind = String((input && input.kind) || '');
+  if (!/^[a-z0-9]{6,64}$/.test(id)) return fail(cors, 400, 'not_found', 'Unknown post');
+  if (REACTIONS.indexOf(kind) < 0) return fail(cors, 400, 'kind', 'Unknown reaction');
+
+  const post = await env.DB.prepare('SELECT id FROM posts WHERE id = ? AND hidden = 0').bind(id).first();
+  if (!post) return fail(cors, 404, 'not_found', 'Unknown post');
+
+  const ip = await ipSubject(env, request);
+  if (!(await allowed(env, who.hash, 'react', 3600 * 1000, 240))) {
+    return fail(cors, 429, 'rate', 'That is a lot of reactions. Take a break and come back.');
+  }
+  if (!(await allowed(env, ip, 'react', 3600 * 1000, 900))) {
+    return fail(cors, 429, 'rate', 'Too many reactions from this connection.');
+  }
+
+  const insert = await env.DB.prepare(
+    'INSERT OR IGNORE INTO reactions (post_id, session_hash, kind, created_at) VALUES (?, ?, ?, ?)'
+  ).bind(id, who.hash, kind, Date.now()).run();
+  let added = !!(insert && insert.meta && insert.meta.changes);
+  if (!added) {
+    await env.DB.prepare(
+      'DELETE FROM reactions WHERE post_id = ? AND session_hash = ? AND kind = ?'
+    ).bind(id, who.hash, kind).run();
+  }
+
+  const maps = await reactionMaps(env, [id], who.hash);
+  const slot = maps[id] || { counts: {}, mine: [] };
+  const counts = {};
+  REACTIONS.forEach(function (name) { counts[name] = slot.counts[name] || 0; });
+  return json({ added, counts, reacted: slot.mine }, 200, cors);
+}
+
 async function reportContent(request, env, cors) {
   const who = await identity(request);
   if (!who) return fail(cors, 401, 'auth', 'Missing session token');
@@ -620,6 +725,13 @@ async function removeOwn(request, env, cors) {
   if (!row) return fail(cors, 404, 'not_found', 'Unknown item');
   if (row.session_hash !== who.hash) return fail(cors, 403, 'denied', 'That is not yours');
   await env.DB.prepare(`UPDATE ${table} SET hidden = 1 WHERE id = ?`).bind(id).run();
+  if (type === 'post') {
+    /* Reactions to the post and to its replies go with it; nothing counts a
+       hidden card. */
+    await env.DB.prepare(
+      'DELETE FROM reactions WHERE post_id = ? OR post_id IN (SELECT id FROM posts WHERE parent_id = ?)'
+    ).bind(id, id).run();
+  }
   if (type === 'post' && row.parent_id) {
     await env.DB.prepare(
       'UPDATE posts SET reply_count = MAX(0, reply_count - 1) WHERE id = ?'
@@ -680,6 +792,11 @@ export default {
 
       if (route === 'view') {
         if (method === 'POST') return await viewPost(request, env, cors);
+        return fail(cors, 405, 'method', 'POST');
+      }
+
+      if (route === 'react') {
+        if (method === 'POST') return await reactToPost(request, env, cors);
         return fail(cors, 405, 'method', 'POST');
       }
 

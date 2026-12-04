@@ -70,6 +70,10 @@
      invoice and travel tools), so it leads for Japanese readers and steps
      back for everyone else instead of filling the first row. */
   function activeLang() {
+    /* English-only pages rank in English even if the visitor chose Japanese on
+       the hub home: the feed there is not translated, so a Japanese ranking
+       would only look like a bug. */
+    if (window.DIH_LANG_SCOPE !== 'full') return 'en';
     return (window.DIH_LANG && window.DIH_LANG.lang && window.DIH_LANG.lang()) || 'en';
   }
 

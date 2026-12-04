@@ -985,9 +985,12 @@ def build_sitemap():
     print(f"built sitemap.xml ({len(urls)} urls)")
 
     robots = ROOT / "robots.txt"
-    robots.write_text(
-        "User-agent: *\nAllow: /\n\n"
-        f"Sitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    crawlers = ["OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]
+    robots_lines = ["User-agent: *", "Allow: /", ""]
+    for name in crawlers:
+        robots_lines += [f"User-agent: {name}", "Allow: /", ""]
+    robots_lines.append(f"Sitemap: {SITE}/sitemap.xml")
+    robots.write_text("\n".join(robots_lines) + "\n", encoding="utf-8")
     print("built robots.txt")
 
 

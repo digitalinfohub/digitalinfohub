@@ -389,10 +389,15 @@
     });
   });
 
+  /* Only the page that really translates sets window.DIH_LANG_SCOPE = 'full'.
+     Everywhere else this file keeps the English chrome: a half-translated page
+     (German nav over an English article) is worse than an honest English one. */
+  var PAGE_FULL = window.DIH_LANG_SCOPE === 'full';
   var listeners = [];
   var current = detect();
 
   function detect() {
+    if (!PAGE_FULL) return 'en';
     try {
       var q = new URLSearchParams(location.search).get('lang');
       if (q && NAMES[q]) return q;
@@ -415,10 +420,17 @@
     return 'en';
   }
 
-  function t(key, vars) {
+  /* A missing key used to be printed as the key itself ("feedCommunity" on the
+     page), which is worse than leaving the authored English in place. */
+  function lookup(key) {
     var table = DICT[current] || {};
     var value = table[key];
     if (value == null) value = EN[key];
+    return value == null ? null : value;
+  }
+
+  function t(key, vars) {
+    var value = lookup(key);
     if (value == null) return key;
     if (vars) {
       Object.keys(vars).forEach(function (k) {
@@ -432,18 +444,21 @@
   function apply(root) {
     root = root || document;
     root.querySelectorAll('[data-hub-i18n]').forEach(function (el) {
-      var v = t(el.getAttribute('data-hub-i18n'));
+      var v = lookup(el.getAttribute('data-hub-i18n'));
+      if (v == null) return;
       if (el.getAttribute('data-hub-i18n-html') != null) el.innerHTML = v;
       else el.textContent = v;
     });
     root.querySelectorAll('[data-hub-i18n-ph]').forEach(function (el) {
-      el.setAttribute('placeholder', t(el.getAttribute('data-hub-i18n-ph')));
+      var v = lookup(el.getAttribute('data-hub-i18n-ph'));
+      if (v != null) el.setAttribute('placeholder', v);
     });
     root.querySelectorAll('[data-hub-i18n-aria]').forEach(function (el) {
-      el.setAttribute('aria-label', t(el.getAttribute('data-hub-i18n-aria')));
+      var v = lookup(el.getAttribute('data-hub-i18n-aria'));
+      if (v != null) el.setAttribute('aria-label', v);
     });
     translateNav();
-    document.documentElement.setAttribute('lang', current);
+    if (PAGE_FULL) document.documentElement.setAttribute('lang', current);
   }
 
   var NAV = {
@@ -519,6 +534,7 @@
   }
 
   function setLang(code) {
+    if (!PAGE_FULL) return;
     if (!NAMES[code]) code = 'en';
     current = code;
     try { localStorage.setItem(KEY, code); } catch (e) {}
@@ -537,6 +553,7 @@
 
   /* Follow the shared switcher, whichever page it was used on. */
   document.addEventListener('dih:langchange', function (e) {
+    if (!PAGE_FULL) return;
     var code = e && e.detail && e.detail.lang;
     if (!code || code === current) return;
     current = NAMES[code] ? code : 'en';
@@ -564,6 +581,7 @@
   };
 
   function boot() {
+    if (!PAGE_FULL) return;
     apply(document);
     bindSwitchers(document);
     mark(document);

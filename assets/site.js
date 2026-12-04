@@ -680,6 +680,12 @@
   ];
   var LANG_CODES = LANGS.map(function (l) { return l.code; });
 
+  /* Only pages that really translate opt in (the homepage sets
+     window.DIH_LANG_SCOPE = 'full'). Everywhere else the switcher is replaced
+     by a one-line note, because a control that changes nothing is a lie. */
+  var LANG_PAGE = window.DIH_LANG_SCOPE === 'full';
+  var ORIGINAL_META = null;
+
   /* Localized titles and descriptions for the pages whose copy really is
      translated. Content pages (guides, articles) stay in their own language. */
   var LANG_META = {
@@ -728,11 +734,37 @@
     if (el && value) el.setAttribute(attr, value);
   }
 
+  /* Keep the authored English head so switching back to English restores it
+     instead of leaving the last translation behind. */
+  function rememberMeta() {
+    if (ORIGINAL_META) return;
+    var pick = function (sel) {
+      var el = document.querySelector(sel);
+      return el ? el.getAttribute('content') : '';
+    };
+    ORIGINAL_META = {
+      title: document.title,
+      desc: pick('meta[name="description"]'),
+      ogTitle: pick('meta[property="og:title"]'),
+      ogDesc: pick('meta[property="og:description"]')
+    };
+  }
+
   function applyLangMeta(code) {
     var meta = langMeta(code);
     var locale = { en: 'en_US', ja: 'ja_JP', de: 'de_DE', ko: 'ko_KR' }[code] || 'en_US';
     setMeta('meta[property="og:locale"]', 'content', locale);
-    if (!meta) return;
+    if (!meta) {
+      if (code === 'en' && ORIGINAL_META) {
+        document.title = ORIGINAL_META.title;
+        setMeta('meta[name="description"]', 'content', ORIGINAL_META.desc);
+        setMeta('meta[property="og:description"]', 'content', ORIGINAL_META.ogDesc);
+        setMeta('meta[name="twitter:description"]', 'content', ORIGINAL_META.ogDesc);
+        setMeta('meta[property="og:title"]', 'content', ORIGINAL_META.ogTitle);
+        setMeta('meta[name="twitter:title"]', 'content', ORIGINAL_META.ogTitle);
+      }
+      return;
+    }
     document.title = meta.title;
     ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'].forEach(function (sel) {
       setMeta(sel, 'content', meta.desc);
@@ -753,14 +785,65 @@
     }
   }
 
+  /* The chosen language is remembered even on an English-only page, so the
+     next visit to the hub home opens in it; the page itself does not pretend
+     to be translated. */
   function setLang(code) {
     if (LANG_CODES.indexOf(code) < 0) code = 'en';
     try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+    if (!LANG_PAGE) return;
     docEl.setAttribute('lang', code);
     docEl.setAttribute('data-lang', code);
+    syncLangURL(code);
     applyLangMeta(code);
     markLang(code);
     document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
+  }
+
+  /* ?lang= is the address of a translation: keep it in step with the choice so
+     a shared link opens the same language, and point the canonical at it. */
+  function syncLangURL(code) {
+    var link = document.querySelector('link[rel="canonical"]');
+    if (link) {
+      var clean = (link.getAttribute('href') || '').split('?')[0];
+      var target = code === 'en' ? clean : clean + '?lang=' + code;
+      link.setAttribute('href', target);
+      setMeta('meta[property="og:url"]', 'content', target);
+    }
+    if (!history.replaceState) return;
+    var url = new URL(location.href);
+    if (code === 'en') url.searchParams.delete('lang');
+    else url.searchParams.set('lang', code);
+    history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
+  }
+
+  function dropLangSwitcher() {
+    document.querySelectorAll('[data-dih-lang-switch]').forEach(function (box) { box.remove(); });
+  }
+
+  function langNote(code) {
+    if (!code || code === 'en') return;
+    var dismissed = '';
+    try { dismissed = sessionStorage.getItem('dih_lang_note') || ''; } catch (e) {}
+    if (dismissed === code) return;
+    var rich = LANGS.filter(function (l) { return l.code === code; })[0];
+    if (!rich) return;
+    var main = document.querySelector('main') || document.querySelector('.dih-main') || document.querySelector('#main');
+    var note = document.createElement('div');
+    note.className = 'dih-lang-note';
+    note.setAttribute('role', 'note');
+    note.innerHTML = '<span>You chose <b>' + rich.label + '</b>. This page is published in English. ' +
+      '<a href="/?lang=' + code + '" hreflang="' + code + '" lang="' + code + '">Open the hub home in ' + rich.label + ' →</a></span>' +
+      '<button type="button" class="dih-lang-note-x" aria-label="Hide this note">×</button>';
+    note.querySelector('.dih-lang-note-x').addEventListener('click', function () {
+      try { sessionStorage.setItem('dih_lang_note', code); } catch (e) {}
+      note.remove();
+    });
+    if (main) main.insertBefore(note, main.firstChild);
+    else {
+      var header = document.querySelector('.dih-header') || document.body.firstElementChild;
+      if (header && header.parentNode) header.parentNode.insertBefore(note, header.nextSibling);
+    }
   }
 
   function buildLangSwitcher() {
@@ -811,11 +894,23 @@
 
   function initLang() {
     var code = langCode();
+    rememberMeta();
+    try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+    if (!LANG_PAGE) {
+      /* English-only page: say so in the markup and in one line of text, and
+         never mark the document as a language it is not written in. */
+      docEl.setAttribute('lang', 'en');
+      docEl.removeAttribute('data-lang');
+      setMeta('meta[property="og:locale"]', 'content', 'en_US');
+      dropLangSwitcher();
+      langNote(code);
+      return;
+    }
     docEl.setAttribute('lang', code);
     docEl.setAttribute('data-lang', code);
-    try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
     buildLangSwitcher();
     markLang(code);
+    syncLangURL(code);
     /* Pages that paint their own copy (homepage, hub feed) read the same key at
        boot; this only re-applies the meta tags those pages did not touch. */
     applyLangMeta(code);
@@ -823,6 +918,7 @@
 
   window.DIH_LANG = {
     key: LANG_KEY,
+    scope: LANG_PAGE ? 'full' : 'page',
     codes: LANG_CODES.slice(),
     langs: LANGS.slice(),
     lang: langCode,

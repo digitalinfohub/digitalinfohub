@@ -6,9 +6,15 @@ that read the same database:
 
 | Surface | URL | Renders with |
 | --- | --- | --- |
-| Homepage block | `/` | `assets/community-home.js` (recent posts + chat previews + room and tag chips) |
+| Homepage block | `/` | `assets/community-home.js` (recent posts with reaction counts + chat previews + room and tag chips) |
 | Posting page | `/community/post` | `assets/community-pages.js` (composer, feed, replies, tags) |
 | Chat page | `/community/chat` | `assets/community-pages.js` (five rooms, 5 s polling) |
+
+Posts on both surfaces accept the same three one-tap reactions (👍 Helpful,
+🔥 Fire, 💡 Idea). Counts arrive inside `/api/posts`, the pressed state comes
+from the `reacted` list for that session, and the browser keeps the same
+anonymous token in `dih_community_token`, so a reaction means one person across
+the homepage and the posting page.
 
 The homepage lounge overlay and row of cards still live in
 `assets/community.js`; the server lives in [`community-api/`](../community-api).
@@ -88,6 +94,7 @@ All responses are JSON with CORS for `digitalinfohub.net` and preview origins.
 | `POST /api/posts` with `parentId` | post a reply (one level, 400 characters) |
 | `GET /api/replies?post=<id>` | the visible replies to one post, oldest first |
 | `POST /api/view` | `{postId}`; counts once per session, returns `{views}` |
+| `POST /api/react` | `{postId, kind}` with `kind` of `like`, `fire` or `idea`; one tap adds, the next removes, returns `{added, counts, reacted}` |
 | `GET /api/chat?channel=general[&after=<ms>]` | last 60, or everything newer |
 | `POST /api/chat` | `{channel, body, link, handle}`; channel must be one of the five ids |
 | `POST /api/media` | raw WebP/MP4/WebM body, returns `{url, key}` |
@@ -107,6 +114,9 @@ on the lounge button. The feed refreshes once a minute.
 - media: WebP/MP4/WebM, 18 MB, 30 s video (duration checked in the browser)
 - replies: one level deep, 12 an hour per session
 - views: one per session per post, at most 300 counted an hour
+- reactions: one row per post, session and kind — a tap cannot stack, a
+  refresh cannot inflate it, deleting a post deletes its reactions, and
+  the count is a plain `COUNT(*)`, never a client-supplied number
 - rate limits: 5 posts/hour, 1 chat message/3 s and 20/minute, 10 uploads/hour
   per session, with looser per-connection ceilings on top
 - duplicates: identical post text from the same session within 10 minutes is

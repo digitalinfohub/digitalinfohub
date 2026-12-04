@@ -38,6 +38,14 @@
     { value: 'Showcase', label: '#Showcase' }
   ];
 
+  /* One tap, three choices, counts from the server. Must match REACTIONS in
+     community-api/worker.js. */
+  var REACTIONS = [
+    { kind: 'like', icon: '👍', label: 'Helpful' },
+    { kind: 'fire', icon: '🔥', label: 'Fire' },
+    { kind: 'idea', icon: '💡', label: 'Idea' }
+  ];
+
   var K = {
     token: 'dih_community_token',
     handle: 'hub_handle',
@@ -685,7 +693,7 @@
       var posts = state.posts.slice();
       if (state.sort === 'top') {
         posts.sort(function (a, b) {
-          return (b.replyCount || 0) - (a.replyCount || 0) ||
+          return (2 * reactionTotal(b) + (b.replyCount || 0)) - (2 * reactionTotal(a) + (a.replyCount || 0)) ||
             (b.views || 0) - (a.views || 0) ||
             (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
         });
@@ -705,6 +713,73 @@
         ]),
         h('p', { text: reply.body || '' })
       ]);
+    }
+
+    function reactionTotal(post) {
+      var r = post.reactions || {};
+      return (r.like || 0) + (r.fire || 0) + (r.idea || 0);
+    }
+
+    function reactionButton(post, meta) {
+      var count = (post.reactions && post.reactions[meta.kind]) || 0;
+      var on = (post.reacted || []).indexOf(meta.kind) > -1;
+      var button = h('button', {
+        type: 'button',
+        class: 'post-react' + (on ? ' is-on' : ''),
+        'data-react': meta.kind,
+        'aria-pressed': on ? 'true' : 'false',
+        title: meta.label,
+        'aria-label': meta.label + ', ' + count + (count === 1 ? ' reaction' : ' reactions')
+      }, [
+        h('span', { class: 'post-react-icon', 'aria-hidden': 'true', text: meta.icon }),
+        h('span', { class: 'post-react-n', text: String(count) })
+      ]);
+      button.addEventListener('click', function () { toggleReaction(post, meta.kind); });
+      return button;
+    }
+
+    /* Repaint one card's buttons in place: a full re-render would close an open
+       reply box and lose what the visitor had typed. */
+    function paintReactions(post) {
+      var scope = q('[data-post="' + post.id + '"]');
+      if (!scope) return;
+      qa('.post-react', scope).forEach(function (button) {
+        var kind = button.getAttribute('data-react');
+        var count = (post.reactions && post.reactions[kind]) || 0;
+        var on = (post.reacted || []).indexOf(kind) > -1;
+        var meta = REACTIONS.filter(function (r) { return r.kind === kind; })[0] || { label: kind };
+        button.classList.toggle('is-on', on);
+        button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        button.setAttribute('aria-label', meta.label + ', ' + count + (count === 1 ? ' reaction' : ' reactions'));
+        var n = q('.post-react-n', button);
+        if (n) n.textContent = String(count);
+      });
+    }
+
+    function toggleReaction(post, kind) {
+      if (!remote()) return;
+      var reactions = post.reactions || (post.reactions = { like: 0, fire: 0, idea: 0 });
+      var mine = post.reacted || [];
+      var on = mine.indexOf(kind) > -1;
+      /* Paint the tap before the network answers; the server is the source of
+         truth and the reply overwrites this guess. */
+      post.reacted = on ? mine.filter(function (k) { return k !== kind; }) : mine.concat(kind);
+      reactions[kind] = Math.max(0, (reactions[kind] || 0) + (on ? -1 : 1));
+      paintReactions(post);
+      api('/api/react', { method: 'POST', body: { postId: post.id, kind: kind } }).then(function (data) {
+        if (data && data.counts) {
+          post.reactions = data.counts;
+          post.reacted = data.reacted || [];
+        }
+        paintReactions(post);
+      }).catch(function (err) {
+        reactions[kind] = Math.max(0, reactions[kind] + (on ? 1 : -1));
+        post.reacted = on
+          ? post.reacted.concat(kind)
+          : post.reacted.filter(function (k) { return k !== kind; });
+        paintReactions(post);
+        setStatus(status, err.message || 'Could not save that reaction.', true);
+      });
     }
 
     function card(post) {
@@ -779,6 +854,10 @@
         return h('span', { class: 'post-tag', text: '#' + tag });
       });
 
+      var reactions = remote() ? h('div', {
+        class: 'post-reacts', role: 'group', 'aria-label': 'React to this post'
+      }, REACTIONS.map(function (meta) { return reactionButton(post, meta); })) : null;
+
       var stats = h('div', { class: 'post-card-stats' }, [
         h('button', {
           type: 'button', class: 'post-stat',
@@ -822,6 +901,7 @@
         h('p', { class: 'post-card-body', text: post.body || '' }),
         media,
         (link || tagNodes.length) ? h('div', { class: 'post-card-foot' }, [link].concat(tagNodes)) : null,
+        reactions,
         stats,
         thread,
         replyForm

@@ -27,8 +27,6 @@ BOOT = (
     "document.documentElement.setAttribute('data-theme',t);"
     "document.documentElement.setAttribute('data-dih','');}"
     "catch(e){document.documentElement.setAttribute('data-dih','');}</script>"
-    "<script>try{var l=localStorage.getItem('dih_lang')||localStorage.getItem('hub_lang');"
-    "if(l==='ja'||l==='de'||l==='ko'){document.documentElement.lang=l;}}catch(e){}</script>"
 )
 
 
@@ -121,8 +119,8 @@ def head(title: str, desc: str, path: str, schema_type: str, schema_extra: dict)
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/community-pages.css">
+<link rel="stylesheet" href="/assets/site.css?v=20270105">
+<link rel="stylesheet" href="/assets/community-pages.css?v=20270105">
 <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False, separators=(",", ":"))}</script>
 </head>
 <body data-page="community" data-dih-community-page="{path.rsplit('/', 1)[-1]}">
@@ -250,7 +248,7 @@ POST_BODY = """
 """
 
 SCRIPTS = """<script src="/assets/community-config.js" defer></script>
-<script src="/assets/community-pages.js" defer></script>
+<script src="/assets/community-pages.js?v=20270105" defer></script>
 {site}""".format(site=script_tag())
 
 

@@ -9,6 +9,11 @@
      #homeCommChat   newest chat lines across the five rooms
      #homeCommRooms  room shortcuts into /community/chat
      #homeCommTags   topic shortcuts into /community/post
+
+   Posts carry one-tap reactions (👍 🔥 💡). The counts come from the same
+   /api/posts response the pages use; a tap posts /api/react with the same
+   anonymous token the posting page keeps, so a reaction means the same person
+   on both surfaces. Nothing is stored in the browser except that token.
 */
 (function () {
   'use strict';
@@ -64,11 +69,117 @@
 
   function getJSON(path) {
     if (!BASE) return Promise.reject(new Error('no api'));
-    return fetch(BASE + path, { headers: { Accept: 'application/json' }, credentials: 'omit' })
+    /* The token identifies the visitor's taps; without it the server cannot say
+       which reactions are already pressed. It is a random local value, not an
+       account. */
+    return fetch(BASE + path, {
+      headers: { Accept: 'application/json', 'X-DIH-Session': token() },
+      credentials: 'omit'
+    })
       .then(function (res) {
         if (!res.ok) throw new Error('http ' + res.status);
         return res.json();
       });
+  }
+
+  var REACTIONS = [
+    { kind: 'like', icon: '👍', label: 'Helpful' },
+    { kind: 'fire', icon: '🔥', label: 'Fire' },
+    { kind: 'idea', icon: '💡', label: 'Idea' }
+  ];
+  var TOKEN_KEY = 'dih_community_token';
+  var lastPosts = [];
+
+  function randomId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  /* Same key and shape as assets/community-pages.js, so the two surfaces share
+     one anonymous identity and the server can mark a tap as already made. */
+  function token() {
+    var value = '';
+    try { value = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    if (/^[A-Za-z0-9_-]{16,128}$/.test(value)) return value;
+    value = randomId() + randomId() + randomId();
+    try { localStorage.setItem(TOKEN_KEY, value); } catch (e) {}
+    return value;
+  }
+
+  function postJSON(path, body) {
+    if (!BASE) return Promise.reject(new Error('no api'));
+    return fetch(BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-DIH-Session': token() },
+      body: JSON.stringify(body),
+      credentials: 'omit',
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok) throw new Error((data && data.error && data.error.message) || ('http ' + res.status));
+        return data;
+      });
+    });
+  }
+
+  function reactHTML(post) {
+    if (!BASE) return '';
+    return '<div class="home-comm-react" role="group" aria-label="React to this post">' +
+      REACTIONS.map(function (meta) {
+        var on = (post.reacted || []).indexOf(meta.kind) > -1;
+        var count = (post.reactions && post.reactions[meta.kind]) || 0;
+        return '<button type="button" class="home-comm-react-btn' + (on ? ' is-on' : '') + '"' +
+          ' data-react="' + esc(post.id) + ':' + meta.kind + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
+          ' aria-label="' + esc(meta.label) + ', ' + count + (count === 1 ? ' reaction' : ' reactions') + '">' +
+          '<span aria-hidden="true">' + meta.icon + '</span><b>' + count + '</b></button>';
+      }).join('') + '</div>';
+  }
+
+  function paintReact(id, kind, on, count) {
+    if (!postsEl) return;
+    var card = postsEl.querySelector('[data-post="' + id + '"]');
+    var button = card && card.querySelector('[data-react="' + id + ':' + kind + '"]');
+    if (!button) return;
+    button.classList.toggle('is-on', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var n = button.querySelector('b');
+    if (n) n.textContent = String(count);
+  }
+
+  /* Tap first, network second: the button moves at once and is corrected from
+     the server's answer, or put back if the request fails. */
+  function reactTo(id, kind, button) {
+    var post = null;
+    for (var i = 0; i < lastPosts.length; i += 1) {
+      if (lastPosts[i].id === id) post = lastPosts[i];
+    }
+    if (!post) return;
+    var reactions = post.reactions || (post.reactions = { like: 0, fire: 0, idea: 0 });
+    var mine = post.reacted || [];
+    var on = mine.indexOf(kind) > -1;
+    post.reacted = on ? mine.filter(function (k) { return k !== kind; }) : mine.concat(kind);
+    reactions[kind] = Math.max(0, (reactions[kind] || 0) + (on ? -1 : 1));
+    paintReact(id, kind, post.reacted.indexOf(kind) > -1, reactions[kind]);
+    if (button) button.setAttribute('aria-busy', 'true');
+    postJSON('/api/react', { postId: id, kind: kind }).then(function (data) {
+      if (data && data.counts) {
+        post.reactions = data.counts;
+        post.reacted = data.reacted || [];
+      }
+      paintReact(id, kind, (post.reacted || []).indexOf(kind) > -1,
+        (post.reactions && post.reactions[kind]) || 0);
+      if (button) button.removeAttribute('aria-busy');
+    }).catch(function () {
+      reactions[kind] = Math.max(0, reactions[kind] + (on ? 1 : -1));
+      post.reacted = on
+        ? post.reacted.concat(kind)
+        : post.reacted.filter(function (k) { return k !== kind; });
+      paintReact(id, kind, on, reactions[kind]);
+      if (button) {
+        button.removeAttribute('aria-busy');
+        button.title = 'Could not save that reaction — try again.';
+      }
+    });
   }
 
   function empty(el, message) {
@@ -76,24 +187,34 @@
   }
 
   /* ------------------------------------------------------------------ posts */
+  /* "Test post" rows are people trying the box, not a discussion. They stay in
+     the feed on /community/post, but the homepage preview shows real ones. */
+  function isPlaceholder(post) {
+    return /^test\s*post\b/i.test(String((post && post.body) || '').trim());
+  }
+
   function renderPosts(posts) {
     if (!postsEl) return;
-    if (!posts.length) {
+    lastPosts = posts.filter(function (post) { return !isPlaceholder(post); });
+    if (!lastPosts.length) {
       empty(postsEl, 'No posts yet. The first one is yours.');
       return;
     }
-    postsEl.innerHTML = posts.slice(0, 4).map(function (post) {
+    postsEl.innerHTML = lastPosts.slice(0, 4).map(function (post) {
       var tags = (post.tags || []).slice(0, 2).map(function (t) {
         return '<span class="home-comm-tag">#' + esc(t) + '</span>';
       }).join('');
       var replies = post.replyCount || 0;
       var views = post.views || 0;
-      return '<a class="home-comm-post" href="/community/post">' +
-          '<span class="home-comm-who">' + esc(post.handle || 'Guest') +
-            ' <i>' + esc(ago(post.createdAt)) + '</i>' + tags + '</span>' +
-          '<span class="home-comm-body">' + esc(clip(post.body, 180)) + '</span>' +
+      return '<article class="home-comm-post" data-post="' + esc(post.id) + '">' +
+          '<a class="home-comm-link" href="/community/post">' +
+            '<span class="home-comm-who">' + esc(post.handle || 'Guest') +
+              ' <i>' + esc(ago(post.createdAt)) + '</i>' + tags + '</span>' +
+            '<span class="home-comm-body">' + esc(clip(post.body, 180)) + '</span>' +
+          '</a>' +
+          reactHTML(post) +
           '<span class="home-comm-meta">💬 ' + replies + ' replies · 👁 ' + views + '</span>' +
-        '</a>';
+        '</article>';
     }).join('');
   }
 
@@ -202,6 +323,15 @@
 
     renderRooms();
     refresh();
+
+    if (postsEl) {
+      postsEl.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-react]');
+        if (!button) return;
+        var bits = button.getAttribute('data-react').split(':');
+        reactTo(bits[0], bits[1], button);
+      });
+    }
 
     postTimer = tick(loadPosts, POSTS_MS);
     chatTimer = tick(loadChat, CHAT_MS);
