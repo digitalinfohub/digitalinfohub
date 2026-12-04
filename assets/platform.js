@@ -90,6 +90,20 @@
       '.dih-stage-sheet .hub-card{margin:0 0 10px}',
       /* full-viewport spectrogram */
       'body.dih-studio-full{overflow:hidden;height:100dvh}',
+      /* Every tool gets the viewport, not a card inside site chrome. */
+      'body.dih-tool-full{overflow:hidden!important;height:100dvh;padding-top:52px;box-sizing:border-box}',
+      'body.dih-tool-full .dih-header,body.dih-tool-full .dih-footer,body.dih-tool-full .dih-ambient,body.dih-tool-full .dih-drawer,body.dih-tool-full .dih-gallery,body.dih-tool-full .dih-explore,body.dih-tool-full #dih-lang-note,body.dih-tool-full .dih-ask-launch,body.dih-tool-full .dih-ask-overlay,body.dih-tool-full .dih-pulse,body.dih-tool-full .digi-overlay,body.dih-tool-full .dih-cookie,body.dih-tool-full .hub-ad,body.dih-tool-full .dih-ad-slot,body.dih-tool-full .dih-ad-reserve,body.dih-tool-full .adsbygoogle,body.dih-tool-full .google-auto-placed{display:none!important}',
+      'body.dih-tool-full .shell{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;min-height:0!important}',
+      'body.dih-tool-full .shell>.topbar,body.dih-tool-full .shell>.nav-shell,body.dih-tool-full .shell>.page-head,body.dih-tool-full .shell>.tool-footer{display:none!important}',
+      'body.dih-tool-full main{height:calc(100dvh - 52px)!important;overflow:auto!important;max-width:none!important;margin:0!important;padding:12px!important;box-sizing:border-box!important}',
+      'body.dih-tool-full main.st{display:block!important}',
+      'body.dih-tool-full main.st>.st-head{display:none!important}',
+      'body.dih-tool-full main.st .st-panel{height:auto!important;min-height:0!important;margin:0 0 12px!important;max-height:none!important}',
+      'body.dih-tool-full main.st .st-panel:first-of-type{min-height:calc(100dvh - 100px)}',
+      'body.dih-tool-full .dih-tool-bar{position:fixed;top:0;left:0;right:0;height:52px;z-index:9600;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(7,8,14,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.10);color:#eef;font:600 13px/1.2 Inter,system-ui,sans-serif}',
+      'body.dih-tool-full .dih-tool-bar a{color:#9fb4ff;text-decoration:none;white-space:nowrap}',
+      'body.dih-tool-full .dih-tool-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      'body.dih-tool-full .dih-tool-bar span{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8b93a7}',
       /* Monetisation prompts, vignettes and auto-placed units are added by
          Google after load. Keep the two reserved editorial slots, and keep
          every injected overlay from blocking a tool or a page. */
@@ -623,6 +637,39 @@
     document.body.appendChild(bar);
   }
 
+  /* Every software page becomes an edge-to-edge workspace: its own header,
+     footer, intro card and ads leave, a fixed exit bar arrives, and the tool
+     content scrolls inside the remaining viewport. Spectrogram keeps its own
+     richer stage. */
+  function wireToolStage() {
+    if (!/^\/software\//.test(location.pathname)) return;
+    if (/\/software\/spectrogram-studio$/.test(location.pathname)) return;
+    if (document.body.classList.contains('dih-tool-full')) return;
+    var main = document.querySelector('main.st') || document.querySelector('.shell main') || document.querySelector('main');
+    var titleEl = document.querySelector('.st-head h1, .tool-header h1, main h1, h1');
+    var title = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : document.title.split('—')[0].trim();
+    document.body.classList.add('dih-tool-full');
+    /* Auto ads and page styles both stamp inline !important heights; take the
+       viewport and the padding back on the elements themselves. */
+    document.body.style.setProperty('padding-top', '52px', 'important');
+    document.body.style.setProperty('height', '100dvh', 'important');
+    document.body.style.setProperty('overflow', 'hidden', 'important');
+    if (main) {
+      main.style.setProperty('height', 'calc(100dvh - 52px)', 'important');
+      main.style.setProperty('overflow', 'auto', 'important');
+      main.style.setProperty('width', '100%', 'important');
+      main.style.setProperty('max-width', 'none', 'important');
+      main.style.setProperty('margin', '0', 'important');
+    }
+    var bar = document.createElement('div');
+    bar.className = 'dih-tool-bar';
+    bar.innerHTML = '<a href="/software">← Software</a><b>' + title + '</b><span>Full page</span>';
+    document.body.appendChild(bar);
+    if (!main) return;
+    var first = main.querySelector('.st-panel');
+    if (first && !first.getAttribute('tabindex')) first.setAttribute('tabindex', '-1');
+  }
+
   function wireStudio() {
     if (!/\/software\/spectrogram-studio/.test(location.pathname)) return;
     if (document.body.classList.contains('dih-studio-full')) return;
@@ -659,6 +706,7 @@
     wireAltGameStage();
     wireBareGameStage();
     wireStudio();
+    wireToolStage();
     wireMotionToggle();
     /* hub-prefs renders the settings form asynchronously; retry briefly so the
        toggle is inserted after that render rather than before it. */

@@ -1,0 +1,129 @@
+/* Digital Infohub — article-body translation for the top guides.
+   The translated strings are built once (scripts/build_article_i18n.py) and
+   shipped as assets/i18n/<lang>.json. This file swaps text nodes inside
+   <article class="article"> so links, headings and inline markup keep their
+   shape; English is always restored from the original node values. */
+(function () {
+  'use strict';
+
+  var LANGS = { ja: '日本語', zh: '简体中文', de: 'Deutsch', ko: '한국어' };
+  var article = document.querySelector('article.article');
+  if (!article) return;
+  var slug = location.pathname.replace(/^\/+|\/+$/g, '');
+  if (!/^[a-z0-9-]+$/i.test(slug)) return;
+  var originals = new WeakMap();
+  var applied = null;
+  var note = null;
+  var cache = {};
+  var meta = document.querySelector('meta[name="description"]');
+  var originalTitle = document.title;
+  var originalDescription = meta ? meta.getAttribute('content') : '';
+
+  function current() {
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q && LANGS[q]) return q;
+      if (window.DIH_LANG && typeof window.DIH_LANG.lang === 'function') {
+        var live = window.DIH_LANG.lang();
+        if (live && LANGS[live]) return live;
+      }
+      var stored = localStorage.getItem('dih_lang');
+      if (stored && LANGS[stored]) return stored;
+    } catch (e) {}
+    return 'en';
+  }
+
+  function walk(apply) {
+    var walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var parent = node.parentElement;
+        if (!parent || parent.closest('script,style,code,pre,svg,textarea,kbd,samp,[data-no-translate]')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return node.nodeValue.trim().length > 2 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) apply(node);
+  }
+
+  function restore() {
+    walk(function (node) {
+      if (originals.has(node)) node.nodeValue = originals.get(node);
+    });
+    if (note && note.parentNode) note.parentNode.removeChild(note);
+    note = null;
+    applied = null;
+    document.title = originalTitle;
+    if (meta) meta.setAttribute('content', originalDescription);
+    document.documentElement.setAttribute('lang', 'en');
+  }
+
+  function addNote(lang) {
+    if (note) return;
+    note = document.createElement('p');
+    note.className = 'dih-article-translation-note';
+    note.setAttribute('data-no-translate', '');
+    note.innerHTML = 'Machine translation · ' + (LANGS[lang] || lang) +
+      ' · <a href="' + location.pathname + '">Read the original in English</a>';
+    article.insertBefore(note, article.firstChild);
+  }
+
+  function apply(data, lang) {
+    if (!data || !data.texts) return;
+    var map = data.texts;
+    walk(function (node) {
+      if (!originals.has(node)) originals.set(node, node.nodeValue);
+      var raw = node.nodeValue;
+      var key = raw.trim();
+      if (Object.prototype.hasOwnProperty.call(map, key)) {
+        node.nodeValue = raw.replace(key, map[key]);
+      }
+    });
+    if (data.title) document.title = data.title;
+    if (meta && data.description) meta.setAttribute('content', data.description);
+    document.documentElement.setAttribute('lang', lang);
+    addNote(lang);
+    applied = lang;
+  }
+
+  function useLoaded(lang) {
+    var data = window.DIH_I18N && window.DIH_I18N[lang];
+    if (!data) return false;
+    cache[lang] = data;
+    if (current() === lang) apply(data.pages[slug], lang);
+    return true;
+  }
+
+  function load(lang, attempt) {
+    if (lang === 'en') { restore(); return; }
+    if (applied === lang) return;
+    restore();
+    if (cache[lang]) { apply(cache[lang].pages[slug], lang); return; }
+    if (useLoaded(lang)) return;
+    attempt = attempt || 0;
+    var id = 'dih-i18n-' + lang;
+    var old = document.getElementById(id);
+    if (old) old.parentNode.removeChild(old);
+    var script = document.createElement('script');
+    script.id = id;
+    script.src = '/assets/i18n/' + lang + '.js?v=20270140';
+    script.onload = function () { useLoaded(lang); };
+    script.onerror = function () {
+      if (attempt < 1) setTimeout(function () { load(lang, attempt + 1); }, 700);
+      /* otherwise English remains, never a half-translated page */
+    };
+    document.head.appendChild(script);
+  }
+
+  function sync() { load(current()); }
+  document.addEventListener('dih:langchange', function (event) {
+    var lang = event && event.detail && event.detail.lang;
+    if (lang) load(LANGS[lang] ? lang : 'en');
+    else sync();
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+  else sync();
+  setTimeout(sync, 900);
+  window.__dihArticleLang = { load: load, current: current, sync: sync };
+})();

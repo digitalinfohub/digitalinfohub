@@ -982,3 +982,28 @@ html[data-theme="light"] .home-comm-post:hover,html[data-theme="light"] .home-co
 html[data-theme="light"] .home-comm-react-btn{border-color:rgba(15,23,42,.16);color:rgba(15,23,42,.7)}
 html[data-theme="light"] .home-comm-react-btn:hover{background:rgba(12,18,34,.05);color:#0f172a}
 html[data-theme="light"] .home-comm-react-btn.is-on{color:#0f172a;background:color-mix(in srgb,var(--dih-accent) 16%,transparent)}
+
+/* ---------------------------------------------------- homepage visual feed */
+.home-vf{padding:46px 0 10px}
+.home-vf-list{display:flex;flex-direction:column;gap:22px;max-width:760px;margin:0 auto}
+.home-vf-card{position:relative}
+.home-vf-link{display:grid;grid-template-columns:1fr;gap:0;overflow:hidden;border:1px solid var(--dih-border);border-radius:22px;background:var(--dih-surface);text-decoration:none;color:inherit;transition:transform .25s var(--dih-ease),border-color .25s var(--dih-ease)}
+.home-vf-link:hover{transform:translateY(-2px);border-color:var(--dih-accent-line)}
+.home-vf-media{margin:0;aspect-ratio:16/9;overflow:hidden;background:#0b1020}
+.home-vf-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--dih-ease)}
+.home-vf-link:hover .home-vf-media img{transform:scale(1.035)}
+.home-vf-copy{display:flex;flex-direction:column;gap:8px;padding:20px 22px;min-width:0}
+.home-vf-meta{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dih-muted)}
+.home-vf-tag{color:var(--dih-accent);background:var(--dih-accent-soft);border-radius:999px;padding:3px 9px;font-size:10px}
+.home-vf-copy h3{margin:0;font-size:clamp(19px,2.4vw,24px);line-height:1.18;letter-spacing:-.025em}
+.home-vf-copy p{margin:0;color:var(--dih-muted);font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.home-vf-more{margin-top:auto;font-size:12.5px;font-weight:750;color:var(--dih-accent)}
+.home-vf-empty{color:var(--dih-muted);font-size:14px}
+@media(max-width:720px){
+  .home-vf{padding-top:34px}
+  .home-vf-list{gap:16px}
+  .home-vf-link{border-radius:18px}
+  .home-vf-media{aspect-ratio:16/10}
+  .home-vf-copy{padding:16px 16px 18px}
+  .home-vf-copy p{-webkit-line-clamp:2;font-size:13px}
+}

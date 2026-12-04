@@ -54,7 +54,7 @@ if(dl==='zh')dl='ja';if(dl!=='ja'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
 <link rel="stylesheet" href="/assets/site.css?v=20270118">
-<link rel="stylesheet" href="/assets/hub-feed.css?v=20270118">
+<link rel="stylesheet" href="/assets/hub-feed.css?v=20270128">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -801,6 +801,23 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       <!-- Answer-first summary and a visible freshness date: what this page is,
            in the first hundred words, for readers and for answer engines. -->
       <p class="hero-answer" id="homeAnswer"><b>In short:</b> Digital Infohub is a free, independent tech publication and a browser toolbox. The tools finish ordinary tasks — invoices, PDFs, photo cleanup, audio, unit conversion — inside the tab; the guides explain how technology works in plain words; games and WebXR rooms are there for a break; live markets, news and the community feed add context. No downloads, no accounts, no paywalls. <span class="hero-updated">Last updated <time datetime="2026-12-04">4 December 2026</time></span></p>
+    </section>
+
+    <!-- The visual feed: one story per row, image first. -->
+    <section id="homeVisualFeedSection" class="home-vf" aria-labelledby="homeVfTitle">
+      <div class="dih-section-head">
+        <div>
+          <span class="dih-eyebrow">The feed</span>
+          <h2 id="homeVfTitle">Stories worth a slow scroll, <em>one at a time</em></h2>
+          <p>A visual reading list from the blog: money, culture, creativity and the everyday digital life — no infinite algorithm, just the latest twelve.</p>
+        </div>
+        <div class="home-comm-actions">
+          <a class="dih-btn dih-btn-ghost" href="/blog">All stories <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div id="homeVisualFeed" class="home-vf-list" aria-live="polite">
+        <p class="home-vf-empty">Loading the latest stories…</p>
+      </div>
     </section>
 
     <!-- Community: the live half of the hub. Rendered by assets/community-home.js
@@ -1604,8 +1621,10 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <script src="/assets/community-home.js?v=20270127" defer></script>
 <script src="/assets/hub-feed.js?v=20270127" defer></script>
 <script src="/assets/home-lang.js?v=20270118" defer></script>
-<script src="/assets/site.js?v=20270138" defer></script>
+<script src="/assets/site.js?v=20270141" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 <script src="/assets/site-data.js?v=20270118" defer></script>
+<script src="/assets/home-feed-data.js?v=20270128" defer></script>
+<script src="/assets/home-feed.js?v=20270129" defer></script>
 </body>
 </html>
