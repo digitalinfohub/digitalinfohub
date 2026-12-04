@@ -108,7 +108,7 @@
       'body.dih-play--pour{display:block!important}',
       'body.dih-play--pour main#game-shell{width:100%;max-width:min(100%,520px);height:100dvh;max-height:none;margin:0 auto;padding-top:52px;box-sizing:border-box;border:0;border-radius:0;flex:0 0 auto}',
       'body.dih-play--pour main#game-shell .hud-header{padding-top:6px}',
-      'body.dih-play [aria-label="Advertisement"],body.dih-play .dih-ad-slot,body.dih-play .dih-ad-reserve,body.dih-play .adsbygoogle,body.dih-play .ad-container{display:none!important}'
+      'body.dih-play [aria-label="Advertisement"],body.dih-play .dih-ad-slot,body.dih-play .dih-ad-reserve,body.dih-play .adsbygoogle,body.dih-play .ad-container,body.dih-play iframe[id^="aswift"],body.dih-play iframe[id^="google_ads_iframe"],body.dih-play [id^="google_ads_iframe"]{display:none!important}'
     ].join('\n');
     document.head.appendChild(css);
   }
