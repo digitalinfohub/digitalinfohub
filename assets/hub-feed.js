@@ -200,33 +200,10 @@
   }
 
   function communityCardHTML(post) {
-    var media = '';
-    if (post.mediaUrl) {
-      media = post.mediaType === 'video'
-        ? '<video class="post-media" src="' + esc(post.mediaUrl) + '" controls muted playsinline preload="metadata"></video>'
-        : '<img class="post-media" src="' + esc(post.mediaUrl) + '" alt="" loading="lazy">';
-    }
-    var link = post.link
-      ? '<a class="post-link" href="' + esc(post.link) + '" target="_blank" rel="noopener nofollow ugc">🔗 ' + esc(post.link.replace(/^https:\/\//, '').slice(0, 60)) + '</a>'
-      : '';
-    var tags = (post.tags || []).slice(0, 3).map(function (t) { return '<span class="post-tag">#' + esc(t) + '</span>'; }).join('');
-    return '' +
-      '<article class="feed-card is-community" data-cid="' + esc(post.id) + '">' +
-        '<div class="feed-top">' +
-          '<span class="feed-badge" aria-hidden="true">💬</span>' +
-          '<div class="feed-meta">' +
-            '<span class="feed-cat">' + T('cBadge') + '</span>' +
-            '<span class="feed-why">' + esc(post.handle) + ' · ' + esc(post.timeLabel || '') + '</span>' +
-          '</div>' +
-          '<button type="button" class="feed-pin" data-report="' + esc(post.id) + '" title="' + T('cReport') + '" aria-label="' + T('cReport') + '">⚑</button>' +
-        '</div>' +
-        '<p class="post-body">' + esc(post.body) + '</p>' +
-        media +
-        (link || tags ? '<div class="post-foot">' + link + tags + '</div>' : '') +
-        (post.pending
-          ? '<span class="post-local">' + T('cPending') + '</span>'
-          : (post.local ? '<span class="post-local">' + T('cLocal') + '</span>' : '')) +
-      '</article>';
+    /* The card, its view count, its reply thread and its delete button live in
+       assets/community.js so every surface renders one implementation. */
+    var C = window.DIH_COMMUNITY;
+    return C && C.cardHTML ? C.cardHTML(post) : '';
   }
 
   function cardHTML(card, profile, pinned) {

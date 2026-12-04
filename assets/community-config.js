@@ -12,12 +12,11 @@
    connection comes back, in either mode.
 
    Only a public API origin belongs here — never a secret. The endpoint applies
-   the trusted-domain allowlist, rate limits and report thresholds server-side. */
+   the link rules, rate limits, views, replies and report thresholds server-side. */
 window.DIH_COMMUNITY_CONFIG = {
   mode: 'remote',
-  apiBase: 'https://digitalinfohub-community-6knlj1.freebuff.site',
+  apiBase: 'https://digitalinfohub-community-6knlj1.freebuff.site'
   /* Local development against community-api:
      npx wrangler dev -c community-api/wrangler.jsonc --port 8788
      then set apiBase to 'http://127.0.0.1:8788' (localhost is allowed by CORS). */
-  bucket: 'community'
 };

@@ -1,10 +1,11 @@
 /* Digital Infohub — community API (Cloudflare Worker, deployable with Sites).
 
-   One job: make the homepage community real. Posts and Hub Lounge messages are
-   shared by every visitor, with no accounts and no tracking.
+   One job: make the homepage community real. Posts, replies and Hub Lounge
+   messages are shared by every visitor, with no accounts and no tracking.
 
    Storage
-     D1  (env.DB)     posts, messages, reports, rate-limit hits
+     D1  (env.DB)     posts (incl. replies), messages, reports, views, ip salts,
+                      rate-limit hits
      R2  (env.FILES)  images (WebP) and video (MP4/WebM)
 
    Identity
@@ -13,17 +14,26 @@
      holds anything that could be replayed as somebody's identity. A handle is
      display-only and untrusted.
 
+   Privacy of the per-connection ceilings
+     Per-IP rate limits need to remember connections for a few minutes, so the
+     Worker hashes the address with a random salt that is generated once a day
+     and stored in D1. Yesterday's salt is deleted, so the stored digests cannot
+     be linked across days and cannot be reversed by brute force over the IPv4
+     space. If no address header is present the per-IP ceiling is simply skipped
+     rather than lumping every anonymous request together.
+
    Safety rails (enforced here, not just in the page)
-     - every https link in a post or message must be on the trusted-domain list;
-       shorteners are rejected outright
-     - text length caps, tag allowlist, channel allowlist
-     - 5 posts/hour, 1 chat message/3 s and 20/minute per session, plus looser
-       per-IP ceilings; media 10/hour. Duplicate bodies within 10 minutes are
-       refused
+     - links must be plain https; userinfo, IP-literal hosts and non-https
+       schemes are refused
+     - text length caps, tag allowlist, channel allowlist, one reply level
+     - 5 posts/hour, 12 replies/hour, 1 chat message/3 s and 20/minute per
+       session, plus looser per-IP ceilings; media 10/hour; a view counts once
+       per session. Duplicate bodies within 10 minutes are refused
      - three distinct reports hide an item; authors cannot hide their own
        content by reporting it, but may delete it outright */
 
 const MAX_POST = 500;
+const MAX_REPLY = 400;
 const MAX_CHAT = 400;
 const MAX_MEDIA_BYTES = 18 * 1024 * 1024;
 const MAX_HANDLE = 24;
@@ -32,18 +42,6 @@ const HIDE_AT = 3;
 
 const CHANNELS = ['general', 'creative-showcase', 'tech-and-tools', 'japan-and-travel'];
 const TAGS = ['CreativeStudio', 'JapanDesk', 'GameDev', 'TechTips', 'Showcase'];
-
-const ALLOWED = new Set([
-  'youtube.com', 'youtu.be', 'x.com', 'twitter.com', 'instagram.com', 'threads.net',
-  'bsky.app', 'tiktok.com', 'reddit.com', 'linkedin.com', 'twitch.tv', 'github.com',
-  'gitlab.com', 'itch.io', 'gd.games', 'codepen.io', 'figma.com', 'behance.net',
-  'dribbble.com', 'etsy.com', 'shopify.com', 'gumroad.com', 'ko-fi.com', 'patreon.com',
-  'digitalinfohub.net'
-]);
-const SHORTENERS = new Set([
-  'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly',
-  'rebrand.ly', 'cutt.ly', 'shorturl.at'
-]);
 
 const ORIGINS = [
   /^https:\/\/(www\.)?digitalinfohub\.net$/,
@@ -90,28 +88,21 @@ function clean(text) {
     .trim();
 }
 
-function rootHost(value) {
-  try {
-    const u = new URL(value);
-    if (u.protocol !== 'https:') return '';
-    if (u.username || u.password) return '';
-    const host = u.hostname.toLowerCase();
-    if (!/^[a-z0-9.-]+$/.test(host)) return '';
-    if (/^\d+(\.\d+){3}$/.test(host)) return '';
-    const parts = host.split('.');
-    if (parts.length < 2) return '';
-    return parts.slice(-2).join('.');
-  } catch (e) {
-    return '';
-  }
-}
-
+/* Any normal https page is fine to share; what is refused is everything that
+   can smuggle a destination past the reader: other schemes, embedded
+   credentials, IP-literal hosts and bare hostnames. */
 function linkOk(link) {
   if (!link || link.length > MAX_LINK) return false;
-  const host = rootHost(link);
-  if (!host) return false;
-  if (SHORTENERS.has(host)) return false;
-  return ALLOWED.has(host);
+  let url;
+  try { url = new URL(link); } catch (e) { return false; }
+  if (url.protocol !== 'https:') return false;
+  if (url.username || url.password) return false;
+  const host = url.hostname.toLowerCase();
+  if (!host || !host.includes('.')) return false;
+  if (!/^[a-z0-9.-]+$/.test(host)) return false;
+  if (/^\d+(\.\d+){3}$/.test(host)) return false;
+  if (host.startsWith('[') || host.includes(':')) return false;
+  return true;
 }
 
 function linksIn(text) {
@@ -136,12 +127,45 @@ async function identity(request) {
   return { hash: await sha256(token) };
 }
 
-function ipHash(request) {
-  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
-  return sha256('ip:' + ip.split(',')[0].trim());
+function randomHex(bytes) {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return Array.from(buf).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ------------------------------------------------------------- salty IP keys */
+
+let saltCache = { day: '', salt: '' };
+
+async function dailySalt(env) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (saltCache.day === day && saltCache.salt) return saltCache.salt;
+  let row = await env.DB.prepare('SELECT salt FROM ip_salts WHERE day = ?').bind(day).first();
+  if (!row) {
+    await env.DB.prepare('INSERT OR IGNORE INTO ip_salts (day, salt) VALUES (?, ?)')
+      .bind(day, randomHex(32)).run();
+    row = await env.DB.prepare('SELECT salt FROM ip_salts WHERE day = ?').bind(day).first();
+    /* Only today's salt is kept: yesterday's digests become unlinkable. */
+    try { await env.DB.prepare('DELETE FROM ip_salts WHERE day < ?').bind(day).run(); } catch (e) {}
+  }
+  saltCache = { day, salt: row ? String(row.salt) : '' };
+  return saltCache.salt;
+}
+
+/* Rate-limit bucket for a connection, or null when the edge gave us no address
+   (then the per-connection ceiling is skipped, not shared with everyone). */
+async function ipSubject(env, request) {
+  const raw = String(
+    request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || ''
+  ).split(',')[0].trim();
+  if (!raw) return null;
+  const salt = await dailySalt(env);
+  if (!salt) return null;
+  return 'ip:' + (await sha256(salt + '|' + raw));
 }
 
 async function allowed(env, subject, action, windowMs, max) {
+  if (!subject) return true;
   const now = Date.now();
   const row = await env.DB.prepare(
     'SELECT COUNT(*) AS n FROM hits WHERE subject = ? AND action = ? AND at > ?'
@@ -169,58 +193,81 @@ async function recentDuplicate(env, table, hash, body) {
 /* ------------------------------------------------------------------- schema */
 
 let schemaReady = false;
+
+async function addColumn(env, table, name, type) {
+  const info = await env.DB.prepare(`SELECT name FROM pragma_table_info('${table}')`).all();
+  const have = (info.results || []).map((r) => r.name);
+  if (have.indexOf(name) > -1) return;
+  await env.DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`).run();
+}
+
 async function ensureSchema(env) {
   if (schemaReady) return;
-  const known = await env.DB.prepare(
-    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'posts'"
-  ).first();
-  if (!known) {
-    await env.DB.batch([
-      env.DB.prepare(`CREATE TABLE IF NOT EXISTS posts (
-        id TEXT PRIMARY KEY,
-        session_hash TEXT NOT NULL,
-        handle TEXT NOT NULL,
-        body TEXT NOT NULL,
-        link TEXT,
-        tags TEXT NOT NULL DEFAULT '[]',
-        media_type TEXT,
-        media_url TEXT,
-        media_key TEXT,
-        created_at INTEGER NOT NULL,
-        hidden INTEGER NOT NULL DEFAULT 0,
-        reports INTEGER NOT NULL DEFAULT 0
-      )`),
-      env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_feed ON posts (hidden, created_at)'),
-      env.DB.prepare(`CREATE TABLE IF NOT EXISTS messages (
-        id TEXT PRIMARY KEY,
-        session_hash TEXT NOT NULL,
-        handle TEXT NOT NULL,
-        channel TEXT NOT NULL,
-        body TEXT NOT NULL,
-        link TEXT,
-        created_at INTEGER NOT NULL,
-        hidden INTEGER NOT NULL DEFAULT 0,
-        reports INTEGER NOT NULL DEFAULT 0
-      )`),
-      env.DB.prepare('CREATE INDEX IF NOT EXISTS messages_room ON messages (channel, hidden, created_at)'),
-      env.DB.prepare(`CREATE TABLE IF NOT EXISTS reports (
-        target_type TEXT NOT NULL,
-        target_id TEXT NOT NULL,
-        session_hash TEXT NOT NULL,
-        reason TEXT,
-        created_at INTEGER NOT NULL,
-        PRIMARY KEY (target_type, target_id, session_hash)
-      )`),
-      env.DB.prepare('CREATE TABLE IF NOT EXISTS hits (subject TEXT NOT NULL, action TEXT NOT NULL, at INTEGER NOT NULL)'),
-      env.DB.prepare('CREATE INDEX IF NOT EXISTS hits_lookup ON hits (subject, action, at)')
-    ]);
-  }
+  /* Tables first, then new columns on tables from the first release, and only
+     then the indexes: an index on a column that has not been added yet would
+     fail the whole batch and leave the database half-migrated. */
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS posts (
+      id TEXT PRIMARY KEY,
+      session_hash TEXT NOT NULL,
+      handle TEXT NOT NULL,
+      body TEXT NOT NULL,
+      link TEXT,
+      tags TEXT NOT NULL DEFAULT '[]',
+      media_type TEXT,
+      media_url TEXT,
+      media_key TEXT,
+      parent_id TEXT,
+      views INTEGER NOT NULL DEFAULT 0,
+      reply_count INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      hidden INTEGER NOT NULL DEFAULT 0,
+      reports INTEGER NOT NULL DEFAULT 0
+    )`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      session_hash TEXT NOT NULL,
+      handle TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      body TEXT NOT NULL,
+      link TEXT,
+      created_at INTEGER NOT NULL,
+      hidden INTEGER NOT NULL DEFAULT 0,
+      reports INTEGER NOT NULL DEFAULT 0
+    )`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS reports (
+      target_type TEXT NOT NULL,
+      target_id TEXT NOT NULL,
+      session_hash TEXT NOT NULL,
+      reason TEXT,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (target_type, target_id, session_hash)
+    )`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS post_views (
+      post_id TEXT NOT NULL,
+      session_hash TEXT NOT NULL,
+      at INTEGER NOT NULL,
+      PRIMARY KEY (post_id, session_hash)
+    )`),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS ip_salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS hits (subject TEXT NOT NULL, action TEXT NOT NULL, at INTEGER NOT NULL)')
+  ]);
+  /* Databases created by the first release need the newer columns. */
+  await addColumn(env, 'posts', 'parent_id', 'TEXT');
+  await addColumn(env, 'posts', 'views', 'INTEGER NOT NULL DEFAULT 0');
+  await addColumn(env, 'posts', 'reply_count', 'INTEGER NOT NULL DEFAULT 0');
+  await env.DB.batch([
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_feed ON posts (hidden, created_at)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_replies ON posts (parent_id, created_at)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS messages_room ON messages (channel, hidden, created_at)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS hits_lookup ON hits (subject, action, at)')
+  ]);
   schemaReady = true;
 }
 
 /* ------------------------------------------------------------------ shaping */
 
-function postOut(row) {
+function postOut(row, viewerHash) {
   return {
     id: row.id,
     handle: row.handle,
@@ -229,19 +276,24 @@ function postOut(row) {
     tags: (() => { try { return JSON.parse(row.tags || '[]'); } catch (e) { return []; } })(),
     mediaType: row.media_type || null,
     mediaUrl: row.media_url || null,
+    parentId: row.parent_id || null,
+    views: Number(row.views || 0),
+    replyCount: Number(row.reply_count || 0),
     createdAt: new Date(Number(row.created_at)).toISOString(),
-    reports: Number(row.reports || 0)
+    reports: Number(row.reports || 0),
+    mine: !!viewerHash && row.session_hash === viewerHash
   };
 }
 
-function messageOut(row) {
+function messageOut(row, viewerHash) {
   return {
     id: row.id,
     handle: row.handle,
     channel: row.channel,
     body: row.body,
     link: row.link || null,
-    createdAt: new Date(Number(row.created_at)).toISOString()
+    createdAt: new Date(Number(row.created_at)).toISOString(),
+    mine: !!viewerHash && row.session_hash === viewerHash
   };
 }
 
@@ -301,20 +353,33 @@ async function createPost(request, env, cors) {
   let input;
   try { input = await request.json(); } catch (e) { return fail(cors, 400, 'body', 'Malformed request'); }
 
+  const parentId = clean(input && input.parentId) || null;
+  const isReply = !!parentId;
+  const cap = isReply ? MAX_REPLY : MAX_POST;
+
   const body = clean(input && input.body);
   if (!body) return fail(cors, 400, 'body', 'Say something first');
-  if (body.length > MAX_POST) return fail(cors, 400, 'too_long', `Posts are limited to ${MAX_POST} characters`);
+  if (body.length > cap) return fail(cors, 400, 'too_long', `Keep it under ${cap} characters`);
 
   const link = clean(input.link);
-  if (link && !linkOk(link)) return fail(cors, 400, 'link', 'That link is not on the trusted list');
+  if (link && !linkOk(link)) return fail(cors, 400, 'link', 'Links must be a plain https address');
   const found = linksIn(body);
-  if (found.length > 2) return fail(cors, 400, 'link', 'At most two links per post');
+  if (found.length > (isReply ? 1 : 2)) return fail(cors, 400, 'link', 'Too many links');
   for (const candidate of found) {
-    if (!linkOk(candidate)) return fail(cors, 400, 'link', 'Links must be https and on the trusted list');
+    if (!linkOk(candidate)) return fail(cors, 400, 'link', 'Links must be a plain https address');
+  }
+
+  let parent = null;
+  if (isReply) {
+    if (!/^[a-z0-9]{6,64}$/.test(parentId)) return fail(cors, 400, 'not_found', 'Unknown post');
+    parent = await env.DB.prepare('SELECT id, parent_id, hidden FROM posts WHERE id = ?').bind(parentId).first();
+    if (!parent || Number(parent.hidden)) return fail(cors, 404, 'not_found', 'Unknown post');
+    /* One level of replies keeps the feed readable and the counts honest. */
+    if (parent.parent_id) return fail(cors, 400, 'not_found', 'Replies cannot be nested');
   }
 
   let mediaType = null, mediaUrl = null, mediaKey = null;
-  if (input.media && input.media.key) {
+  if (!isReply && input.media && input.media.key) {
     if (!/^[a-f0-9]{16,64}\.(webp|mp4|webm)$/.test(String(input.media.key))) {
       return fail(cors, 400, 'media', 'Unknown upload');
     }
@@ -328,11 +393,13 @@ async function createPost(request, env, cors) {
     : [];
   const handle = safeHandle(input.handle);
 
-  const ip = await ipHash(request);
-  if (!(await allowed(env, who.hash, 'post', 3600 * 1000, 5))) {
-    return fail(cors, 429, 'rate', 'Five posts an hour. Take a break and come back.');
+  const ip = await ipSubject(env, request);
+  if (!(await allowed(env, who.hash, isReply ? 'reply' : 'post', 3600 * 1000, isReply ? 12 : 5))) {
+    return fail(cors, 429, 'rate', isReply
+      ? 'Twelve replies an hour. Take a break and come back.'
+      : 'Five posts an hour. Take a break and come back.');
   }
-  if (!(await allowed(env, 'ip:' + ip, 'post', 3600 * 1000, 20))) {
+  if (!(await allowed(env, ip, isReply ? 'reply' : 'post', 3600 * 1000, isReply ? 40 : 20))) {
     return fail(cors, 429, 'rate', 'Too many posts from this connection. Try later.');
   }
   if (await recentDuplicate(env, 'posts', who.hash, body)) {
@@ -349,25 +416,77 @@ async function createPost(request, env, cors) {
     media_type: mediaType,
     media_url: mediaUrl,
     media_key: mediaKey,
+    parent_id: isReply ? parentId : null,
     created_at: Date.now()
   };
   await env.DB.prepare(
-    `INSERT INTO posts (id, session_hash, handle, body, link, tags, media_type, media_url, media_key, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(row.id, row.session_hash, row.handle, row.body, row.link, row.tags, row.media_type, row.media_url, row.media_key, row.created_at).run();
+    `INSERT INTO posts (id, session_hash, handle, body, link, tags, media_type, media_url, media_key, parent_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(row.id, row.session_hash, row.handle, row.body, row.link, row.tags, row.media_type, row.media_url, row.media_key, row.parent_id, row.created_at).run();
 
-  return json({ post: postOut(row) }, 201, cors);
+  if (isReply) {
+    await env.DB.prepare('UPDATE posts SET reply_count = reply_count + 1 WHERE id = ?').bind(parentId).run();
+  }
+
+  row.views = 0;
+  row.reply_count = 0;
+  return json({ post: postOut(row, who.hash) }, 201, cors);
 }
 
-async function listPosts(env, url, cors) {
+async function listPosts(env, url, cors, request) {
+  const who = await identity(request);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit')) || 30));
   const { results } = await env.DB.prepare(
-    `SELECT * FROM posts WHERE hidden = 0 AND reports < ? ORDER BY created_at DESC LIMIT ?`
+    `SELECT * FROM posts WHERE hidden = 0 AND reports < ? AND parent_id IS NULL
+     ORDER BY created_at DESC LIMIT ?`
   ).bind(HIDE_AT, limit).all();
-  return json({ posts: (results || []).map(postOut), serverTime: Date.now() }, 200, cors);
+  return json({
+    posts: (results || []).map((row) => postOut(row, who && who.hash)),
+    serverTime: Date.now()
+  }, 200, cors);
 }
 
-async function listMessages(env, url, cors) {
+async function listReplies(env, url, cors, request) {
+  const who = await identity(request);
+  const parentId = String(url.searchParams.get('post') || '');
+  if (!/^[a-z0-9]{6,64}$/.test(parentId)) return fail(cors, 400, 'not_found', 'Unknown post');
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit')) || 30));
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM posts WHERE parent_id = ? AND hidden = 0 AND reports < ?
+     ORDER BY created_at ASC LIMIT ?`
+  ).bind(parentId, HIDE_AT, limit).all();
+  return json({ replies: (results || []).map((row) => postOut(row, who && who.hash)) }, 200, cors);
+}
+
+/* One view per session per post: reloading the page must not inflate the count,
+   and nobody can pump it with a loop. */
+async function viewPost(request, env, cors) {
+  const who = await identity(request);
+  if (!who) return fail(cors, 401, 'auth', 'Missing session token');
+  let input;
+  try { input = await request.json(); } catch (e) { return fail(cors, 400, 'body', 'Malformed request'); }
+  const id = String(input.postId || '');
+  if (!/^[a-z0-9]{6,64}$/.test(id)) return fail(cors, 400, 'not_found', 'Unknown post');
+
+  const row = await env.DB.prepare('SELECT id, views FROM posts WHERE id = ? AND hidden = 0').bind(id).first();
+  if (!row) return fail(cors, 404, 'not_found', 'Unknown post');
+  if (!(await allowed(env, who.hash, 'view', 3600 * 1000, 300))) {
+    return json({ ok: false, views: Number(row.views || 0), counted: false }, 200, cors);
+  }
+
+  const seen = await env.DB.prepare(
+    'INSERT OR IGNORE INTO post_views (post_id, session_hash, at) VALUES (?, ?, ?)'
+  ).bind(id, who.hash, Date.now()).run();
+  const counted = !!(seen && seen.meta && seen.meta.changes);
+  if (counted) {
+    await env.DB.prepare('UPDATE posts SET views = views + 1 WHERE id = ?').bind(id).run();
+  }
+  const fresh = await env.DB.prepare('SELECT views FROM posts WHERE id = ?').bind(id).first();
+  return json({ ok: true, views: Number(fresh && fresh.views) || 0, counted }, 200, cors);
+}
+
+async function listMessages(env, url, cors, request) {
+  const who = await identity(request);
   const channel = url.searchParams.get('channel') || 'general';
   if (!CHANNELS.includes(channel)) return fail(cors, 400, 'channel', 'Unknown channel');
   const after = Number(url.searchParams.get('after')) || 0;
@@ -383,7 +502,10 @@ async function listMessages(env, url, cors) {
       ).bind(channel, HIDE_AT, limit).all();
   const rows = (results || []).slice();
   if (!after) rows.reverse();
-  return json({ messages: rows.map(messageOut), serverTime: Date.now() }, 200, cors);
+  return json({
+    messages: rows.map((row) => messageOut(row, who && who.hash)),
+    serverTime: Date.now()
+  }, 200, cors);
 }
 
 async function createMessage(request, env, cors) {
@@ -403,19 +525,19 @@ async function createMessage(request, env, cors) {
   const found = linksIn(body);
   if (found.length > 1) return fail(cors, 400, 'link', 'One link per message');
   for (const candidate of found) {
-    if (!linkOk(candidate)) return fail(cors, 400, 'link', 'Links must be https and on the trusted list');
+    if (!linkOk(candidate)) return fail(cors, 400, 'link', 'Links must be a plain https address');
   }
   const link = clean(input.link) || (found.length === 1 ? found[0] : '');
-  if (link && !linkOk(link)) return fail(cors, 400, 'link', 'That link is not on the trusted list');
+  if (link && !linkOk(link)) return fail(cors, 400, 'link', 'Links must be a plain https address');
 
-  const ip = await ipHash(request);
+  const ip = await ipSubject(env, request);
   if (!(await allowed(env, who.hash, 'chat', 3000, 1))) {
     return fail(cors, 429, 'rate', 'One message every three seconds');
   }
   if (!(await allowed(env, who.hash, 'chat_min', 60 * 1000, 20))) {
     return fail(cors, 429, 'rate', 'Twenty messages a minute. Slow down a little.');
   }
-  if (!(await allowed(env, 'ip:' + ip, 'chat_min', 60 * 1000, 60))) {
+  if (!(await allowed(env, ip, 'chat_min', 60 * 1000, 60))) {
     return fail(cors, 429, 'rate', 'Too many messages from this connection');
   }
 
@@ -433,7 +555,7 @@ async function createMessage(request, env, cors) {
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).bind(row.id, row.session_hash, row.handle, row.channel, row.body, row.link, row.created_at).run();
 
-  return json({ message: messageOut(row) }, 201, cors);
+  return json({ message: messageOut(row, who.hash) }, 201, cors);
 }
 
 async function reportContent(request, env, cors) {
@@ -472,6 +594,8 @@ async function reportContent(request, env, cors) {
   return json({ ok: true, hidden: !!hide, reports: count }, 200, cors);
 }
 
+/* Authors can take their own post, reply or message back at any time; the media
+   in R2 goes with it. */
 async function removeOwn(request, env, cors) {
   const who = await identity(request);
   if (!who) return fail(cors, 401, 'auth', 'Missing session token');
@@ -482,10 +606,16 @@ async function removeOwn(request, env, cors) {
   const id = String(input.targetId || '');
   if (!/^[a-z0-9]{6,64}$/.test(id)) return fail(cors, 400, 'not_found', 'Unknown item');
 
-  const row = await env.DB.prepare(`SELECT session_hash, media_key FROM ${table} WHERE id = ?`).bind(id).first();
+  const columns = type === 'post' ? 'session_hash, media_key, parent_id' : 'session_hash';
+  const row = await env.DB.prepare(`SELECT ${columns} FROM ${table} WHERE id = ?`).bind(id).first();
   if (!row) return fail(cors, 404, 'not_found', 'Unknown item');
   if (row.session_hash !== who.hash) return fail(cors, 403, 'denied', 'That is not yours');
   await env.DB.prepare(`UPDATE ${table} SET hidden = 1 WHERE id = ?`).bind(id).run();
+  if (type === 'post' && row.parent_id) {
+    await env.DB.prepare(
+      'UPDATE posts SET reply_count = MAX(0, reply_count - 1) WHERE id = ?'
+    ).bind(row.parent_id).run();
+  }
   if (row.media_key) {
     try { await env.FILES.delete(row.media_key); } catch (e) {}
   }
@@ -516,20 +646,32 @@ export default {
       const method = request.method;
 
       if (route === 'health') {
-        const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM posts WHERE hidden = 0').first();
+        const count = await env.DB.prepare(
+          'SELECT COUNT(*) AS n FROM posts WHERE hidden = 0 AND parent_id IS NULL'
+        ).first();
         return json({ ok: true, posts: Number(count && count.n) || 0, serverTime: Date.now() }, 200, cors);
       }
 
       if (route === 'posts') {
-        if (method === 'GET') return await listPosts(env, url, cors);
+        if (method === 'GET') return await listPosts(env, url, cors, request);
         if (method === 'POST') return await createPost(request, env, cors);
         return fail(cors, 405, 'method', 'GET or POST');
       }
 
+      if (route === 'replies') {
+        if (method === 'GET') return await listReplies(env, url, cors, request);
+        return fail(cors, 405, 'method', 'GET');
+      }
+
       if (route === 'chat') {
-        if (method === 'GET') return await listMessages(env, url, cors);
+        if (method === 'GET') return await listMessages(env, url, cors, request);
         if (method === 'POST') return await createMessage(request, env, cors);
         return fail(cors, 405, 'method', 'GET or POST');
+      }
+
+      if (route === 'view') {
+        if (method === 'POST') return await viewPost(request, env, cors);
+        return fail(cors, 405, 'method', 'POST');
       }
 
       if (route === 'media' && method === 'POST') return await putMedia(request, env, cors);

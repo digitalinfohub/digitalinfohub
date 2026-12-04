@@ -1,10 +1,11 @@
 /* Digital Infohub — anonymous-first community feed and Hub Lounge chat.
 
    Two modes, chosen in assets/community-config.js:
-     mode: 'remote'  posts and chat go to the shared community API
+     mode: 'remote'  posts, replies and chat go to the shared community API
                      (community-api/worker.js on Freebuff Sites) so every visitor
-                     sees the same lounge. No account: a random per-browser token
-                     is the identity and the server stores only its hash.
+                     sees the same feed and the same lounge. No account: a random
+                     per-browser token is the identity and the server stores only
+                     its hash.
      mode: 'local'   everything stays in this browser (IndexedDB + localStorage).
                      Used when there is no API configured, and as the fallback
                      while offline: a post written offline is queued on the
@@ -12,14 +13,16 @@
 
    Safety rails, both modes:
      - text is never inserted as HTML; every string goes through esc()
-     - links must be https and on the trusted-domain allowlist; shorteners are
-       rejected outright here and again by the server
+     - links must be a plain https address (no other scheme, no credentials, no
+       IP-literal hosts), checked here and again by the server
      - images are re-encoded to WebP on a canvas (which also drops EXIF/GPS)
      - video is MP4/WebM only, checked for duration and size before it is kept
-     - 5 posts / hour, 1 chat message / 3 s, 20 / minute per session; the server
-       repeats every one of those checks and adds per-connection ceilings
+     - 5 posts / hour, 12 replies / hour, 1 chat message / 3 s, 20 / minute per
+       session; the server repeats every one of those checks and adds
+       per-connection ceilings
      - report and block hide content immediately, per device; three distinct
-       reports hide an item for everyone */
+       reports hide an item for everyone
+     - you can delete anything you posted, at any time, from the card itself */
 (function () {
   'use strict';
 
@@ -35,31 +38,39 @@
     pending: 'dih_community_pending',
     blocked: 'dih_community_blocked',
     reported: 'dih_community_reported',
+    viewed: 'dih_community_viewed',
     handle: 'hub_handle'
   };
   var CHANNELS = ['general', 'creative-showcase', 'tech-and-tools', 'japan-and-travel'];
   var TAGS = ['CreativeStudio', 'JapanDesk', 'GameDev', 'TechTips', 'Showcase'];
   var MAX_BODY = 500;
+  var MAX_REPLY = 400;
   var MAX_IMAGE_BYTES = 12 * 1024 * 1024;   /* pre-compression ceiling */
   var MAX_VIDEO_BYTES = 18 * 1024 * 1024;
   var MAX_VIDEO_SECONDS = 30;
   var CHAT_POLL_MS = 5000;
+  var QUIET_POLL_MS = 15000;
   var FEED_POLL_MS = 60000;
-
-  var ALLOWED = ['youtube.com', 'youtu.be', 'x.com', 'twitter.com', 'instagram.com', 'threads.net', 'bsky.app', 'tiktok.com', 'reddit.com', 'linkedin.com', 'twitch.tv', 'github.com', 'gitlab.com', 'itch.io', 'gd.games', 'codepen.io', 'figma.com', 'behance.net', 'dribbble.com', 'etsy.com', 'shopify.com', 'gumroad.com', 'ko-fi.com', 'patreon.com', 'digitalinfohub.net'];
-  var SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'rebrand.ly', 'cutt.ly', 'shorturl.at'];
 
   var state = {
     channel: 'general',
     media: null,
     blocked: [],
     reported: [],
+    viewed: [],
     videos: {},
     posts: [],              /* shared posts, newest first */
+    replies: {},            /* post id -> replies, oldest first */
+    repliesOpen: {},        /* post id -> true when the thread is expanded */
+    replyForm: {},          /* post id -> true when the reply box is open */
     msgs: {},               /* room -> messages, oldest first */
     chatLast: {},           /* room -> newest created_at seen, for polling */
+    unread: 0,
     chatTimer: null,
-    feedTimer: null
+    quietTimer: null,
+    feedTimer: null,
+    noticeTimer: null,
+    viewTimer: null
   };
 
   function remote() {
@@ -134,23 +145,24 @@
   }
 
   /* ------------------------------------------------------------------ links */
+  /* Sharing a link is fine; what is refused is anything that can point at a
+     destination the reader cannot see, or a non-web scheme. */
+  function linkProblem(url) {
+    var u;
+    try { u = new URL(String(url || '')); } catch (e) { return T('cBad'); }
+    if (u.protocol !== 'https:') return T('cBad');
+    if (u.username || u.password) return T('cBad');
+    var host = u.hostname.toLowerCase();
+    if (!host || host.indexOf('.') === -1) return T('cBad');
+    if (!/^[a-z0-9.-]+$/.test(host)) return T('cBad');
+    if (/^\d+(\.\d+){3}$/.test(host)) return T('cBad');
+    return '';
+  }
   function rootHost(url) {
     try {
       var u = new URL(url);
-      if (u.protocol !== 'https:') return '';
-      if (u.username || u.password) return '';
-      var parts = u.hostname.toLowerCase().split('.');
-      if (parts.length < 2) return '';
-      if (/^\d+(\.\d+){3}$/.test(u.hostname)) return '';
-      return parts.slice(-2).join('.');
+      return u.hostname.toLowerCase();
     } catch (e) { return ''; }
-  }
-  function linkProblem(url) {
-    var host = rootHost(url);
-    if (!host) return T('cBad');
-    if (SHORTENERS.indexOf(host) > -1) return T('cBad');
-    if (ALLOWED.indexOf(host) === -1) return T('cBad');
-    return '';
   }
 
   /* ------------------------------------------------------------ media intake */
@@ -278,6 +290,10 @@
       mediaUrl: post.mediaUrl || '',
       link: post.link || null,
       tags: post.tags || [],
+      views: Number(post.views || 0),
+      replyCount: Number(post.replyCount || 0),
+      parentId: post.parentId || null,
+      mine: !!post.mine,
       local: false
     };
   }
@@ -293,6 +309,10 @@
       mediaType: post.mediaType || null,
       link: post.link || null,
       tags: post.tags || [],
+      views: Number(post.views || 0),
+      replyCount: Number(post.replyCount || 0),
+      parentId: post.parentId || null,
+      mine: !!post.mine,
       local: !!post.local,
       pending: !!post.pending
     };
@@ -304,7 +324,12 @@
     if (!remote()) return Promise.resolve();
     return api('/api/posts?limit=30').then(function (data) {
       if (data && Array.isArray(data.posts)) {
+        var open = state.repliesOpen;
         state.posts = data.posts.map(toCard);
+        /* Keep any thread the reader already expanded, and its replies. */
+        Object.keys(open).forEach(function (id) {
+          if (open[id] && !state.replies[id]) loadReplies(id);
+        });
         renderAll();
       }
     }).catch(function () {});
@@ -355,13 +380,20 @@
   function findItem(id) {
     var i;
     for (i = 0; i < state.posts.length; i++) if (state.posts[i].id === id) return { item: state.posts[i], type: 'post' };
+    var replyPosts = Object.keys(state.replies);
+    var r, j;
+    for (r = 0; r < replyPosts.length; r++) {
+      for (j = 0; j < state.replies[replyPosts[r]].length; j++) {
+        if (state.replies[replyPosts[r]][j].id === id) return { item: state.replies[replyPosts[r]][j], type: 'post' };
+      }
+    }
     var pending = pendingItems();
     for (i = 0; i < pending.length; i++) if (pending[i].id === id) return { item: pending[i], type: 'post' };
     var local = read(K.posts, []);
     for (i = 0; i < local.length; i++) if (local[i].id === id) return { item: local[i], type: 'post' };
     var msgs = state.msgs;
     var rooms = Object.keys(msgs);
-    var ch, j;
+    var ch;
     for (ch = 0; ch < rooms.length; ch++) {
       for (j = 0; j < msgs[rooms[ch]].length; j++) {
         if (msgs[rooms[ch]][j].id === id) return { item: msgs[rooms[ch]][j], type: 'message' };
@@ -381,6 +413,9 @@
       state.posts = state.posts.filter(function (p) { return p.id !== id; });
       write(K.pending, pendingItems().filter(function (p) { return p.id !== id; }));
       write(K.posts, read(K.posts, []).filter(function (p) { return p.id !== id; }));
+      Object.keys(state.replies).forEach(function (parent) {
+        state.replies[parent] = state.replies[parent].filter(function (p) { return p.id !== id; });
+      });
     } else {
       Object.keys(state.msgs).forEach(function (room) {
         state.msgs[room] = state.msgs[room].filter(function (m) { return m.id !== id; });
@@ -420,6 +455,61 @@
         }
       }).catch(function () {});
     }
+  }
+
+  /* Take your own post, reply or message back. The server checks ownership and
+     deletes the media too, so nothing is left behind. */
+  function removeItem(id) {
+    var found = findItem(id);
+    if (!found) return;
+    if (typeof window.confirm === 'function' && !window.confirm(T('cDeleteAsk'))) return;
+    var finish = function () {
+      dropLocal(id, found.type);
+      pushToast(T('cDeleted'));
+      renderAll();
+    };
+    if (!remote() || /^q/.test(id)) { finish(); return; }
+    api('/api/remove', { method: 'POST', body: { targetType: found.type, targetId: id } })
+      .then(finish, function (err) {
+        pushToast(err && err.status === 403 ? T('cNotYours') : T('cOffline'));
+      });
+  }
+
+  /* ------------------------------------------------------------------ views */
+  function viewLabel(n) {
+    var v = Number(n) || 0;
+    if (v < 1000) return String(v);
+    return (Math.round(v / 100) / 10) + 'k';
+  }
+  /* A view is counted once per browser and post, when the card is actually on
+     screen. Reloading cannot inflate it. */
+  function markViews() {
+    if (!remote()) return;
+    var ids = [];
+    var cards = document.querySelectorAll('[data-cid]');
+    for (var i = 0; i < cards.length; i++) {
+      var id = cards[i].getAttribute('data-cid');
+      if (!id || /^q/.test(id)) continue;
+      if (state.viewed.indexOf(id) > -1) continue;
+      if (ids.indexOf(id) === -1) ids.push(id);
+    }
+    if (!ids.length) return;
+    ids = ids.slice(0, 12);
+    state.viewed = state.viewed.concat(ids).slice(-400);
+    write(K.viewed, state.viewed);
+    ids.forEach(function (postId) {
+      api('/api/view', { method: 'POST', body: { postId: postId } }).then(function (data) {
+        if (!data || !data.ok) return;
+        state.posts.forEach(function (p) { if (p.id === postId) p.views = data.views; });
+        var el = document.querySelector('[data-views="' + postId + '"]');
+        if (el) el.textContent = viewLabel(data.views);
+      }).catch(function () {});
+    });
+  }
+  function scheduleViews() {
+    if (!remote()) return;
+    clearTimeout(state.viewTimer);
+    state.viewTimer = setTimeout(markViews, 700);
   }
 
   /* ----------------------------------------------------------------- posting */
@@ -475,7 +565,6 @@
     if (!canPost()) return done(T('cRatePost'));
     var link = String(fields.link || '').trim();
     if (link) {
-      if (link.indexOf('https://') !== 0) return done(T('cBad'));
       var problem = linkProblem(link);
       if (problem) return done(problem);
     }
@@ -519,6 +608,9 @@
         tags: tags,
         mediaType: media ? media.type : null,
         mediaUrl: mediaUrl || null,
+        views: 0,
+        replyCount: 0,
+        mine: true,
         createdAt: new Date().toISOString(),
         local: true
       };
@@ -548,6 +640,71 @@
     document.dispatchEvent(new CustomEvent('dih:community'));
   }
 
+  /* ----------------------------------------------------------------- replies */
+  function loadReplies(postId) {
+    if (!remote()) {
+      var local = read(K.posts, []).filter(function (p) { return p.parentId === postId; });
+      state.replies[postId] = local.map(decorate);
+      renderAll();
+      return Promise.resolve();
+    }
+    return api('/api/replies?post=' + encodeURIComponent(postId)).then(function (data) {
+      state.replies[postId] = (data && Array.isArray(data.replies) ? data.replies : []).map(decorate);
+      renderAll();
+    }).catch(function () {});
+  }
+
+  function submitReply(postId, text, done) {
+    var body = String(text || '').trim();
+    if (!body) return done(T('cBody'));
+    if (body.length > MAX_REPLY) return done(T('cTooLong', { n: MAX_REPLY }));
+    var found = body.match(/https:\/\/\S+/);
+    var link = found ? found[0] : '';
+    if (link && linkProblem(link)) return done(T('cBad'));
+
+    var finish = function (reply) {
+      var list = state.replies[postId] || (state.replies[postId] = []);
+      if (reply) list.push(decorate(reply));
+      state.repliesOpen[postId] = true;
+      state.replyForm[postId] = false;
+      state.posts.forEach(function (p) {
+        if (p.id === postId) p.replyCount = Number(p.replyCount || 0) + 1;
+      });
+      done('');
+      renderAll();
+    };
+
+    if (remote()) {
+      api('/api/posts', {
+        method: 'POST',
+        body: { body: body, parentId: postId, link: link || null, handle: handle() }
+      }).then(function (data) {
+        finish(data && data.post ? data.post : null);
+      }, function (err) {
+        if (err && err.status === 429) return done(T('cRateReply'));
+        if (err && err.status === 400) return done(err.code === 'link' ? T('cBad') : T('cTooLong', { n: MAX_REPLY }));
+        done(T('cOffline'));
+      });
+      return;
+    }
+
+    var reply = {
+      id: 'r' + Date.now().toString(36),
+      session: sessionId(),
+      handle: handle(),
+      body: body,
+      link: link || null,
+      parentId: postId,
+      createdAt: new Date().toISOString(),
+      mine: true,
+      local: true
+    };
+    var posts = read(K.posts, []);
+    posts.unshift(reply);
+    write(K.posts, posts.slice(0, 60));
+    finish(reply);
+  }
+
   /* -------------------------------------------------------------------- chat */
   function chatMessages() {
     var list;
@@ -566,23 +723,37 @@
     var minute = mine.filter(function (m) { return now - new Date(m.createdAt).getTime() < 60000; });
     return minute.length < 20;
   }
-  function loadChat(channel) {
+
+  /* One poller for every situation: the lounge re-renders quietly while it is
+     open, and a closed lounge raises a popup for messages that arrive. */
+  function pollChat() {
     if (!remote()) return Promise.resolve();
-    channel = channel || state.channel;
+    if (document.visibilityState === 'hidden') return Promise.resolve();
+    var channel = state.channel;
     var after = state.chatLast[channel] || 0;
     var query = '/api/chat?channel=' + encodeURIComponent(channel) + (after ? '&after=' + after : '&limit=60');
     return api(query).then(function (data) {
-      var list = state.msgs[channel] || [];
+      var list = state.msgs[channel] || (state.msgs[channel] = []);
+      var fresh = [];
       (data && data.messages ? data.messages : []).forEach(function (m) {
-        m.mine = false;
-        if (!list.some(function (x) { return x.id === m.id; })) list.push(m);
         var at = new Date(m.createdAt).getTime();
+        var known = list.some(function (x) { return x.id === m.id; });
+        if (!known) {
+          list.push(m);
+          if (after && !m.mine) fresh.push(m);
+        }
         if (at > (state.chatLast[channel] || 0)) state.chatLast[channel] = at;
       });
       list.sort(function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
       state.msgs[channel] = list.slice(-150);
-      if (channel === state.channel) renderChat();
+      if (channel === state.channel && lounge && !lounge.hidden) renderChat();
+      if (fresh.length) notify(fresh);
     }).catch(function () {});
+  }
+  function loadChat(channel) {
+    var previous = state.channel;
+    if (channel && channel !== previous) state.channel = channel;
+    return pollChat();
   }
 
   function sendMessage(text, done) {
@@ -639,6 +810,60 @@
     return msg;
   }
 
+  /* ------------------------------------------------------- chat notifications */
+  var notice = null;
+  function ensureNotice() {
+    if (notice) return notice;
+    notice = document.createElement('div');
+    notice.className = 'comm-notice';
+    notice.setAttribute('role', 'status');
+    notice.hidden = true;
+    notice.innerHTML =
+      '<span class="comm-notice-icon" aria-hidden="true">💬</span>' +
+      '<div class="comm-notice-body"><b data-notice-title></b><p data-notice-text></p></div>' +
+      '<button type="button" class="comm-notice-open" data-notice-open>' + T('cOpen') + '</button>' +
+      '<button type="button" class="comm-notice-x" data-notice-close aria-label="' + T('close') + '">✕</button>';
+    document.body.appendChild(notice);
+    notice.querySelector('[data-notice-open]').addEventListener('click', function () {
+      hideNotice();
+      openChat();
+    });
+    notice.querySelector('[data-notice-close]').addEventListener('click', hideNotice);
+    return notice;
+  }
+  function hideNotice() {
+    clearTimeout(state.noticeTimer);
+    if (notice) notice.hidden = true;
+  }
+  function notify(messages) {
+    if (!messages.length) return;
+    if (lounge && !lounge.hidden) return;
+    if (document.visibilityState === 'hidden') return;
+    state.unread += messages.length;
+    renderUnread();
+    var last = messages[messages.length - 1];
+    var el = ensureNotice();
+    el.querySelector('[data-notice-title]').textContent = T('cNewMsg', { n: messages.length });
+    el.querySelector('[data-notice-text]').textContent = last.handle + ': ' + String(last.body || '').slice(0, 120);
+    el.querySelector('[data-notice-open]').textContent = T('cOpen');
+    el.hidden = false;
+    clearTimeout(state.noticeTimer);
+    state.noticeTimer = setTimeout(function () { el.hidden = true; }, 9000);
+  }
+  function renderUnread() {
+    var fab = document.querySelector('[data-lounge-open]');
+    if (!fab) return;
+    var badge = fab.querySelector('[data-lounge-badge]');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'lounge-badge';
+      badge.setAttribute('data-lounge-badge', '');
+      fab.appendChild(badge);
+    }
+    badge.textContent = state.unread > 9 ? '9+' : String(state.unread);
+    badge.hidden = !state.unread;
+  }
+
   /* ------------------------------------------------------------------ render */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -660,7 +885,7 @@
       list = state.posts.slice();
       pendingItems().forEach(function (p) { list.unshift(p); });
     } else {
-      list = read(K.posts, []);
+      list = read(K.posts, []).filter(function (p) { return !p.parentId; });
     }
     return list
       .filter(function (p) { return !isHidden(p); })
@@ -676,6 +901,79 @@
     t.style.opacity = '1';
     clearTimeout(t._c);
     t._c = setTimeout(function () { t.style.opacity = '0'; }, 2600);
+  }
+
+  function replyItemHTML(reply) {
+    return '<div class="post-reply" data-reply-id="' + esc(reply.id) + '">' +
+      '<span class="post-reply-who">' + esc(reply.handle) + ' <i>' + esc(reply.timeLabel || '') + '</i></span>' +
+      '<p>' + esc(reply.body) + '</p>' +
+      '<div class="post-reply-actions">' +
+        (reply.mine || reply.local ? '<button type="button" data-delete="' + esc(reply.id) + '">' + T('cDelete') + '</button>' : '') +
+        '<button type="button" data-report="' + esc(reply.id) + '">' + T('cReport') + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* The community card is used by the feed (assets/hub-feed.js) and by the
+     showcase filter, so it lives here with its own handlers. */
+  function cardHTML(post) {
+    var id = esc(post.id);
+    var media = '';
+    if (post.mediaUrl) {
+      media = post.mediaType === 'video'
+        ? '<video class="post-media" src="' + esc(post.mediaUrl) + '" controls muted playsinline preload="metadata"></video>'
+        : '<img class="post-media" src="' + esc(post.mediaUrl) + '" alt="" loading="lazy">';
+    }
+    var link = post.link
+      ? '<a class="post-link" href="' + esc(post.link) + '" target="_blank" rel="noopener nofollow ugc">🔗 ' + esc(String(post.link).replace(/^https:\/\//, '').slice(0, 60)) + '</a>'
+      : '';
+    var tags = (post.tags || []).slice(0, 3).map(function (t) {
+      return '<span class="post-tag">#' + esc(t) + '</span>';
+    }).join('');
+    var pending = !!post.pending;
+    var open = !!state.repliesOpen[post.id];
+    var replies = state.replies[post.id] || [];
+    var count = post.replyCount || replies.length || 0;
+    var stats = '<div class="post-stats">' +
+      '<button type="button" class="post-stat" data-replies-toggle="' + id + '" aria-expanded="' + (open ? 'true' : 'false') + '">💬 ' + count + '</button>' +
+      '<span class="post-stat is-muted" data-views="' + id + '" title="' + T('cViews') + '">👁 ' + viewLabel(post.views) + '</span>' +
+      (pending ? '' : '<button type="button" class="post-stat" data-reply="' + id + '">' + T('cReply') + '</button>') +
+      ((post.mine || post.local || pending) ? '<button type="button" class="post-stat is-danger" data-delete="' + id + '">' + T('cDelete') + '</button>' : '') +
+    '</div>';
+    var thread = open
+      ? '<div class="post-replies" data-replies-for="' + id + '">' +
+          (replies.length
+            ? replies.map(replyItemHTML).join('')
+            : '<p class="post-replies-empty">' + T('cNoReplies') + '</p>') +
+        '</div>'
+      : '';
+    var form = state.replyForm[post.id] && !pending
+      ? '<form class="post-reply-form" data-reply-form="' + id + '">' +
+          '<textarea maxlength="400" rows="2" placeholder="' + esc(T('cReplyPh')) + '"></textarea>' +
+          '<div class="post-reply-send"><button type="submit" class="dih-btn dih-btn-primary">' + T('cReplySend') + '</button></div>' +
+          '<p class="comm-error" data-reply-error hidden></p>' +
+        '</form>'
+      : '';
+    return '' +
+      '<article class="feed-card is-community" data-cid="' + id + '">' +
+        '<div class="feed-top">' +
+          '<span class="feed-badge" aria-hidden="true">💬</span>' +
+          '<div class="feed-meta">' +
+            '<span class="feed-cat">' + T('cBadge') + '</span>' +
+            '<span class="feed-why">' + esc(post.handle) + ' · ' + esc(post.timeLabel || '') + '</span>' +
+          '</div>' +
+          '<button type="button" class="feed-pin" data-report="' + id + '" title="' + T('cReport') + '" aria-label="' + T('cReport') + '">⚑</button>' +
+        '</div>' +
+        '<p class="post-body">' + esc(post.body) + '</p>' +
+        media +
+        (link || tags ? '<div class="post-foot">' + link + tags + '</div>' : '') +
+        stats +
+        thread +
+        form +
+        (pending
+          ? '<span class="post-local">' + T('cPending') + '</span>'
+          : (post.local ? '<span class="post-local">' + T('cLocal') + '</span>' : '')) +
+      '</article>';
   }
 
   /* ------------------------------------------------------------------ composer */
@@ -808,6 +1106,8 @@
       b.addEventListener('click', function () {
         state.channel = b.getAttribute('data-channel');
         lounge.querySelectorAll('[data-channel]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        state.unread = 0;
+        renderUnread();
         renderChat();
         loadChat(state.channel);
       });
@@ -836,7 +1136,10 @@
             '<span class="lounge-who">' + esc(m.handle) + ' <span class="anon-tag">#anon</span> <i>' + timeAgo(m.createdAt) + '</i></span>' +
             '<p>' + esc(m.body) + '</p>' +
             (m.link ? '<a href="' + esc(m.link) + '" target="_blank" rel="noopener nofollow ugc">' + esc(m.link) + '</a>' : '') +
-            '<button type="button" class="lounge-report" data-report="' + esc(m.id) + '">' + T('cReport') + '</button>' +
+            '<div class="lounge-actions">' +
+              (m.mine || m.session === sessionId() ? '<button type="button" class="lounge-report" data-delete="' + esc(m.id) + '">' + T('cDelete') + '</button>' : '') +
+              '<button type="button" class="lounge-report" data-report="' + esc(m.id) + '">' + T('cReport') + '</button>' +
+            '</div>' +
           '</div>';
         }).join('')
       : '<p class="lounge-empty">' + T('cChatPh') + '</p>';
@@ -847,12 +1150,15 @@
     if (!lounge) buildLounge();
     lounge.hidden = false;
     document.body.classList.add('lounge-open');
+    state.unread = 0;
+    renderUnread();
+    hideNotice();
     loadChat(state.channel);
     if (state.chatTimer) clearInterval(state.chatTimer);
     if (remote()) {
       state.chatTimer = setInterval(function () {
         if (document.visibilityState === 'hidden') return;
-        loadChat(state.channel);
+        pollChat();
       }, CHAT_POLL_MS);
     }
     var input = lounge.querySelector('[data-lounge-input]');
@@ -867,6 +1173,25 @@
   function renderAll() {
     renderChat();
     document.dispatchEvent(new CustomEvent('dih:community'));
+    scheduleViews();
+  }
+
+  /* ------------------------------------------------------------------ actions */
+  function toggleReplies(postId) {
+    state.repliesOpen[postId] = !state.repliesOpen[postId];
+    if (state.repliesOpen[postId] && !state.replies[postId]) loadReplies(postId);
+    renderAll();
+  }
+  function openReplyForm(postId) {
+    state.replyForm[postId] = !state.replyForm[postId];
+    if (state.replyForm[postId]) state.repliesOpen[postId] = true;
+    renderAll();
+    if (state.replyForm[postId]) {
+      setTimeout(function () {
+        var box = document.querySelector('[data-reply-form="' + postId + '"] textarea');
+        if (box) box.focus({ preventScroll: true });
+      }, 60);
+    }
   }
 
   /* --------------------------------------------------------------------- boot */
@@ -875,15 +1200,8 @@
     token();
     state.blocked = hiddenSet();
     state.reported = read(K.reported, []);
-    /* Trusted-domain list is data, not code: fetch it when present. */
-    fetch('/community/trusted-domains.json', { cache: 'force-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (json) {
-        if (!json) return;
-        if (Array.isArray(json.allowed) && json.allowed.length) ALLOWED = json.allowed;
-        if (Array.isArray(json.shorteners) && json.shorteners.length) SHORTENERS = json.shorteners;
-      })
-      .catch(function () {});
+    state.viewed = read(K.viewed, []);
+
     /* Video blobs live in IndexedDB; give the feed their object URLs. */
     read(K.posts, []).forEach(function (p) {
       if (p.mediaKey && p.mediaType === 'video') {
@@ -903,30 +1221,74 @@
     if (remote()) {
       refreshPosts();
       flushPending().then(refreshPosts);
+      pollChat();
       state.feedTimer = setInterval(function () {
         if (document.visibilityState === 'hidden') return;
         refreshPosts();
         flushPending();
       }, FEED_POLL_MS);
+      /* A closed lounge still listens, quietly, so new messages raise a popup
+         instead of waiting for the reader to open the chat. */
+      state.quietTimer = setInterval(function () {
+        if (lounge && !lounge.hidden) return;
+        pollChat();
+      }, QUIET_POLL_MS);
       window.addEventListener('online', function () {
         flushPending().then(refreshPosts);
-        if (lounge && !lounge.hidden) loadChat(state.channel);
+        pollChat();
       });
     }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        if (remote()) { pollChat(); refreshPosts(); }
+        scheduleViews();
+      }
+    });
 
     document.addEventListener('click', function (e) {
       var open = e.target.closest('[data-comm-open]');
       if (open) { e.preventDefault(); openComposer(); return; }
+      var del = e.target.closest('[data-delete]');
+      if (del) { e.preventDefault(); removeItem(del.getAttribute('data-delete')); return; }
       var reportBtn = e.target.closest('[data-report]');
       if (reportBtn) { e.preventDefault(); report(reportBtn.getAttribute('data-report')); return; }
+      var thread = e.target.closest('[data-replies-toggle]');
+      if (thread) { e.preventDefault(); toggleReplies(thread.getAttribute('data-replies-toggle')); return; }
+      var reply = e.target.closest('[data-reply]');
+      if (reply) { e.preventDefault(); openReplyForm(reply.getAttribute('data-reply')); return; }
       var chatBtn = e.target.closest('[data-lounge-open]');
-      if (chatBtn) { e.preventDefault(); openChat(); }
+      if (chatBtn) { e.preventDefault(); openChat(); return; }
+      if (e.target.closest('[data-notice-close]')) { hideNotice(); }
     });
+
+    document.addEventListener('submit', function (e) {
+      var form = e.target.closest('[data-reply-form]');
+      if (!form) return;
+      e.preventDefault();
+      var postId = form.getAttribute('data-reply-form');
+      var box = form.querySelector('textarea');
+      var errEl = form.querySelector('[data-reply-error]');
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      if (errEl) errEl.hidden = true;
+      submitReply(postId, box ? box.value : '', function (error) {
+        if (btn) btn.disabled = false;
+        if (error) {
+          if (errEl) { errEl.textContent = error; errEl.hidden = false; }
+          return;
+        }
+        pushToast(T('cReplySent'));
+      });
+    });
+
+    renderUnread();
     document.dispatchEvent(new CustomEvent('dih:community'));
   }
 
   window.DIH_COMMUNITY = {
     feedPosts: feedPosts,
+    cardHTML: cardHTML,
     openComposer: openComposer,
     openChat: openChat,
     closeChat: closeChat,
@@ -934,6 +1296,8 @@
     sessionId: sessionId,
     sendMessage: sendMessage,
     submitPost: submitPost,
+    submitReply: submitReply,
+    removeItem: removeItem,
     linkProblem: linkProblem,
     rootHost: rootHost,
     refresh: refreshPosts,
