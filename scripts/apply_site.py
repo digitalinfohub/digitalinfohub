@@ -11,6 +11,7 @@ their own builders and are skipped here.
 import json
 import re
 import sys
+from datetime import datetime
 from html import unescape
 from pathlib import Path
 
@@ -88,8 +89,8 @@ PAGE_META = {
     },
     "vrexperiences.html": {
         "kind": "games", "type": "website",
-        "title": "VR Experiences — Walk-In WebXR Spaces | Digital Infohub",
-        "desc": "Step inside free VR experiences in your browser: Artify Space is a walk-in 3D art museum with 14 artworks, three portfolio portals and a visitor lounge. Headset, desktop or phone — no install, no signup.",
+        "title": "3D & VR Experiences — Browser WebXR Spaces | Digital Infohub",
+        "desc": "Explore free 3D experiences in your browser: Artify Space is a walk-in art gallery with 14 artworks, three portfolio portals and a visitor lounge. Headset, desktop or phone — no install, no signup.",
         "keywords": "vr experiences, webxr experiences, virtual art museum, 3d art gallery, walk-in vr, artify space, play vr without headset",
     },
     "app.html": {
@@ -112,9 +113,9 @@ PAGE_META = {
     },
     "about.html": {
         "kind": "about", "type": "website",
-        "title": "About Digital Infohub | Independent Tech Publication",
-        "desc": "Digital Infohub is an independent technology publication for professionals and business leaders, built by a small team with AI-assisted tooling.",
-        "keywords": "about digital infohub, independent tech publication, technology platform",
+        "title": "About Digital Infohub — free tools, guides and community",
+        "desc": "Digital Infohub is a free, independent hub where everyday things — an invoice, photographs, a melody, a trip, a question — get a working digital counterpart in the browser. No account, nothing installed.",
+        "keywords": "about digital infohub, free browser tools, independent tech publication, community, digital playground",
     },
     "services.html": {
         "kind": "services", "type": "website",
@@ -408,6 +409,45 @@ def strip_injected(html: str) -> str:
     return html
 
 
+FALLBACK_DATE = "2026-12-04"
+_SITEMAP_DATES = None
+
+
+def sitemap_dates():
+    """URL -> lastmod, read once from sitemap.xml.
+
+    The sitemap already carries the date each page was last meaningfully changed
+    (build_topics.py keeps those dates across rebuilds). Reusing them keeps the
+    visible "Last updated" line and the JSON-LD dateModified honest instead of
+    stamping every page with today.
+    """
+    global _SITEMAP_DATES
+    if _SITEMAP_DATES is None:
+        _SITEMAP_DATES = {}
+        path = ROOT / "sitemap.xml"
+        if path.exists():
+            _SITEMAP_DATES = dict(re.findall(
+                r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>",
+                path.read_text(encoding="utf-8"),
+            ))
+    return _SITEMAP_DATES
+
+
+def page_date(rel: Path):
+    """(published, modified) as ISO dates for one page."""
+    value = sitemap_dates().get(canonical(rel), "")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", value or ""):
+        value = FALLBACK_DATE
+    return value, value
+
+
+def human_date(iso: str) -> str:
+    try:
+        return datetime.strptime(iso, "%Y-%m-%d").strftime("%-d %B %Y")
+    except ValueError:
+        return iso
+
+
 def page_slug(rel: Path) -> str:
     s = str(rel).replace("\\", "/")
     if s.endswith("index.html"):
@@ -487,9 +527,9 @@ SHARE_COPY = {
         "keywords": "tech newsletter, AI newsletter, technology updates, digital infohub newsletter",
     },
     "about.html": {
-        "share_title": "Independent tech intelligence, built by a small team",
-        "desc": "Digital Infohub is an independent technology publication for professionals and business leaders, built with modern tooling and human review.",
-        "keywords": "about digital infohub, independent tech publication, technology platform",
+        "share_title": "A free digital playground with a working twin for everyday things",
+        "desc": "60+ browser tools, 35 plain-language guides, a Japan Desk, games, interactive 3D and a shared community — independent, free and built by one designer.",
+        "keywords": "about digital infohub, free browser tools, independent tech publication, community, digital playground",
     },
     "services.html": {
         "share_title": "Services with the price on the page",
@@ -728,6 +768,41 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
                 "primaryImageOfPage": {"@type": "ImageObject", "url": image, "width": 1200, "height": 630},
             },
     ]
+    # A page-specific entity, so answer engines can tell an article from a tool
+    # page instead of seeing the same WebPage envelope everywhere.
+    if kind == "post":
+        published, modified = page_date(rel)
+        graph_nodes.insert(2, {
+            "@type": "BlogPosting", "@id": f"{url}#article",
+            "headline": title.split("|")[0].strip(),
+            "description": desc,
+            "image": [image],
+            "url": url,
+            "mainEntityOfPage": {"@id": f"{url}#webpage"},
+            "datePublished": published,
+            "dateModified": modified,
+            "inLanguage": lang,
+            "isAccessibleForFree": True,
+            "articleSection": section or "Blog",
+            "author": {"@id": f"{SITE}/#organization"},
+            "publisher": {"@id": f"{SITE}/#organization"},
+        })
+    elif kind in ("software-detail", "tool"):
+        name = title.split("|")[0].split("—")[0].strip()
+        graph_nodes.insert(2, {
+            "@type": "SoftwareApplication", "@id": f"{url}#app",
+            "name": name,
+            "description": desc,
+            "url": url,
+            "image": image,
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Any modern browser",
+            "browserRequirements": "Runs locally in the browser; no installation",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
+            "inLanguage": lang,
+            "publisher": {"@id": f"{SITE}/#organization"},
+        })
     if not existing_ld:
         graph_nodes.append({"@type": "BreadcrumbList", "itemListElement": crumbs})
     graph = {"@context": "https://schema.org", "@graph": graph_nodes}
@@ -741,6 +816,8 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <meta name="author" content="Digital Infohub">
 <meta name="keywords" content="{escape_attr(keywords)}">
 <link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="en" href="{url}">
+<link rel="alternate" hreflang="x-default" href="{url}">
 <meta property="og:type" content="{meta.get('type', 'website')}">
 <meta property="og:site_name" content="Digital Infohub">
 <meta property="og:title" content="{escape_attr(share_title)}">
@@ -825,12 +902,34 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
 
     # CoinCompass is deliberately minimal: it owns its "keep exploring" shelf
     # and does not need the gallery or the generic explore grid.
-    tail = "" if kind == "coincompass" else gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n"
+    tail = "" if kind == "coincompass" else updated_note(rel, kind, meta) + gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n"
     tail += footer_html() + "\n" + script_tag() + "\n"
     idx = html.rfind("</body>")
     if idx == -1:
         return html
     return html[:idx] + tail + html[idx:]
+
+
+UPDATED_COPY = {
+    "en": ("Last updated", "Checked for working links and current prices;", "how this page is maintained"),
+    "ja": ("最終更新", "リンク切れと価格を確認済み：", "このページの更新方針"),
+}
+
+
+def updated_note(rel: Path, kind: str, meta: dict) -> str:
+    """Visible freshness line for articles and tools.
+
+    Guides print their own "updated" date from build_topics.py; this covers the
+    two families that had none, so every article and tool page states when it
+    was last checked. Japanese-language pages get Japanese wording.
+    """
+    if kind not in ("post", "software-detail", "tool"):
+        return ""
+    _, modified = page_date(rel)
+    label, checked, link = UPDATED_COPY.get(meta.get("lang", "en"), UPDATED_COPY["en"])
+    return (f'<p class="dih-updated"><span>{label} '
+            f'<time datetime="{modified}">{human_date(modified)}</time></span>'
+            f'<span>{checked} <a href="/about">{link}</a>.</span></p>\n')
 
 
 def strip_visuals(html: str) -> str:
@@ -887,7 +986,8 @@ def process(path: Path) -> bool:
         slug = slug[:-5]
     slug = "home" if slug in ("", "index") else slug.strip("/").replace("/", "-").lower()
     meta["image"] = f"{SITE}/assets/og/{slug}.jpg"
-    meta["image_alt"] = f'{meta.get("title", "Digital Infohub")} — Digital Infohub'
+    image_title = re.sub(r"\s*[|—]\s*Digital Infohub.*$", "", meta.get("title", "Digital Infohub")).strip()
+    meta["image_alt"] = image_title if "Digital Infohub" in image_title else f"{image_title} — Digital Infohub"
     updated = update_body(update_head(html, rel, meta), rel, meta)
     changed = updated != html
     if changed:

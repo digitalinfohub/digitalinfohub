@@ -2,7 +2,13 @@
    feed, navigation). Content titles and article text stay in their own
    language; this translates the chrome around them.
 
-   Storage: localStorage['hub_lang']; first visit follows navigator.language.
+   Four priority languages, matching where the audience actually is: English
+   (UK, US, Canada, Australia, India, Nigeria, South Africa), German (Germany,
+   Austria), Japanese and Korean. The site-wide switcher lives in the header
+   (assets/site.js, window.DIH_LANG) and writes the single key `dih_lang`;
+   this file follows it, so one choice applies to every page.
+
+   Storage: localStorage['dih_lang'] (migrated from hub_lang/dih_home_lang).
    Usage:  DIH_HUB_LANG.t('save');  DIH_HUB_LANG.setLang('ja');
            DIH_HUB_LANG.apply(root); DIH_HUB_LANG.on(fn);
    Elements can be marked up with data-hub-i18n="key" (textContent),
@@ -10,9 +16,9 @@
 (function () {
   'use strict';
 
-  var KEY = 'hub_lang';
-  var NAMES = { en: 'English', ja: '日本語', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', ko: '한국어', zh: '中文' };
-  var ORDER = ['en', 'ja', 'es', 'fr', 'de', 'pt', 'ko', 'zh'];
+  var KEY = 'dih_lang';
+  var NAMES = { en: 'English', ja: '日本語', de: 'Deutsch', ko: '한국어' };
+  var ORDER = ['en', 'ja', 'de', 'ko'];
 
   var EN = {
     lang: 'Language',
@@ -200,109 +206,9 @@
   };
 
   /* ----------------------------------------------------------------- Spanish */
-  DICT.es = {
-    lang: 'Idioma', privacy: 'Guardado solo en este navegador: sin cuenta, sin rastreo, cámbialo cuando quieras.',
-    kicker: 'Crea tu algoritmo', title: 'Tu feed, <em>tu algoritmo.</em>',
-    lead: 'Diez segundos y la portada se convierte en un estante hecho para ti: las herramientas, guías, juegos e informes que sí quieres, en una mezcla que nunca acaba en un muro de noticias. Todo se guarda en este dispositivo.',
-    step1: '¿Cómo te llamamos?', step1hint: 'Si lo dejas vacío, te llamaremos Explorer.', nameph: '¿Cómo te llamamos?',
-    step2: '¿Qué quieres en tu hub?', step2hint: 'Elige los que quieras. Cada uno añade un estante a tu feed.',
-    step3: 'Tus intereses', step3hint: 'Señales más suaves que los estantes: reordenan tarjetas, no añaden categorías.',
-    step4: 'Color favorito', step4hint: 'Se usa en botones, píldoras y tarjetas. El contraste del texto se ajusta solo.',
-    step5: 'Mezcla del feed', mixTools: 'Más herramientas', mixBalanced: 'Mezcla equilibrada', mixGuides: 'Más guías y noticias',
-    launch: 'Abrir mi hub personalizado', skip: 'Saltar por ahora (ver todo)', foot: 'Sin cuenta, sin correo, sin banner de cookies.',
-    close: 'Cerrar', settings: 'Ajustes', saved: 'Guardado', save: 'Guardar cambios', reopen: 'Reabrir bienvenida', reset: 'Reiniciar algoritmo',
-    move: 'Mueve tu configuración', moveHint: 'Copia un código para llevar tu feed, chinchetas y color a otro dispositivo, sin cuenta.',
-    export: 'Copiar código', restore: 'Restaurar', restoreRun: 'Restaurar esta configuración', restorePh: 'Pega un código y pulsa Restaurar',
-    defaultColour: 'Volver al cian por defecto',
-    feedKicker: 'Tu hub', feedTitle: 'Hecho para ti, <em>no un feed que te explota</em>',
-    feedSub: 'Elige estantes e intereses y esta página se vuelve tu feed. Todo se puntúa en tu navegador y se guarda en este dispositivo.',
-    build: 'Crear mi algoritmo', tune: 'Ajustar feed',
-    fForyou: 'Para ti', fAll: 'Herramientas y guías', fCommunity: 'Comunidad', fChat: 'Chat en vivo',
-    more: 'Más como esto', less: 'Menos como esto', loadMore: 'Cargar más',
-    dock: 'Tu muelle rápido', dockHint: 'fijado para un clic', recent: 'Sigue donde lo dejaste', clear: 'borrar',
-    empty: 'Todavía no hay nada con este filtro.', loading: 'Creando tu feed…',
-    wildcard: 'Descubre algo nuevo en el hub',
-    whyShelf: 'Porque elegiste {x}', whyInterest: 'Porque te gusta {x}', whyPinned: 'Fijado en tu caja de herramientas', whyToolsMix: 'De tu mezcla con más herramientas', whyGuidesMix: 'De tu mezcla con más guías', whyPopular: 'Popular en {x}',
-    pin: 'Guardar en tu caja', unpin: 'Quitar de tu caja',
-    toastPin: 'Fijado en tu muelle', toastUnpin: 'Quitado del muelle', toastFull: 'Muelle lleno: cambié la chincheta más antigua',
-    toastDock: 'Muelle vaciado', toastRecent: 'Historial borrado', toastMore: 'Más {x} — feed actualizado', toastLess: 'Menos {x} — feed actualizado',
-    greetHi: 'Hola {name} — ', greetShelf: 'tu mezcla usa {n} estantes', greetShelf1: 'tu mezcla usa 1 estante', greetAnd: ' y {n} intereses', greetAnd1: ' y 1 interés',
-    mixToolsEnd: ', con más herramientas.', mixGuidesEnd: ', con más guías y noticias.', mixBalancedEnd: '.', greetTail: ' Ajústalo cuando quieras: todo queda en este dispositivo.',
-    cCompose: 'Compartir algo', cTitle: 'Vitrina de la comunidad', cSub: 'Publica un proyecto, una captura o una pregunta. Anónimo por defecto, y puedes borrar tus publicaciones cuando quieras.',
-    cLocal: 'Solo este dispositivo: ahora mismo las publicaciones y el chat no se comparten.',
-    cLive: 'Sala pública: las publicaciones y el chat se comparten con todos los visitantes, sin cuenta.',
-    cPending: 'Guardado en este dispositivo: se publicará en cuanto vuelvas a estar en línea.',
-    cOffline: 'No se pudo conectar con la sala compartida. Revisa tu conexión e inténtalo de nuevo.',
-    cDup: 'Acabas de publicar eso. Espera un minuto.',
-    cPost: 'Publicar', cBody: '¿Qué hiciste o encontraste?', cTags: 'Temas', cLink: 'Enlace (opcional)', cLinkPh: 'https://github.com/…',
-    cMedia: 'Imagen o vídeo corto', cMediaHint: 'Las imágenes pasan a WebP (máx. 5 MB). Vídeo MP4/WebM, 30 s y 18 MB. Se quitan los datos GPS.',
-    cHandle: 'Tu alias', cAnon: '#anon',
-    cBad: 'Los enlaces deben ser una dirección https normal: sin otros esquemas ni inicio de sesión antes de la @.',
-    cRate: 'Con calma: un mensaje cada 3 segundos.', cRatePost: 'Has publicado 5 veces esta hora. Vuelve más tarde.',
-    cEmpty: 'Aún no hay publicaciones. Sé el primero.', cBadge: 'Publicación de la comunidad',
-    cChat: 'Hub Lounge', cChatSub: 'Chat en vivo, cuatro salas, anónimo por defecto.', cSend: 'Enviar', cChatPh: 'Di algo útil y amable…',
-    cReport: 'Reportar', cBlock: 'Bloquear', cBlocked: 'Bloqueado. Sus publicaciones y mensajes quedan ocultos aquí.', cReported: 'Reportado. Gracias, queda oculto para ti.',
-    cViews: 'vistas', cReply: 'Responder', cReplyPh: 'Escribe una respuesta…', cReplySend: 'Enviar respuesta',
-    cReplySent: 'Respuesta publicada.', cNoReplies: 'Aún no hay respuestas. Sé el primero.',
-    cDelete: 'Borrar', cDeleteAsk: '¿Borrar esto para todos? No se puede deshacer.', cDeleted: 'Borrado.',
-    cNotYours: 'Solo puedes borrar lo que publicaste tú.', cRateReply: 'Doce respuestas por hora. Tómate un descanso.',
-    cNewMsg: '{n} nuevos en la sala', cOpen: 'Abrir',
-    cTooBig: 'Ese archivo es demasiado grande para el plan gratuito.', cWrongType: 'Ese formato no está permitido.', cTooLong: 'Máximo {n} caracteres.', cVideoLong: 'Los vídeos deben durar 30 segundos o menos.',
-    cSignup: 'Reservar un alias (opcional)', cSignupNote: 'Leer, publicar y chatear nunca requieren cuenta.', cReq: 'Pedir un dominio'
-  };
-
+  
   /* ------------------------------------------------------------------ French */
-  DICT.fr = {
-    lang: 'Langue', privacy: 'Enregistré dans ce navigateur uniquement — sans compte, sans suivi, modifiable à tout moment.',
-    kicker: 'Composez votre algorithme', title: 'Votre fil, <em>votre algorithme.</em>',
-    lead: 'Dix secondes et l’accueil devient une étagère faite pour vous : les outils, guides, jeux et analyses que vous voulez, dans un mélange qui ne finit jamais en mur d’actualités. Tout reste sur cet appareil.',
-    step1: 'Comment vous appeler ?', step1hint: 'Laissez vide et nous dirons Explorer.', nameph: 'Comment vous appeler ?',
-    step2: 'Que voulez-vous dans votre hub ?', step2hint: 'Choisissez-en autant que vous voulez. Chaque choix ajoute une étagère.',
-    step3: 'Vos centres d’intérêt', step3hint: 'Des signaux plus fins que les étagères : ils réordonnent les cartes.',
-    step4: 'Couleur préférée', step4hint: 'Utilisée pour les boutons, pastilles et cartes. Le contraste du texte s’ajuste seul.',
-    step5: 'Dosage du fil', mixTools: 'Plus d’outils', mixBalanced: 'Équilibré', mixGuides: 'Plus de guides et d’actus',
-    launch: 'Ouvrir mon hub personnalisé', skip: 'Passer pour l’instant (tout voir)', foot: 'Sans compte, sans e-mail, sans bandeau cookies.',
-    close: 'Fermer', settings: 'Réglages', saved: 'Enregistré', save: 'Enregistrer', reopen: 'Rouvrir l’accueil', reset: 'Réinitialiser l’algorithme',
-    move: 'Déplacer vos réglages', moveHint: 'Copiez un code pour emporter fil, épingles et couleur sur un autre appareil, sans compte.',
-    export: 'Copier le code', restore: 'Restaurer', restoreRun: 'Restaurer ces réglages', restorePh: 'Collez un code puis appuyez sur Restaurer',
-    defaultColour: 'Revenir au cyan par défaut',
-    feedKicker: 'Votre hub', feedTitle: 'Fait pour vous, <em>pas un fil qui vous exploite</em>',
-    feedSub: 'Choisissez quelques étagères et intérêts : cette page devient votre fil. Tout est calculé dans le navigateur et stocké ici.',
-    build: 'Créer mon algorithme', tune: 'Ajuster le fil',
-    fForyou: 'Pour vous', fAll: 'Outils et guides', fCommunity: 'Communauté', fChat: 'Chat en direct',
-    more: 'Plus comme ça', less: 'Moins comme ça', loadMore: 'Charger plus',
-    dock: 'Votre dock rapide', dockHint: 'épinglé pour un clic', recent: 'Reprendre où vous étiez', clear: 'effacer',
-    empty: 'Rien dans ce filtre pour l’instant.', loading: 'Composition de votre fil…',
-    wildcard: 'Découvrez autre chose sur le hub',
-    whyShelf: 'Parce que vous avez choisi {x}', whyInterest: 'Parce que vous aimez {x}', whyPinned: 'Épinglé dans votre boîte à outils', whyToolsMix: 'De votre dosage outils', whyGuidesMix: 'De votre dosage guides', whyPopular: '{x} populaire',
-    pin: 'Épingler dans votre boîte', unpin: 'Retirer de votre boîte',
-    toastPin: 'Épinglé dans votre dock', toastUnpin: 'Retiré du dock', toastFull: 'Dock plein — la plus ancienne épingle a été remplacée',
-    toastDock: 'Dock vidé', toastRecent: 'Historique effacé', toastMore: 'Plus de {x} — fil mis à jour', toastLess: 'Moins de {x} — fil mis à jour',
-    greetHi: 'Salut {name} — ', greetShelf: 'votre mélange s’appuie sur {n} étagères', greetShelf1: 'votre mélange s’appuie sur 1 étagère', greetAnd: ' et {n} intérêts', greetAnd1: ' et 1 intérêt',
-    mixToolsEnd: ', orienté outils.', mixGuidesEnd: ', orienté guides et actus.', mixBalancedEnd: '.', greetTail: ' Ajustez-le quand vous voulez : tout reste ici.',
-    cCompose: 'Partager quelque chose', cTitle: 'Vitrine de la communauté', cSub: 'Publiez un projet, une capture ou une question. Anonyme par défaut, et vous pouvez supprimer vos publications à tout moment.',
-    cLocal: 'Appareil uniquement : les publications et le chat ne sont pas partagés pour l’instant.',
-    cLive: 'Salon public : publications et chat sont partagés avec tous les visiteurs, sans compte.',
-    cPending: 'Enregistré sur cet appareil — publié dès votre retour en ligne.',
-    cOffline: 'Impossible de joindre le salon partagé. Vérifiez votre connexion et réessayez.',
-    cDup: 'Vous venez de publier cela. Patientez une minute.',
-    cPost: 'Publier', cBody: 'Qu’avez-vous fait ou trouvé ?', cTags: 'Sujets', cLink: 'Lien (facultatif)', cLinkPh: 'https://github.com/…',
-    cMedia: 'Image ou courte vidéo', cMediaHint: 'Images converties en WebP (5 Mo max). Vidéo MP4/WebM, 30 s et 18 Mo max. Les données GPS sont supprimées.',
-    cHandle: 'Votre pseudonyme', cAnon: '#anon',
-    cBad: 'Le lien doit être une adresse https simple : pas d’autre schéma, pas d’identifiants avant le @.',
-    cRate: 'Doucement : un message toutes les 3 secondes.', cRatePost: 'Cinq publications cette heure-ci. Revenez plus tard.',
-    cEmpty: 'Aucune publication pour l’instant. Soyez le premier.', cBadge: 'Publication communauté',
-    cChat: 'Hub Lounge', cChatSub: 'Chat en direct, quatre salons, anonyme par défaut.', cSend: 'Envoyer', cChatPh: 'Dites quelque chose d’utile et de gentil…',
-    cReport: 'Signaler', cBlock: 'Bloquer', cBlocked: 'Bloqué. Ses publications et messages sont masqués ici.', cReported: 'Signalé. Merci, c’est masqué pour vous.',
-    cViews: 'vues', cReply: 'Répondre', cReplyPh: 'Écrire une réponse…', cReplySend: 'Envoyer la réponse',
-    cReplySent: 'Réponse publiée.', cNoReplies: 'Aucune réponse pour l’instant. Soyez le premier.',
-    cDelete: 'Supprimer', cDeleteAsk: 'Supprimer ceci pour tout le monde ? Impossible à annuler.', cDeleted: 'Supprimé.',
-    cNotYours: 'Vous ne pouvez supprimer que ce que vous avez publié.', cRateReply: 'Douze réponses par heure. Faites une pause.',
-    cNewMsg: '{n} nouveaux dans le salon', cOpen: 'Ouvrir',
-    cTooBig: 'Fichier trop lourd pour l’offre gratuite.', cWrongType: 'Ce format n’est pas autorisé.', cTooLong: '{n} caractères maximum.', cVideoLong: 'Les vidéos doivent durer 30 secondes ou moins.',
-    cSignup: 'Réserver un pseudonyme (facultatif)', cSignupNote: 'Lire, publier et discuter ne demandent jamais de compte.', cReq: 'Demander un domaine'
-  };
-
+  
   /* ------------------------------------------------------------------ German */
   DICT.de = {
     lang: 'Sprache', privacy: 'Nur in diesem Browser gespeichert — kein Login, kein Tracking, jederzeit änderbar.',
@@ -356,57 +262,7 @@
   };
 
   /* ---------------------------------------------------------------- Portuguese */
-  DICT.pt = {
-    lang: 'Idioma', privacy: 'Guardado apenas neste navegador — sem conta, sem rastreio, muda quando quiseres.',
-    kicker: 'Cria o teu algoritmo', title: 'O teu feed, <em>o teu algoritmo.</em>',
-    lead: 'Dez segundos e a página inicial passa a ser uma estante feita para ti: as ferramentas, guias, jogos e análises que queres, numa mistura que nunca vira um muro de notícias. Tudo fica neste dispositivo.',
-    step1: 'Como te chamamos?', step1hint: 'Se deixares vazio, chamamos-te Explorer.', nameph: 'Como te chamamos?',
-    step2: 'O que queres no teu hub?', step2hint: 'Escolhe quantos quiseres. Cada um acrescenta uma estante.',
-    step3: 'Os teus interesses', step3hint: 'Sinais mais suaves: reordenam cartões em vez de acrescentar categorias.',
-    step4: 'Cor favorita', step4hint: 'Usada em botões, pílulas e cartões. O contraste do texto ajusta-se sozinho.',
-    step5: 'Mistura do feed', mixTools: 'Mais ferramentas', mixBalanced: 'Equilibrada', mixGuides: 'Mais guias e notícias',
-    launch: 'Abrir o meu hub', skip: 'Saltar por agora (ver tudo)', foot: 'Sem conta, sem email, sem banner de cookies.',
-    close: 'Fechar', settings: 'Definições', saved: 'Guardado', save: 'Guardar alterações', reopen: 'Reabrir boas-vindas', reset: 'Reiniciar algoritmo',
-    move: 'Mover a configuração', moveHint: 'Copia um código para levar feed, pins e cor para outro dispositivo, sem conta.',
-    export: 'Copiar código', restore: 'Restaurar', restoreRun: 'Restaurar esta configuração', restorePh: 'Cola um código e prime Restaurar',
-    defaultColour: 'Voltar ao ciano padrão',
-    feedKicker: 'O teu hub', feedTitle: 'Feito para ti, <em>não um feed que te explora</em>',
-    feedSub: 'Escolhe estantes e interesses e esta página torna-se o teu feed. A pontuação corre no navegador e fica neste dispositivo.',
-    build: 'Criar o meu algoritmo', tune: 'Ajustar feed',
-    fForyou: 'Para ti', fAll: 'Ferramentas e guias', fCommunity: 'Comunidade', fChat: 'Chat ao vivo',
-    more: 'Mais como isto', less: 'Menos como isto', loadMore: 'Carregar mais',
-    dock: 'A tua doca rápida', dockHint: 'afixado para um clique', recent: 'Continua de onde ficaste', clear: 'limpar',
-    empty: 'Ainda nada neste filtro.', loading: 'A construir o teu feed…',
-    wildcard: 'Descobre algo novo no hub',
-    whyShelf: 'Porque escolheste {x}', whyInterest: 'Porque gostas de {x}', whyPinned: 'Afixado na tua caixa de ferramentas', whyToolsMix: 'Da tua mistura de ferramentas', whyGuidesMix: 'Da tua mistura de guias', whyPopular: '{x} popular',
-    pin: 'Guardar na tua caixa', unpin: 'Remover da tua caixa',
-    toastPin: 'Afixado na doca', toastUnpin: 'Removido da doca', toastFull: 'Doca cheia — troquei o pin mais antigo',
-    toastDock: 'Doca limpa', toastRecent: 'Histórico apagado', toastMore: 'Mais {x} — feed atualizado', toastLess: 'Menos {x} — feed atualizado',
-    greetHi: 'Olá {name} — ', greetShelf: 'a tua mistura usa {n} estantes', greetShelf1: 'a tua mistura usa 1 estante', greetAnd: ' e {n} interesses', greetAnd1: ' e 1 interesse',
-    mixToolsEnd: ', com mais ferramentas.', mixGuidesEnd: ', com mais guias e notícias.', mixBalancedEnd: '.', greetTail: ' Ajusta quando quiseres — tudo fica neste dispositivo.',
-    cCompose: 'Partilhar algo', cTitle: 'Montra da comunidade', cSub: 'Publica um projeto, uma captura ou uma pergunta. Anónimo por omissão, e podes apagar as tuas publicações quando quiseres.',
-    cLocal: 'Apenas neste dispositivo: as publicações e o chat não estão a ser partilhados.',
-    cLive: 'Sala pública: publicações e chat são partilhados com todos os visitantes, sem conta.',
-    cPending: 'Guardado neste dispositivo — será publicado assim que voltares a estar online.',
-    cOffline: 'Não foi possível ligar à sala partilhada. Verifica a ligação e tenta de novo.',
-    cDup: 'Acabaste de publicar isso. Espera um minuto.',
-    cPost: 'Publicar', cBody: 'O que fizeste ou encontraste?', cTags: 'Temas', cLink: 'Link (opcional)', cLinkPh: 'https://github.com/…',
-    cMedia: 'Imagem ou vídeo curto', cMediaHint: 'Imagens em WebP (máx. 5 MB). Vídeo MP4/WebM, 30 s e 18 MB. Os dados de GPS são removidos.',
-    cHandle: 'O teu nome', cAnon: '#anon',
-    cBad: 'Os links têm de ser um endereço https simples: sem outros esquemas nem início de sessão antes do @.',
-    cRate: 'Com calma: uma mensagem a cada 3 segundos.', cRatePost: 'Cinco publicações nesta hora. Volta mais tarde.',
-    cEmpty: 'Ainda sem publicações. Sê o primeiro.', cBadge: 'Publicação da comunidade',
-    cChat: 'Hub Lounge', cChatSub: 'Chat ao vivo, quatro salas, anónimo por omissão.', cSend: 'Enviar', cChatPh: 'Diz algo útil e simpático…',
-    cReport: 'Denunciar', cBlock: 'Bloquear', cBlocked: 'Bloqueado. As publicações e mensagens ficam ocultas aqui.', cReported: 'Denunciado. Obrigado, fica oculto para ti.',
-    cViews: 'visualizações', cReply: 'Responder', cReplyPh: 'Escreve uma resposta…', cReplySend: 'Enviar resposta',
-    cReplySent: 'Resposta publicada.', cNoReplies: 'Ainda sem respostas. Sê o primeiro.',
-    cDelete: 'Apagar', cDeleteAsk: 'Apagar isto para todos? Não é possível desfazer.', cDeleted: 'Apagado.',
-    cNotYours: 'Só podes apagar o que publicaste.', cRateReply: 'Doze respostas por hora. Faz uma pausa.',
-    cNewMsg: '{n} novos na sala', cOpen: 'Abrir',
-    cTooBig: 'Ficheiro demasiado grande para o plano gratuito.', cWrongType: 'Esse formato não é permitido.', cTooLong: 'Máximo {n} caracteres.', cVideoLong: 'Os vídeos devem ter 30 segundos ou menos.',
-    cSignup: 'Reservar um nome (opcional)', cSignupNote: 'Ler, publicar e conversar nunca exigem conta.', cReq: 'Pedir um domínio'
-  };
-
+  
   /* ------------------------------------------------------------------ Korean */
   DICT.ko = {
     lang: '언어', privacy: '이 브라우저에만 저장됩니다 — 로그인 없음, 추적 없음, 언제든 변경 가능.',
@@ -460,57 +316,7 @@
   };
 
   /* ---------------------------------------------------------------- Chinese */
-  DICT.zh = {
-    lang: '语言', privacy: '只保存在这个浏览器里——无需登录、不做追踪，随时可改。',
-    kicker: '搭建你的算法', title: '你的信息流，<em>你的算法。</em>',
-    lead: '十秒钟，首页就会变成你的货架：只放你想要的工具、指南、游戏和简报，比例绝不会变成一整墙新闻。一切都存在这台设备上，随时可以改。',
-    step1: '我们该怎么称呼你？', step1hint: '留空的话，我们就叫你 Explorer。', nameph: '我们该怎么称呼你？',
-    step2: '你的主页上要放什么？', step2hint: '想选几个就选几个，每选一个就多一层货架。',
-    step3: '你的兴趣', step3hint: '比上面的货架更细的信号：只调整顺序，不新增分类。',
-    step4: '喜欢的颜色', step4hint: '用在按钮、标签和卡片高亮上，文字对比度会自动调整。',
-    step5: '信息流配比', mixTools: '更多工具', mixBalanced: '均衡', mixGuides: '更多指南与新闻',
-    launch: '打开我的个性化主页', skip: '暂时跳过（先随便逛）', foot: '没有账号、没有邮件、没有 cookie 弹窗。',
-    close: '关闭', settings: '设置', saved: '已保存', save: '保存更改', reopen: '重新打开欢迎页', reset: '重置算法',
-    move: '迁移设置', moveHint: '复制设置代码，就能把信息流、固定项和颜色带到另一台设备，无需账号。',
-    export: '复制设置代码', restore: '恢复设置', restoreRun: '恢复这份设置', restorePh: '粘贴代码后点击恢复',
-    defaultColour: '恢复默认青色',
-    feedKicker: '你的主页', feedTitle: '为你而建，<em>不是榨取你的信息流</em>',
-    feedSub: '选几个货架和兴趣，这个页面就成了你的发现流。评分在浏览器里完成，只保存在本机。',
-    build: '搭建我的算法', tune: '调整信息流',
-    fForyou: '为你推荐', fAll: '工具与指南', fCommunity: '社区', fChat: '实时聊天',
-    more: '多来点这类', less: '少来点这类', loadMore: '加载更多',
-    dock: '快捷坞', dockHint: '一键直达', recent: '接着上次继续', clear: '清除',
-    empty: '这个筛选下还没有内容。', loading: '正在生成你的信息流…',
-    wildcard: '在主页发现点新东西',
-    whyShelf: '因为你选了「{x}」', whyInterest: '因为你喜欢「{x}」', whyPinned: '已固定在你的工具箱', whyToolsMix: '来自偏工具类的配比', whyGuidesMix: '来自偏指南类的配比', whyPopular: '热门{x}',
-    pin: '保存到工具箱', unpin: '从工具箱移除',
-    toastPin: '已固定到快捷坞', toastUnpin: '已从快捷坞移除', toastFull: '快捷坞已满——替换了最早的一项',
-    toastDock: '已清空快捷坞', toastRecent: '已清除浏览记录', toastMore: '多推荐「{x}」', toastLess: '少推荐「{x}」',
-    greetHi: '{name}，你好 — ', greetShelf: '你的配比来自 {n} 个货架', greetShelf1: '你的配比来自 1 个货架', greetAnd: '和 {n} 个兴趣', greetAnd1: '和 1 个兴趣',
-    mixToolsEnd: '，偏重工具。', mixGuidesEnd: '，偏重指南与新闻。', mixBalancedEnd: '。', greetTail: ' 随时可以调整——都只存在这台设备上。',
-    cCompose: '分享点什么', cTitle: '社区展示', cSub: '发布作品、截图或问题。默认匿名，你的帖子随时可以删除。',
-    cLocal: '仅本设备：目前帖子和聊天未共享。',
-    cLive: '公开大厅：帖子和聊天对所有访客共享，无需账号。',
-    cPending: '已保存在这台设备上，恢复联网后会立即发布。',
-    cOffline: '无法连接共享大厅，请检查网络后重试。',
-    cDup: '刚刚已经发布过同样的内容，请稍等片刻。',
-    cPost: '发布', cBody: '你做了什么或发现了什么？', cTags: '话题', cLink: '链接（可选）', cLinkPh: 'https://github.com/…',
-    cMedia: '图片或短视频', cMediaHint: '图片转为 WebP（最大 5MB）。视频 MP4/WebM，最长 30 秒、18MB。会移除 GPS 信息。',
-    cHandle: '你的昵称', cAnon: '#匿名',
-    cBad: '链接必须是普通 https 地址：不支持其他协议，也不能在 @ 前带登录信息。',
-    cRate: '慢一点——每 3 秒只能发一条。', cRatePost: '这一小时已经发了 5 条，稍后再来。',
-    cEmpty: '还没有社区帖子，来当第一个。', cBadge: '社区帖子',
-    cChat: '大厅', cChatSub: '实时聊天，四个房间，默认匿名。', cSend: '发送', cChatPh: '说点有用又友善的话…',
-    cReport: '举报', cBlock: '屏蔽', cBlocked: '已屏蔽。这台设备上不会再显示对方的帖子和消息。', cReported: '已举报，已为你隐藏。',
-    cViews: '浏览', cReply: '回复', cReplyPh: '写下回复…', cReplySend: '发送回复',
-    cReplySent: '回复已发布。', cNoReplies: '还没有回复。来第一个吧。',
-    cDelete: '删除', cDeleteAsk: '为所有人删除？此操作无法撤销。', cDeleted: '已删除。',
-    cNotYours: '只能删除自己发布的内容。', cRateReply: '每小时最多回复 12 条，先休息一下。',
-    cNewMsg: '大厅有 {n} 条新消息', cOpen: '打开',
-    cTooBig: '文件超出了免费额度。', cWrongType: '不允许这种文件类型。', cTooLong: '请控制在 {n} 个字符以内。', cVideoLong: '视频不能超过 30 秒。',
-    cSignup: '占住昵称（可选）', cSignupNote: '阅读、发帖和聊天都不需要账号。', cReq: '申请加入域名'
-  };
-
+  
   /* Micro-keys and the data labels used by the registry-driven UI. Merged
      into DICT below so t('save') and label('boxes','japan') both work. */
   var EXTRA = {
@@ -546,34 +352,6 @@
       cats: { utility: 'ツール', creative: 'クリエイティブ', dev: '開発', japan: 'ジャパン', markets: '市況', guide: '解説', games: 'ゲーム', xr: 'VR', news: 'ブリーフィング', community: 'コミュニティ' },
       actions: { open: 'ツールを開く', launch: '開く', read: '読む', play: '遊ぶ', vr: 'ギャラリーへ', desk: 'ジャパンデスク', briefing: '解説を読む', markets: '価格を見る', share: '投稿を見る' }
     },
-    es: {
-      custom: 'Personalizado', explorer: 'Explorer', yourHub: '· tu hub', copied: 'Copiado ✓', copyHint: 'Copia tu código:',
-      badCode: 'No se pudo leer el código. Comprueba que lo copiaste entero.',
-      resetConfirm: '¿Borrar tu nombre, elecciones, color y chinchetas? Solo afecta a este navegador.',
-      boxes: {
-        utility: { l: 'Herramientas diarias', b: 'Facturas, convertir, comprimir, PDF' }, creative: { l: 'Estudio creativo', b: 'Capas, MIDI, batería, animación' },
-        dev: { l: 'Herramientas dev', b: 'Color, JSON, regex' }, guides: { l: 'Guías claras', b: 'Cómo funcionan las cosas' },
-        japan: { l: 'Japan Desk', b: 'Presupuesto en yenes, CV, viajes' }, games: { l: 'Juegos y VR', b: 'Arcade, píxel, WebXR' },
-        news: { l: 'Tecnología y mercados', b: 'Informes y precios en vivo' }, community: { l: 'Comunidad y chat', b: 'Proyectos, dudas, sala' }
-      },
-      interests: { music: 'Música y audio', design: 'Diseño y fotos', code: 'Código', ai: 'IA', privacy: 'Privacidad', japan: 'Japón y viajes', money: 'Dinero y presupuesto', games: 'Juegos', productivity: 'Productividad', writing: 'Escritura' },
-      cats: { utility: 'Herramientas', creative: 'Creativo', dev: 'Dev', japan: 'Japón', markets: 'Mercados', guide: 'Guía', games: 'Juegos', xr: 'VR', news: 'Informe', community: 'Comunidad' },
-      actions: { open: 'Abrir herramienta', launch: 'Abrir', read: 'Leer', play: 'Jugar', vr: 'Entrar a la galería', desk: 'Abrir Japan Desk', briefing: 'Leer informe', markets: 'Precios en vivo', share: 'Ver publicación' }
-    },
-    fr: {
-      custom: 'Personnalisé', explorer: 'Explorer', yourHub: '· votre hub', copied: 'Copié ✓', copyHint: 'Copiez votre code :',
-      badCode: 'Ce code est illisible. Vérifiez que vous avez tout copié.',
-      resetConfirm: 'Effacer nom, choix, couleur et épingles ? Cela ne touche que ce navigateur.',
-      boxes: {
-        utility: { l: 'Outils du quotidien', b: 'Factures, convertir, compresser, PDF' }, creative: { l: 'Studio créatif', b: 'Calques, MIDI, batterie, animation' },
-        dev: { l: 'Outils dev', b: 'Couleur, JSON, regex' }, guides: { l: 'Guides clairs', b: 'Comprendre le fonctionnement' },
-        japan: { l: 'Japan Desk', b: 'Budget en yens, CV, voyages' }, games: { l: 'Jeux et VR', b: 'Arcade, pixel, WebXR' },
-        news: { l: 'Tech et marchés', b: 'Analyses et cours en direct' }, community: { l: 'Communauté et chat', b: 'Projets, questions, salon' }
-      },
-      interests: { music: 'Musique et audio', design: 'Design et photos', code: 'Code', ai: 'IA', privacy: 'Confidentialité', japan: 'Japon et voyages', money: 'Argent et budget', games: 'Jeux', productivity: 'Productivité', writing: 'Écriture' },
-      cats: { utility: 'Outils', creative: 'Créatif', dev: 'Dev', japan: 'Japon', markets: 'Marchés', guide: 'Guide', games: 'Jeux', xr: 'VR', news: 'Analyse', community: 'Communauté' },
-      actions: { open: 'Ouvrir l’outil', launch: 'Lancer', read: 'Lire', play: 'Jouer', vr: 'Entrer dans la galerie', desk: 'Ouvrir Japan Desk', briefing: 'Lire l’analyse', markets: 'Cours en direct', share: 'Voir la publication' }
-    },
     de: {
       custom: 'Eigene', explorer: 'Explorer', yourHub: '· dein Hub', copied: 'Kopiert ✓', copyHint: 'Setup-Code kopieren:',
       badCode: 'Der Code ist unlesbar. Prüfe, ob du alles kopiert hast.',
@@ -587,20 +365,6 @@
       interests: { music: 'Musik & Audio', design: 'Design & Fotos', code: 'Code', ai: 'KI', privacy: 'Privatsphäre', japan: 'Japan & Reisen', money: 'Geld & Budget', games: 'Spiele', productivity: 'Produktivität', writing: 'Schreiben' },
       cats: { utility: 'Tools', creative: 'Kreativ', dev: 'Dev', japan: 'Japan', markets: 'Märkte', guide: 'Guide', games: 'Spiele', xr: 'VR', news: 'Analyse', community: 'Community' },
       actions: { open: 'Tool öffnen', launch: 'Starten', read: 'Lesen', play: 'Spielen', vr: 'Galerie öffnen', desk: 'Japan Desk öffnen', briefing: 'Analyse lesen', markets: 'Live-Kurse', share: 'Beitrag ansehen' }
-    },
-    pt: {
-      custom: 'Personalizado', explorer: 'Explorer', yourHub: '· o teu hub', copied: 'Copiado ✓', copyHint: 'Copia o teu código:',
-      badCode: 'Não foi possível ler o código. Confirma que copiaste tudo.',
-      resetConfirm: 'Apagar nome, escolhas, cor e pins? Só afeta este navegador.',
-      boxes: {
-        utility: { l: 'Ferramentas do dia', b: 'Faturas, converter, comprimir, PDF' }, creative: { l: 'Estúdio criativo', b: 'Camadas, MIDI, bateria, animação' },
-        dev: { l: 'Ferramentas dev', b: 'Cor, JSON, regex' }, guides: { l: 'Guias simples', b: 'Como as coisas funcionam' },
-        japan: { l: 'Japan Desk', b: 'Orçamento em ienes, CV, viagens' }, games: { l: 'Jogos e VR', b: 'Arcade, pixel, WebXR' },
-        news: { l: 'Tecnologia e mercados', b: 'Análises e preços ao vivo' }, community: { l: 'Comunidade e chat', b: 'Projetos, dúvidas, sala' }
-      },
-      interests: { music: 'Música e áudio', design: 'Design e fotos', code: 'Código', ai: 'IA', privacy: 'Privacidade', japan: 'Japão e viagens', money: 'Dinheiro e orçamento', games: 'Jogos', productivity: 'Produtividade', writing: 'Escrita' },
-      cats: { utility: 'Ferramentas', creative: 'Criativo', dev: 'Dev', japan: 'Japão', markets: 'Mercados', guide: 'Guia', games: 'Jogos', xr: 'VR', news: 'Análise', community: 'Comunidade' },
-      actions: { open: 'Abrir ferramenta', launch: 'Abrir', read: 'Ler', play: 'Jogar', vr: 'Entrar na galeria', desk: 'Abrir Japan Desk', briefing: 'Ler análise', markets: 'Preços ao vivo', share: 'Ver publicação' }
     },
     ko: {
       custom: '사용자 지정', explorer: 'Explorer', yourHub: '· 내 허브', copied: '복사됨 ✓', copyHint: '설정 코드 복사:',
@@ -616,20 +380,6 @@
       cats: { utility: '도구', creative: '크리에이티브', dev: '개발', japan: '재팬', markets: '시장', guide: '가이드', games: '게임', xr: 'VR', news: '브리핑', community: '커뮤니티' },
       actions: { open: '도구 열기', launch: '열기', read: '읽기', play: '플레이', vr: '갤러리 입장', desk: '재팬 데스크 열기', briefing: '브리핑 읽기', markets: '실시간 가격', share: '게시물 보기' }
     },
-    zh: {
-      custom: '自定义', explorer: 'Explorer', yourHub: '· 你的主页', copied: '已复制 ✓', copyHint: '复制设置代码：',
-      badCode: '无法读取这份代码，请确认是否完整复制。',
-      resetConfirm: '重置保存的名字、选择、颜色和固定项？只影响这个浏览器。',
-      boxes: {
-        utility: { l: '日常工具', b: '发票、转换、压缩、PDF' }, creative: { l: '创作工作室', b: '图层、MIDI、鼓机、动画' },
-        dev: { l: '开发工具', b: '颜色、JSON、正则' }, guides: { l: '通俗指南', b: '讲清原理' },
-        japan: { l: '日本桌面', b: '日元预算、履历书、行程' }, games: { l: '游戏与 VR', b: '街机、像素、WebXR' },
-        news: { l: '科技与市场', b: '简报与实时价格' }, community: { l: '社区与聊天', b: '作品、提问、大厅' }
-      },
-      interests: { music: '音乐与音频', design: '设计与摄影', code: '代码', ai: 'AI', privacy: '隐私', japan: '日本与旅行', money: '理财与预算', games: '游戏', productivity: '效率', writing: '写作' },
-      cats: { utility: '工具', creative: '创作', dev: '开发', japan: '日本', markets: '市场', guide: '指南', games: '游戏', xr: 'VR', news: '简报', community: '社区' },
-      actions: { open: '打开工具', launch: '打开', read: '阅读', play: '开始玩', vr: '进入展厅', desk: '打开日本桌面', briefing: '阅读简报', markets: '实时价格', share: '查看帖子' }
-    }
   };
 
   Object.keys(EXTRA).forEach(function (code) {
@@ -644,17 +394,24 @@
 
   function detect() {
     try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q && NAMES[q]) return q;
+    } catch (e) {}
+    try {
       var saved = localStorage.getItem(KEY);
       if (saved && NAMES[saved]) return saved;
+      /* One-time migration from the two older keys. */
+      var legacy = localStorage.getItem('hub_lang') || localStorage.getItem('dih_home_lang');
+      if (legacy === 'zh') legacy = 'ja';
+      if (legacy && NAMES[legacy]) {
+        localStorage.setItem(KEY, legacy);
+        return legacy;
+      }
     } catch (e) {}
     var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
     if (nav.indexOf('ja') === 0) return 'ja';
-    if (nav.indexOf('zh') === 0) return 'zh';
-    if (nav.indexOf('ko') === 0) return 'ko';
-    if (nav.indexOf('es') === 0) return 'es';
-    if (nav.indexOf('fr') === 0) return 'fr';
     if (nav.indexOf('de') === 0) return 'de';
-    if (nav.indexOf('pt') === 0) return 'pt';
+    if (nav.indexOf('ko') === 0) return 'ko';
     return 'en';
   }
 
@@ -686,17 +443,13 @@
       el.setAttribute('aria-label', t(el.getAttribute('data-hub-i18n-aria')));
     });
     translateNav();
-    document.documentElement.setAttribute('lang', current === 'zh' ? 'zh-Hans' : current);
+    document.documentElement.setAttribute('lang', current);
   }
 
   var NAV = {
     en: { '/': 'Home', '/blog': 'Blog', '/techtopics': 'Tech Topics', '/software': 'Software', '/games': 'Games', '/vr': 'VR', '/coincompass': 'Markets', '/app': 'More' },
     ja: { '/': 'ホーム', '/blog': 'ブログ', '/techtopics': '技術ガイド', '/software': 'ソフトウェア', '/games': 'ゲーム', '/vr': 'VR', '/coincompass': 'マーケット', '/app': 'その他' },
-    zh: { '/': '首页', '/blog': '博客', '/techtopics': '技术指南', '/software': '软件', '/games': '游戏', '/vr': 'VR', '/coincompass': '市场', '/app': '更多' },
-    es: { '/': 'Inicio', '/blog': 'Blog', '/techtopics': 'Guías', '/software': 'Software', '/games': 'Juegos', '/vr': 'VR', '/coincompass': 'Mercados', '/app': 'Más' },
-    fr: { '/': 'Accueil', '/blog': 'Blog', '/techtopics': 'Guides', '/software': 'Logiciels', '/games': 'Jeux', '/vr': 'VR', '/coincompass': 'Marchés', '/app': 'Plus' },
     de: { '/': 'Start', '/blog': 'Blog', '/techtopics': 'Guides', '/software': 'Software', '/games': 'Spiele', '/vr': 'VR', '/coincompass': 'Märkte', '/app': 'Mehr' },
-    pt: { '/': 'Início', '/blog': 'Blog', '/techtopics': 'Guias', '/software': 'Software', '/games': 'Jogos', '/vr': 'VR', '/coincompass': 'Mercados', '/app': 'Mais' },
     ko: { '/': '홈', '/blog': '블로그', '/techtopics': '가이드', '/software': '소프트웨어', '/games': '게임', '/vr': 'VR', '/coincompass': '마켓', '/app': '더보기' }
   };
 
@@ -716,10 +469,10 @@
     });
   }
 
-  function switcherHTML(context) {
-    return '<div class="hub-lang-switch" role="group" aria-label="' + t('lang') + '" data-hub-lang-switch>' +
+  function switcherHTML() {
+    return '<div class="hub-lang-switch" role="group" aria-label="' + t('lang') + '" data-dih-lang-switch>' +
       ORDER.map(function (code) {
-        return '<button type="button" data-hub-lang="' + code + '" lang="' + (code === 'zh' ? 'zh-Hans' : code) + '" aria-pressed="' + (code === current ? 'true' : 'false') + '">' + NAMES[code] + '</button>';
+        return '<button type="button" data-dih-lang="' + code + '" lang="' + code + '" aria-pressed="' + (code === current ? 'true' : 'false') + '">' + NAMES[code] + '</button>';
       }).join('') + '</div>';
   }
 
@@ -749,18 +502,18 @@
   }
 
   function mark(root) {
-    (root || document).querySelectorAll('[data-hub-lang]').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-hub-lang') === current ? 'true' : 'false');
+    (root || document).querySelectorAll('[data-dih-lang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-dih-lang') === current ? 'true' : 'false');
     });
   }
 
   function bindSwitchers(root) {
-    (root || document).querySelectorAll('[data-hub-lang-switch]').forEach(function (box) {
+    (root || document).querySelectorAll('[data-dih-lang-switch]').forEach(function (box) {
       if (box.getAttribute('data-bound') === '1') return;
       box.setAttribute('data-bound', '1');
       box.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-hub-lang]');
-        if (b) setLang(b.getAttribute('data-hub-lang'));
+        var b = e.target.closest('[data-dih-lang]');
+        if (b) setLang(b.getAttribute('data-dih-lang'));
       });
     });
   }
@@ -769,9 +522,11 @@
     if (!NAMES[code]) code = 'en';
     current = code;
     try { localStorage.setItem(KEY, code); } catch (e) {}
-    /* Keep the homepage marketing translator in step where it can help. */
-    if (typeof window.DIH_HOME_SET_LANG === 'function' && (code === 'en' || code === 'ja' || code === 'zh')) {
-      window.DIH_HOME_SET_LANG(code);
+    /* The header switcher owns persistence and the <html lang> attribute; ask it
+       first, then paint the dictionaries ourselves so nothing waits on it. */
+    if (window.DIH_LANG && window.DIH_LANG.set && window.DIH_LANG.lang() !== code) {
+      window.DIH_LANG.set(code);
+      return;
     }
     apply(document);
     bindSwitchers(document);
@@ -779,6 +534,18 @@
     listeners.forEach(function (fn) { try { fn(code); } catch (e) {} });
     document.dispatchEvent(new CustomEvent('dih:lang', { detail: { lang: code } }));
   }
+
+  /* Follow the shared switcher, whichever page it was used on. */
+  document.addEventListener('dih:langchange', function (e) {
+    var code = e && e.detail && e.detail.lang;
+    if (!code || code === current) return;
+    current = NAMES[code] ? code : 'en';
+    apply(document);
+    bindSwitchers(document);
+    mark(document);
+    listeners.forEach(function (fn) { try { fn(current); } catch (e) {} });
+    document.dispatchEvent(new CustomEvent('dih:lang', { detail: { lang: current } }));
+  });
 
   window.DIH_HUB_LANG = {
     KEY: KEY,

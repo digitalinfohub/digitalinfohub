@@ -940,3 +940,31 @@ html[data-theme="light"] .comm-field textarea{background:#f6f8fb;border-color:rg
   .comm-lounge{right:0;bottom:0;width:100vw;max-height:72vh;border-radius:16px 16px 0 0}
   .hub-modal-head .hub-lang-switch{width:100%;order:3}
 }
+
+/* ===================== Homepage community block =====================
+   Recent posts and live chat, rendered by assets/community-home.js from the
+   shared community API. Same visual language as the feed cards. */
+.home-comm-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.home-comm-col{display:flex;flex-direction:column;gap:10px;min-width:0;border:1px solid var(--dih-border);border-radius:18px;padding:16px 16px 14px;background:var(--dih-surface)}
+.home-comm-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.home-comm-head b{font-size:13px;font-weight:750;letter-spacing:-.01em}
+.home-comm-head a{font-size:11.5px;font-weight:700;color:var(--dih-accent);text-decoration:none;white-space:nowrap}
+.home-comm-head a:hover{text-decoration:underline}
+.home-comm-list{display:flex;flex-direction:column;gap:2px;min-height:132px}
+.home-comm-post,.home-comm-line{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:12px;text-decoration:none;color:inherit;transition:background .18s var(--dih-ease)}
+.home-comm-post:hover,.home-comm-line:hover{background:rgba(255,255,255,.045)}
+html[data-theme="light"] .home-comm-post:hover,html[data-theme="light"] .home-comm-line:hover{background:rgba(12,18,34,.04)}
+.home-comm-who{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--dih-text-sub);flex-wrap:wrap}
+.home-comm-who i{font-style:normal;font-family:var(--dih-mono);font-size:9.5px;color:var(--dih-text-muted)}
+.home-comm-tag{font-family:var(--dih-mono);font-size:9px;padding:1px 6px;border-radius:999px;border:1px solid var(--dih-border);color:var(--dih-text-muted)}
+.home-comm-body{font-size:12.5px;line-height:1.55;color:var(--dih-text)}
+.home-comm-meta{font-size:10px;font-family:var(--dih-mono);color:var(--dih-text-muted)}
+.home-comm-room{font-family:var(--dih-mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--dih-accent)}
+.home-comm-empty{margin:auto 0;padding:18px 6px;font-size:12px;line-height:1.6;color:var(--dih-text-muted);text-align:center}
+.home-comm-tags,.home-comm-rooms{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.home-comm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--dih-border);background:var(--dih-surface-2);color:var(--dih-text-sub);font-size:11px;font-weight:650;text-decoration:none;transition:.2s var(--dih-ease)}
+.home-comm-chip:hover{border-color:var(--dih-accent);color:var(--dih-accent);background:var(--dih-accent-soft)}
+.home-comm-note{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--dih-text-muted)}
+.home-comm-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.home-comm-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.home-comm-actions{width:100%}.home-comm-actions .dih-btn{flex:1;justify-content:center}}

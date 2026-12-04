@@ -3474,3 +3474,85 @@ html[data-dih] .dih-drawer button { margin: 0; }
 
 html[data-dih] .dih-header .dih-icon,
 html[data-dih] .dih-header .dih-burger { padding: 0; }
+
+/* ------------------------------------------------------------ language -----
+   One switcher, every page. It sits in the header next to Subscribe and stays
+   visible on phones (unlike the other header icons, language must always be
+   reachable). */
+.dih-lang { position: relative; display: inline-flex; }
+html[data-dih] .dih-header .dih-lang-btn,
+.dih-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+  padding: 0 9px;
+  font-family: var(--dih-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.dih-lang-btn b { font-weight: 700; line-height: 1; }
+.dih-lang-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 148px;
+  padding: 6px;
+  border: 1px solid var(--dih-border-strong, rgba(255,255,255,.16));
+  border-radius: 13px;
+  background: var(--dih-surface, #101218);
+  box-shadow: 0 22px 48px rgba(0,0,0,.48);
+}
+.dih-lang-menu[hidden] { display: none; }
+.dih-lang-menu button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--dih-text-sub, #b6bccb);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  width: 100%;
+}
+.dih-lang-menu button:hover { background: rgba(255,255,255,.06); color: var(--dih-text, #fff); }
+.dih-lang-menu button[aria-pressed="true"] {
+  background: var(--dih-accent-soft, rgba(76,141,255,.14));
+  color: var(--dih-accent, #4c8dff);
+}
+html[data-theme="light"] .dih-lang-menu { background: #fff; }
+html[data-theme="light"] .dih-lang-menu button:hover { background: rgba(12,18,34,.05); }
+@media (max-width: 640px) {
+  html[data-dih] .dih-header .dih-lang-btn,
+  .dih-lang-btn { display: inline-flex; }
+  .dih-lang-menu { right: -4px; }
+}
+
+/* Freshness line on articles and tool pages (added by scripts/apply_site.py). */
+.dih-updated {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 30px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--dih-border, rgba(255,255,255,.1));
+  border-radius: 12px;
+  background: var(--dih-surface, rgba(255,255,255,.03));
+  font-family: var(--dih-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1.6;
+  letter-spacing: .02em;
+  color: var(--dih-text-muted, #8b93a7);
+}
+.dih-updated time { color: var(--dih-text-sub, #b6bccb); }
+.dih-updated a { color: var(--dih-accent, #4c8dff); text-decoration: none; }
+.dih-updated a:hover { text-decoration: underline; }

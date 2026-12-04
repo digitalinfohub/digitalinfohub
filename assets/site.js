@@ -664,11 +664,178 @@
     nav.appendChild(a);
   }
 
+  /* -------------------------------------------------------------- language */
+  /* One switcher for the whole site. The chosen code lands in
+     localStorage['dih_lang'], sets <html lang> and fires `dih:langchange`,
+     which assets/hub-lang.js, assets/home-lang.js and the recommendation
+     scoring listen to. Only the four priority languages are offered: every
+     other market the site reaches is served by English. */
+  var LANG_KEY = 'dih_lang';
+  var docEl = document.documentElement;
+  var LANGS = [
+    { code: 'en', label: 'English', short: 'EN' },
+    { code: 'ja', label: '日本語', short: 'JA' },
+    { code: 'de', label: 'Deutsch', short: 'DE' },
+    { code: 'ko', label: '한국어', short: 'KO' }
+  ];
+  var LANG_CODES = LANGS.map(function (l) { return l.code; });
+
+  /* Localized titles and descriptions for the pages whose copy really is
+     translated. Content pages (guides, articles) stay in their own language. */
+  var LANG_META = {
+    '/': {
+      ja: {
+        title: 'Digital Infohub — 物理の世界に、デジタルの相方を',
+        desc: '机の上の請求書も、写真の箱も、頭の中のメロディも、ブラウザの中で使える形に。無料ツール60以上、やさしい技術ガイド35本、ライブ相場、歩いて入れるVR。登録は不要です。'
+      },
+      de: {
+        title: 'Digital Infohub — die physische Welt, mit einem digitalen Zwilling',
+        desc: 'Rechnungen, Fotos, Notizen und Reisepläne bekommen im Browser eine nutzbare digitale Fassung: über 60 kostenlose Werkzeuge, 35 verständliche Leitfäden, Live-Märkte und VR. Ohne Anmeldung.'
+      },
+      ko: {
+        title: 'Digital Infohub — 일상의 물건에 디지털 짝을',
+        desc: '종이 영수증, 사진, 메모, 여행 계획을 브라우저에서 바로 쓸 수 있는 디지털 형태로. 무료 도구 60개 이상, 쉬운 기술 가이드 35편, 실시간 시세, 설치 없이 즐기는 VR. 가입 없이 무료.'
+      }
+    },
+    /* The community pages are English-only (their chat and posting UI is not
+       translated), so they deliberately have no localized title. */
+  };
+
+  function langCode() {
+    var code = '';
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q && LANG_CODES.indexOf(q) > -1) return q;
+      code = localStorage.getItem(LANG_KEY) || '';
+    } catch (e) {}
+    if (LANG_CODES.indexOf(code) > -1) return code;
+    var nav = (navigator.language || 'en').toLowerCase();
+    if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('de') === 0) return 'de';
+    if (nav.indexOf('ko') === 0) return 'ko';
+    return 'en';
+  }
+
+  function langMeta(code) {
+    var path = location.pathname.replace(/\/index\.html$/, '/');
+    if (path.length > 1) path = path.replace(/\/$/, '');
+    var page = LANG_META[path];
+    return (page && page[code]) || null;
+  }
+
+  function setMeta(sel, attr, value) {
+    var el = document.querySelector(sel);
+    if (el && value) el.setAttribute(attr, value);
+  }
+
+  function applyLangMeta(code) {
+    var meta = langMeta(code);
+    var locale = { en: 'en_US', ja: 'ja_JP', de: 'de_DE', ko: 'ko_KR' }[code] || 'en_US';
+    setMeta('meta[property="og:locale"]', 'content', locale);
+    if (!meta) return;
+    document.title = meta.title;
+    ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'].forEach(function (sel) {
+      setMeta(sel, 'content', meta.desc);
+    });
+    ['meta[property="og:title"]', 'meta[name="twitter:title"]'].forEach(function (sel) {
+      setMeta(sel, 'content', meta.title);
+    });
+  }
+
+  function markLang(code) {
+    document.querySelectorAll('[data-dih-lang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-dih-lang') === code ? 'true' : 'false');
+    });
+    var label = document.querySelector('[data-dih-lang-current]');
+    if (label) {
+      var hit = LANGS.filter(function (l) { return l.code === code; })[0];
+      label.textContent = hit ? hit.short : 'EN';
+    }
+  }
+
+  function setLang(code) {
+    if (LANG_CODES.indexOf(code) < 0) code = 'en';
+    try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+    docEl.setAttribute('lang', code);
+    docEl.setAttribute('data-lang', code);
+    applyLangMeta(code);
+    markLang(code);
+    document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
+  }
+
+  function buildLangSwitcher() {
+    var actions = document.querySelector('.dih-actions');
+    if (!actions || actions.querySelector('[data-dih-lang-switch]')) return;
+    var box = document.createElement('div');
+    box.className = 'dih-lang';
+    box.setAttribute('data-dih-lang-switch', '');
+    box.innerHTML =
+      '<button type="button" class="dih-icon dih-lang-btn" data-dih-lang-toggle aria-haspopup="true" aria-expanded="false" aria-label="Language">' +
+        '<span aria-hidden="true">🌐</span><b data-dih-lang-current>EN</b>' +
+      '</button>' +
+      '<div class="dih-lang-menu" data-dih-lang-menu hidden>' +
+        LANGS.map(function (l) {
+          return '<button type="button" data-dih-lang="' + l.code + '" lang="' + l.code + '" aria-pressed="false">' + l.label + '</button>';
+        }).join('') +
+      '</div>';
+    var cta = actions.querySelector('.dih-cta');
+    actions.insertBefore(box, cta || actions.querySelector('.dih-burger'));
+
+    var toggle = box.querySelector('[data-dih-lang-toggle]');
+    var menu = box.querySelector('[data-dih-lang-menu]');
+    function close() {
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) haptic();
+    });
+    menu.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dih-lang]');
+      if (!b) return;
+      setLang(b.getAttribute('data-dih-lang'));
+      close();
+      haptic();
+    });
+    document.addEventListener('click', function (e) {
+      if (!box.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+  }
+
+  function initLang() {
+    var code = langCode();
+    docEl.setAttribute('lang', code);
+    docEl.setAttribute('data-lang', code);
+    try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+    buildLangSwitcher();
+    markLang(code);
+    /* Pages that paint their own copy (homepage, hub feed) read the same key at
+       boot; this only re-applies the meta tags those pages did not touch. */
+    applyLangMeta(code);
+  }
+
+  window.DIH_LANG = {
+    key: LANG_KEY,
+    codes: LANG_CODES.slice(),
+    langs: LANGS.slice(),
+    lang: langCode,
+    set: setLang,
+    meta: langMeta
+  };
+
   function boot() {
     applySavedAccent();
     addSettingsLink();
     addFooterSettings();
     recordVisit();
+    initLang();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

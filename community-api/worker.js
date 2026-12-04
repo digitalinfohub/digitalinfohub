@@ -40,8 +40,10 @@ const MAX_HANDLE = 24;
 const MAX_LINK = 400;
 const HIDE_AT = 3;
 
-const CHANNELS = ['general', 'creative-showcase', 'tech-and-tools', 'japan-and-travel'];
-const TAGS = ['CreativeStudio', 'JapanDesk', 'GameDev', 'TechTips', 'Showcase'];
+/* The five rooms the homepage, /community/chat and /community/post share.
+   Older rows used the first-release room names; ensureSchema() re-points them. */
+const CHANNELS = ['general', 'ai-tech', 'tools-and-workflows', 'markets', 'games-and-vr'];
+const TAGS = ['TechTips', 'AI', 'Markets', 'Tools', 'Games', 'CreativeStudio', 'JapanDesk', 'GameDev', 'Showcase', 'Question'];
 
 const ORIGINS = [
   /^https:\/\/(www\.)?digitalinfohub\.net$/,
@@ -256,6 +258,13 @@ async function ensureSchema(env) {
   await addColumn(env, 'posts', 'parent_id', 'TEXT');
   await addColumn(env, 'posts', 'views', 'INTEGER NOT NULL DEFAULT 0');
   await addColumn(env, 'posts', 'reply_count', 'INTEGER NOT NULL DEFAULT 0');
+  /* Rooms were renamed for the dedicated chat page; keep old messages visible
+     instead of orphaning them under a channel the API now rejects. */
+  await env.DB.batch([
+    env.DB.prepare("UPDATE messages SET channel = 'ai-tech' WHERE channel = 'tech-and-tools'"),
+    env.DB.prepare("UPDATE messages SET channel = 'tools-and-workflows' WHERE channel = 'creative-showcase'"),
+    env.DB.prepare("UPDATE messages SET channel = 'general' WHERE channel = 'japan-and-travel'")
+  ]);
   await env.DB.batch([
     env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_feed ON posts (hidden, created_at)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_replies ON posts (parent_id, created_at)'),

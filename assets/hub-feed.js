@@ -64,9 +64,23 @@
   }
 
   /* ------------------------------------------------------------------- scoring */
+  /* The language chosen in the header is a ranking signal: translated chrome
+     should come with content that suits the reader. Right now the only
+     language-specific shelf is the Japan desk (Japanese calculators, résumé,
+     invoice and travel tools), so it leads for Japanese readers and steps
+     back for everyone else instead of filling the first row. */
+  function activeLang() {
+    return (window.DIH_LANG && window.DIH_LANG.lang && window.DIH_LANG.lang()) || 'en';
+  }
+
+  function isJapanDesk(item) {
+    return item.category === 'japan' || (item.tags || []).indexOf('japan') > -1;
+  }
+
   function score(item, profile) {
     var s = 0;
     var shelves = selectedShelves(profile);
+    if (isJapanDesk(item)) s += activeLang() === 'ja' ? 4 : -3;
     if (shelves.indexOf(item.category) > -1) s += 5;
     (item.tags || []).forEach(function (tag) {
       if ((profile.interests || []).indexOf(tag) > -1) s += 3;

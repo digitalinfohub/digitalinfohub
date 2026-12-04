@@ -58,6 +58,8 @@ TARGETS = {
     "/vrexperiences": ("🖼️", "VR experiences", "Walk-in 3D places, starting with Artify Space."),
     "/coincompass": ("🧭", "CoinCompass", "Track crypto and market context in one place."),
     "/news": ("📰", "Tech News", "Live headlines from the industry, updated through the day."),
+    "/community/chat": ("💬", "Community chat", "Five rooms — general, AI, tools, markets and 3D — shared by every visitor."),
+    "/community/post": ("✍️", "Share a post", "Tips, questions and projects with replies, tags and views."),
     "/quiz": ("🎯", "Tech Quiz", "Six quick quizzes with a grade for every topic."),
     "/app": ("📲", "Install the app", "Home-screen app, offline pages and the QR code."),
     "/extension": ("🧩", "Chrome extension", "News, markets and weather from your toolbar."),
@@ -87,7 +89,7 @@ EXPLORE = {
     "extension": ["/app", "/news", "/coincompass", "/software"],
     "privacy": ["/about", "/subscribe", "/blog", "/services"],
     "tool": ["/software", "/blog", "/techtopics", "/coincompass"],
-    "post": ["/blog", "/techtopics", "/software", "/subscribe"],
+    "post": ["/blog", "/community/post", "/techtopics", "/subscribe"],
 }
 
 _HEADINGS = {
@@ -125,7 +127,7 @@ _SUBS = {
     "coincompass": "Market context plus the analysis behind the moves.",
     "privacy": "Everything else Digital Infohub publishes.",
     "tool": "Ten more browser tools are waiting in the suite.",
-    "post": "Related guides, tools and analysis from the hub.",
+    "post": "Related guides, tools, analysis — and the readers talking about them.",
     "news": "The story behind the headline is usually a guide away.",
     "quiz": "A score is useful. Knowing what to read next is better.",
     "app": "Home screen, offline pages, no app store.",
@@ -182,6 +184,8 @@ def header_html(prefix: str = "") -> str:
 {drawer}
     </div>
     <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/community/chat">💬 Community chat</a>
+      <a class="dih-drawer-link" href="/community/post">✍️ Share a post</a>
       <a class="dih-drawer-link" href="/news">📰 Tech News</a>
       <a class="dih-drawer-link" href="/quiz">🎯 Tech Quiz</a>
       <a class="dih-drawer-link" href="/software#tools">⚡ Tools</a>
@@ -251,6 +255,8 @@ def footer_html() -> str:
       <a href="/vr">VR &amp; AR</a>
       <a href="/digi">Digi AI guide</a>
       <a href="/news">Live tech news</a>
+      <a href="/community/chat">Community chat</a>
+      <a href="/community/post">Share a post</a>
       <a href="/quiz">Tech quiz</a>
     </div>
     <div class="dih-footer-col">

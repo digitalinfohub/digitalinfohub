@@ -956,6 +956,11 @@ def build_sitemap():
     for hub in ["blog", "software", "techtopics", "games", "vr", "vrgames", "vrexperiences", "subscribe", "about", "advertise", "services", "contact", "techproducts", "coincompass", "digi", "privacy-policy", "news", "quiz", "app", "extension", "terminal"]:
         if (ROOT / f"{hub}.html").exists():
             add(hub, "0.7", "weekly")
+    # The community pages change whenever somebody posts, so they are listed as
+    # daily rather than monthly.
+    for page in ["community/chat", "community/post"]:
+        if (ROOT / f"{page}.html").exists():
+            add(page, "0.6", "daily")
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub
         if folder.is_dir():

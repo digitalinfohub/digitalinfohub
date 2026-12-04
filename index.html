@@ -20,7 +20,7 @@
 {"@context":"https://schema.org","@graph":[
  {"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication that bridges the physical and digital worlds: free browser tools, plain-language guides, live market context and walk-in VR.","slogan":"The physical world, given a digital life."},
  {"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},
- {"@type":"CollectionPage","@id":"https://digitalinfohub.net/#webpage","url":"https://digitalinfohub.net/","name":"Digital Infohub — the physical world, given a digital life","description":"The bridge between the physical and digital world: paper invoices, photographs, music, notes and trips become working browser tools, alongside plain-language tech guides, live market context and walk-in VR.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"inLanguage":["en","ja","zh-Hans"]},
+ {"@type":"CollectionPage","@id":"https://digitalinfohub.net/#webpage","url":"https://digitalinfohub.net/","name":"Digital Infohub — the physical world, given a digital life","description":"The bridge between the physical and digital world: paper invoices, photographs, music, notes and trips become working browser tools, alongside plain-language tech guides, live market context and interactive 3D in the browser.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"inLanguage":["en","ja","de","ko"],"datePublished":"2026-01-12","dateModified":"2026-12-04"},
  {"@type":"FAQPage","@id":"https://digitalinfohub.net/#faq","isPartOf":{"@id":"https://digitalinfohub.net/#webpage"},"mainEntity":[
    {"@type":"Question","name":"What is Digital Infohub?","acceptedAnswer":{"@type":"Answer","text":"Digital Infohub is a free, independent site that gives the physical things in daily life a working digital counterpart. A paper invoice becomes a numbered PDF, a shoebox of photographs becomes a layered editor, a shelf of CDs becomes a music studio, a question you would ask a person becomes a plain-language guide, and a planned trip becomes a yen budget — all in the browser, with nothing to install and nothing uploaded."}},
    {"@type":"Question","name":"Is everything here really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every guide, tool, game and VR room is free and needs no account, email or card. The site is paid for by advertising rather than subscriptions, and no page sits behind a paywall."}},
@@ -43,9 +43,11 @@
 </script>
 
 <script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<script>try{var hl=localStorage.getItem('dih_home_lang');if(hl==='ja'||hl==='zh'){document.documentElement.lang=hl==='ja'?'ja':'zh-Hans';window.DIH_HOME_LANG=hl;}}catch(e){}</script>
+<script>/* One language key for the whole site: the header switcher writes dih_lang,
+   and the homepage paints itself from it before first paint. */
+try{var dl=localStorage.getItem('dih_lang')||localStorage.getItem('dih_home_lang')||localStorage.getItem('hub_lang')||'';if(dl==='zh')dl='ja';if(dl!=='ja'&&dl!=='de'&&dl!=='ko')dl='en';document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
 <link rel="stylesheet" href="/assets/site.css?v=20261222">
-<link rel="stylesheet" href="/assets/hub-feed.css?v=20261228">
+<link rel="stylesheet" href="/assets/hub-feed.css?v=20270104">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -108,15 +110,14 @@ body.chatting main.os-desktop{padding-bottom:120px}
 @keyframes dihGlow{from{opacity:.55;transform:translateX(-50%) scale(.94)}to{opacity:.95;transform:translateX(-50%) scale(1.06)}}
 .hero .dih-pill{margin-bottom:20px;background:rgba(76,141,255,.08);border-color:rgba(76,141,255,.24);color:var(--dih-accent)}
 
-/* Homepage language switcher: English is the default. */
-.home-lang{display:inline-flex;align-items:center;gap:2px;padding:3px;margin-bottom:12px;border:1px solid var(--dih-border);border-radius:var(--dih-pill);background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-html[data-theme="light"] .home-lang{background:rgba(255,255,255,.7)}
-.home-lang-globe{display:inline-flex;align-items:center;justify-content:center;width:24px;font-size:11px;opacity:.75;line-height:1}
-.home-lang button{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--dih-text-muted);font:inherit;font-size:11.5px;font-weight:650;line-height:1.2;padding:6px 10px;border-radius:var(--dih-pill);cursor:pointer;white-space:nowrap;transition:background .18s var(--dih-ease),color .18s var(--dih-ease)}
-.home-lang button:hover{color:var(--dih-text);background:rgba(255,255,255,.06)}
-.home-lang button[aria-pressed="true"]{background:var(--dih-accent-soft);color:var(--dih-accent);box-shadow:inset 0 0 0 1px rgba(76,141,255,.35)}
-.home-lang button:focus-visible{outline:2px solid var(--dih-accent);outline-offset:2px}
-@media(max-width:420px){.home-lang{margin-bottom:10px}.home-lang button{font-size:11px;padding:5px 8px}.home-lang-globe{width:20px;font-size:10px}}
+/* The language switcher lives in the shared header (assets/site.js), so the
+   homepage no longer carries a second one. */
+.hero-answer{margin:22px auto 0;max-width:760px;font-size:12.5px;line-height:1.7;color:var(--dih-text-muted);text-align:left}
+.hero-answer b{color:var(--dih-text-sub)}
+.hero-updated{display:inline-block;margin-left:6px;font-family:var(--dih-mono);font-size:10.5px;letter-spacing:.02em;color:var(--dih-text-muted);white-space:nowrap}
+.home-live-sub{margin:0 0 12px;font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--dih-text-muted)}
+.home-live-links{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){.hero-answer{font-size:12px}.home-live-links{width:100%}}
 
 /* ===== The bridge: the physical world, given a working digital twin. ===== */
 .bridge{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:40px 54px;align-items:start}
@@ -613,6 +614,13 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <meta name="author" content="Digital Infohub">
 <meta name="keywords" content="technology guides, free browser tools, tech news, live markets, browser games, terminal mode, digital infohub">
 <link rel="canonical" href="https://digitalinfohub.net/">
+<!-- The homepage is the one fully localized entry point: a real per-language URL
+     for crawlers, with the header switcher painting the same copy in place. -->
+<link rel="alternate" hreflang="en" href="https://digitalinfohub.net/">
+<link rel="alternate" hreflang="ja" href="https://digitalinfohub.net/?lang=ja">
+<link rel="alternate" hreflang="de" href="https://digitalinfohub.net/?lang=de">
+<link rel="alternate" hreflang="ko" href="https://digitalinfohub.net/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://digitalinfohub.net/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Infohub">
 <meta property="og:title" content="Digital Infohub — the physical world, given a digital life">
@@ -641,7 +649,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <!-- /DIH:HEAD -->
 <link rel="stylesheet" href="/assets/promo.css">
 <!-- The homepage layer: loaded last so it wins over the shared styles. -->
-<link rel="stylesheet" href="/assets/home.css?v=20261216">
+<link rel="stylesheet" href="/assets/home.css?v=20270104">
 <script data-hub-accent-boot>/* saved favourite colour, applied before first paint */(function(){try{var c=localStorage.getItem('hub_accent_color');if(!c){var p=JSON.parse(localStorage.getItem('dih_hub_profile')||'null');c=p&&p.color||''}if(!c)return;var h=c.trim().replace('#','');if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h))return;if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}var L=.2126*f(r)+.7152*f(g)+.0722*f(b),ink=L>.42?'#111827':'#fff',t=L<.2?255:0,hr=Math.round(r+(t-r)*.16),hg=Math.round(g+(t-g)*.16),hb=Math.round(b+(t-b)*.16),s=document.documentElement.style;s.setProperty('--hub-accent','#'+h);s.setProperty('--hub-accent-hover','rgb('+hr+','+hg+','+hb+')');s.setProperty('--hub-accent-soft','rgba('+r+','+g+','+b+',.14)');s.setProperty('--hub-accent-line','rgba('+r+','+g+','+b+',.42)');s.setProperty('--hub-accent-contrast',ink);s.setProperty('--dih-accent','#'+h);s.setProperty('--dih-accent-soft','rgba('+r+','+g+','+b+',.13)');s.setProperty('--dih-accent-glow','rgba('+r+','+g+','+b+',.3)');document.documentElement.setAttribute('data-hub-color','#'+h)}catch(e){}})();</script>
 </head>
 <body data-page="home" data-home="v2">
@@ -730,28 +738,12 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   <a class="dih-ticker-more" href="/coincompass">Markets →</a>
 </div>
 
-<nav class="home-jump" aria-label="Jump to a part of the homepage">
-  <a href="#homeBridge">🚀 Start here</a>
-  <a href="#homeExplore">🧭 Browse the hub</a>
-  <a href="#vr">🥽 VR &amp; AR</a>
-  <a href="#marketPulse">📈 Markets</a>
-  <a href="#homeNews">📰 News</a>
-  <a href="#homeBriefing">📝 Analysis</a>
-  <a href="/terminal">⌨️ Terminal</a>
-</nav>
-
 <main class="os-desktop" id="osDesktop">
   <div class="home-content" id="homeContent">
 
     <!-- Hero -->
     <section class="hero" id="homeHero">
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="home-lang" data-lang-switch role="group" aria-label="Homepage language">
-        <span class="home-lang-globe" aria-hidden="true">🌐</span>
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
-        <button type="button" data-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
-      </div>
       <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">The physical world, given a digital life</span></span>
       <h1 data-typed-headline>
         <span id="heroLine1">The digital world,</span><br>
@@ -765,9 +757,46 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       <div class="hero-stats">
         <div class="hero-stat"><b>35</b><span>Clear guides</span></div>
         <div class="hero-stat"><b>60+</b><span>Free tools</span></div>
-        <div class="hero-stat"><b>4</b><span>VR games &amp; spaces</span></div>
+        <div class="hero-stat"><b>4</b><span>3D games &amp; spaces</span></div>
         <div class="hero-stat"><b>0</b><span>Paywalls</span></div>
       </div>
+      <!-- Answer-first summary and a visible freshness date: what this page is,
+           in the first hundred words, for readers and for answer engines. -->
+      <p class="hero-answer" id="homeAnswer"><b>In short:</b> Digital Infohub is a free, independent tech publication and browser toolbox. The guides explain how technology works in plain language, the tools turn everyday paper, photo, music and travel tasks into something you can do in the tab, live markets and news give the context, and the 3D and AR pieces let you look around a space before you commit to it — no downloads, no accounts. <span class="hero-updated">Last updated <time datetime="2026-12-04">4 December 2026</time></span></p>
+    </section>
+
+    <!-- Community: the live half of the hub. Rendered by assets/community-home.js
+         from the same API the /community pages use, so a post here appears there
+         and a chat reply there appears here. -->
+    <section id="homeCommunity" class="home-comm" aria-labelledby="commTitle">
+      <div class="dih-section-head">
+        <div>
+          <span class="dih-eyebrow">Community</span>
+          <h2 id="commTitle">The hub is a room, <em>not a megaphone</em></h2>
+          <p>Tips, questions and projects from other visitors, plus the live lounge — synced with <a href="/community/post">the posting page</a> and <a href="/community/chat">the chat</a>. No account needed for any of it.</p>
+        </div>
+        <div class="home-comm-actions">
+          <a class="dih-btn dih-btn-primary" href="/community/post">Share something <span aria-hidden="true">→</span></a>
+          <a class="dih-btn dih-btn-ghost" href="/community/chat">Open the chat</a>
+        </div>
+      </div>
+      <div class="home-comm-grid">
+        <div class="home-comm-col">
+          <div class="home-comm-head"><b>Recent posts</b><a href="/community/post">All posts <span aria-hidden="true">→</span></a></div>
+          <div id="homeCommPosts" class="home-comm-list" aria-live="polite">
+            <p class="home-comm-empty">Loading the latest posts…</p>
+          </div>
+          <div id="homeCommTags" class="home-comm-tags" aria-label="Browse posts by topic"></div>
+        </div>
+        <div class="home-comm-col">
+          <div class="home-comm-head"><b>Live lounge</b><a href="/community/chat">Join the chat <span aria-hidden="true">→</span></a></div>
+          <div id="homeCommChat" class="home-comm-list home-comm-chatlist" aria-live="polite">
+            <p class="home-comm-empty">Loading the lounge…</p>
+          </div>
+          <div id="homeCommRooms" class="home-comm-rooms" aria-label="Chat rooms"></div>
+        </div>
+      </div>
+      <p class="home-comm-note">Everything posted here is public. You can delete your own posts at any time, and anything reported by three visitors is hidden for everyone.</p>
     </section>
 
     <!-- Your hub: the personalized discovery feed, rendered in the browser by
@@ -1053,19 +1082,19 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
     <section class="promo-band vr-band" id="vr" aria-labelledby="vrBandTitle">
       <div class="promo-head">
         <span class="promo-eyebrow"><i></i> VR &amp; AR · new</span>
-        <h2 id="vrBandTitle">Don't just scroll. <span>Step inside.</span></h2>
-        <p>Three browser games and one walk-in art museum, all working in VR, AR or plain desktop 3D. Use the headset if you have one, the phone in your pocket if you don't, or the laptop you are on right now. Nothing to install and nothing to sign up for.</p>
+        <h2 id="vrBandTitle">Look around before you commit. <span>In the browser.</span></h2>
+        <p>Interactive 3D rooms, AR previews and three games that run on desktop, phone or headset — the same scene, no download and no account. Arrange a room, check a layout on your own desk, or walk a gallery floor before you go.</p>
       </div>
       <div class="promo-grid">
-        <a class="promo-card" href="/vrgames/neon-breach"><span class="pi">🔫</span><b>Neon Breach</b><span>A neon wave shooter with dual blasters and combo multipliers.</span><em>Play →</em></a>
+        <a class="promo-card" href="/vrgames/neon-breach"><span class="pi">🔫</span><b>Neon Breach</b><span>An arcade wave shooter you can play with a controller or just the mouse.</span><em>Play →</em></a>
         <a class="promo-card" href="/vrgames/poltergust-manor"><span class="pi">👻</span><b>Poltergust Manor</b><span>Stun ghosts with a torch, then reel them in with a vortex beam.</span><em>Play →</em></a>
         <a class="promo-card" href="/vrgames/town-square-tycoon"><span class="pi">🏘️</span><b>Town Square Tycoon</b><span>Grow six high-street shops into a small empire.</span><em>Play →</em></a>
-        <a class="promo-card" href="/vrexperiences/artify-space"><span class="pi">🖼️</span><b>Artify Space</b><span>Walk a floating gallery holding fourteen artworks.</span><em>Enter →</em></a>
+        <a class="promo-card" href="/vrexperiences/artify-space"><span class="pi">🖼️</span><b>Artify Space</b><span>Walk a small gallery of fourteen artworks, at your own pace.</span><em>Enter →</em></a>
       </div>
       <div class="promo-actions">
-        <a class="promo-cta primary" href="/vr">Open the VR hub →</a>
-        <a class="promo-cta" href="/vrgames">VR games</a>
-        <a class="promo-cta" href="/vrexperiences">VR experiences</a>
+        <a class="promo-cta primary" href="/vr">Open the 3D &amp; VR hub →</a>
+        <a class="promo-cta" href="/vrgames">3D games</a>
+        <a class="promo-cta" href="/vrexperiences">3D experiences</a>
       </div>
     </section>
 
@@ -1174,16 +1203,23 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       </div>
     </section>
 
-    <!-- Markets + live headlines, side by side -->
-    <div class="hub-split">
-      <section class="pulse" id="marketPulse" aria-labelledby="pulseTitle">
-        <div class="dih-section-head">
-          <div>
-            <span class="dih-eyebrow">Market pulse</span>
-            <h2 id="pulseTitle">Live prices, zero noise</h2>
-          </div>
-          <a class="dih-view-all" href="/coincompass">Open <span>→</span></a>
+    <!-- One live strip: markets and headlines share a single header and a
+         single place in the page hierarchy. -->
+    <section id="homeLive" aria-labelledby="homeLiveTitle">
+      <div class="dih-section-head">
+        <div>
+          <span class="dih-eyebrow">Live</span>
+          <h2 id="homeLiveTitle">Markets and headlines, <em>one strip</em></h2>
+          <p>Prices refresh on their own and the news desk updates through the day. No commentary between you and the number.</p>
         </div>
+        <div class="home-live-links">
+          <a class="dih-view-all" href="/coincompass">Markets <span aria-hidden="true">→</span></a>
+          <a class="dih-view-all" href="/news">All news <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="hub-split">
+      <section class="pulse" id="marketPulse">
+        <h3 class="home-live-sub">Market pulse</h3>
         <div class="pulse-grid" id="pulseGrid">
           <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">AAPL</div><div class="pulse-name">Apple</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
           <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">NVDA</div><div class="pulse-name">NVIDIA</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
@@ -1193,14 +1229,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <p class="pulse-note">Delayed quotes · not investment advice</p>
       </section>
 
-      <section id="homeNews" aria-labelledby="homeNewsTitle">
-        <div class="dih-section-head">
-          <div>
-            <span class="dih-eyebrow">Live desk</span>
-            <h2 id="homeNewsTitle">Fresh tech news</h2>
-          </div>
-          <a class="dih-view-all" href="/news">All news <span>→</span></a>
-        </div>
+      <section id="homeNews">
+        <h3 class="home-live-sub" id="homeNewsTitle">Fresh tech news</h3>
         <div class="dih-news-grid is-compact" data-news-feed data-news-limit="3" aria-live="polite" aria-busy="true">
           <div class="dih-news-loading" aria-hidden="true"></div>
           <div class="dih-news-loading" aria-hidden="true"></div>
@@ -1208,7 +1238,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         </div>
         <p class="dih-news-status" data-news-status>Loading live headlines…</p>
       </section>
-    </div>
+      </div>
+    </section>
 
     <!-- Daily insight + featured analysis -->
     <section id="homeDailyInsight" aria-live="polite"></section>
@@ -1273,18 +1304,6 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 
     <!-- Where next -->
     <aside class="dih-ad-slot" data-dih-ad="1" aria-label="Advertisement" style="max-width:970px;margin:26px auto;padding:10px 10px 6px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center"><span style="display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>
-<section class="dih-explore" aria-labelledby="moreTitle">
-  <span class="dih-eyebrow" id="moreTitle">Keep exploring</span>
-  <nav class="home-more-links" aria-label="More of the hub">
-    <a href="/terminal">⌨️ Terminal mode</a>
-    <a href="/software">🛠️ Software</a>
-    <a href="/games">🎮 Pixel Palace</a>
-    <a href="/vr">🥽 VR &amp; AR</a>
-    <a href="/techproducts">💻 Tech products</a>
-    <a href="/news">📰 News</a>
-    <a href="/subscribe">✉️ Newsletter</a>
-  </nav>
-</section>
   </div>
 </main>
 
@@ -1353,7 +1372,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
     var TYPED = {
       en: (typed.getAttribute('data-phrases') || typed.textContent || '').split('|'),
       ja: ['もっとわかりやすく', '専門用語なしで', 'ひとつの場所に', '毎日のために'],
-      zh: ['变得更容易理解', '不用术语也能看懂', '都在一个地方', '为每天而做']
+      de: ['leichter zu verstehen', 'ohne Fachchinesisch', 'an einem Ort', 'für jeden Tag'],
+      ko: ['더 쉽게 이해할 수 있게', '전문용어 없이', '한 곳에서', '매일 쓰도록']
     };
     var tLang = TYPED[window.DIH_HOME_LANG] ? window.DIH_HOME_LANG : 'en';
     var tPhrases = TYPED[tLang], tIndex = 0, tChars = tPhrases[0].length, tDeleting = false, tTimer = null, tAlive = false;
@@ -1432,6 +1452,30 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
     });
   });
 
+  /* ------------------------------------------------ language-aware tool order
+     The Japan desk (Japanese calculators, résumé, invoice and travel planner)
+     leads the Software tab for Japanese readers and moves to the back for
+     everyone else, so the first row is always in a language you read. */
+  var JAPAN_DESK = ['/software/tedori', '/software/furusato', '/software/seikyusho', '/software/rirekisho', '/software/kakutei', '/software/tabikumi'];
+  function reorderTools() {
+    var panel = document.getElementById('panel-software');
+    if (!panel) return;
+    var grid = panel.querySelector('.hub-mini-grid');
+    if (!grid) return;
+    var lang = (window.DIH_LANG && window.DIH_LANG.lang && window.DIH_LANG.lang()) || 'en';
+    var cards = [].slice.call(grid.children);
+    cards.sort(function (a, b) {
+      var aj = JAPAN_DESK.indexOf(a.getAttribute('href')) > -1;
+      var bj = JAPAN_DESK.indexOf(b.getAttribute('href')) > -1;
+      if (aj === bj) return 0;
+      if (lang === 'ja') return aj ? -1 : 1;
+      return aj ? 1 : -1;
+    });
+    cards.forEach(function (card) { grid.appendChild(card); });
+  }
+  reorderTools();
+  document.addEventListener('dih:langchange', reorderTools);
+
   /* --------------------------------------------- mount hub guide + interest */
   function withHub(fn) {
     if (window.DIH && window.DIH.mountGuide) return fn(window.DIH);
@@ -1454,58 +1498,6 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   <div id="toast-container"></div>
 
 
-<script>
-(function () {
-  var TOOLS = [
-    ['/software/infohubgpt', '✨', 'InfohubGPT', 'A fast AI assistant for research, drafting and analysis.'],
-    ['/software/taskygpt', '📋', 'TaskyGPT', 'Turn a big goal into a plan you can actually start.'],
-    ['/software/buildengine', '⚙️', 'Build Engine', 'Build, fix and optimise code with an AI pair.'],
-    ['/software/marketlens', '📈', 'MarketLens', 'Markets and crypto briefings without the noise.'],
-    ['/software/scrapbook', '📸', 'Digital Scrapbook', 'Import photos and build a paper-style album.'],
-    ['/software/font-maker', '🔤', 'Font Maker', 'Type a word, style it and download a PNG.'],
-    ['/software/graphic-design', '🖌️', 'Graphic Designer', 'Add text and shapes, drag them, export a PNG.'],
-    ['/software/html-coder', '⌨️', 'HTML Coder', 'Write HTML with a live preview and download it.'],
-    ['/software/business-card', '💼', 'Business Card Maker', 'Preview a card, share it and save a PNG.'],
-    ['/software/travel-planner', '🧭', 'Travel Planner', 'Day-by-day itinerary, budget and packing list.'],
-    ['/software/marketing-assistant', '📣', 'Marketing Assistant', 'Headlines, captions and a launch checklist.'],
-    ['/software/save-money-assistant', '🏦', 'Save Money Assistant', 'See the gap and build a realistic savings plan.'],
-    ['/software/ascii-art', '🎨', 'Image to ASCII', 'Colour text art from a photo, with transparent PNG.'],
-    ['/software/qr-code-generator', '📱', 'QR Code Generator', 'Turn any link or note into a sharp, scannable PNG.'],
-    ['/software/webp-to-png', '🔄', 'WebP to PNG', 'Batch-convert images without uploading a file.'],
-    ['/software/calendar', '📅', 'Calendar', 'A private month planner with locally saved events.'],
-    ['/software/todo', '✅', 'To-Do List', 'A quiet task list that remembers where you left off.'],
-    ['/software/task-timer', '⏱️', 'Task Timer', 'Time-box any task and hear when the block ends.'],
-    ['/software/json', '🧩', 'JSON Formatter', 'Format, validate and beautify JSON instantly.'],
-    ['/software/password', '🔑', 'Password Generator', 'Strong, unique passwords generated locally.'],
-    ['/software/markdown', '📝', 'Markdown Editor', 'Write with live preview and clean HTML export.'],
-    ['/software/converter', '⚖️', 'Unit Converter', 'Length, weight, temperature — one clean screen.'],
-    ['/software/calculator', '🧮', 'Calculator', 'Quick maths without leaving the tab.'],
-    ['/software/color-picker', '🎨', 'Hex Colour Picker', 'Colours, harmonies and WCAG contrast checks.'],
-    ['/tool-expense-tracker', '💸', 'Expense Tracker', 'See where your money goes, privately.'],
-    ['/tool-quick-notes', '🗒️', 'Quick Notes', 'Jot a thought before it disappears.'],
-    ['/tool-pomodoro', '🍅', 'Pomodoro Timer', 'Focus in 25-minute blocks, then rest.']
-  ];
-  var grid = document.getElementById('homeToolGrid');
-  var note = document.getElementById('toolRotateNote');
-  if (!grid) return;
-  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function draw() {
-    var pool = TOOLS.slice();
-    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-    grid.innerHTML = '';
-    pool.slice(0, 6).forEach(function (tool) {
-      var a = document.createElement('a');
-      a.className = 'tool-card';
-      a.href = tool[0];
-      a.innerHTML = '<span class="tool-icon">' + tool[1] + '</span><strong>' + esc(tool[2]) + '</strong><span class="tool-desc">' + esc(tool[3]) + '</span><em>Open tool →</em>';
-      grid.appendChild(a);
-    });
-    if (note) note.textContent = 'Six random picks from 60+ tools — reshuffled every visit.';
-  }
-  document.getElementById('toolShuffle').addEventListener('click', draw);
-  draw();
-})();
-</script>
 <script src="/assets/news.js" defer></script>
 <script src="/assets/home-app.js" defer></script>
 
@@ -1565,15 +1557,15 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<button type="button" class="lounge-fab" data-lounge-open><span aria-hidden="true">💬</span><span data-hub-i18n="cChat">Hub Lounge</span></button>
-<script src="/assets/hub-lang.js?v=20261230" defer></script>
+<script src="/assets/hub-lang.js?v=20270104" defer></script>
 <script src="/assets/hub-data.js?v=20261228" defer></script>
 <script src="/assets/hub-prefs.js?v=20261228" defer></script>
 <script src="/assets/community-config.js?v=20261230" defer></script>
-<script src="/assets/community.js?v=20261231" defer></script>
-<script src="/assets/hub-feed.js?v=20261230" defer></script>
-<script src="/assets/home-lang.js?v=20261225" defer></script>
-<script src="/assets/site.js?v=20261219" defer></script>
+<script src="/assets/community.js?v=20270104" defer></script>
+<script src="/assets/community-home.js?v=20270104" defer></script>
+<script src="/assets/hub-feed.js?v=20270104" defer></script>
+<script src="/assets/home-lang.js?v=20270104" defer></script>
+<script src="/assets/site.js?v=20270104" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 </body>
 </html>

@@ -1,11 +1,16 @@
-/* Digital Infohub — homepage language switcher.
-   English is the default. Japanese and Chinese replace the homepage's interface
-   copy (navigation, hero, section headings, leads, buttons, newsletter, footer);
-   article and tool names stay in their own language because they are content. */
+/* Digital Infohub — homepage copy in the four priority languages.
+   English is the default; Japanese, German and Korean replace the homepage's
+   interface copy (navigation, hero, section headings, leads, buttons,
+   newsletter, footer). Article and tool names stay in their own language
+   because they are content.
+
+   The switcher itself lives in the header (assets/site.js, window.DIH_LANG) and
+   stores one key for the whole site, `dih_lang`; this file paints the homepage
+   from that same choice and repaints whenever `dih:langchange` fires. */
 (function () {
   'use strict';
 
-  var KEY = 'dih_home_lang';
+  var KEY = 'dih_lang';
   var html = document.documentElement;
 
   /* ------------------------------------------------------------- copy tables
@@ -30,6 +35,13 @@
       '#dynamicBadge': '物理の世界に、デジタルの人生を',
       '#heroSubText': '独立系のテックメディアと無料の道具箱が、同じタブに。<b>35本のやさしいガイド</b>、60以上のブラウザツール、12の小さなゲーム、ライブ相場、そして<b>歩いて入れるVR</b>。インストールもアカウントも不要、ペイウォールもありません。',
       '.hero-stat span': ['わかりやすいガイド', '無料ツール', 'VR・空間', 'ペイウォール'],
+      '#homeCommunity .dih-eyebrow': 'コミュニティ',
+      '#commTitle': 'ここは<b>部屋</b>です、<em>拡声器ではありません</em>',
+      '#homeCommunity .dih-section-head p': '他の訪問者のヒント・質問・制作物と、ライブのラウンジ。投稿ページとチャットに同期しています。どのみちアカウントも要りません。',
+      '#homeCommunity .home-comm-actions a': ['何か共有する →', 'チャットを開く'],
+      '#homeCommunity .home-comm-head b': ['最近の投稿', 'ライブラウンジ'],
+      '#homeCommunity .home-comm-head a': ['すべての投稿 →', 'チャットに参加 →'],
+      '#homeAnswer': '<b>ひと言で:</b> Digital Infohub は無料の独立系テックメディアであり、ブラウザの道具箱です。ガイドは技術の仕組みを平易な言葉で説明し、ツールは紙・写真・音楽・旅行といった日常の用事をタブの中で片づけられる形に変えます。ライブ相場とニュースが文脈を添え、3D と AR は、出かける前に空間を確かめられるようにします。ダウンロードもアカウントも不要です。 <span class="hero-updated">最終更新 <time datetime="2026-12-04">2026年12月4日</time></span>',
 
       /* about */
       /* the bridge */
@@ -171,161 +183,320 @@
       '.dih-footer-bottom nav a': { '/blog': 'ブログ', '/techtopics': 'ガイド', '/software': 'ツール', '/contact': 'お問い合わせ', '/terminal': 'ターミナル', '/vr': 'VR', '/sitemap.xml': 'サイトマップ' }
     },
 
-    zh: {
-      '.dih-nav a': { '/': '首页', '/blog': '博客', '/techtopics': '技术指南', '/software': '软件', '/games': '游戏', '/vr': 'VR', '/coincompass': '市场', '/app': '更多' },
-      '.dih-actions .dih-cta': '订阅',
-      '.dih-drawer-grid a': ['首页', 'Digi', '博客', '技术指南', '软件', '科技产品', '游戏', 'VR', '市场', '更多'],
-      '.dih-drawer-sub a': ['📰 科技新闻', '🎯 科技问答', '⚡ 工具', '🥽 VR 中心', '🎯 VR 游戏', '🖼️ VR 体验', '🧰 服务', '⌨️ 终端模式', '📊 最多打开的页面', '✉️ 联系我们'],
-      '.dih-drawer-cta': '✉️ 订阅 — 每周科技情报',
-      '.dih-drawer-note': 'Digital Infohub · 让每个人都能读懂科技，每个问题都有指南。',
-      '.dih-ticker-label': '<span class="dih-dot"></span> 实时',
-      '.dih-ticker-more': '市场 →',
-      '.home-jump a': ['🚀 从这里开始', '🧭 浏览全站', '🥽 VR 与 AR', '📈 市场', '📰 新闻', '📝 分析', '⌨️ 终端'],
+    de: {
+      '.dih-nav a': { '/': 'Start', '/blog': 'Blog', '/techtopics': 'Tech-Themen', '/software': 'Software', '/games': 'Spiele', '/vr': 'VR', '/coincompass': 'Märkte', '/app': 'Mehr' },
+      '.dih-actions .dih-cta': 'Abonnieren',
+      '.dih-drawer-grid a': ['Start', 'Digi', 'Blog', 'Tech-Themen', 'Software', 'Tech-Produkte', 'Spiele', 'VR', 'Märkte', 'Mehr'],
+      '.dih-drawer-sub a': ['📰 Tech-News', '🎯 Tech-Quiz', '⚡ Werkzeuge', '🥽 VR-Hub', '🎯 VR-Spiele', '🖼️ VR-Erlebnisse', '🧰 Leistungen', '⌨️ Terminalmodus', '📊 Meistgeöffnete Seiten', '✉️ Kontakt'],
+      '.dih-drawer-cta': '✉️ Abonnieren — Tech-Intel jede Woche',
+      '.dih-drawer-note': 'Digital Infohub · Technik für alle, mit einer Antwort auf jede Frage.',
+      '.dih-ticker-label': '<span class="dih-dot"></span> Live',
+      '.dih-ticker-more': 'Märkte →',
 
-      '#heroLine1': '数字世界，',
-      '#dynamicBadge': '给物理世界，一个数字人生',
-      '#heroSubText': '一家独立科技媒体和一个免费工具箱，就在同一个标签页里：<b>35 篇通俗指南</b>、60 多个浏览器工具、十二款小游戏、实时行情，还有<b>可以走进去的 VR</b>。无需安装，无需账号，没有付费墙。',
-      '.hero-stat span': ['清晰指南', '免费工具', 'VR 游戏与空间', '付费墙'],
+      '#heroLine1': 'Die digitale Welt,',
+      '#dynamicBadge': 'Die physische Welt, mit einem digitalen Leben',
+      '#heroSubText': 'Ein unabhängiges Tech-Magazin und ein kostenloser Werkzeugkasten im selben Tab: <b>35 verständliche Leitfäden</b>, über 60 Browser-Werkzeuge, zwölf kleine Spiele, Live-Märkte und <b>VR, in die Sie hineingehen können</b>. Nichts zu installieren, kein Konto, keine Paywall.',
+      '.hero-stat span': ['Klare Leitfäden', 'Kostenlose Tools', 'VR-Spiele & Räume', 'Paywalls'],
+      '#homeCommunity .dih-eyebrow': 'Community',
+      '#commTitle': 'Der Hub ist ein <b>Raum</b>, <em>kein Megafon</em>',
+      '#homeCommunity .dih-section-head p': 'Tipps, Fragen und Projekte anderer Besucher plus die Live-Lounge — synchron mit der Beitragsseite und dem Chat. Dafür ist kein Konto nötig.',
+      '#homeCommunity .home-comm-actions a': ['Etwas teilen →', 'Chat öffnen'],
+      '#homeCommunity .home-comm-head b': ['Neueste Beiträge', 'Live-Lounge'],
+      '#homeCommunity .home-comm-head a': ['Alle Beiträge →', 'Chat beitreten →'],
+      '#homeAnswer': '<b>Kurz gesagt:</b> Digital Infohub ist eine kostenlose, unabhängige Tech-Publikation und ein Werkzeugkasten für den Browser. Die Leitfäden erklären Technik in Alltagssprache, die Werkzeuge machen Papierkram, Fotos, Musik und Reiseplanung direkt im Tab erledigbar, Live-Märkte und News liefern den Kontext, und die 3D- und AR-Teile lassen Sie einen Raum ansehen, bevor Sie sich festlegen — ohne Downloads, ohne Konto. <span class="hero-updated">Zuletzt aktualisiert <time datetime="2026-12-04">4. Dezember 2026</time></span>',
 
-      '#homeBridge .dih-eyebrow': '桥',
-      '#bridgeTitle': '给真实的日常，<em>一个会干活儿的数字分身。</em>',
-      '.bridge-lead': 'Digital Infohub 是你已经在过的两个世界之间的桥。桌上的发票、装满照片的鞋盒、脑海里的一段旋律、上课的笔记、一直计划的那次旅行——每一样都有一个数字版本。这个网站就在你已经打开的浏览器里把它做出来：不是摆着看的副本，而是真正在用的那一个。',
-      '.bridge-labels span:first-child': '在物理世界',
-      '.bridge-labels span:last-child': '在数字世界',
-      '.bridge-pillar b': ['无需安装', '无需上传', '无需付费'],
-      '.bridge-pillar small': ['每个工具都在当前标签页里运行', '文件始终留在你的设备上', '没有账号、邮箱和付费墙'],
-      '.bridge-phys b': ['一张纸质发票', '一鞋盒照片', '脑子里的一段旋律', '一叠课堂笔记', '纸上画出的旅行', '一张博物馆门票'],
-      '.bridge-phys small': ['复写联和文件柜', '冲印、底片、抽屉', '哼过一次就忘了', '页边、荧光笔、猜测', '打印件和汇率换算', '一个下午，一座城市'],
-      '.bridge-digi b': ['发票生成器', '分层照片编辑器', 'MIDI 音序器', '35 篇通俗指南', 'たび組 旅行规划器', '可步入的 VR 美术馆'],
-      '.bridge-digi small': ['明细项目、单一税率，打印或存为 PDF', '图层、12 种混合模式，导出 PNG', '钢琴卷帘、BPM，导出 .mid', '术语按你遇到的顺序讲清楚', '日元预算、汇率、打包清单', 'Artify Space，无需头显'],
-      '.bridge-quote': '“物理世界不会消失。<span>它正在被复制一份。</span>”',
-      '.bridge-note': '一生，两个世界——数字的那一半，应该和你一样努力。它不是只去一次的元宇宙，而是每周都会用到的数字生活：文件、照片、音乐和那些问题。',
-      '.bridge-actions a': ['从工具箱开始 <span aria-hidden="true">→</span>', '走进美术馆'],
+      '#homeBridge .dih-eyebrow': 'Die Brücke',
+      '#bridgeTitle': 'Ihr Alltag, <em>mit einem nutzbaren digitalen Gegenstück.</em>',
+      '.bridge-lead': 'Digital Infohub ist die Brücke zwischen den zwei Welten, in denen Sie ohnehin leben. Die Rechnung auf dem Schreibtisch, die Schachtel mit Fotos, die Melodie im Kopf, die Notizen aus dem Kurs, die Reise, die Sie seit Wochen planen — alles davon hat eine digitale Fassung. Diese Seite baut sie in dem Browser, den Sie schon offen haben. Kein Abbild zum Anschauen, sondern die Fassung, die Sie benutzen.',
+      '.bridge-labels span:first-child': 'In der physischen Welt',
+      '.bridge-labels span:last-child': 'In der digitalen',
+      '.bridge-pillar b': ['Nichts zu installieren', 'Nichts hochgeladen', 'Nichts zu bezahlen'],
+      '.bridge-pillar small': ['jedes Werkzeug läuft im offenen Tab', 'Ihre Dateien bleiben auf Ihrem Gerät', 'kein Konto, keine E-Mail, keine Paywall'],
+      '.bridge-phys b': ['Eine Papierrechnung', 'Eine Schachtel Fotos', 'Eine Melodie im Kopf', 'Ein Stapel Notizen', 'Eine Reise auf Papier', 'Ein Museumsticket'],
+      '.bridge-phys small': ['Durchschlag und Aktenordner', 'Abzüge, Negative, eine Schublade', 'Einmal gesummt, dann vergessen', 'Randnotizen und Textmarker', 'Ausdrucke und Währungsrechnen', 'Ein Nachmittag, eine Stadt'],
+      '.bridge-digi b': ['Rechnungsgenerator', 'Foto-Editor mit Ebenen', 'MIDI-Sequenzer', '35 Leitfäden in Alltagssprache', 'たび組 Reiseplaner', 'VR-Museum zum Hineingehen'],
+      '.bridge-digi small': ['Positionen, ein Steuersatz, drucken oder als PDF speichern', 'Ebenen, 12 Mischmodi, PNG-Export', 'Klavierrolle, BPM, eine .mid für jede DAW', 'Die Begriffe, in der Reihenfolge, in der sie auftauchen', 'Yen-Budget, Wechselkurs, Packliste', 'Artify Space, Headset optional'],
+      '.bridge-quote': '„Die physische Welt verschwindet nicht. <span>Sie bekommt eine zweite Fassung.</span>“',
+      '.bridge-note': 'Ein Leben, zwei Welten — und die digitale Hälfte sollte genauso arbeiten wie Sie. Kein Metaversum für einen Besuch, sondern ein digitales Leben, das Sie wirklich nutzen: für die Papiere, die Fotos, die Musik und die Fragen.',
+      '.bridge-actions a': ['Mit dem Werkzeugkasten starten <span aria-hidden="true">→</span>', 'Das Museum betreten'],
 
-      '#homeFaq .dih-eyebrow': '直接回答',
-      '#faqTitle': '这里是什么，<em>用大白话讲</em>',
-      '.faq-lead': '留下来之前，大家最常问的五个问题。没有营销话术的答案。',
-      '.faq-item summary': ['Digital Infohub 是什么？', '这里真的全部免费吗？', '需要上传我的文件吗？', '它是给谁用的？', '五分钟能做点什么？'],
+      '#homeFaq .dih-eyebrow': 'Klare Antworten',
+      '#faqTitle': 'Was das hier ist, <em>in einfachen Worten</em>',
+      '.faq-lead': 'Die fünf Fragen, die vor dem Bleiben kommen. Antworten ohne Marketing.',
+      '.faq-item summary': ['Was ist Digital Infohub?', 'Ist wirklich alles kostenlos?', 'Muss ich meine Dateien hochladen?', 'Für wen ist das gedacht?', 'Was kann ich in fünf Minuten tun?'],
       '.faq-item p': [
-        'Digital Infohub 是一个免费的独立网站，把日常生活里的实物变成能用的数字版本。纸质发票变成带编号的 PDF，一鞋盒照片变成分层编辑器，一架子 CD 变成音乐工作室，你会去问人的问题变成通俗指南，计划中的旅行变成日元预算——全都在浏览器里，无需安装，也不上传任何文件。',
-        '是的。所有指南、工具、游戏和 VR 房间都免费，不需要账号、邮箱或银行卡。网站靠广告而不是订阅维持，没有任何页面在付费墙后面。',
-        '不需要。工具被设计成在浏览器里运行，所以发票、照片、音频和文件都留在你的设备上。没有上传步骤，服务器上也没有你作品的副本。',
-        '给所有想要一个直白答案的人：第一次打开笔记本的人、今天就要发票或日文简历的职场人，或者想不用术语就搞懂 AI 和芯片的读者。',
-        '做一张发票或一份日文简历、压缩一张图片、用日元规划旅行预算、玩两分钟小游戏，或者读一篇讲清你总听到的那个词的指南。'
+        'Digital Infohub ist eine kostenlose, unabhängige Seite, die den Dingen des Alltags eine nutzbare digitale Fassung gibt. Aus einer Papierrechnung wird eine nummerierte PDF, aus einer Schachtel Fotos ein Editor mit Ebenen, aus einem Regal voller CDs ein Musikstudio, aus einer Frage, die Sie einem Menschen stellen würden, ein Leitfaden in Alltagssprache, und aus einer geplanten Reise ein Yen-Budget — alles im Browser, ohne Installation und ohne Upload.',
+        'Ja. Jeder Leitfaden, jedes Werkzeug, jedes Spiel und jeder VR-Raum ist kostenlos und braucht weder Konto noch E-Mail oder Karte. Die Seite finanziert sich über Werbung statt über Abos, und keine Seite liegt hinter einer Paywall.',
+        'Nein. Die Werkzeuge laufen im Browser, deshalb bleiben Rechnungen, Fotos, Audio und Dokumente auf Ihrem Gerät. Es gibt keinen Upload-Schritt und keine Kopie auf einem Server.',
+        'Für alle, die eine klare Antwort auf eine Technikfrage wollen: jemand, der den ersten Laptop öffnet, ein Profi, der heute eine Rechnung oder einen japanischen Lebenslauf braucht, oder ein Leser, der KI und Chips ohne Fachchinesisch verstehen möchte.',
+        'Eine Rechnung oder einen japanischen Lebenslauf erstellen, ein Bild komprimieren, ein Reisebudget in Yen planen, zwei Minuten spielen oder einen Leitfaden lesen, der einen Begriff erklärt, den Sie ständig hören.'
       ],
 
-      '#homeAbout .dih-eyebrow': '这是什么',
-      '#aboutTitle': '一家科技媒体，一个工具箱，<em>在同一个标签页。</em>',
+      '#homeAbout .dih-eyebrow': 'Was das ist',
+      '#aboutTitle': 'Ein Tech-Magazin und ein Werkzeugkasten, <em>in einem Tab.</em>',
       '#homeAbout .about-copy p': [
-        'Digital Infohub 是一个独立网站，写给想要直白答案的人：它是什么、要花多少钱、值不值得花时间。指南不预设任何背景，工具在你现有的浏览器里运行，这里没有任何地方要求你注册。',
-        '它由一位设计师搭建和维护，靠广告而不是订阅维持，所以第一次打开笔记本的人，和周一就要上线软件的人，看到的是同样的页面。'
+        'Digital Infohub ist eine unabhängige Seite für alle, die eine klare Antwort auf eine Technikfrage wollen: was es ist, was es kostet und ob es Ihre Zeit wert ist. Die Leitfäden setzen nichts voraus. Die Werkzeuge laufen in Ihrem Browser. Nichts hier verlangt eine Anmeldung.',
+        'Die Seite wird von einem Designer gebaut und gepflegt und über Werbung statt über Abos finanziert. Deshalb sehen jemand mit dem ersten Laptop und jemand, der am Montag Software ausliefert, dieselben Seiten.'
       ],
-      '.about-actions a': ['浏览 35 篇指南 →', '打开工具箱', '这个网站是怎么做的 →'],
-      '.about-do-label': '人们来这里主要做六件事',
-      '.about-row b': ['弄懂一件事', '把活干完', '休息两分钟', '走进 VR 或 AR', '提一个问题', '看看价格'],
+      '.about-actions a': ['Die 35 Leitfäden ansehen <span aria-hidden="true">→</span>', 'Werkzeugkasten öffnen', 'Wie die Seite gebaut ist <span aria-hidden="true">→</span>'],
+      '.about-do-label': 'Sechs Gründe, hierher zu kommen',
+      '.about-row b': ['Etwas verstehen', 'Eine Aufgabe erledigen', 'Zwei Minuten Pause', 'In VR oder AR gehen', 'Eine Frage stellen', 'Preise prüfen'],
       '.about-row small': [
-        'AI、芯片、安全与云，用不绕弯的话讲清楚。',
-        '发票、简历、贷款还款、单位换算——60 多个免费工具。',
-        '十二款小游戏，键盘或拇指都行，无需下载。',
-        '三款 VR 游戏和一座可步入的美术馆，不戴头显也能玩。',
-        'Digi 用你自己的话回答，再把你带到对应的指南。',
-        '股票和加密货币，配一段平实的总结，而不是满屏图表。'
+        'KI, Chips, Sicherheit und Cloud, ohne Fachchinesisch.',
+        'Rechnung, Lebenslauf, Kreditrate, Einheiten — über 60 kostenlose Werkzeuge.',
+        'Zwölf kleine Spiele, mit Tastatur oder Daumen, ohne Download.',
+        'Drei VR-Spiele und ein Museum zum Hineingehen, Headset optional.',
+        'Digi antwortet in Ihren Worten und führt Sie zum passenden Leitfaden.',
+        'Aktien und Krypto mit einer klaren Zusammenfassung statt einer Chartwand.'
       ],
 
-      '#homePaths .dih-eyebrow': '选一条路',
-      '#pathsTitle': '刚接触这一切，还是<em>已经很深入？</em>',
-      '#homePaths .chapter-copy > p': '两种精选入口，来自同一个库，区别只在于预设你懂多少。',
-      '#homePaths .dih-view-all': '查看所有页面 →',
-      '#homePaths figcaption': '<b>一个库，两种速度。</b> 上面是直白的答案，下面是细节。',
-      '.path-tag': ['科技新手', '熟悉科技'],
-      '.path-card h3': ['从词开始，而不是电路。', '跳过开头，直奔前沿。'],
+      '#homePaths .dih-eyebrow': 'Wählen Sie einen Weg',
+      '#pathsTitle': 'Neu in der Technik oder <em>schon tief drin?</em>',
+      '#homePaths .chapter-copy > p': 'Zwei kuratierte Einstiege aus derselben Bibliothek — der Unterschied ist, wie viel Vorwissen sie voraussetzen.',
+      '#homePaths .dih-view-all': 'Alle Seiten ansehen →',
+      '#homePaths figcaption': '<b>Eine Bibliothek, zwei Geschwindigkeiten.</b> Oben die klare Antwort, darunter die Details.',
+      '.path-tag': ['Neu in der Technik', 'Technik-vertraut'],
+      '.path-card h3': ['Mit den Wörtern anfangen, nicht mit der Verkabelung.', 'Den Einstieg überspringen. Zu den Rändern gehen.'],
       '.path-card > p': [
-        '这里不预设任何背景。每篇指南都从人们真正会搜索的问题开始，边讲边解释术语，最后落到“该怎么办”——读十分钟，胜过刷一下午论坛。',
-        '你已经知道模型、晶圆厂和 CDN 是什么。这里给你的是去掉厂商包装的深度：什么变了、要花多少、周一早上该怎么做。'
+        'Nichts hier setzt Vorwissen voraus. Jeder Leitfaden beginnt mit der Frage, die Menschen wirklich suchen, erklärt die Begriffe unterwegs und endet damit, was zu tun ist — zehn Minuten Lesen schlagen einen Nachmittag im Forum.',
+        'Sie wissen bereits, was ein Modell, ein Werk und ein CDN sind. Hier bekommen Sie Tiefe ohne Verkaufsprosa: was sich geändert hat, was es kostet und was am Montagmorgen zu tun ist.'
       ],
-      '.path-list li b': ['从零开始的技术指南', '安全上网', '替代付费应用的工具', '终端模式', '没有噪音的市场', '创意工作室'],
+      '.path-list li b': ['Tech-Themen von null', 'Sicher online bleiben', 'Werkzeuge statt Abo-Apps', 'Terminalmodus', 'Märkte ohne Lärm', 'Creative Studio'],
       '.path-list li span': [
-        '35 篇解读：AI 到底是什么，芯片为什么决定价格，诈骗如何进入你的收件箱。',
-        '通行密钥、会话管理，以及阻止大多数账号被盗的两个习惯。',
-        '发票、简历、贷款还款、换算——免费、在标签页里、不上传任何文件。',
-        '覆盖整站的可用 shell——ls、cd、cat、top、ask。用键盘驾驭整个中心。',
-        '实时价格和每日简报，给你背景，而不只是蜡烛图。',
-        '十五个过去要订阅才能用的浏览器应用：频谱音乐、真正的 MIDI 导出、分层照片编辑。'
+        '35 Erklärungen: was KI wirklich ist, warum Chips die Preise bestimmen, wie ein Betrug in Ihren Posteingang kommt.',
+        'Passkeys, Sitzungshygiene und die zwei Gewohnheiten, die die meisten Kontoübernahmen stoppen.',
+        'Rechnung, Lebenslauf, Kreditrate, Umrechnung — kostenlos, im Tab, nichts hochgeladen.',
+        'Eine echte Shell über die ganze Seite — ls, cd, cat, top, ask. Steuern Sie den Hub per Tastatur.',
+        'Live-Kurse und ein tägliches Briefing mit Kontext, nicht nur Kerzen.',
+        'Fünfzehn Browser-Apps, für die früher ein Abo nötig war: Spektrogramm-Musik, echter MIDI-Export, Foto-Ebenen.'
       ],
-      '.path-actions a': ['读第一篇指南', '试试工具', '打开终端模式', '读今天的分析'],
+      '.path-actions a': ['Ersten Leitfaden lesen', 'Ein Werkzeug testen', 'Terminal öffnen', 'Die Analyse von heute lesen'],
 
-      '.hub-slide-tag': ['新上线 · 日本专栏', '像素宫殿', '终端模式'],
-      '.hub-slide-copy h2': ['たび組 — 用日元规划一次出国旅行。', '十二款小游戏。两分钟休息。', '像 Linux 一样浏览这个中心。'],
+      '.hub-slide-tag': ['Neu · Japan-Desk', 'Pixel Palace', 'Terminalmodus'],
+      '.hub-slide-copy h2': ['たび組 — eine Reise ins Ausland, in Yen gerechnet.', 'Zwölf kleine Spiele. Pausen von zwei Minuten.', 'Die Seite wie Linux durchsuchen.'],
       '.hub-slide-copy p': [
-        '预算、日元贬值的真实成本、机票基准、酒店价格，以及八个英语国家的打包清单。',
-        'Block Defender、Neon Horizon、Perfect Pour、Snake、2048 等等——十二款游戏，各有独立页面，键盘或拇指都能玩。',
-        '浏览器里的可用 shell——<code>ls</code>、<code>cd</code>、<code>cat</code>、<code>top</code>、<code>ask</code>。输入 <code>help</code>，用键盘探索整站。'
+        'Budget, die realen Kosten eines schwachen Yen, Flugpreis-Benchmarks, Hotelpreise und eine dichte Checkliste für acht englischsprachige Länder.',
+        'Block Defender, Neon Horizon, Perfect Pour, Snake, 2048 und mehr — zwölf Spiele, jedes auf einer eigenen Seite, mit Tastatur oder Daumen spielbar.',
+        'Eine echte Shell im Browser — <code>ls</code>, <code>cd</code>, <code>cat</code>, <code>top</code>, <code>ask</code>. Tippen Sie <code>help</code> und erkunden Sie die Seite von der Tastatur aus.'
       ],
-      '.hub-slide-cta': ['打开 たび組 →', '进入街机厅 →', '打开终端 →'],
+      '.hub-slide-cta': ['たび組 öffnen →', 'Zur Spielhalle →', 'Terminal öffnen →'],
 
-      '#homeInterest .dih-eyebrow': '精选页面',
-      '#interestTitle': '最常打开的页面',
-      '#homeInterest .dih-section-head p': '按你在这台设备上打开的顺序排序；初次来访时显示最常用的入口。',
-      '#homeInterest .dih-view-all': '完整榜单 →',
+      '#homeInterest .dih-eyebrow': 'Empfohlene Seiten',
+      '#interestTitle': 'Am häufigsten geöffnet',
+      '#homeInterest .dih-section-head p': 'Sortiert nach dem, was Sie auf diesem Gerät öffnen — mit den üblichen Einstiegen, wenn Sie neu sind.',
+      '#homeInterest .dih-view-all': 'Ganze Liste →',
 
-      '.promo-eyebrow': ['<i></i> 创意工作室 · 刚刚上线', '<i></i> 像素宫殿', '<i></i> VR 与 AR · 新'],
-      '#studioBandTitle': '过去需要<span>订阅</span>的软件',
-      '#arcadeBandTitle': '十二款游戏。<span>零下载。</span>',
-      '#vrBandTitle': '别只是滑动。<span>走进去。</span>',
-      '#creativeStudio .promo-head p': '十五个新的浏览器应用：在频谱上画音乐、编排 MIDI 并导出真正的 .mid、分层编辑照片、逐帧做动画、压缩整个图片文件夹、生成整套 favicon。免费、私密、无需安装。',
-      '.arcade .promo-head p': 'Block Defender、Neon Horizon 和 Perfect Pour 领衔的十二台街机，键盘、鼠标或拇指都能操作。两分钟休息，无需账号，无需安装。',
-      '.vr-band .promo-head p': '三款浏览器游戏和一座可步入的美术馆，VR、AR 或普通 3D 都能运行。有头显就用头显，没有就用口袋里的手机，或者你现在用的笔记本。无需安装，也无需注册。',
-      '.promo-actions a': ['探索全部 15 个新应用 →', '浏览所有分类', '鼓机', '进入街机厅 →', '测测打字速度', '打开 VR 中心 →', 'VR 游戏', 'VR 体验'],
+      '.promo-eyebrow': ['<i></i> Creative Studio · neu', '<i></i> Pixel Palace', '<i></i> VR & AR · neu'],
+      '#studioBandTitle': 'Software, für die früher ein <span>Abo</span> nötig war',
+      '#arcadeBandTitle': 'Zwölf Spiele. <span>Null Downloads.</span>',
+      '#vrBandTitle': 'Praktische Verbindung statt Flucht: <span>3D direkt im Browser.</span>',
+      '#creativeStudio .promo-head p': 'Fünfzehn neue Browser-Apps: Musik auf einem Spektrogramm zeichnen, MIDI sequenzieren und eine echte .mid exportieren, Fotos in Ebenen bearbeiten, Bild für Bild animieren, einen ganzen Ordner Bilder komprimieren und ein komplettes Favicon-Set erzeugen. Kostenlos, privat, nichts zu installieren.',
+      '.arcade .promo-head p': 'Block Defender, Neon Horizon und Perfect Pour führen eine Spielhalle mit zwölf Automaten an, die mit Tastatur, Maus oder Daumen läuft. Pausen von zwei Minuten, keine Konten, keine Installation.',
+      '.vr-band .promo-head p': 'Interaktive 3D-Räume, AR-Vorschauen und drei Spiele, die im Browser laufen — auf dem Desktop, dem Handy oder im Headset. Kein Download, kein Konto. Sie öffnen eine Werkstatt, einen Grundriss oder eine Ausstellung so, wie Sie heute eine Webseite öffnen.',
+      '.promo-actions a': ['Alle 15 neuen Apps ansehen →', 'Alle Kategorien', 'Drum Machine', 'Zur Spielhalle →', 'Tippgeschwindigkeit testen', 'VR-Hub öffnen →', 'VR-Spiele', 'VR-Erlebnisse'],
 
-      '#homeExplore .dih-eyebrow': '整个中心',
-      '#exploreTitle': '七个房间，<em>一个页面</em>',
-      '#homeExplore .chapter-copy > p': '不用无尽滚动就能看完整站。选一个房间，看四五样东西，然后继续。',
-      '#homeExplore .dih-view-all': '打开工具箱 →',
-      '#homeExplore figcaption': '<b>七个标签，每个几项精选。</b> 指南、工具、游戏、VR、市场、新闻、博客。',
-      '.hub-tab': ['🎮 游戏', '🥽 VR 与 AR', '🛠️ 软件', '🧠 指南', '📈 市场', '📰 新闻', '📝 博客'],
+      '#homeExplore .dih-eyebrow': 'Der ganze Hub',
+      '#exploreTitle': 'Sieben Räume, <em>eine Seite</em>',
+      '#homeExplore .chapter-copy > p': 'Der ganze Hub ohne endloses Scrollen. Raum wählen, vier oder fünf Dinge ansehen, weitergehen.',
+      '#homeExplore .dih-view-all': 'Werkzeugkasten öffnen →',
+      '#homeExplore figcaption': '<b>Sieben Tabs, je ein paar Empfehlungen.</b> Leitfäden, Werkzeuge, Spiele, VR, Märkte, News, Blog.',
+      '.hub-tab': ['🎮 Spiele', '🥽 VR & AR', '🛠️ Software', '🧠 Leitfäden', '📈 Märkte', '📰 News', '📝 Blog'],
 
-      '#marketPulse .dih-eyebrow': '市场脉搏',
-      '#pulseTitle': '实时价格，没有噪音',
-      '#marketPulse .dih-view-all': '打开 →',
-      '.pulse-note': '延迟报价 · 非投资建议',
-      '#homeNews .dih-eyebrow': '实时编辑台',
-      '#homeNewsTitle': '最新科技新闻',
-      '#homeNews .dih-view-all': '全部新闻 →',
+      '#marketPulse .dih-eyebrow': 'Marktpuls',
+      '#pulseTitle': 'Live-Kurse, kein Lärm',
+      '#marketPulse .dih-view-all': 'Öffnen →',
+      '.pulse-note': 'Verzögerte Kurse · keine Anlageberatung',
+      '#homeNews .dih-eyebrow': 'Live-Desk',
+      '#homeNewsTitle': 'Frische Tech-News',
+      '#homeNews .dih-view-all': 'Alle News →',
 
-      '#homeBriefing .dih-eyebrow': '今日简报',
-      '#briefingTitle': '正在塑造科技的报道',
-      '#homeBriefing .dih-section-head p': '写给需要据此行动的人，而不只是读一读。',
-      '#homeBriefing .dih-view-all': '全部文章 →',
+      '#homeBriefing .dih-eyebrow': 'Das Briefing von heute',
+      '#briefingTitle': 'Die Geschichten, die Technik gerade bewegen',
+      '#homeBriefing .dih-section-head p': 'Analyse für alle, die danach handeln müssen — nicht nur lesen.',
+      '#homeBriefing .dih-view-all': 'Alle Artikel →',
 
-      '#homeApp .dih-eyebrow': '保持联系',
-      '#newsletterTitle': '每周一封邮件。把这个中心放进你的口袋。',
-      '#homeApp > div > p': '添加到主屏幕，离线也能看指南和工具；或者用邮件收每周简报。两种都免费。',
-      '#pwaInstall': '安装应用',
-      '#homeApp .dih-btn-primary': '免费订阅 →',
-      '.dih-explore > .dih-eyebrow': '继续探索',
-      '.home-more-links a': ['⌨️ 终端模式', '🛠️ 软件', '🎮 像素宫殿', '🥽 VR 与 AR', '💻 科技产品', '📰 新闻', '✉️ 电子报'],
+      '#homeApp .dih-eyebrow': 'Bleiben Sie nah',
+      '#newsletterTitle': 'Eine E-Mail pro Woche. Der Hub in Ihrer Tasche.',
+      '#homeApp > div > p': 'Legen Sie die Seite auf den Startbildschirm für Leitfäden und Werkzeuge offline, oder holen Sie sich das Wochenbriefing per E-Mail. Beides kostenlos.',
+      '#pwaInstall': 'App installieren',
+      '#homeApp .dih-btn-primary': 'Kostenlos abonnieren →',
 
-      '.dih-footer-brand > p': '为所有人准备的独立科技中心：AI 研究、市场动态、实用指南、免费工具，以及你的 AI 向导 Digi。',
-      '.dih-footer-brand .dih-pill': '<span class="dih-dot"></span> 每日更新',
-      '.dih-footer-col h3': ['探索', '公司', '领先一步'],
-      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': '博客与分析', '/techtopics': '技术指南', '/software': '软件与工具', '/terminal': '终端模式', '/techproducts': '科技产品', '/games': '像素宫殿', '/vr': 'VR 与 AR', '/digi': 'Digi AI 向导', '/news': '实时新闻', '/quiz': '科技问答', '/about': '关于我们', '/services': '服务', '/advertise': '广告投放', '/coincompass': 'CoinCompass', '/privacy-policy': '隐私' },
-      '.dih-footer-cta p': '每周一封邮件：真正重要的 AI、市场和软件故事。',
-      '.dih-footer-cta .dih-btn': '免费订阅',
-      '.dih-footer-bottom > span': '© 2026 Digital Infohub · 独立科技媒体',
-      '.dih-footer-bottom nav a': { '/blog': '博客', '/techtopics': '指南', '/software': '工具', '/contact': '联系我们', '/terminal': '终端', '/vr': 'VR', '/sitemap.xml': '站点地图' }
-    }
+      '.dih-footer-brand > p': 'Der unabhängige Tech-Hub für alle: KI-Forschung, Marktbewegungen, praktische Leitfäden, kostenlose Werkzeuge und Digi, Ihr KI-Guide.',
+      '.dih-footer-brand .dih-pill': '<span class="dih-dot"></span> Täglich aktualisiert',
+      '.dih-footer-col h3': ['Entdecken', 'Unternehmen', 'Voraus bleiben'],
+      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': 'Blog & Analyse', '/techtopics': 'Tech-Themen', '/software': 'Software & Werkzeuge', '/terminal': 'Terminalmodus', '/techproducts': 'Tech-Produkte', '/games': 'Pixel Palace', '/vr': 'VR & AR', '/digi': 'Digi KI-Guide', '/news': 'Live-Tech-News', '/quiz': 'Tech-Quiz', '/about': 'Über uns', '/services': 'Leistungen', '/advertise': 'Werbung', '/coincompass': 'CoinCompass', '/privacy-policy': 'Datenschutz' },
+      '.dih-footer-cta p': 'Eine E-Mail pro Woche: die KI-, Markt- und Software-Geschichten, die wirklich zählen.',
+      '.dih-footer-cta .dih-btn': 'Kostenlos abonnieren',
+      '.dih-footer-bottom > span': '© 2026 Digital Infohub · Unabhängige Technikpublikation',
+      '.dih-footer-bottom nav a': { '/blog': 'Blog', '/techtopics': 'Leitfäden', '/software': 'Werkzeuge', '/contact': 'Kontakt', '/terminal': 'Terminal', '/vr': 'VR', '/sitemap.xml': 'Sitemap' }
+    },
+    ko: {
+      '.dih-nav a': { '/': '홈', '/blog': '블로그', '/techtopics': '기술 가이드', '/software': '소프트웨어', '/games': '게임', '/vr': 'VR', '/coincompass': '마켓', '/app': '더보기' },
+      '.dih-actions .dih-cta': '구독',
+      '.dih-drawer-grid a': ['홈', 'Digi', '블로그', '기술 가이드', '소프트웨어', '테크 제품', '게임', 'VR', '마켓', '더보기'],
+      '.dih-drawer-sub a': ['📰 테크 뉴스', '🎯 테크 퀴즈', '⚡ 도구', '🥽 VR 허브', '🎯 VR 게임', '🖼️ VR 체험', '🧰 서비스', '⌨️ 터미널 모드', '📊 자주 연 페이지', '✉️ 문의'],
+      '.dih-drawer-cta': '✉️ 구독 — 매주 테크 인텔',
+      '.dih-drawer-note': 'Digital Infohub · 모두를 위한 기술, 모든 질문에 가이드 하나.',
+      '.dih-ticker-label': '<span class="dih-dot"></span> 실시간',
+      '.dih-ticker-more': '마켓 →',
+
+      '#heroLine1': '디지털 세상을,',
+      '#dynamicBadge': '일상의 물건에 디지털 짝을',
+      '#heroSubText': '독립 테크 매체와 무료 도구함이 같은 탭에 있습니다. <b>쉬운 가이드 35편</b>, 브라우저 도구 60개 이상, 작은 게임 12개, 실시간 시세, 그리고 <b>걸어 들어가는 VR</b>. 설치도 계정도 유료 결제도 없습니다.',
+      '.hero-stat span': ['쉬운 가이드', '무료 도구', 'VR 게임·공간', '유료 장벽'],
+      '#homeCommunity .dih-eyebrow': '커뮤니티',
+      '#commTitle': '여기는 <b>방</b>이지, <em>확성기가 아닙니다</em>',
+      '#homeCommunity .dih-section-head p': '다른 방문자의 팁·질문·프로젝트와 라이브 라운지. 글쓰기 페이지와 채팅에 그대로 동기화됩니다. 어디에도 계정이 필요 없습니다.',
+      '#homeCommunity .home-comm-actions a': ['무언가 공유하기 →', '채팅 열기'],
+      '#homeCommunity .home-comm-head b': ['최근 글', '라이브 라운지'],
+      '#homeCommunity .home-comm-head a': ['모든 글 →', '채팅 참여 →'],
+      '#homeAnswer': '<b>한 줄 요약:</b> Digital Infohub는 무료 독립 테크 매체이자 브라우저 도구함입니다. 가이드는 기술의 원리를 쉬운 말로 설명하고, 도구는 종이 서류·사진·음악·여행 같은 일상 일을 탭 안에서 끝낼 수 있게 바꿉니다. 실시간 시세와 뉴스가 맥락을 더하고, 3D와 AR은 결정하기 전에 공간을 미리 살펴보게 합니다. 다운로드도 계정도 필요 없습니다. <span class="hero-updated">마지막 업데이트 <time datetime="2026-12-04">2026년 12월 4일</time></span>',
+
+      '#homeBridge .dih-eyebrow': '다리',
+      '#bridgeTitle': '일상의 물건에, <em>실제로 쓰는 디지털 짝을.</em>',
+      '.bridge-lead': 'Digital Infohub는 이미 살고 있는 두 세계를 잇는 다리입니다. 책상 위의 청구서, 사진이 담긴 상자, 머릿속 멜로디, 수업 노트, 계속 계획만 하는 여행 — 모두에게 디지털 짝이 있습니다. 이 사이트는 그 짝을 이미 열어 둔 브라우저 안에서 만듭니다. 바라보는 사본이 아니라 실제로 쓰는 쪽입니다.',
+      '.bridge-labels span:first-child': '물리 세계에서',
+      '.bridge-labels span:last-child': '디지털 세계에서',
+      '.bridge-pillar b': ['설치 없음', '업로드 없음', '결제 없음'],
+      '.bridge-pillar small': ['모든 도구가 열린 탭 안에서 실행됩니다', '파일은 기기에 그대로 남습니다', '계정도 이메일도 유료 결제도 없습니다'],
+      '.bridge-phys b': ['종이 청구서', '사진 상자', '머릿속 멜로디', '노트 더미', '종이에 그린 여행', '미술관 티켓'],
+      '.bridge-phys small': ['복사본과 서류함', '인화, 네거티브, 서랍', '한 번 흥얼대고 잊어버림', '여백, 형광펜, 추측', '출력물과 환율 계산', '한나절, 한 도시'],
+      '.bridge-digi b': ['청구서 생성기', '레이어 사진 편집기', 'MIDI 시퀀서', '쉬운 가이드 35편', 'たび組 여행 플래너', '걸어 들어가는 VR 미술관'],
+      '.bridge-digi small': ['항목과 하나의 세율, 인쇄 또는 PDF 저장', '레이어, 12가지 블렌드 모드, PNG 내보내기', '피아노 롤, BPM, DAW에서 열리는 .mid', '용어를 만나는 순서대로 설명', '엔 예산, 환율, 짐 목록', 'Artify Space, 헤드셋 없이도'],
+      '.bridge-quote': '"물리 세계는 사라지지 않습니다. <span>한 벌 더 생길 뿐입니다.</span>"',
+      '.bridge-note': '삶은 하나, 세계는 둘 — 디지털 쪽도 당신만큼 일해야 합니다. 한 번 들렀다 가는 메타버스가 아니라, 서류와 사진과 음악과 질문에 매주 쓰는 디지털 생활입니다.',
+      '.bridge-actions a': ['도구함부터 시작하기 <span aria-hidden="true">→</span>', '미술관 들어가기'],
+
+      '#homeFaq .dih-eyebrow': '솔직한 답',
+      '#faqTitle': '여기가 무엇인지, <em>쉬운 말로</em>',
+      '.faq-lead': '머물기 전에 사람들이 가장 많이 묻는 다섯 가지. 홍보 문구 없는 답입니다.',
+      '.faq-item summary': ['Digital Infohub는 무엇인가요?', '정말 전부 무료인가요?', '파일을 업로드해야 하나요?', '누구를 위한 사이트인가요?', '5분이면 무엇을 할 수 있나요?'],
+      '.faq-item p': [
+        'Digital Infohub는 일상의 물건에 실제로 쓸 수 있는 디지털 짝을 만들어 주는 무료 독립 사이트입니다. 종이 청구서는 번호가 붙은 PDF가 되고, 사진 상자는 레이어 편집기가 되고, CD 선반은 음악 스튜디오가 되고, 누군가에게 물어볼 질문은 쉬운 가이드가 되고, 계획 중인 여행은 엔 예산이 됩니다. 모두 브라우저 안에서, 설치도 업로드도 없이.',
+        '네. 모든 가이드, 도구, 게임, VR 공간은 무료이며 계정도 이메일도 카드도 필요 없습니다. 사이트는 구독이 아니라 광고로 운영되고, 유료 결제 뒤에 숨은 페이지는 없습니다.',
+        '아니요. 도구는 브라우저에서 실행되므로 청구서, 사진, 오디오, 문서가 기기에서 나가지 않습니다. 업로드 단계도, 서버 사본도 없습니다.',
+        '기술에 대해 솔직한 답을 원하는 모든 사람에게. 처음 노트북을 여는 사람, 오늘 청구서나 일본어 이력서가 필요한 사람, 전문용어 없이 AI와 반도체를 이해하고 싶은 독자에게.',
+        '청구서나 일본어 이력서 만들기, 이미지 압축, 엔으로 여행 예산 짜기, 2분 게임 한 판, 늘 듣던 용어를 설명하는 가이드 하나 읽기.'
+      ],
+
+      '#homeAbout .dih-eyebrow': '무엇인가',
+      '#aboutTitle': '테크 매체와 도구함이, <em>한 탭에.</em>',
+      '#homeAbout .about-copy p': [
+        'Digital Infohub는 기술에 대해 솔직한 답을 원하는 사람을 위한 독립 사이트입니다. 무엇인지, 얼마인지, 시간을 쓸 가치가 있는지. 가이드는 배경지식을 전제하지 않습니다. 도구는 지금 쓰는 브라우저에서 실행됩니다. 가입을 요구하는 곳은 없습니다.',
+        '한 명의 디자이너가 만들고 유지하며, 구독이 아니라 광고로 운영됩니다. 그래서 처음 노트북을 여는 사람과 월요일에 소프트웨어를 배포하는 사람이 같은 페이지를 봅니다.'
+      ],
+      '.about-actions a': ['가이드 35편 보기 <span aria-hidden="true">→</span>', '도구함 열기', '이 사이트는 어떻게 만들어졌나 <span aria-hidden="true">→</span>'],
+      '.about-do-label': '여기 오는 여섯 가지 이유',
+      '.about-row b': ['이해하기', '일 끝내기', '2분 쉬기', 'VR·AR 들어가기', '질문하기', '시세 보기'],
+      '.about-row small': [
+        'AI, 반도체, 보안, 클라우드를 전문용어 없이.',
+        '청구서, 이력서, 대출 상환, 단위 변환 — 무료 도구 60개 이상.',
+        '작은 게임 12개. 키보드도 엄지도, 다운로드 없이.',
+        'VR 게임 3개와 걸어 들어가는 미술관. 헤드셋 없이도.',
+        'Digi가 당신의 말로 답하고 맞는 가이드로 안내합니다.',
+        '주식과 암호화폐를 차트 벽이 아닌 평이한 요약으로.'
+      ],
+
+      '#homePaths .dih-eyebrow': '길 고르기',
+      '#pathsTitle': '처음이신가요, 아니면 <em>이미 깊이 들어왔나요?</em>',
+      '#homePaths .chapter-copy > p': '같은 라이브러리에서 고른 두 갈래길. 차이는 얼마나 많은 배경지식을 전제하느냐입니다.',
+      '#homePaths .dih-view-all': '모든 페이지 보기 →',
+      '#homePaths figcaption': '<b>라이브러리는 하나, 속도는 두 가지.</b> 위에는 평이한 답, 아래에는 세부.',
+      '.path-tag': ['테크 입문', '테크에 익숙'],
+      '.path-card h3': ['배선보다 단어부터.', '도입부는 건너뛰고 끝으로.'],
+      '.path-card > p': [
+        '여기서는 배경지식을 묻지 않습니다. 각 가이드는 사람들이 실제로 검색하는 질문에서 시작해 용어를 그 자리에서 설명하고, 무엇을 해야 하는지로 끝납니다. 10분 읽기가 오후 내내 게시판을 뒤지는 것보다 낫습니다.',
+        '모델, 팹, CDN이 무엇인지는 이미 아실 겁니다. 여기서는 벤더의 포장을 걷어낸 깊이를 드립니다. 무엇이 바뀌었고, 얼마인지, 월요일 아침에 무엇을 할지.'
+      ],
+      '.path-list li b': ['기술 가이드, 처음부터', '온라인에서 안전하게', '유료 앱을 대신하는 도구', '터미널 모드', '소음 없는 마켓', '크리에이티브 스튜디오'],
+      '.path-list li span': [
+        '해설 35편: AI란 무엇인지, 왜 반도체가 가격을 정하는지, 사기가 어떻게 메일함에 도착하는지.',
+        '패스키, 세션 관리, 계정 탈취를 막는 두 가지 습관.',
+        '청구서, 이력서, 대출 상환, 변환 — 무료, 탭 안에서, 업로드 없이.',
+        '사이트 전체를 다루는 셸 — ls, cd, cat, top, ask. 키보드로 허브를 조작하세요.',
+        '실시간 시세와 맥락이 있는 데일리 브리핑. 캔들만 있는 게 아닙니다.',
+        '예전엔 구독이 필요했던 브라우저 앱 15개: 스펙트로그램 음악, 진짜 MIDI 내보내기, 레이어 사진 편집.'
+      ],
+      '.path-actions a': ['첫 가이드 읽기', '도구 써보기', '터미널 열기', '오늘의 분석 읽기'],
+
+      '.hub-slide-tag': ['신규 · 재팬 데스크', '픽셀 팰리스', '터미널 모드'],
+      '.hub-slide-copy h2': ['たび組 — 해외여행을 엔으로 계획하기.', '작은 게임 12개. 2분의 휴식.', '리눅스처럼 사이트 둘러보기.'],
+      '.hub-slide-copy p': [
+        '예산, 약한 엔의 실제 비용, 항공권 기준선, 호텔 가격, 영어권 8개국 체크리스트.',
+        'Block Defender, Neon Horizon, Perfect Pour, Snake, 2048 등 12개. 각자 독립된 페이지에서 키보드로도 엄지로도.',
+        '브라우저 안의 셸 — <code>ls</code>, <code>cd</code>, <code>cat</code>, <code>top</code>, <code>ask</code>. <code>help</code>를 입력하면 키보드만으로 사이트 전체를 탐색합니다.'
+      ],
+      '.hub-slide-cta': ['たび組 열기 →', '아케이드로 →', '터미널 열기 →'],
+
+      '#homeInterest .dih-eyebrow': '추천 페이지',
+      '#interestTitle': '가장 많이 연 페이지',
+      '#homeInterest .dih-section-head p': '이 기기에서 연 순서대로. 처음이라면 자주 쓰이는 시작점을 보여 줍니다.',
+      '#homeInterest .dih-view-all': '전체 목록 →',
+
+      '.promo-eyebrow': ['<i></i> 크리에이티브 스튜디오 · 공개', '<i></i> 픽셀 팰리스', '<i></i> VR·AR · 신규'],
+      '#studioBandTitle': '예전엔 <span>구독</span>이 필요했던 소프트웨어',
+      '#arcadeBandTitle': '게임 12개. <span>다운로드 0.</span>',
+      '#vrBandTitle': '현실을 피하는 대신, <span>일상과 이어지는 3D.</span>',
+      '#creativeStudio .promo-head p': '새 브라우저 앱 15개: 스펙트로그램에 음악을 그리고 MIDI를 짜서 진짜 .mid를 내보내고, 사진을 레이어로 편집하고, 프레임마다 애니메이션을 만들고, 이미지 폴더를 통째로 압축하고, favicon 세트를 생성합니다. 무료, 프라이버시, 설치 없음.',
+      '.arcade .promo-head p': 'Block Defender, Neon Horizon, Perfect Pour가 이끄는 12대의 아케이드. 키보드, 마우스, 엄지로 모두 됩니다. 2분의 휴식, 계정 없음, 설치 없음.',
+      '.vr-band .promo-head p': '브라우저에서 바로 도는 인터랙티브 3D 공간, AR 미리보기, 게임 세 개. 데스크톱, 휴대폰, 헤드셋 어디서든. 다운로드도 계정도 없습니다. 오늘 웹페이지를 여는 것처럼 작업실이나 평면도, 전시를 열어 보세요.',
+      '.promo-actions a': ['새 앱 15개 보기 →', '모든 카테고리', '드럼 머신', '아케이드로 →', '타자 속도 재기', 'VR 허브 열기 →', 'VR 게임', 'VR 체험'],
+
+      '#homeExplore .dih-eyebrow': '허브 전체',
+      '#exploreTitle': '일곱 개의 방, <em>한 페이지</em>',
+      '#homeExplore .chapter-copy > p': '끝없는 스크롤 없이 허브 전체를. 방을 고르고 네댓 개를 보고 다음으로.',
+      '#homeExplore .dih-view-all': '도구함 열기 →',
+      '#homeExplore figcaption': '<b>탭 일곱 개, 각각 몇 가지 추천.</b> 가이드, 도구, 게임, VR, 마켓, 뉴스, 블로그.',
+      '.hub-tab': ['🎮 게임', '🥽 VR·AR', '🛠️ 소프트웨어', '🧠 가이드', '📈 마켓', '📰 뉴스', '📝 블로그'],
+
+      '#marketPulse .dih-eyebrow': '마켓 펄스',
+      '#pulseTitle': '실시간 시세, 소음 없이',
+      '#marketPulse .dih-view-all': '열기 →',
+      '.pulse-note': '지연 시세 · 투자 조언이 아닙니다',
+      '#homeNews .dih-eyebrow': '라이브 데스크',
+      '#homeNewsTitle': '새로운 테크 뉴스',
+      '#homeNews .dih-view-all': '모든 뉴스 →',
+
+      '#homeBriefing .dih-eyebrow': '오늘의 브리핑',
+      '#briefingTitle': '지금 기술을 움직이는 이야기',
+      '#homeBriefing .dih-section-head p': '읽고 끝내는 게 아니라 행동해야 하는 사람을 위한 분석.',
+      '#homeBriefing .dih-view-all': '모든 기사 →',
+
+      '#homeApp .dih-eyebrow': '가까이',
+      '#newsletterTitle': '주 1회 메일. 허브를 주머니에.',
+      '#homeApp > div > p': '홈 화면에 저장하면 가이드와 도구를 오프라인에서도, 또는 주간 브리핑을 메일로 받습니다. 둘 다 무료입니다.',
+      '#pwaInstall': '앱 설치',
+      '#homeApp .dih-btn-primary': '무료 구독 →',
+
+      '.dih-footer-brand > p': '모두를 위한 독립 테크 허브: AI 리서치, 시장 움직임, 실용 가이드, 무료 도구, 그리고 AI 가이드 Digi.',
+      '.dih-footer-brand .dih-pill': '<span class="dih-dot"></span> 매일 업데이트',
+      '.dih-footer-col h3': ['탐색', '회사', '앞서가기'],
+      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': '블로그·분석', '/techtopics': '기술 가이드', '/software': '소프트웨어·도구', '/terminal': '터미널 모드', '/techproducts': '테크 제품', '/games': '픽셀 팰리스', '/vr': 'VR·AR', '/digi': 'Digi AI 가이드', '/news': '실시간 테크 뉴스', '/quiz': '테크 퀴즈', '/about': '소개', '/services': '서비스', '/advertise': '광고', '/coincompass': 'CoinCompass', '/privacy-policy': '개인정보' },
+      '.dih-footer-cta p': '주 1회 메일: 정말 중요한 AI, 시장, 소프트웨어 이야기.',
+      '.dih-footer-cta .dih-btn': '무료 구독',
+      '.dih-footer-bottom > span': '© 2026 Digital Infohub · 독립 기술 매체',
+      '.dih-footer-bottom nav a': { '/blog': '블로그', '/techtopics': '가이드', '/software': '도구', '/contact': '문의', '/terminal': '터미널', '/vr': 'VR', '/sitemap.xml': '사이트맵' }
+    },
   };
 
-  var LANGS = ['en', 'ja', 'zh'];
-  var LANG_ATTR = { en: 'en', ja: 'ja', zh: 'zh-Hans' };
+  var LANGS = ['en', 'ja', 'de', 'ko'];
+  var LANG_ATTR = { en: 'en', ja: 'ja', de: 'de', ko: 'ko' };
   var SELECTORS = Object.keys(COPY.ja);
 
   function normalise(value) {
-    return value === 'ja' || value === 'zh' ? value : 'en';
+    return LANGS.indexOf(value) > -1 ? value : 'en';
   }
 
   function stored() {
-    try { return normalise(localStorage.getItem(KEY)); } catch (e) { return 'en'; }
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved) return normalise(saved);
+      /* One-time migration from the old homepage key. */
+      var legacy = localStorage.getItem('dih_home_lang');
+      if (legacy === 'zh') legacy = 'ja';
+      if (legacy) return normalise(legacy);
+    } catch (e) {}
+    return 'en';
   }
 
   /* Remember the English markup once, so switching back is exact. */
@@ -356,8 +527,8 @@
   }
 
   function markButtons(lang) {
-    document.querySelectorAll('[data-lang-switch] [data-lang]').forEach(function (btn) {
-      btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
+    document.querySelectorAll('[data-dih-lang]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-dih-lang') === lang ? 'true' : 'false');
     });
   }
 
@@ -372,21 +543,35 @@
 
   function choose(lang) {
     lang = normalise(lang);
+    /* Let the header switcher persist and broadcast; it repaints us through
+       `dih:langchange`, so choosing a language in one place changes both. */
+    if (window.DIH_LANG && window.DIH_LANG.set && window.DIH_LANG.lang() !== lang) {
+      window.DIH_LANG.set(lang);
+      return;
+    }
     try { localStorage.setItem(KEY, lang); } catch (e) {}
     apply(lang);
   }
 
+  var remembered = false;
+
   function init() {
-    if (!document.querySelector('[data-lang-switch]')) return;
+    if (!document.querySelector('#homeHero, #homeBridge, #homeFaq')) return;
     remember();
+    remembered = true;
     apply(stored());
-    document.querySelectorAll('[data-lang-switch] [data-lang]').forEach(function (btn) {
-      btn.addEventListener('click', function () { choose(btn.getAttribute('data-lang')); });
-    });
   }
+
+  document.addEventListener('dih:langchange', function (e) {
+    var lang = normalise(e && e.detail && e.detail.lang);
+    if (!remembered) remember();
+    remembered = true;
+    apply(lang);
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
   window.DIH_HOME_SET_LANG = choose;
+  window.DIH_HOME_LANG = stored();
 })();

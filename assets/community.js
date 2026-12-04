@@ -41,8 +41,17 @@
     viewed: 'dih_community_viewed',
     handle: 'hub_handle'
   };
-  var CHANNELS = ['general', 'creative-showcase', 'tech-and-tools', 'japan-and-travel'];
-  var TAGS = ['CreativeStudio', 'JapanDesk', 'GameDev', 'TechTips', 'Showcase'];
+  /* One list, five rooms — shared with /community/chat and the API. */
+  var CHANNELS = ['general', 'ai-tech', 'tools-and-workflows', 'markets', 'games-and-vr'];
+  var CHANNEL_LABELS = {
+    'general': 'General',
+    'ai-tech': 'AI & Tech',
+    'tools-and-workflows': 'Tools & Workflows',
+    'markets': 'Markets',
+    'games-and-vr': 'Games & 3D/VR'
+  };
+  function channelLabel(id) { return CHANNEL_LABELS[id] || id; }
+  var TAGS = ['TechTips', 'AI', 'Markets', 'Tools', 'Games', 'CreativeStudio', 'JapanDesk', 'GameDev', 'Showcase', 'Question'];
   var MAX_BODY = 500;
   var MAX_REPLY = 400;
   var MAX_IMAGE_BYTES = 12 * 1024 * 1024;   /* pre-compression ceiling */
@@ -1097,7 +1106,7 @@
         '<button type="button" class="hub-x" data-lounge-close aria-label="' + T('close') + '">✕</button></div>' +
       '<div class="lounge-channels" role="tablist">' +
         CHANNELS.map(function (c) {
-          return '<button type="button" role="tab" data-channel="' + c + '" aria-pressed="' + (c === state.channel ? 'true' : 'false') + '">#' + c + '</button>';
+          return '<button type="button" role="tab" data-channel="' + c + '" aria-pressed="' + (c === state.channel ? 'true' : 'false') + '">' + esc(channelLabel(c)) + '</button>';
         }).join('') +
       '</div>' +
       '<div class="lounge-log" data-lounge-log></div>' +
