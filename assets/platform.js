@@ -89,7 +89,8 @@
       '.dih-stage-sheet-close{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font-size:13px;cursor:pointer}',
       '.dih-stage-sheet .hub-card{margin:0 0 10px}',
       /* full-viewport spectrogram */
-      'body.dih-studio-full{overflow:hidden;height:100dvh}',
+      'body.dih-studio-full{overflow:hidden;height:100dvh;padding-top:env(safe-area-inset-top);box-sizing:border-box;overscroll-behavior:none;background:var(--dih-bg,#07080e)}',
+      'body.dih-studio-full .shell{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;min-height:0!important}',
       /* Every tool gets the viewport, not a card inside site chrome. */
       'body.dih-tool-full{overflow:hidden!important;height:100dvh;padding-top:calc(52px + env(safe-area-inset-top));box-sizing:border-box;overscroll-behavior:none}',
       'body.dih-tool-full .dih-header,body.dih-tool-full .dih-footer,body.dih-tool-full .dih-ambient,body.dih-tool-full .dih-drawer,body.dih-tool-full .dih-gallery,body.dih-tool-full .dih-explore,body.dih-tool-full #dih-lang-note,body.dih-tool-full .dih-ask-launch,body.dih-tool-full .dih-ask-overlay,body.dih-tool-full .dih-pulse,body.dih-tool-full .digi-overlay,body.dih-tool-full .dih-cookie,body.dih-tool-full .hub-ad,body.dih-tool-full .dih-ad-slot,body.dih-tool-full .dih-ad-reserve,body.dih-tool-full .adsbygoogle,body.dih-tool-full .google-auto-placed{display:none!important}',
@@ -113,7 +114,7 @@
       '.dih-stage-bar{z-index:9600!important}',
       'body.dih-play .dih-imnav{display:none!important}',
       'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-ad-slot,body.dih-studio-full .dih-ad,body.dih-studio-full .ad-container,body.dih-studio-full .adsbygoogle,body.dih-studio-full .google-auto-placed,body.dih-studio-full [id^="google_ads_iframe"],body.dih-studio-full [id^="aswift"],body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie,body.dih-studio-full .fc-consent-root,body.dih-studio-full .fc-dialog-container,body.dih-studio-full .fc-choice-dialog,body.dih-studio-full [id^="google-consent"],body.dih-studio-full iframe[src*="fundingchoicesmessages"]{display:none!important}',
-      'body.dih-studio-full main.st{max-width:none;margin:0;padding:8px;height:100dvh;display:flex;flex-direction:column;gap:6px}',
+      'body.dih-studio-full main.st{max-width:none!important;width:100%!important;margin:0!important;padding:8px;height:calc(100dvh - env(safe-area-inset-top))!important;display:flex;flex-direction:column;gap:6px}',
       'body.dih-studio-full .st-panel{flex:1;min-height:0;margin:0;padding:8px;display:flex;flex-direction:column;overflow:auto}',
       'body.dih-studio-full .st-spectro{flex:1;min-height:0;display:flex;flex-direction:column}',
       'body.dih-studio-full #grid{flex:1;min-height:320px;height:auto;width:100%}',
@@ -643,7 +644,7 @@
      richer stage. */
   function wireToolStage() {
     if (!/^\/software\//.test(location.pathname)) return;
-    if (/\/software\/spectrogram-studio$/.test(location.pathname)) return;
+    if (/\/software\/spectrogram-studio(?:\.html)?$/.test(location.pathname)) return;
     if (document.body.classList.contains('dih-tool-full')) return;
     var main = document.querySelector('main.st') || document.querySelector('.shell main') || document.querySelector('main');
     var titleEl = document.querySelector('.st-head h1, .tool-header h1, main h1, h1');
@@ -651,7 +652,6 @@
     document.body.classList.add('dih-tool-full');
     /* Auto ads and page styles both stamp inline !important heights; take the
        viewport and the padding back on the elements themselves. */
-    document.body.style.setProperty('padding-top', '52px', 'important');
     document.body.style.setProperty('height', '100dvh', 'important');
     document.body.style.setProperty('overflow', 'hidden', 'important');
     if (main) {
@@ -671,15 +671,18 @@
   }
 
   function wireStudio() {
-    if (!/\/software\/spectrogram-studio$/.test(location.pathname)) return;
+    if (!/\/software\/spectrogram-studio(?:\.html)?$/.test(location.pathname)) return;
     if (document.body.classList.contains('dih-studio-full')) return;
     var main = document.querySelector('main.st');
     if (!main) return;
     document.body.classList.add('dih-studio-full');
     /* Auto ads can stamp height:auto !important on the main element; take the
        viewport back so the editor, not an ad, owns the first screen. */
-    main.style.setProperty('height', '100dvh', 'important');
+    main.style.setProperty('height', 'calc(100dvh - env(safe-area-inset-top))', 'important');
     main.style.setProperty('overflow', 'hidden', 'important');
+    main.style.setProperty('width', '100%', 'important');
+    main.style.setProperty('max-width', 'none', 'important');
+    main.style.setProperty('margin', '0', 'important');
     var bar = document.createElement('div');
     bar.className = 'dih-studio-bar';
     bar.innerHTML = '<a href="/software">← Software</a><span>Spectrogram Music Maker · full page</span>';

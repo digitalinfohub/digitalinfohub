@@ -57,17 +57,16 @@
     if (title) title.innerHTML = copy.title || UI.title;
     if (lead) lead.textContent = copy.lead || UI.lead;
     if (allLink) allLink.innerHTML = (copy.all || UI.all) + ' <span aria-hidden="true">→</span>';
-    host.innerHTML = data.posts.map(function (post, index) {
-      var local = locale && locale.posts && locale.posts[index] ? locale.posts[index] : {};
+    host.innerHTML = data.posts.map(function (post) {
       var external = /^https?:/i.test(post.link);
       var attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
       return '<article class="home-vf-card">' +
         '<a class="home-vf-link" href="' + esc(post.link) + '"' + attrs + '>' +
           '<figure class="home-vf-media"><img src="' + esc(post.image) + '" alt="" loading="lazy" decoding="async"></figure>' +
           '<div class="home-vf-copy">' +
-            '<span class="home-vf-meta"><span class="home-vf-tag">' + esc(local.tag || post.tag) + '</span><time>' + esc(local.date || post.date) + '</time></span>' +
-            '<h3>' + esc(local.title || post.title) + '</h3>' +
-            '<p>' + esc(local.excerpt || post.excerpt) + '</p>' +
+            '<span class="home-vf-meta"><span class="home-vf-tag" lang="en">' + esc(post.tag) + '</span><time lang="en">' + esc(post.date) + '</time><span class="home-vf-lang" lang="en" title="English article">EN</span></span>' +
+            '<h3 lang="en">' + esc(post.title) + '</h3>' +
+            '<p lang="en">' + esc(post.excerpt) + '</p>' +
             '<span class="home-vf-more">' + esc(copy.read || UI.read) + ' <span aria-hidden="true">→</span></span>' +
           '</div>' +
         '</a>' +

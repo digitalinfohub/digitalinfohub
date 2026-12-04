@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Translate the homepage visual feed's 12 cards into the four priority languages."""
+"""Translate the homepage visual feed's chrome into the four priority languages.
+
+Card titles, excerpts, tags and dates stay in the source language of the blog
+posts they link to, and the feed labels them EN rather than pretending the
+destination article is translated. """
 import json, re, time, urllib.parse, urllib.request
 from pathlib import Path
 
@@ -47,27 +51,32 @@ out = {}
 for lang in LANGS:
     keys = list(UI.keys())
     texts = [UI[k] for k in keys]
-    for post in data["posts"]:
-        texts += [post["title"], post["excerpt"], post["tag"], post["date"]]
-    translated = []
-    chunk, size = [], 0
-    for text in texts:
-        if chunk and size + len(text) > 900:
-            translated += batch(chunk, lang)
-            chunk, size = [], 0
-        chunk.append(text)
-        size += len(text) + 8
-    if chunk:
-        translated += batch(chunk, lang)
-    ui = {k: translated[i] for i, k in enumerate(keys)}
+    cache_file = ROOT / "assets" / "i18n" / "cache" / ("home-feed-" + lang + ".json")
+    if cache_file.exists():
+        ui = json.loads(cache_file.read_text(encoding="utf-8"))
+    else:
+        translated = []
+        chunk, size = [], 0
+        for text in texts:
+            if chunk and size + len(text) > 900:
+                part = batch(chunk, lang)
+                if part is None:
+                    raise SystemExit("Translation failed for " + lang + "; refusing to write an English feed.")
+                translated += part
+                chunk, size = [], 0
+            chunk.append(text)
+            size += len(text) + 8
+        if chunk:
+            part = batch(chunk, lang)
+            if part is None:
+                raise SystemExit("Translation failed for " + lang + "; refusing to write an English feed.")
+            translated += part
+        ui = {k: translated[i] for i, k in enumerate(keys)}
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(ui, ensure_ascii=False), encoding="utf-8")
     ui.update(OVERRIDES.get(lang, {}))
-    posts = []
-    offset = len(keys)
-    for _post in data["posts"]:
-        posts.append({"title": translated[offset], "excerpt": translated[offset + 1], "tag": translated[offset + 2], "date": translated[offset + 3]})
-        offset += 4
-    out[lang] = {"ui": ui, "posts": posts}
-    print(lang, "done", len(posts))
+    out[lang] = {"ui": ui}
+    print(lang, "done")
 payload = "window.DIH_HOME_FEED_I18N=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
 (ROOT / "assets" / "home-feed-i18n.js").write_text(payload, encoding="utf-8")
 print("wrote assets/home-feed-i18n.js")

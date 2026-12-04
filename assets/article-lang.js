@@ -1,6 +1,6 @@
 /* Digital Infohub — article-body translation for the top guides.
    The translated strings are built once (scripts/build_article_i18n.py) and
-   shipped as assets/i18n/<lang>.json. This file swaps text nodes inside
+   shipped as assets/i18n/<lang>.js. This file swaps text nodes inside
    <article class="article"> so links, headings and inline markup keep their
    shape; English is always restored from the original node values. */
 (function () {
