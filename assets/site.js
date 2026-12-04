@@ -685,6 +685,10 @@
      by a one-line note, because a control that changes nothing is a lie. */
   var LANG_PAGE = window.DIH_LANG_SCOPE === 'full';
   var ORIGINAL_META = null;
+  /* Six Japanese tool pages are written in Japanese and say so in <html lang>.
+     They are not "English pages with a switcher missing": keep their language,
+     and never describe them as English. */
+  var AUTHORED = (docEl.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
 
   /* Localized titles and descriptions for the pages whose copy really is
      translated. Content pages (guides, articles) stay in their own language. */
@@ -841,9 +845,24 @@
     });
   }
 
+  function savedLang() {
+    try {
+      var v = localStorage.getItem(LANG_KEY) || '';
+      return LANG_CODES.indexOf(v) > -1 ? v : '';
+    } catch (e) { return ''; }
+  }
+
+  function queryLang() {
+    try {
+      var q = new URLSearchParams(location.search).get('lang') || '';
+      return LANG_CODES.indexOf(q) > -1 ? q : '';
+    } catch (e) { return ''; }
+  }
+
   function langNote(code) {
     if (!code || code === 'en') return;
     if (document.getElementById('dih-lang-note')) return;
+    if (AUTHORED !== 'en') return;
     var dismissed = '';
     try { dismissed = sessionStorage.getItem('dih_lang_note') || ''; } catch (e) {}
     if (dismissed === code) return;
@@ -854,7 +873,8 @@
     note.id = 'dih-lang-note';
     note.className = 'dih-lang-note';
     note.setAttribute('role', 'note');
-    note.innerHTML = '<span>You chose <b>' + rich.label + '</b>. This page is published in English. ' +
+    var chosen = savedLang() === code || queryLang() === code;
+    note.innerHTML = '<span>' + (chosen ? 'You chose ' : 'Your browser prefers ') + '<b>' + rich.label + '</b>. This page is published in English. ' +
       '<a href="/?lang=' + code + '" hreflang="' + code + '" lang="' + code + '">Open the hub home in ' + rich.label + ' →</a></span>' +
       '<button type="button" class="dih-lang-note-x" aria-label="Hide this note">×</button>';
     note.querySelector('.dih-lang-note-x').addEventListener('click', function () {
@@ -919,11 +939,13 @@
     rememberMeta();
     try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
     if (!LANG_PAGE) {
-      /* English-only page: say so in the markup and in one line of text, and
-         never mark the document as a language it is not written in. */
-      docEl.setAttribute('lang', 'en');
+      /* A page authored in another language keeps it. An English page says so
+         in the markup and in one line of text, and never marks the document as
+         a language it is not written in. */
+      var localeOf = { en: 'en_US', ja: 'ja_JP', de: 'de_DE', ko: 'ko_KR' };
+      docEl.setAttribute('lang', AUTHORED || 'en');
       docEl.removeAttribute('data-lang');
-      setMeta('meta[property="og:locale"]', 'content', 'en_US');
+      setMeta('meta[property="og:locale"]', 'content', localeOf[AUTHORED] || 'en_US');
       dropLangSwitcher();
       settingsLangFallback();
       langNote(code);

@@ -903,7 +903,9 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     # CoinCompass is deliberately minimal: it owns its "keep exploring" shelf
     # and does not need the gallery or the generic explore grid.
     tail = "" if kind == "coincompass" else updated_note(rel, kind, meta) + gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n"
-    tail += footer_html() + "\n" + script_tag() + "\n"
+    tail += footer_html() + "\n"
+    if "/assets/site.js" not in html:
+        tail += script_tag() + "\n"
     idx = html.rfind("</body>")
     if idx == -1:
         return html
