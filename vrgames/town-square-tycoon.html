@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Town Square Tycoon VR — 3D High-Street Business Tycoon | Digital Infohub</title>
-  <meta name="description" content="Play Town Square Tycoon VR free: a 3D high-street business tycoon in your browser. Open six shops, upgrade the square and grow from a coffee cart to a grand hotel. Works in a headset, on desktop or phone, with an AR mode." />
+  <meta name="description" content="Play Town Square Tycoon VR free: a 3D high-street business tycoon in your browser. Open six shops, upgrade the square and grow from a coffee cart to a grand hotel. Works in a headset, on desktop or phone touch." />
   <meta name="keywords" content="town square tycoon, vr tycoon game, webxr business game, 3d tycoon browser game, shop tycoon, idle business game, play vr without headset" />
   <link rel="canonical" href="https://digitalinfohub.net/vrgames/town-square-tycoon" />
   <meta property="og:type" content="website" />
@@ -143,7 +143,7 @@
           <span id="vr-btn-label">ENTER VR</span>
         </button>
 
-        <button id="btn-enter-ar" title="Place the town square in your room with AR"
+        <button id="btn-enter-ar" hidden title="AR is not available; use the 3D or headset version"
           class="warm-panel hover:bg-sky-50 active:scale-95 transition-all rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-xs sm:text-sm font-bold text-sky-800 border border-sky-400/80 cursor-pointer">
           <svg class="w-4 h-4 sm:w-5 sm:h-5 text-sky-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2" />
@@ -1897,16 +1897,12 @@
       const btnEnterAR = document.getElementById('btn-enter-ar');
       const arBtnLabel = document.getElementById('ar-btn-label');
       let currentARSession = null;
-      // Resolved once at load. immersive-ar needs the tap's user activation, so
-      // the click handler must not await a fresh capability probe first.
-      const arSupport = (navigator.xr && navigator.xr.isSessionSupported)
-        ? navigator.xr.isSessionSupported('immersive-ar').catch(() => false)
-        : Promise.resolve(false);
-      arSupport.then((ok) => {
-        if (ok) return;
-        btnEnterAR.style.display = 'none';
-        btnEnterAR.setAttribute('aria-hidden', 'true');
-      });
+      /* AR entry point removed. The 3D town works on desktop and phone touch;
+         keeping the button out of the UI is better than a mode that fails on
+         most devices. The code below remains as a documented fallback. */
+      const arSupport = Promise.resolve(false);
+      btnEnterAR.style.display = 'none';
+      btnEnterAR.setAttribute('aria-hidden', 'true');
 
       function enterARVisuals() {
         arGround.forEach((obj) => { if (obj) obj.visible = false; });

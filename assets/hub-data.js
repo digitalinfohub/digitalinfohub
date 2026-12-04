@@ -393,6 +393,50 @@ window.DIH_HUB_DATA = {
    ]
   },
   {
+   "id": "tuner",
+   "title": "Instrument Tuner",
+   "category": "creative",
+   "tags": ["design"],
+   "description": "Tune a guitar, violin or voice with the microphone: note, cents and an adjustable reference pitch.",
+   "actionLabel": "Open Tool",
+   "url": "/software/tuner",
+   "badge": "🎸",
+   "highlights": ["Note and cents in real time", "A4 430–450 Hz", "Microphone audio stays in the tab"]
+  },
+  {
+   "id": "palette-studio",
+   "title": "Palette Studio",
+   "category": "creative",
+   "tags": ["design"],
+   "description": "Pull a five-colour palette from any photo and turn two colours into copy-ready CSS.",
+   "actionLabel": "Open Tool",
+   "url": "/software/palette-studio",
+   "badge": "🎨",
+   "highlights": ["Palette from a local image", "Copy HEX or CSS", "Nothing is uploaded"]
+  },
+  {
+   "id": "writing-prompts",
+   "title": "Writing Prompts",
+   "category": "creative",
+   "tags": ["design"],
+   "description": "Generate story, brand, essay, journal and moodboard prompts, then keep the good ones.",
+   "actionLabel": "Open Tool",
+   "url": "/software/writing-prompts",
+   "badge": "✍️",
+   "highlights": ["Five shelves and five tones", "Shortlist saved on this device", "Copy any prompt"]
+  },
+  {
+   "id": "image-converter",
+   "title": "Image Converter",
+   "category": "utility",
+   "tags": ["design", "life-hacks"],
+   "description": "Convert JPG, PNG, WebP and AVIF locally, with quality and width controls and no upload.",
+   "actionLabel": "Open Tool",
+   "url": "/software/image-converter",
+   "badge": "🔄",
+   "highlights": ["PNG, JPEG and WebP output", "Batch conversion", "EXIF removed by re-encoding"]
+  },
+  {
    "id": "webp-to-png",
    "title": "WebP to PNG Converter",
    "category": "utility",

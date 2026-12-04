@@ -457,3 +457,44 @@ html[data-theme="light"] .post-field input[type="file"] { background: #fff; }
 .post-react-icon { font-size: 13px; }
 .post-react .dih-react-n, .post-react-n { min-width: 9px; text-align: center; }
 html[data-theme="light"] .post-react.is-on { color: #1d4ed8; }
+
+
+/* Media-first post cards: the picture leads, the caption follows. Text-only
+   posts keep the compact rhythm. */
+.post-card--media { padding: 0 0 14px; gap: 12px; overflow: hidden; }
+.post-card--media .post-card-head { padding: 14px 17px 0; }
+.post-card--media .post-card-media {
+  width: 100%; max-height: min(70vh, 560px); min-height: 180px;
+  object-fit: cover; border: 0; border-radius: 0; background: var(--dih-surface-3);
+}
+.post-card--media .post-card-body,
+.post-card--media .post-card-foot,
+.post-card--media .post-reacts,
+.post-card--media .post-card-stats,
+.post-card--media .post-replies,
+.post-card--media .post-reply-form { margin-left: 17px; margin-right: 17px; }
+.post-card--media .post-card-body { font-size: 14.5px; line-height: 1.7; margin-top: 2px; }
+@media (max-width: 560px) {
+  .post-card--media .post-card-head { padding: 12px 13px 0; }
+  .post-card--media .post-card-body,
+  .post-card--media .post-card-foot,
+  .post-card--media .post-reacts,
+  .post-card--media .post-card-stats,
+  .post-card--media .post-replies,
+  .post-card--media .post-reply-form { margin-left: 13px; margin-right: 13px; }
+}
+
+/* Chat attachments */
+.chat-attach { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 8px; }
+.chat-attach-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
+  border: 1px dashed var(--dih-border-strong); border-radius: 999px;
+  font-size: 11.5px; font-weight: 650; color: var(--dih-text-sub); cursor: pointer;
+}
+.chat-attach-btn:hover { border-color: var(--dih-accent); color: var(--dih-accent); }
+.chat-attach-note { font-size: 10px; color: var(--dih-text-muted); }
+.chat-preview { font-family: var(--dih-mono); font-size: 10px; color: var(--dih-accent); }
+.chat-media {
+  display: block; max-width: min(420px, 100%); max-height: 300px; margin-top: 6px;
+  border-radius: 10px; border: 1px solid var(--dih-border); background: var(--dih-surface-3);
+}

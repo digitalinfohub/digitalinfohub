@@ -909,6 +909,12 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     body_open = re.search(r"<body[^>]*>", html, re.I)
     html = html[: body_open.end()] + "\n" + ambient_html(str(rel)) + "\n" + header_html() + html[body_open.end():]
 
+    # Normalising a page twice must be a no-op. The freshness line, visual
+    # gallery and script tag are injected here, so remove the previous copies
+    # before writing the new ones instead of stacking a second set.
+    html = re.sub(r'<p class="dih-updated">.*?</p>\s*', "", html, flags=re.S)
+    html = re.sub(r'<script src="/assets/site\.js(?:\?v=[0-9]+)?" defer></script>\s*', "", html)
+
     # CoinCompass is deliberately minimal: it owns its "keep exploring" shelf
     # and does not need the gallery or the generic explore grid.
     tail = "" if kind == "coincompass" else updated_note(rel, kind, meta) + gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n"

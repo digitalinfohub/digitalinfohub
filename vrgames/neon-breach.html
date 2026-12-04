@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Neon Breach: WebXR Arcade Shooter | Digital Infohub</title>
-  <meta name="description" content="Play Neon Breach free: a WebXR wave shooter set in Sector 09. Dual blasters, combo multipliers, three enemy types, plus desktop, phone touch and AR modes if you have no headset. No install, no signup." />
+  <meta name="description" content="Play Neon Breach free: a WebXR wave shooter set in Sector 09. Dual blasters, combo multipliers, three enemy types, plus desktop and phone touch if you have no headset. No install, no signup." />
   <meta name="keywords" content="neon breach, webxr shooter, free vr game, browser vr shooter, vr wave shooter, quest browser game, play vr without headset" />
   <link rel="canonical" href="https://digitalinfohub.net/vrgames/neon-breach" />
   <meta property="og:type" content="website" />
@@ -106,7 +106,7 @@
       background: linear-gradient(90deg, rgba(255, 0, 212, 0.48), rgba(0, 243, 255, 0.48)) !important;
       box-shadow: 0 0 30px rgba(255, 0, 212, 0.75) !important;
     }
-    /* AR button matches the VR button; ARButton only appears when the device supports it. */
+    /* AR was removed; the stage keeps desktop and headset VR. */
     #ARButton {
       position: static !important;
       width: 100% !important;
@@ -303,7 +303,6 @@
           <span><strong>VR:</strong> Dual Touch Controllers + Triggers</span>
           <span><strong>Desktop:</strong> Mouse Aim + Left-Click / Space</span>
           <span><strong>Phone:</strong> Drag to aim + tap to fire</span>
-          <span><strong>AR:</strong> Android Chrome camera + tap to fire</span>
         </div>
       </div>
     </div>
@@ -318,7 +317,6 @@
   <script type="module">
     import * as THREE from 'three';
     import { VRButton } from 'three/addons/webxr/VRButton.js';
-    import { ARButton } from 'three/addons/webxr/ARButton.js';
     import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 
     // =========================================================================
@@ -562,27 +560,12 @@
     renderer.toneMappingExposure = 1.25;
     document.body.appendChild(renderer.domElement);
 
-    // Setup WebXR VRButton and ARButton inside the menu. ARButton hides itself
-    // automatically on devices without immersive-ar support.
+    /* Headset VR only. Browser AR was removed: support across phones and
+       passthrough headsets is too uneven to promise, and desktop 3D plus touch
+       already work everywhere. */
     const vrBtnContainer = document.getElementById('vr-button-container');
     const vrButton = VRButton.createButton(renderer);
     vrBtnContainer.appendChild(vrButton);
-    const arButton = ARButton.createButton(renderer, {
-      optionalFeatures: ['local-floor', 'dom-overlay', 'hit-test'],
-      domOverlay: { root: document.body }
-    });
-    vrBtnContainer.appendChild(arButton);
-
-    const arExitButton = document.createElement('button');
-    arExitButton.id = 'ar-exit';
-    arExitButton.type = 'button';
-    arExitButton.setAttribute('aria-label', 'Exit the augmented reality session');
-    arExitButton.textContent = '✕ EXIT AR';
-    arExitButton.addEventListener('click', () => {
-      const session = renderer.xr.getSession();
-      if (session) session.end().catch(() => {});
-    });
-    document.body.appendChild(arExitButton);
 
     // Lighting
     const hemiLight = new THREE.HemisphereLight(0x00f3ff, 0xff00d4, 1.1);

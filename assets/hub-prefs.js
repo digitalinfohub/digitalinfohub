@@ -613,41 +613,41 @@
       });
     }
 
-    /* Homepage: welcome the first-time visitor after a little engagement,
-       never on landing. Google treats an entry interstitial as a bad ad
-       experience, so we wait for a real scroll, a deliberate key press or a
-       specific tap, with a long-dwell fallback. "Build my algorithm" always
-       opens it immediately. */
+    /* Homepage: a dismissible card, not an entry interstitial. Visitors tune
+       the feed when they want to; nothing covers the page or interrupts a
+       first read. */
     if ($('#homeFeed') && !hasProfile()) {
-      (function scheduleWelcome() {
-        var fired = false;
-        var timer = setTimeout(fire, 15000);
-        function fire() {
-          if (fired || hasProfile()) return;
-          fired = true;
-          cleanup();
-          openOnboarding();
-        }
-        function onScroll() {
-          if (window.scrollY > Math.max(360, window.innerHeight * 0.5)) fire();
-        }
-        function onKey(e) {
-          if (['Tab', 'ArrowDown', 'PageDown', 'End', ' '].indexOf(e.key) > -1) fire();
-        }
-        function onTap(e) {
-          if (e.target.closest('[data-filter], .feed-card a, .dock-chip, [data-hub-open-onboarding]')) fire();
-        }
-        function cleanup() {
-          clearTimeout(timer);
-          window.removeEventListener('scroll', onScroll);
-          document.removeEventListener('keydown', onKey);
-          document.removeEventListener('pointerdown', onTap, true);
-        }
-        window.addEventListener('scroll', onScroll, { passive: true });
-        document.addEventListener('keydown', onKey);
-        document.addEventListener('pointerdown', onTap, true);
-      })();
+      renderWelcomeCard();
     }
+  }
+
+
+  /* --------------------------------------------------------------------- welcome */
+  function renderWelcomeCard() {
+    if (document.getElementById('hubWelcome')) return;
+    var main = document.querySelector('main') || document.body;
+    var card = document.createElement('aside');
+    card.className = 'hub-welcome';
+    card.id = 'hubWelcome';
+    card.setAttribute('aria-labelledby', 'hubWelcomeTitle');
+    card.innerHTML = '' +
+      '<div class="hub-welcome-copy">' +
+        '<span class="hub-kicker">' + T('kicker') + '</span>' +
+        '<h2 id="hubWelcomeTitle">' + T('title') + '</h2>' +
+        '<p>' + T('lead') + '</p>' +
+      '</div>' +
+      '<div class="hub-welcome-actions">' +
+        '<button type="button" class="dih-btn dih-btn-primary" data-hub-welcome-tune>' + T('launch') + '</button>' +
+        '<button type="button" class="dih-btn dih-btn-ghost" data-hub-welcome-skip>' + T('skip') + '</button>' +
+      '</div>';
+    var feed = document.getElementById('homeFeed');
+    if (feed && feed.parentNode) feed.parentNode.insertBefore(card, feed);
+    else main.insertBefore(card, main.firstChild);
+    card.querySelector('[data-hub-welcome-tune]').addEventListener('click', function () { openOnboarding(); });
+    card.querySelector('[data-hub-welcome-skip]').addEventListener('click', function () {
+      save({ skipped: true });
+      card.remove();
+    });
   }
 
   window.DIH_HUB_PREFS = {

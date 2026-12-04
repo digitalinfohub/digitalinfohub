@@ -156,6 +156,16 @@
     @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ═══ SEARCH + CATEGORY FILTER ═══ */
+
+    /* Lifestyle shelves: four editorial doors into the archive. */
+    .lifestyle-shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 6px}
+    .shelf-card{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.025);color:inherit;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s}
+    .shelf-card:hover,.shelf-card[aria-pressed="true"]{border-color:rgba(129,140,248,.55);transform:translateY(-1px)}
+    .shelf-card b{font-size:12.5px;letter-spacing:-.01em}
+    .shelf-card span{font-size:10.5px;line-height:1.45;color:var(--dih-text-muted,#8b93a7)}
+    .shelf-card em{font-style:normal;font-family:var(--dih-mono,monospace);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dih-accent,#818cf8)}
+    @media(max-width:760px){.lifestyle-shelves{grid-template-columns:repeat(2,1fr)}}
+
     .filter-section {
       display: flex;
       justify-content: center;
@@ -834,6 +844,14 @@
     <p class="blog-meta"><span id="blogCount">29 articles</span><i></i><span>Plain language, no hype</span><i></i><span>Free, no signup</span></p>
   </div>
 
+  <!-- LIFESTYLE SHELVES: culture, creativity, productivity and money -->
+  <div class="lifestyle-shelves" id="lifestyleShelves" aria-label="Lifestyle shelves">
+    <button type="button" class="shelf-card" data-shelf="Culture" aria-pressed="false"><em>Culture</em><b>How tech changes the way we live</b><span>Wearables, design, community and the stories behind the launch.</span></button>
+    <button type="button" class="shelf-card" data-shelf="Creativity" aria-pressed="false"><em>Creativity</em><b>Make something this week</b><span>Design, 3D art and the tools people use to think visually.</span></button>
+    <button type="button" class="shelf-card" data-shelf="Productivity" aria-pressed="false"><em>Productivity</em><b>Work with less friction</b><span>Learning, small business and the tools that remove busywork.</span></button>
+    <button type="button" class="shelf-card" data-shelf="Everyday Money" aria-pressed="false"><em>Everyday Money</em><b>The numbers behind the news</b><span>Markets, investing and what a headline costs you at the till.</span></button>
+  </div>
+
   <!-- SEARCH + CATEGORY FILTER -->
   <div class="filter-section">
     <div class="filter-search">
@@ -863,8 +881,6 @@
          data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
-
-  <script type="text/javascript" src="https://digitalinfohub.tumblr.com/js"></script>
 
 </div>
 
@@ -912,6 +928,22 @@
   let currentCategory = 'all';
   let searchQuery = '';
 
+  /* Four lifestyle shelves group the existing tag vocabulary rather than
+     inventing empty categories with no articles behind them. */
+  const LIFESTYLE = {
+    'Culture': ['AI News', 'Wearables', 'Design', '3D Art', 'Community'],
+    'Creativity': ['Design', '3D Art', 'AI Tools', 'Community'],
+    'Productivity': ['Education', 'Business', 'AI Tools', 'Mobile Tips'],
+    'Everyday Money': ['Investing', 'Markets & Technology', 'AI Economy', 'Business']
+  };
+
+  function inShelf(post) {
+    if (currentCategory === 'all') return true;
+    const group = LIFESTYLE[currentCategory];
+    return group ? group.indexOf(post.tag) > -1 : post.tag === currentCategory;
+  }
+
+
   const folderContainer = document.getElementById('folderContainer');
   const categoryFilters = document.getElementById('categoryFilters');
 
@@ -949,6 +981,25 @@
   if (blogCountEl) blogCountEl.textContent = BLOG_POSTS.length + ' articles';
   renderCategories();
   renderFolders();
+
+  function markShelves() {
+    document.querySelectorAll('[data-shelf]').forEach(function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-shelf') === currentCategory ? 'true' : 'false');
+    });
+  }
+  markShelves();
+  document.querySelectorAll('[data-shelf]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      const shelf = button.getAttribute('data-shelf');
+      setCategory(currentCategory === shelf ? 'all' : shelf);
+      markShelves();
+    });
+  });
+  try {
+    const shelfParam = new URLSearchParams(location.search).get('shelf');
+    if (shelfParam && LIFESTYLE[shelfParam]) { setCategory(shelfParam); markShelves(); }
+  } catch (e) {}
+
 
   // Search Handler
   function handleSearch(query) {
@@ -999,7 +1050,7 @@
     folderContainer.innerHTML = '';
 
     let filtered = BLOG_POSTS.filter(post => {
-      const matchesCat = currentCategory === 'all' || post.tag === currentCategory;
+      const matchesCat = inShelf(post);
       const matchesSearch = post.title.toLowerCase().includes(searchQuery) || 
                             post.excerpt.toLowerCase().includes(searchQuery) ||
                             post.tag.toLowerCase().includes(searchQuery);
@@ -1079,7 +1130,6 @@
 })();
 </script>
 
-<script src="/assets/site.js?v=20270118" defer></script>
 <!-- DIH:GALLERY -->
 <aside class="dih-ad-slot" data-dih-ad="1" aria-label="Advertisement" style="max-width:970px;margin:26px auto;padding:10px 10px 6px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center"><span style="display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>
 <section class="dih-gallery" aria-labelledby="dihGalleryTitle">
@@ -1250,5 +1300,6 @@
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
+<script src="/assets/site.js?v=20270124" defer></script>
 </body>
 </html>

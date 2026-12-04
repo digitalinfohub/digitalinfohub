@@ -239,6 +239,9 @@ async function ensureSchema(env) {
       channel TEXT NOT NULL,
       body TEXT NOT NULL,
       link TEXT,
+      media_type TEXT,
+      media_url TEXT,
+      media_key TEXT,
       created_at INTEGER NOT NULL,
       hidden INTEGER NOT NULL DEFAULT 0,
       reports INTEGER NOT NULL DEFAULT 0
@@ -271,6 +274,9 @@ async function ensureSchema(env) {
   await addColumn(env, 'posts', 'parent_id', 'TEXT');
   await addColumn(env, 'posts', 'views', 'INTEGER NOT NULL DEFAULT 0');
   await addColumn(env, 'posts', 'reply_count', 'INTEGER NOT NULL DEFAULT 0');
+  await addColumn(env, 'messages', 'media_type', 'TEXT');
+  await addColumn(env, 'messages', 'media_url', 'TEXT');
+  await addColumn(env, 'messages', 'media_key', 'TEXT');
   /* Rooms were renamed for the dedicated chat page; keep old messages visible
      instead of orphaning them under a channel the API now rejects. */
   await env.DB.batch([
@@ -358,6 +364,8 @@ function messageOut(row, viewerHash) {
     channel: row.channel,
     body: row.body,
     link: row.link || null,
+    mediaType: row.media_type || null,
+    mediaUrl: row.media_url || null,
     createdAt: new Date(Number(row.created_at)).toISOString(),
     mine: !!viewerHash && row.session_hash === viewerHash
   };
@@ -591,8 +599,18 @@ async function createMessage(request, env, cors) {
   const channel = String((input && input.channel) || 'general');
   if (!CHANNELS.includes(channel)) return fail(cors, 400, 'channel', 'Unknown channel');
 
+  let mediaType = null, mediaUrl = null, mediaKey = null;
+  if (input.media && input.media.key) {
+    if (!/^[a-f0-9]{16,64}\.(webp|mp4|webm)$/.test(String(input.media.key))) {
+      return fail(cors, 400, 'media', 'Unknown upload');
+    }
+    mediaKey = String(input.media.key);
+    mediaType = mediaKey.endsWith('.webp') ? 'image' : 'video';
+    mediaUrl = new URL(request.url).origin + '/media/' + mediaKey;
+  }
+
   const body = clean(input.body);
-  if (!body) return fail(cors, 400, 'body', 'Say something first');
+  if (!body && !mediaKey) return fail(cors, 400, 'body', 'Say something first');
   if (body.length > MAX_CHAT) return fail(cors, 400, 'too_long', `Messages are limited to ${MAX_CHAT} characters`);
 
   const found = linksIn(body);
@@ -621,12 +639,15 @@ async function createMessage(request, env, cors) {
     channel,
     body,
     link: link || null,
+    media_type: mediaType,
+    media_url: mediaUrl,
+    media_key: mediaKey,
     created_at: Date.now()
   };
   await env.DB.prepare(
-    `INSERT INTO messages (id, session_hash, handle, channel, body, link, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).bind(row.id, row.session_hash, row.handle, row.channel, row.body, row.link, row.created_at).run();
+    `INSERT INTO messages (id, session_hash, handle, channel, body, link, media_type, media_url, media_key, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(row.id, row.session_hash, row.handle, row.channel, row.body, row.link, row.media_type, row.media_url, row.media_key, row.created_at).run();
 
   return json({ message: messageOut(row, who.hash) }, 201, cors);
 }

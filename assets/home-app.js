@@ -83,17 +83,51 @@
   }
 
   /* ------------------------------------------------------------------ ticker */
+  /* World headlines ride the same ticker as markets and hub analysis. They are
+     fetched independently so a slow RSS bridge never holds up the prices. */
+  var WORLD_FEEDS = [
+    { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', tag: 'BBC World' },
+    { url: 'https://www.theguardian.com/world/rss', tag: 'The Guardian' }
+  ];
+  var worldNews = [];
+  var lastMarket = [];
+
+  function loadWorldNews() {
+    Promise.all(WORLD_FEEDS.map(function (feed) {
+      return fetchTimeout('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          return ((data && data.items) || []).slice(0, 4).map(function (item) {
+            return { t: String(item.title || '').replace(/<[^>]*>/g, ''), u: item.link, tag: feed.tag, world: true };
+          }).filter(function (item) { return item.t && item.u; });
+        })
+        .catch(function () { return []; });
+    })).then(function (groups) {
+      worldNews = [];
+      groups.forEach(function (items) { worldNews = worldNews.concat(items); });
+      var seen = {};
+      worldNews = worldNews.filter(function (item) {
+        var key = item.t.toLowerCase();
+        if (seen[key] || NEWS.some(function (n) { return n.t.toLowerCase() === key; })) return false;
+        seen[key] = true;
+        return true;
+      }).slice(0, 8);
+      if (worldNews.length) buildTicker(lastMarket);
+    });
+  }
+
   function buildTicker(items) {
     var track = $('#tickerBar');
     if (!track) return;
+    lastMarket = items || [];
     var nodes = [];
     items.forEach(function (it) {
       var up = it.pct >= 0;
       nodes.push('<a class="dih-ticker-item" href="/coincompass"><b>' + esc(it.sym) + '</b> ' + esc(fmtPrice(it)) +
         ' <span class="' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(it.pct).toFixed(2) + '%</span></a>');
     });
-    NEWS.forEach(function (n) {
-      nodes.push('<a class="dih-ticker-item news" href="' + esc(n.u) + '"><span class="news-tag">Tech news</span> ' + esc(n.t) + ' →</a>');
+    NEWS.concat(worldNews).forEach(function (n) {
+      nodes.push('<a class="dih-ticker-item news" href="' + esc(n.u) + '"><span class="news-tag">' + esc(n.tag || 'Tech news') + '</span> ' + esc(n.t) + ' →</a>');
     });
     track.innerHTML = nodes.join('') + nodes.join('');
     sizeTicker(track);
@@ -131,14 +165,7 @@
     Promise.all([getStocks(), getCrypto()]).then(function (res) {
       var items = res[0].concat(res[1]);
       if (!items.length) {
-        var track = $('#tickerBar');
-        if (track) {
-          var nodes = NEWS.map(function (n) {
-            return '<a class="dih-ticker-item news" href="' + esc(n.u) + '"><span class="news-tag">Tech news</span> ' + esc(n.t) + ' →</a>';
-          });
-          track.innerHTML = nodes.join('') + nodes.join('');
-          sizeTicker(track);
-        }
+        buildTicker([]);
         var grid = $('#pulseGrid');
         if (grid) {
           grid.innerHTML =
@@ -255,6 +282,7 @@
     document.addEventListener('dih:langchange', dailyInsight);
     initResume();
     loadMarkets();
+  loadWorldNews();
 
     /* The homepage covers its own ad slot once, after layout settles. */
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}

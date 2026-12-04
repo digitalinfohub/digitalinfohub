@@ -187,6 +187,66 @@
     node.classList.toggle('is-bad', !!bad);
   }
 
+  /* ---------------------------------------------------------- media helpers
+     Posts and chat share the same upload rules: images are re-encoded to WebP
+     locally (EXIF/GPS gone), video stays MP4/WebM under 18 MB and 30 seconds. */
+  function readImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var image = new Image();
+      var url = URL.createObjectURL(file);
+      image.onload = function () {
+        var longest = Math.max(image.naturalWidth, image.naturalHeight) || 1;
+        var scale = Math.min(1, 1600 / longest);
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        var ctx = canvas.getContext('2d');
+        if (!ctx) { URL.revokeObjectURL(url); reject(new Error('This browser cannot re-encode images.')); return; }
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject(new Error('Could not read that image.')); return; }
+          if (blob.type !== 'image/webp') { reject(new Error('This browser cannot convert photos to WebP. Try another browser.')); return; }
+          resolve({ blob: blob, type: 'image/webp', width: canvas.width, height: canvas.height });
+        }, 'image/webp', 0.86);
+      };
+      image.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That file is not an image the browser can read.')); };
+      image.src = url;
+    });
+  }
+
+  function readVideoFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^video\/(mp4|webm)$/.test(file.type)) { reject(new Error('Video must be MP4 or WebM.')); return; }
+      if (file.size > 18 * 1024 * 1024) { reject(new Error('Video must be 18 MB or smaller.')); return; }
+      var video = document.createElement('video');
+      var url = URL.createObjectURL(file);
+      video.preload = 'metadata';
+      video.onloadedmetadata = function () {
+        var seconds = video.duration || 0;
+        URL.revokeObjectURL(url);
+        if (!isFinite(seconds) || seconds > 30.5) { reject(new Error('Keep video under 30 seconds.')); return; }
+        resolve({ blob: file, type: file.type, seconds: seconds });
+      };
+      video.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That video could not be read.')); };
+      video.src = url;
+    });
+  }
+
+  function uploadMedia(media) {
+    return fetch(base() + '/api/media', {
+      method: 'POST',
+      headers: { 'X-DIH-Session': token(), 'Content-Type': media.type },
+      body: media.blob,
+      mode: 'cors'
+    }).then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (data) {
+        if (!response.ok) throw new Error((data && data.error && data.error.message) || ('Upload failed (' + response.status + ')'));
+        return data;
+      });
+    }, function () { throw new Error('Could not upload the file. Check your connection.'); });
+  }
+
   /* ================================================================== CHAT */
   function initChat() {
     var rail = q('[data-chat-rail]');
@@ -201,9 +261,11 @@
     var error = q('[data-chat-error]');
     var status = q('[data-chat-status]');
     var refresh = q('[data-chat-refresh]');
+    var mediaEl = q('[data-chat-media]');
+    var previewEl = q('[data-chat-preview]');
     if (!list || !form) return;
 
-    var state = { room: 'general', lastAt: 0, timer: null, cooling: 0, cooldownTimer: null };
+    var state = { room: 'general', lastAt: 0, timer: null, cooling: 0, cooldownTimer: null, media: null };
     var sent = readJSON(K.sent, []);
 
     function roomById(id) {
@@ -248,6 +310,12 @@
     function messageNode(message) {
       var mine = !!message.mine || sent.indexOf(message.id) > -1;
       var body = h('div', { class: 'chat-body', text: message.body || '' });
+      var media = null;
+      if (message.mediaUrl && message.mediaType === 'video') {
+        media = h('video', { class: 'chat-media', src: message.mediaUrl, controls: 'controls', muted: 'muted', playsinline: 'playsinline', preload: 'metadata' });
+      } else if (message.mediaUrl) {
+        media = h('img', { class: 'chat-media', src: message.mediaUrl, alt: 'Photo shared in chat', loading: 'lazy' });
+      }
       var href = message.link ? safeHref(message.link) : '';
       if (href) {
         body.appendChild(h('a', {
@@ -263,6 +331,7 @@
           h('span', { text: message.handle || 'Guest' }),
           h('time', { datetime: message.createdAt || '', title: absolute(message.createdAt), text: ago(message.createdAt) })
         ]),
+        media,
         body
       ]);
     }
@@ -349,6 +418,38 @@
       tickCooldown();
     }
 
+    function clearChatMedia() {
+      state.media = null;
+      if (mediaEl) mediaEl.value = '';
+      if (previewEl) { previewEl.hidden = true; previewEl.textContent = ''; }
+    }
+
+    if (mediaEl) {
+      mediaEl.addEventListener('change', function () {
+        var file = mediaEl.files && mediaEl.files[0];
+        clearChatMedia();
+        if (!file) return;
+        if (error) error.hidden = true;
+        if (!/^(image|video)\//.test(file.type)) {
+          if (error) { error.textContent = 'Choose a photo or a short video.'; error.hidden = false; }
+          return;
+        }
+        var task = /^video\//.test(file.type) ? readVideoFile(file) : readImageFile(file);
+        task.then(function (media) {
+          if (media.blob.size > 18 * 1024 * 1024) throw new Error('That file is too large after processing.');
+          state.media = media;
+          if (previewEl) {
+            previewEl.hidden = false;
+            previewEl.textContent = (media.type === 'image/webp' ? 'Photo ready' : 'Video ready') +
+              ' · ' + Math.round(media.blob.size / 1024) + ' KB · press Send to upload';
+          }
+        }).catch(function (err) {
+          clearChatMedia();
+          if (error) { error.textContent = err.message || 'Could not read that file.'; error.hidden = false; }
+        });
+      });
+    }
+
     input.addEventListener('input', function () {
       if (counter) counter.textContent = input.value.length + ' / ' + MAX_CHAT;
       if (counter) counter.classList.toggle('is-over', input.value.length > MAX_CHAT);
@@ -360,18 +461,21 @@
       if (state.cooling) return;
       var text = String(input.value || '').trim();
       if (error) error.hidden = true;
-      if (!text) {
-        if (error) { error.textContent = 'Write something first.'; error.hidden = false; }
+      if (!text && !state.media) {
+        if (error) { error.textContent = 'Write something or attach a photo first.'; error.hidden = false; }
         return;
       }
       if (text.length > MAX_CHAT) {
         if (error) { error.textContent = 'Messages are limited to ' + MAX_CHAT + ' characters.'; error.hidden = false; }
         return;
       }
-      if (send) { send.disabled = true; send.textContent = 'Sending…'; }
-      api('/api/chat', {
-        method: 'POST',
-        body: { channel: state.room, body: text, link: null, handle: handle() }
+      if (send) { send.disabled = true; send.textContent = state.media ? 'Uploading…' : 'Sending…'; }
+      var picked = state.media;
+      (picked ? uploadMedia(picked) : Promise.resolve(null)).then(function (uploaded) {
+        return api('/api/chat', {
+          method: 'POST',
+          body: { channel: state.room, body: text, link: null, handle: handle(), media: uploaded && uploaded.key ? { key: uploaded.key } : null }
+        });
       }).then(function (data) {
         var message = data && data.message;
         if (message) {
@@ -383,6 +487,7 @@
         }
         input.value = '';
         if (counter) counter.textContent = '0 / ' + MAX_CHAT;
+        clearChatMedia();
         startCooldown();
       }).catch(function (err) {
         if (send) { send.disabled = false; send.textContent = 'Send'; }
@@ -844,7 +949,7 @@
         }) : null
       ]);
 
-      return h('article', { class: 'post-card', 'data-post': id }, [
+      return h('article', { class: 'post-card' + (media ? ' post-card--media' : ''), 'data-post': id }, [
         h('div', { class: 'post-card-head' }, [
           h('span', { class: 'post-card-avatar', 'aria-hidden': 'true', text: initial(post.handle) }),
           h('div', { class: 'post-card-who' }, [
@@ -857,8 +962,8 @@
             onclick: function () { reportPost(post); }
           })
         ]),
-        h('p', { class: 'post-card-body', text: post.body || '' }),
         media,
+        h('p', { class: 'post-card-body', text: post.body || '' }),
         (link || tagNodes.length) ? h('div', { class: 'post-card-foot' }, [link].concat(tagNodes)) : null,
         reactions,
         stats,

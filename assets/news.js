@@ -19,6 +19,13 @@
   var cacheKey = 'dih_news_cache_v2';
   var maxAge = 5 * 60 * 1000;
 
+  /* World coverage sits alongside the tech feed. Both go through the same
+     rss2json fallback as TechCrunch, with the source named on every card. */
+  var WORLD = [
+    { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', source: 'BBC World' },
+    { url: 'https://www.theguardian.com/world/rss', source: 'The Guardian' }
+  ];
+
   var FALLBACK = [
     {
       title: 'AI agents meet the next market catalysts',
@@ -182,7 +189,7 @@
     render();
   }
 
-  function normalizeRss2Json(data) {
+  function normalizeRss2Json(data, source, forcedCategory) {
     var items = (data && data.items) || [];
     return items.map(function (item) {
       return {
@@ -190,10 +197,37 @@
         link: String(item.link || ''),
         summary: stripHtml(item.description || item.content || '').slice(0, 240),
         date: item.pubDate || item.pubDate,
-        category: classify({ title: item.title, summary: item.description, category: item.categories }),
-        source: 'TechCrunch'
+        category: forcedCategory || classify({ title: item.title, summary: item.description, category: item.categories }),
+        source: source || 'TechCrunch'
       };
     }).filter(function (item) { return item.title && item.link; });
+  }
+
+  async function loadWorld() {
+    var groups = await Promise.all(WORLD.map(function (feed) {
+      return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { return normalizeRss2Json(data, feed.source, 'world'); })
+        .catch(function () { return []; });
+    }));
+    var merged = [];
+    groups.forEach(function (items) { merged = merged.concat(items.slice(0, 6)); });
+    return merged;
+  }
+
+  function mergeWorld(base) {
+    return loadWorld().then(function (world) {
+      if (!world.length) return base;
+      var seen = {};
+      var all = base.concat(world).filter(function (item) {
+        var key = (item.title || '').toLowerCase();
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
+      all.sort(function (a, b) { return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0); });
+      return all.slice(0, 24);
+    });
   }
 
   function readCache() {
@@ -229,6 +263,14 @@
         setUpdated(stamp());
         setStatus('Showing ' + cached.length + ' live headlines · cached for a few minutes');
         render();
+        /* World headlines refresh on every visit, even when the tech cache is
+           still warm, so the ticker always carries both desks. */
+        mergeWorld(cached).then(function (merged) {
+          allItems = merged;
+          writeCache(merged);
+          render();
+          setStatus('Showing ' + merged.length + ' headlines · TechCrunch, BBC World, The Guardian');
+        });
         return;
       }
     }
@@ -237,34 +279,23 @@
     setStatus('Loading live headlines…');
 
     try {
-      var response = await fetch('/api/news', { headers: { Accept: 'application/json' } });
-      if (response.ok) {
-        var payload = await response.json();
-        var items = (payload && payload.items) || [];
-        if (items.length) {
-          finish(items.map(function (item) {
-            item.category = item.category || classify(item);
-            item.source = payload.source || 'TechCrunch';
-            return item;
-          }), payload.source || 'TechCrunch');
-          return;
-        }
-      }
-    } catch (e) { /* local preview has no Worker */ }
-
-    try {
       var rss = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://techcrunch.com/feed/'));
       if (rss.ok) {
         var data = await rss.json();
         var normalized = normalizeRss2Json(data);
         if (normalized.length) {
           finish(normalized, 'TechCrunch');
+          mergeWorld(allItems).then(function (merged) { allItems = merged; render(); });
           return;
         }
       }
     } catch (e) {}
 
-    finish(FALLBACK, 'Digital Infohub', 'Live feed unavailable right now — showing recent Digital Infohub picks.');
+    mergeWorld(FALLBACK).then(function (merged) {
+      finish(merged, 'Digital Infohub', merged.length > FALLBACK.length
+        ? 'Tech feeds are slow; showing world headlines and recent Digital Infohub picks.'
+        : 'Live feed unavailable right now — showing recent Digital Infohub picks.');
+    });
   }
 
   tabs.forEach(function (tab) {

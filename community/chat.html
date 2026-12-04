@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=20270118">
-<link rel="stylesheet" href="/assets/community-pages.css?v=20270118">
+<link rel="stylesheet" href="/assets/community-pages.css?v=20270120">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512}},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en"},{"@type":"CollectionPage","@id":"https://digitalinfohub.net/community/chat#webpage","url":"https://digitalinfohub.net/community/chat","name":"Hub Lounge chat — five community rooms | Digital Infohub","description":"Join the Digital Infohub community chat: General, AI & Tech, Tools & Workflows, Markets and Games & 3D/VR. Shared with every visitor, no account or email needed.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"isAccessibleForFree":true,"inLanguage":["en"],"about":"A live, account-free community chat about technology, tools and markets."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Community","item":"https://digitalinfohub.net/community/chat"},{"@type":"ListItem","position":3,"name":"Chat","item":"https://digitalinfohub.net/community/chat"}]}]}</script>
 </head>
 <body data-page="community" data-dih-community-page="chat">
@@ -150,6 +150,13 @@
         <label class="visually-hidden" for="chatInput">Your message</label>
         <textarea id="chatInput" data-chat-input maxlength="400" rows="2"
           placeholder="Say something useful, kind or curious. One link per message."></textarea>
+        <div class="chat-attach">
+          <label class="chat-attach-btn">📎 Photo or short video
+            <input type="file" data-chat-media accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+          </label>
+          <div class="chat-preview" data-chat-preview hidden></div>
+          <span class="chat-attach-note">Converts photos to WebP · video ≤ 30s</span>
+        </div>
         <div class="chat-form-foot">
           <span class="chat-count" data-chat-count>0 / 400</span>
           <button type="submit" class="comm-btn comm-btn-primary" data-chat-send>Send</button>
@@ -213,8 +220,9 @@
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
+<script src="/assets/dih-reactions.js?v=20270122" defer></script>
 <script src="/assets/community-config.js" defer></script>
-<script src="/assets/community-pages.js?v=20270118" defer></script>
-<script src="/assets/site.js?v=20270118" defer></script>
+<script src="/assets/community-pages.js?v=20270120" defer></script>
+<script src="/assets/site.js?v=20270124" defer></script>
 </body>
 </html>

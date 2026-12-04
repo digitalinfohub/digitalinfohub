@@ -241,7 +241,6 @@
         <span>📘</span>
         <span class="hidden sm:inline">Guide & Lounge</span>
       </button>
-      <div id="ar-button-mount"></div>
       <div id="vr-button-mount"></div>
     </div>
   </header>
@@ -602,15 +601,7 @@
           vrMount.appendChild(vrBtn);
         }).catch(() => {});
 
-        // Check Immersive AR support (Meta Quest Passthrough AR, Apple Vision / WebXR AR, Android ARCore)
-        navigator.xr.isSessionSupported('immersive-ar').then((supported) => {
-          if (!supported) return;
-          arBtn = document.createElement('button');
-          arBtn.textContent = '🌐 Enter AR';
-          arBtn.title = 'Mixed Reality Passthrough AR Mode';
-          arBtn.onclick = () => toggleXRSession('ar');
-          arMount.appendChild(arBtn);
-        }).catch(() => {});
+        /* AR removed: the gallery keeps its headset VR and 3D walk-through. */
       }
       setupWebXRButtons();
 

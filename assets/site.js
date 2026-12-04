@@ -888,7 +888,19 @@
   function setLang(code) {
     if (LANG_CODES.indexOf(code) < 0) code = 'en';
     try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
-    if (!LANG_PAGE) return;
+    if (!LANG_PAGE) {
+      /* Keep ?lang= in step so a shared English-page link opens in the same
+         chrome language; chrome-lang reads the query before localStorage. */
+      try {
+        var url = new URL(location.href);
+        if (code === 'en') url.searchParams.delete('lang');
+        else url.searchParams.set('lang', code);
+        history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
+      } catch (e) {}
+      ensureChrome(code);
+      document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
+      return;
+    }
     docEl.setAttribute('lang', code);
     docEl.setAttribute('data-lang', code);
     syncLangURL(code, true);
@@ -936,6 +948,24 @@
         }).join(' · ') + '. Choosing one there is remembered for your next visit; guides, tools and ' +
         'community pages stay in English.</p>';
     });
+  }
+
+  /* English-authored pages keep their content language, but the reader still
+     gets the language control and translated navigation/footer. */
+  function ensureChrome(code) {
+    if (document.querySelector('script[data-dih-chrome-src]')) {
+      if (code !== 'en') document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
+      return;
+    }
+    if (code === 'en') return;
+    var tag = document.createElement('script');
+    tag.src = '/assets/chrome-lang.js?v=20270120';
+    tag.defer = true;
+    tag.setAttribute('data-dih-chrome-src', '');
+    tag.onload = function () {
+      document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
+    };
+    document.head.appendChild(tag);
   }
 
   function savedLang() {
@@ -1045,9 +1075,11 @@
       docEl.setAttribute('lang', AUTHORED || 'en');
       docEl.removeAttribute('data-lang');
       setMeta('meta[property="og:locale"]', 'content', localeOf[AUTHORED] || 'en_US');
-      dropLangSwitcher();
+      buildLangSwitcher();
+      markLang(code);
       settingsLangFallback();
       langNote(code, !!chosen);
+      ensureChrome(code);
       return;
     }
     docEl.setAttribute('lang', code);
@@ -1082,6 +1114,17 @@
     initLang();
   }
 
+
+  /* Shared experience layer: transitions, Read more, related links and ad
+     reservations. One request, every page; the file no-ops where unused. */
+  (function loadPlatform() {
+    if (window.__dihPlatform || document.querySelector('script[data-dih-platform]')) return;
+    var tag = document.createElement('script');
+    tag.src = '/assets/platform.js?v=20270124';
+    tag.defer = true;
+    tag.setAttribute('data-dih-platform', '');
+    document.head.appendChild(tag);
+  })();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

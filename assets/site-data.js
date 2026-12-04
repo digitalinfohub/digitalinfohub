@@ -3,7 +3,7 @@
    the JSON they describe cannot drift apart. */
 (function () {
   'use strict';
-  var SITE = {"updated": "2026-12-04", "guides": 35, "tools": 64, "games": 12, "spaces": 4};
+  var SITE = {"updated": "2026-12-04", "guides": 35, "tools": 68, "games": 12, "spaces": 4};
   window.DIH_SITE = SITE;
   function fill() {
     var nodes = document.querySelectorAll('[data-site-count]');
