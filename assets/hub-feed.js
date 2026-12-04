@@ -69,11 +69,6 @@
      language-specific shelf is the Japan desk (Japanese calculators, résumé,
      invoice and travel tools), so it leads for Japanese readers and steps
      back for everyone else instead of filling the first row. */
-  function T(key, fallback) {
-    var L = window.DIH_HUB_LANG;
-    return L && L.t ? (L.t(key) || fallback) : fallback;
-  }
-
   function activeLang() {
     /* English-only pages rank in English even if the visitor chose Japanese on
        the hub home: the feed there is not translated, so a Japanese ranking

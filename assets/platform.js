@@ -90,6 +90,13 @@
       '.dih-stage-sheet .hub-card{margin:0 0 10px}',
       /* full-viewport spectrogram */
       'body.dih-studio-full{overflow:hidden;height:100dvh}',
+      /* Monetisation prompts, vignettes and auto-placed units are added by
+         Google after load. Keep the two reserved editorial slots, and keep
+         every injected overlay from blocking a tool or a page. */
+      '.google-auto-placed,#google_vignette,#google-anno-sa,.fc-message-root,.fc-monetization-dialog-container{display:none!important}',
+      '.dih-ad-reserve,.dih-ad-slot,.hub-ad{height:250px;min-height:250px;max-height:250px;overflow:hidden}',
+      '.dih-stage-bar{z-index:9600!important}',
+      'body.dih-play .dih-imnav{display:none!important}',
       'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-ad-slot,body.dih-studio-full .dih-ad,body.dih-studio-full .ad-container,body.dih-studio-full .adsbygoogle,body.dih-studio-full .google-auto-placed,body.dih-studio-full [id^="google_ads_iframe"],body.dih-studio-full [id^="aswift"],body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie,body.dih-studio-full .fc-consent-root,body.dih-studio-full .fc-dialog-container,body.dih-studio-full .fc-choice-dialog,body.dih-studio-full [id^="google-consent"],body.dih-studio-full iframe[src*="fundingchoicesmessages"]{display:none!important}',
       'body.dih-studio-full main.st{max-width:none;margin:0;padding:8px;height:100dvh;display:flex;flex-direction:column;gap:6px}',
       'body.dih-studio-full .st-panel{flex:1;min-height:0;margin:0;padding:8px;display:flex;flex-direction:column;overflow:auto}',
@@ -374,6 +381,22 @@
     'kayakmeocean': ['5gnetworks', 'spacetechnology']
   };
 
+  /* Practical siblings: a converter should point at other file tools, not at a
+     password generator. Keys are the tool slugs used by TOOL_GUIDES. */
+  var TOOL_GROUPS = {
+    image: ['layershop', 'image-compressor', 'image-converter', 'webp-to-png', 'pixel-studio', 'animate-studio', 'gradient-studio', 'color-picker', 'palette-studio', 'font-maker', 'icon-forge', 'ascii-art', 'mockup', 'aspect-ratio', 'graphic-design'],
+    audio: ['spectrogram-studio', 'synth-lab', 'drum-machine', 'midi-sequencer', 'chord-finder', 'tuner', 'text-to-speech', 'screen-recorder'],
+    words: ['infohubgpt', 'marketing-assistant', 'writing-prompts', 'word-counter', 'markdown', 'tool-markdown-editor', 'seo-preview', 'taskygpt'],
+    money: ['invoice', 'seikyusho', 'expense-tracker', 'tool-expense-tracker', 'loan', 'save-money-assistant', 'savesmart', 'kakutei', 'furusato', 'tedori', 'marketlens'],
+    time: ['calendar', 'tool-calendar', 'pomodoro', 'tool-pomodoro', 'task-timer', 'todo', 'tool-task-manager', 'timezone'],
+    files: ['pdf-toolbox', 'json', 'tool-json-formatter', 'html-coder', 'qr-code-generator', 'tool-qr-generator', 'business-card', 'resume', 'rirekisho'],
+    play: ['typing-test', 'scrapbook', 'buildengine', 'kayakmeocean']
+  };
+  Object.keys(TOOL_GROUPS).forEach(function (kind) {
+    var slugs = TOOL_GROUPS[kind];
+    slugs.forEach(function (slug) { TOOL_GROUPS[slug] = slugs; });
+  });
+
   function titleFrom(slug) {
     var map = {
       'password': 'Password Generator', 'layershop': 'LayerShop photo editor', 'image-compressor': 'Image Compressor',
@@ -437,7 +460,14 @@
       links = guides.map(function (s) {
         return '<a class="dih-related-link" href="/' + s + '"><em>Guide</em><b>' + GUIDES[s][0] + '</b><span>' + GUIDES[s][1] + '</span></a>';
       });
-      var siblings = Object.keys(TOOL_GUIDES).filter(function (s) { return s !== here.slug; }).slice(0, 2);
+      var group = TOOL_GROUPS[here.slug] || (TOOL_GROUPS[here.slug.replace(/^tool-/, '')] || null);
+      var siblings = (group || []).filter(function (s) { return s !== here.slug && TOOL_GUIDES[s]; });
+      if (siblings.length < 2) {
+        Object.keys(TOOL_GUIDES).forEach(function (s) {
+          if (siblings.indexOf(s) < 0 && s !== here.slug) siblings.push(s);
+        });
+      }
+      siblings = siblings.slice(0, 2);
       siblings.forEach(function (s) {
         links.push('<a class="dih-related-link" href="' + toolPath(s) + '"><em>Tool</em><b>' + titleFrom(s) + '</b><span>Another free browser tool, no account needed.</span></a>');
       });
