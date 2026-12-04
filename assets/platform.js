@@ -91,7 +91,7 @@
       /* full-viewport spectrogram */
       'body.dih-studio-full{overflow:hidden;height:100dvh}',
       /* Every tool gets the viewport, not a card inside site chrome. */
-      'body.dih-tool-full{overflow:hidden!important;height:100dvh;padding-top:52px;box-sizing:border-box}',
+      'body.dih-tool-full{overflow:hidden!important;height:100dvh;padding-top:calc(52px + env(safe-area-inset-top));box-sizing:border-box;overscroll-behavior:none}',
       'body.dih-tool-full .dih-header,body.dih-tool-full .dih-footer,body.dih-tool-full .dih-ambient,body.dih-tool-full .dih-drawer,body.dih-tool-full .dih-gallery,body.dih-tool-full .dih-explore,body.dih-tool-full #dih-lang-note,body.dih-tool-full .dih-ask-launch,body.dih-tool-full .dih-ask-overlay,body.dih-tool-full .dih-pulse,body.dih-tool-full .digi-overlay,body.dih-tool-full .dih-cookie,body.dih-tool-full .hub-ad,body.dih-tool-full .dih-ad-slot,body.dih-tool-full .dih-ad-reserve,body.dih-tool-full .adsbygoogle,body.dih-tool-full .google-auto-placed{display:none!important}',
       'body.dih-tool-full .shell{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;min-height:0!important}',
       'body.dih-tool-full .shell>.topbar,body.dih-tool-full .shell>.nav-shell,body.dih-tool-full .shell>.page-head,body.dih-tool-full .shell>.tool-footer{display:none!important}',
@@ -100,7 +100,7 @@
       'body.dih-tool-full main.st>.st-head{display:none!important}',
       'body.dih-tool-full main.st .st-panel{height:auto!important;min-height:0!important;margin:0 0 12px!important;max-height:none!important}',
       'body.dih-tool-full main.st .st-panel:first-of-type{min-height:calc(100dvh - 100px)!important}',
-      'body.dih-tool-full .dih-tool-bar{position:fixed;top:0;left:0;right:0;height:52px;z-index:9600;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(7,8,14,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.10);color:#eef;font:600 13px/1.2 Inter,system-ui,sans-serif}',
+      'body.dih-tool-full .dih-tool-bar{position:fixed;top:0;left:0;right:0;height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;z-index:9600;display:flex;align-items:center;gap:12px;background:var(--dih-surface,rgba(7,8,14,.94));color:var(--dih-text,#eef);backdrop-filter:blur(12px);border-bottom:1px solid var(--dih-border,rgba(255,255,255,.10));font:600 13px/1.2 Inter,system-ui,sans-serif}',
       'body.dih-tool-full .dih-tool-bar a{color:#9fb4ff;text-decoration:none;white-space:nowrap}',
       'body.dih-tool-full .dih-tool-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       'body.dih-tool-full .dih-tool-bar span{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8b93a7}',
@@ -655,7 +655,7 @@
     document.body.style.setProperty('height', '100dvh', 'important');
     document.body.style.setProperty('overflow', 'hidden', 'important');
     if (main) {
-      main.style.setProperty('height', 'calc(100dvh - 52px)', 'important');
+      main.style.setProperty('height', 'calc(100dvh - 52px - env(safe-area-inset-top))', 'important');
       main.style.setProperty('overflow', 'auto', 'important');
       main.style.setProperty('width', '100%', 'important');
       main.style.setProperty('max-width', 'none', 'important');
@@ -671,7 +671,7 @@
   }
 
   function wireStudio() {
-    if (!/\/software\/spectrogram-studio/.test(location.pathname)) return;
+    if (!/\/software\/spectrogram-studio$/.test(location.pathname)) return;
     if (document.body.classList.contains('dih-studio-full')) return;
     var main = document.querySelector('main.st');
     if (!main) return;

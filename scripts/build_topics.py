@@ -554,7 +554,7 @@ def footer_html():
   </footer>'''
 
 
-def head_html(title, description, url, image, keywords=None, og_type="article", extra_ld=None):
+def head_html(title, description, url, image, keywords=None, og_type="article", extra_ld=None, extra_head=""):
     ld_blocks = ""
     if extra_ld:
         for block in extra_ld:
@@ -577,7 +577,7 @@ def head_html(title, description, url, image, keywords=None, og_type="article", 
 <meta name="theme-color" content="#0a0a0a">
 <meta name="color-scheme" content="dark light">
 <link rel="canonical" href="{url}">
-
+{extra_head}
 <!-- Open Graph -->
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="{SITE_NAME}">
@@ -724,8 +724,18 @@ def render_topic(t):
         prevnext = '  <nav class="prevnext" aria-label="More tech topics">\n' + "\n".join(pn) + "\n  </nav>"
 
     related = "\n".join(related_card(s) for s in t["related"])
+    translated = t["slug"] in ORDER[:20]
+    alternates = ""
+    if translated:
+        alternates = (f'<link rel="alternate" hreflang="en" href="{url}">\n'
+                      f'<link rel="alternate" hreflang="x-default" href="{url}">\n')
+        for code in ("ja", "zh", "de", "ko"):
+            alternates += f'<link rel="alternate" hreflang="{code}" href="{url}?lang={code}">\n'
+    translate_script = ('<script src="/assets/article-lang.js?v=20270132" defer></script>\n'
+                        if translated else "")
 
     return f'''{head_html(t["title"], t["meta"], url, share_image, t["keywords"],
+                           extra_head=alternates,
                            extra_ld=[article_ld(t, url), breadcrumb_ld(t["name"], url), faq_ld(t)])}
 <body>
 
@@ -808,7 +818,7 @@ def render_topic(t):
 </div>
 
 <script>{THEME_JS}</script>
-</body>
+{translate_script}</body>
 </html>
 '''
 

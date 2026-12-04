@@ -18,10 +18,16 @@
   var meta = document.querySelector('meta[name="description"]');
   var originalTitle = document.title;
   var originalDescription = meta ? meta.getAttribute('content') : '';
+  var shareMeta = ['og:title', 'og:description', 'twitter:title', 'twitter:description']
+    .map(function (property) {
+      var node = document.querySelector('meta[property="' + property + '"],meta[name="' + property + '"]');
+      return node ? { node: node, value: node.getAttribute('content') } : null;
+    }).filter(Boolean);
 
   function current() {
     try {
       var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'en') return 'en';
       if (q && LANGS[q]) return q;
       if (window.DIH_LANG && typeof window.DIH_LANG.lang === 'function') {
         var live = window.DIH_LANG.lang();
@@ -56,6 +62,7 @@
     applied = null;
     document.title = originalTitle;
     if (meta) meta.setAttribute('content', originalDescription);
+    shareMeta.forEach(function (item) { item.node.setAttribute('content', item.value); });
     document.documentElement.setAttribute('lang', 'en');
   }
 
@@ -65,7 +72,7 @@
     note.className = 'dih-article-translation-note';
     note.setAttribute('data-no-translate', '');
     note.innerHTML = 'Machine translation · ' + (LANGS[lang] || lang) +
-      ' · <a href="' + location.pathname + '">Read the original in English</a>';
+      ' · <a href="' + location.pathname + '?lang=en">Read the original in English</a>';
     article.insertBefore(note, article.firstChild);
   }
 
@@ -80,8 +87,18 @@
         node.nodeValue = raw.replace(key, map[key]);
       }
     });
-    if (data.title) document.title = data.title;
-    if (meta && data.description) meta.setAttribute('content', data.description);
+    if (data.title) {
+      document.title = data.title;
+      shareMeta.forEach(function (item) {
+        if (/title/.test(item.node.getAttribute('property') || item.node.getAttribute('name') || '')) item.node.setAttribute('content', data.title);
+      });
+    }
+    if (meta && data.description) {
+      meta.setAttribute('content', data.description);
+      shareMeta.forEach(function (item) {
+        if (/description/.test(item.node.getAttribute('property') || item.node.getAttribute('name') || '')) item.node.setAttribute('content', data.description);
+      });
+    }
     document.documentElement.setAttribute('lang', lang);
     addNote(lang);
     applied = lang;
