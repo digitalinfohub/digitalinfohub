@@ -111,8 +111,15 @@
       }).join('');
       var replies = post.replyCount || 0;
       var views = post.views || 0;
-      return '<article class="home-comm-post" data-post="' + esc(post.id) + '">' +
+      var media = '';
+      if (post.mediaUrl) {
+        media = /^video\//i.test(post.mediaType || '')
+          ? '<video class="home-comm-media" src="' + esc(post.mediaUrl) + '" controls muted playsinline preload="metadata"></video>'
+          : '<img class="home-comm-media" src="' + esc(post.mediaUrl) + '" alt="" loading="lazy">';
+      }
+      return '<article class="home-comm-post' + (media ? ' is-media' : '') + '" data-post="' + esc(post.id) + '">' +
           '<a class="home-comm-link" href="/community/post">' +
+            media +
             '<span class="home-comm-who">' + esc(post.handle || 'Guest') +
               ' <i>' + esc(ago(post.createdAt)) + '</i>' + tags + '</span>' +
             '<span class="home-comm-body">' + esc(clip(post.body, 180)) + '</span>' +
