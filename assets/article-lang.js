@@ -7,6 +7,12 @@
   'use strict';
 
   var LANGS = { ja: '日本語', zh: '简体中文', de: 'Deutsch', ko: '한국어' };
+  var UI = {
+    ja: { 'Discover more': 'もっと見る' },
+    zh: { 'Discover more': '发现更多' },
+    de: { 'Discover more': 'Mehr entdecken' },
+    ko: { 'Discover more': '더 보기' }
+  };
   var article = document.querySelector('article.article');
   if (!article) return;
   var slug = location.pathname.replace(/^\/+|\/+$/g, '');
@@ -15,9 +21,25 @@
   var applied = null;
   var note = null;
   var cache = {};
+  var BRAND_WORDS = [/디지털\s*인포허브\s*\(Digital Infohub\)/gi, /デジタル情報ハブ/g, /数字信息中心/g, /Digitaler Infohub/gi, /디지털\s*인포허브/gi];
+  function brand(value) {
+    return BRAND_WORDS.reduce(function (text, pattern) {
+      return text.replace(pattern, 'Digital Infohub');
+    }, String(value == null ? '' : value));
+  }
   var meta = document.querySelector('meta[name="description"]');
   var originalTitle = document.title;
   var originalDescription = meta ? meta.getAttribute('content') : '';
+  var canonical = document.querySelector('link[rel="canonical"]');
+  var ogUrl = document.querySelector('meta[property="og:url"]');
+  var ogLocale = document.querySelector('meta[property="og:locale"]');
+  var canonicalHref = canonical ? canonical.getAttribute('href') : '';
+  var ogUrlValue = ogUrl ? ogUrl.getAttribute('content') : '';
+  var ogLocaleValue = ogLocale ? ogLocale.getAttribute('content') : '';
+  var ldScripts = Array.prototype.slice.call(document.querySelectorAll('script[type="application/ld+json"]')).map(function (script) {
+    return { script: script, text: script.textContent };
+  });
+  var LOCALES = { ja: 'ja_JP', zh: 'zh_CN', de: 'de_DE', ko: 'ko_KR', en: 'en_US' };
   var shareMeta = ['og:title', 'og:description', 'twitter:title', 'twitter:description']
     .map(function (property) {
       var node = document.querySelector('meta[property="' + property + '"],meta[name="' + property + '"]');
@@ -63,6 +85,11 @@
     document.title = originalTitle;
     if (meta) meta.setAttribute('content', originalDescription);
     shareMeta.forEach(function (item) { item.node.setAttribute('content', item.value); });
+    if (canonical && canonicalHref) canonical.setAttribute('href', canonicalHref);
+    if (ogUrl && ogUrlValue) ogUrl.setAttribute('content', ogUrlValue);
+    if (ogLocale && ogLocaleValue) ogLocale.setAttribute('content', ogLocaleValue);
+    ldScripts.forEach(function (item) { item.script.textContent = item.text; });
+    document.body.classList.remove('dih-article-translated');
     document.documentElement.setAttribute('lang', 'en');
   }
 
@@ -84,22 +111,44 @@
       var raw = node.nodeValue;
       var key = raw.trim();
       if (Object.prototype.hasOwnProperty.call(map, key)) {
-        node.nodeValue = raw.replace(key, map[key]);
+        node.nodeValue = brand(raw.replace(key, map[key]));
+      } else if (UI[lang] && UI[lang][key]) {
+        node.nodeValue = UI[lang][key];
       }
     });
     if (data.title) {
-      document.title = data.title;
+      document.title = brand(data.title);
       shareMeta.forEach(function (item) {
-        if (/title/.test(item.node.getAttribute('property') || item.node.getAttribute('name') || '')) item.node.setAttribute('content', data.title);
+        if (/title/.test(item.node.getAttribute('property') || item.node.getAttribute('name') || '')) item.node.setAttribute('content', brand(data.title));
       });
     }
     if (meta && data.description) {
-      meta.setAttribute('content', data.description);
+      meta.setAttribute('content', brand(data.description));
       shareMeta.forEach(function (item) {
-        if (/description/.test(item.node.getAttribute('property') || item.node.getAttribute('name') || '')) item.node.setAttribute('content', data.description);
+        if (/description/.test(item.node.getAttribute('property') || item.node.getAttribute('name') || '')) item.node.setAttribute('content', brand(data.description));
       });
     }
+    if (canonical) {
+      var translatedUrl = location.origin + location.pathname + '?lang=' + lang;
+      canonical.setAttribute('href', translatedUrl);
+      if (ogUrl) ogUrl.setAttribute('content', translatedUrl);
+    }
+    if (ogLocale) ogLocale.setAttribute('content', LOCALES[lang] || 'en_US');
+    ldScripts.forEach(function (item) {
+      try {
+        var dataLd = JSON.parse(item.text);
+        if (dataLd && dataLd['@type'] === 'TechArticle') {
+          dataLd.inLanguage = lang;
+          if (data.title) dataLd.headline = brand(data.title);
+          if (data.description) dataLd.description = brand(data.description);
+          item.script.textContent = JSON.stringify(dataLd);
+        }
+      } catch (e) {}
+    });
+    document.body.classList.add('dih-article-translated');
     document.documentElement.setAttribute('lang', lang);
+    var siteNote = document.getElementById('dih-lang-note');
+    if (siteNote) siteNote.remove();
     addNote(lang);
     applied = lang;
   }

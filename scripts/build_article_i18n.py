@@ -84,7 +84,30 @@ def source_for(slug):
     }
 
 
+BRAND_TOKEN = "@@DIGITALINFOHUB@@"
+BRAND_VARIANTS = ("デジタル情報ハブ", "数字信息中心", "Digitaler Infohub", "디지털 인포허브")
+
+
+def fix_brand(value):
+    if isinstance(value, str):
+        text = value.replace(BRAND_TOKEN, "Digital Infohub")
+        text = text.replace("디지털 인포허브(Digital Infohub)", "Digital Infohub")
+        for variant in BRAND_VARIANTS:
+            text = text.replace(variant, "Digital Infohub")
+        return text
+    if isinstance(value, list):
+        return [fix_brand(v) for v in value]
+    if isinstance(value, dict):
+        return {k: fix_brand(v) for k, v in value.items()}
+    return value
+
+
+def protect_brand(value):
+    return re.sub(r"Digital Infohub", BRAND_TOKEN, value, flags=re.I)
+
+
 def translate_batch(texts, lang):
+    texts = [protect_brand(t) for t in texts]
     q = "\n".join("[[%d]] %s" % (i, t) for i, t in enumerate(texts))
     url = ("https://translate.googleapis.com/translate_a/single?client=gtx"
            "&sl=en&tl=%s&dt=t&q=%s" % (lang, urllib.parse.quote(q)))
@@ -101,7 +124,7 @@ def translate_batch(texts, lang):
                 end = positions[index + 1].start() if index + 1 < len(positions) else len(joined)
                 found[int(match.group(1))] = joined[start:end].strip()
             if len(found) == len(texts):
-                return [found[i] for i in range(len(texts))]
+                return [fix_brand(found[i]) for i in range(len(texts))]
             break
         except Exception:
             time.sleep(1.5 * (attempt + 1))
@@ -113,6 +136,7 @@ def translate_batch(texts, lang):
 
 
 def translate_one(text, lang):
+    text = protect_brand(text)
     url = ("https://translate.googleapis.com/translate_a/single?client=gtx"
            "&sl=en&tl=%s&dt=t&q=%s" % (lang, urllib.parse.quote(text)))
     request = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -120,7 +144,7 @@ def translate_one(text, lang):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 payload = json.load(response)
-            return "".join(part[0] for part in payload[0] if part and part[0]).strip()
+            return fix_brand("".join(part[0] for part in payload[0] if part and part[0]).strip())
         except Exception:
             time.sleep(1.2 * (attempt + 1))
     return text
@@ -129,7 +153,7 @@ def translate_one(text, lang):
 def translate_page(slug, lang):
     cache = CACHE / ("%s.%s.json" % (slug, lang))
     if cache.exists():
-        return slug, lang, json.loads(cache.read_text(encoding="utf-8"))
+        return slug, lang, fix_brand(json.loads(cache.read_text(encoding="utf-8")))
     source = source_for(slug)
     mapping = {}
     texts = source["texts"]
@@ -152,6 +176,7 @@ def translate_page(slug, lang):
         "description": translate_one(source["description"], lang) if source["description"] else "",
         "texts": mapping,
     }
+    data = fix_brand(data)
     CACHE.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(data, ensure_ascii=False, indent=0), encoding="utf-8")
     return slug, lang, data
