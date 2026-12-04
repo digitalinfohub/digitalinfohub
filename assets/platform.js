@@ -652,6 +652,7 @@
     document.body.classList.add('dih-tool-full');
     /* Auto ads and page styles both stamp inline !important heights; take the
        viewport and the padding back on the elements themselves. */
+    document.body.style.setProperty('padding-top', 'calc(52px + env(safe-area-inset-top))', 'important');
     document.body.style.setProperty('height', '100dvh', 'important');
     document.body.style.setProperty('overflow', 'hidden', 'important');
     if (main) {
