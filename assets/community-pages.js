@@ -441,7 +441,8 @@
 
     var state = {
       posts: [], sort: 'recent', tags: [],
-      replies: {}, open: {}, replyForm: {}, media: null, loaded: false
+      replies: {}, open: {}, replyForm: {}, media: null, loaded: false,
+      reacting: {}
     };
     var viewed = readJSON(K.viewed, []);
 
@@ -758,6 +759,11 @@
 
     function toggleReaction(post, kind) {
       if (!remote()) return;
+      var key = post.id + ':' + kind;
+      /* Two taps racing each other can land out of order and leave the button
+         disagreeing with the row. One request at a time per reaction. */
+      if (state.reacting[key]) return;
+      state.reacting[key] = true;
       var reactions = post.reactions || (post.reactions = { like: 0, fire: 0, idea: 0 });
       var mine = post.reacted || [];
       var on = mine.indexOf(kind) > -1;
@@ -771,14 +777,15 @@
           post.reactions = data.counts;
           post.reacted = data.reacted || [];
         }
-        paintReactions(post);
       }).catch(function (err) {
         reactions[kind] = Math.max(0, reactions[kind] + (on ? 1 : -1));
         post.reacted = on
           ? post.reacted.concat(kind)
           : post.reacted.filter(function (k) { return k !== kind; });
-        paintReactions(post);
         setStatus(status, err.message || 'Could not save that reaction.', true);
+      }).then(function () {
+        delete state.reacting[key];
+        paintReactions(post);
       });
     }
 

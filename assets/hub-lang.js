@@ -536,14 +536,17 @@
   function setLang(code) {
     if (!PAGE_FULL) return;
     if (!NAMES[code]) code = 'en';
-    current = code;
-    try { localStorage.setItem(KEY, code); } catch (e) {}
-    /* The header switcher owns persistence and the <html lang> attribute; ask it
-       first, then paint the dictionaries ourselves so nothing waits on it. */
-    if (window.DIH_LANG && window.DIH_LANG.set && window.DIH_LANG.lang() !== code) {
+    /* The header switcher owns the choice, the <html lang>, the head tags and
+       the canonical. It fires `dih:langchange`, which paints everything else —
+       so delegate before touching storage or `current`, or the comparison
+       would always look equal and the shared switch would never run. */
+    if (window.DIH_LANG && window.DIH_LANG.set) {
+      if (window.DIH_LANG.lang() === code) { current = code; return; }
       window.DIH_LANG.set(code);
       return;
     }
+    current = code;
+    try { localStorage.setItem(KEY, code); } catch (e) {}
     apply(document);
     bindSwitchers(document);
     mark(document);

@@ -72,10 +72,10 @@
     /* The token identifies the visitor's taps; without it the server cannot say
        which reactions are already pressed. It is a random local value, not an
        account. */
-    return fetch(BASE + path, {
-      headers: { Accept: 'application/json', 'X-DIH-Session': token() },
-      credentials: 'omit'
-    })
+    var headers = { Accept: 'application/json' };
+    var known = token(false);
+    if (known) headers['X-DIH-Session'] = known;
+    return fetch(BASE + path, { headers: headers, credentials: 'omit' })
       .then(function (res) {
         if (!res.ok) throw new Error('http ' + res.status);
         return res.json();
@@ -89,6 +89,7 @@
   ];
   var TOKEN_KEY = 'dih_community_token';
   var lastPosts = [];
+  var reacting = {};
 
   function randomId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -96,10 +97,13 @@
 
   /* Same key and shape as assets/community-pages.js, so the two surfaces share
      one anonymous identity and the server can mark a tap as already made. */
-  function token() {
+  function token(create) {
     var value = '';
     try { value = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
     if (/^[A-Za-z0-9_-]{16,128}$/.test(value)) return value;
+    /* Reading the feed stays anonymous: only a deliberate tap mints the random
+       token the server sees hashed. */
+    if (!create) return '';
     value = randomId() + randomId() + randomId();
     try { localStorage.setItem(TOKEN_KEY, value); } catch (e) {}
     return value;
@@ -109,7 +113,7 @@
     if (!BASE) return Promise.reject(new Error('no api'));
     return fetch(BASE + path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-DIH-Session': token() },
+      headers: { 'Content-Type': 'application/json', 'X-DIH-Session': token(true) },
       body: JSON.stringify(body),
       credentials: 'omit',
       cache: 'no-store'
@@ -140,8 +144,10 @@
     var card = postsEl.querySelector('[data-post="' + id + '"]');
     var button = card && card.querySelector('[data-react="' + id + ':' + kind + '"]');
     if (!button) return;
+    var meta = REACTIONS.filter(function (r) { return r.kind === kind; })[0] || { label: kind };
     button.classList.toggle('is-on', on);
     button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.setAttribute('aria-label', meta.label + ', ' + count + (count === 1 ? ' reaction' : ' reactions'));
     var n = button.querySelector('b');
     if (n) n.textContent = String(count);
   }
@@ -154,6 +160,9 @@
       if (lastPosts[i].id === id) post = lastPosts[i];
     }
     if (!post) return;
+    var key = id + ':' + kind;
+    if (reacting[key]) return;
+    reacting[key] = true;
     var reactions = post.reactions || (post.reactions = { like: 0, fire: 0, idea: 0 });
     var mine = post.reacted || [];
     var on = mine.indexOf(kind) > -1;
@@ -168,17 +177,16 @@
       }
       paintReact(id, kind, (post.reacted || []).indexOf(kind) > -1,
         (post.reactions && post.reactions[kind]) || 0);
-      if (button) button.removeAttribute('aria-busy');
     }).catch(function () {
       reactions[kind] = Math.max(0, reactions[kind] + (on ? 1 : -1));
       post.reacted = on
         ? post.reacted.concat(kind)
         : post.reacted.filter(function (k) { return k !== kind; });
       paintReact(id, kind, on, reactions[kind]);
-      if (button) {
-        button.removeAttribute('aria-busy');
-        button.title = 'Could not save that reaction — try again.';
-      }
+      if (button) button.title = 'Could not save that reaction — try again.';
+    }).then(function () {
+      if (button) button.removeAttribute('aria-busy');
+      delete reacting[key];
     });
   }
 

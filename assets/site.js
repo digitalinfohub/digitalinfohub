@@ -794,7 +794,7 @@
     if (!LANG_PAGE) return;
     docEl.setAttribute('lang', code);
     docEl.setAttribute('data-lang', code);
-    syncLangURL(code);
+    syncLangURL(code, true);
     applyLangMeta(code);
     markLang(code);
     document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
@@ -802,27 +802,48 @@
 
   /* ?lang= is the address of a translation: keep it in step with the choice so
      a shared link opens the same language, and point the canonical at it. */
-  function syncLangURL(code) {
+  function syncLangURL(code, explicit) {
     var link = document.querySelector('link[rel="canonical"]');
     if (link) {
       var clean = (link.getAttribute('href') || '').split('?')[0];
       var target = code === 'en' ? clean : clean + '?lang=' + code;
+      /* A plain visit to / is not a navigation to a translation: leave the
+         canonical alone unless ?lang= is in the address or the visitor chose. */
+      var hasParam = /(?:^|[?&])lang=/.test(location.search);
+      if (!explicit && !hasParam && code !== 'en') target = clean;
       link.setAttribute('href', target);
       setMeta('meta[property="og:url"]', 'content', target);
     }
-    if (!history.replaceState) return;
+    if (!explicit || !history.replaceState) return;
     var url = new URL(location.href);
     if (code === 'en') url.searchParams.delete('lang');
     else url.searchParams.set('lang', code);
     history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
   }
 
+  /* Only the header copy is ours to remove. The Settings page builds its own
+     language box; deleting that left an empty 13px shell behind. */
   function dropLangSwitcher() {
-    document.querySelectorAll('[data-dih-lang-switch]').forEach(function (box) { box.remove(); });
+    document.querySelectorAll('.dih-actions [data-dih-lang-switch]').forEach(function (box) { box.remove(); });
+  }
+
+  /* Settings keeps a real language control: on an English-only page it becomes
+     a short explanation plus links to the translated home, not dead buttons. */
+  function settingsLangFallback() {
+    document.querySelectorAll('.hub-settings-lang').forEach(function (box) {
+      if (box.getAttribute('data-dih-fallback') === '1') return;
+      box.setAttribute('data-dih-fallback', '1');
+      box.innerHTML = '<p class="dih-lang-hint">The hub home is published in ' +
+        LANGS.filter(function (l) { return l.code !== 'en'; }).map(function (l) {
+          return '<a href="/?lang=' + l.code + '" hreflang="' + l.code + '" lang="' + l.code + '">' + l.label + '</a>';
+        }).join(' · ') + '. Choosing one there is remembered for your next visit; guides, tools and ' +
+        'community pages stay in English.</p>';
+    });
   }
 
   function langNote(code) {
     if (!code || code === 'en') return;
+    if (document.getElementById('dih-lang-note')) return;
     var dismissed = '';
     try { dismissed = sessionStorage.getItem('dih_lang_note') || ''; } catch (e) {}
     if (dismissed === code) return;
@@ -830,6 +851,7 @@
     if (!rich) return;
     var main = document.querySelector('main') || document.querySelector('.dih-main') || document.querySelector('#main');
     var note = document.createElement('div');
+    note.id = 'dih-lang-note';
     note.className = 'dih-lang-note';
     note.setAttribute('role', 'note');
     note.innerHTML = '<span>You chose <b>' + rich.label + '</b>. This page is published in English. ' +
@@ -903,6 +925,7 @@
       docEl.removeAttribute('data-lang');
       setMeta('meta[property="og:locale"]', 'content', 'en_US');
       dropLangSwitcher();
+      settingsLangFallback();
       langNote(code);
       return;
     }
@@ -910,7 +933,7 @@
     docEl.setAttribute('data-lang', code);
     buildLangSwitcher();
     markLang(code);
-    syncLangURL(code);
+    syncLangURL(code, false);
     /* Pages that paint their own copy (homepage, hub feed) read the same key at
        boot; this only re-applies the meta tags those pages did not touch. */
     applyLangMeta(code);

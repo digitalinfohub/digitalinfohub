@@ -283,6 +283,7 @@ async function ensureSchema(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS posts_replies ON posts (parent_id, created_at)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS messages_room ON messages (channel, hidden, created_at)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS reactions_post ON reactions (post_id)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS reactions_session ON reactions (session_hash, post_id)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS hits_lookup ON hits (subject, action, at)')
   ]);
   schemaReady = true;
