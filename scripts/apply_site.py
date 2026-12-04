@@ -716,6 +716,12 @@ def choose_meta(rel: Path, html: str):
 
 
 def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
+    # A page written in Japanese must not tell search engines it is English.
+    page_lang = "en"
+    if html_snapshot:
+        m = re.search(r'<html[^>]*\blang="([a-zA-Z-]+)"', html_snapshot, re.I)
+        if m:
+            page_lang = m.group(1).lower().split("-")[0]
     url = canonical(rel)
     title = meta["title"]
     desc = clean(meta["desc"])
@@ -816,7 +822,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <meta name="author" content="Digital Infohub">
 <meta name="keywords" content="{escape_attr(keywords)}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="en" href="{url}">
+<link rel="alternate" hreflang="{page_lang}" href="{url}">
 <link rel="alternate" hreflang="x-default" href="{url}">
 <meta property="og:type" content="{meta.get('type', 'website')}">
 <meta property="og:site_name" content="Digital Infohub">
@@ -870,6 +876,9 @@ def update_head(html: str, rel: Path, meta: dict) -> str:
 
     # Remove stale social / canonical / icon tags; the shared block replaces them.
     html = re.sub(r'\n?<link\s+rel="canonical"[^>]*>', "", html, flags=re.I)
+    # Replaced below with the pair for this page's own language; the multilingual
+    # ja/de/ko cluster on the homepage is left alone.
+    html = re.sub(r'\n?<link\s+rel="alternate"\s+hreflang="(?:en|x-default)"[^>]*>', "", html, flags=re.I)
     html = re.sub(r'\n?<meta\s+(?:property|name)="(?:og|twitter):[^"]*"[^>]*>', "", html, flags=re.I)
     html = re.sub(r'\n?<link\s+rel="(?:icon|apple-touch-icon|shortcut icon|manifest)"[^>]*>', "", html, flags=re.I)
     html = re.sub(r'\n?<meta\s+name="theme-color"[^>]*>', "", html, flags=re.I)

@@ -859,7 +859,7 @@
     } catch (e) { return ''; }
   }
 
-  function langNote(code) {
+  function langNote(code, chosen) {
     if (!code || code === 'en') return;
     if (document.getElementById('dih-lang-note')) return;
     if (AUTHORED !== 'en') return;
@@ -873,7 +873,6 @@
     note.id = 'dih-lang-note';
     note.className = 'dih-lang-note';
     note.setAttribute('role', 'note');
-    var chosen = savedLang() === code || queryLang() === code;
     note.innerHTML = '<span>' + (chosen ? 'You chose ' : 'Your browser prefers ') + '<b>' + rich.label + '</b>. This page is published in English. ' +
       '<a href="/?lang=' + code + '" hreflang="' + code + '" lang="' + code + '">Open the hub home in ' + rich.label + ' →</a></span>' +
       '<button type="button" class="dih-lang-note-x" aria-label="Hide this note">×</button>';
@@ -935,9 +934,14 @@
   }
 
   function initLang() {
+    /* Where the language came from decides what the note may claim. A browser
+       preference is not a choice, and must not be written to storage as one. */
+    var chosen = savedLang() || queryLang();
     var code = langCode();
     rememberMeta();
-    try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+    if (chosen) {
+      try { localStorage.setItem(LANG_KEY, chosen); } catch (e) {}
+    }
     if (!LANG_PAGE) {
       /* A page authored in another language keeps it. An English page says so
          in the markup and in one line of text, and never marks the document as
@@ -948,7 +952,7 @@
       setMeta('meta[property="og:locale"]', 'content', localeOf[AUTHORED] || 'en_US');
       dropLangSwitcher();
       settingsLangFallback();
-      langNote(code);
+      langNote(code, !!chosen);
       return;
     }
     docEl.setAttribute('lang', code);
