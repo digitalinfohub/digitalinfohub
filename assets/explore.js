@@ -72,6 +72,28 @@
   };
   function catMeta(cat) { return CAT_META[cat] || CAT_META.page; }
 
+  /* Posting and chat are the two shortcuts that must survive translation.
+     The homepage ships the full hub dictionary; guide pages only load the
+     compact chrome file, so keep these four labels here as a shared fallback. */
+  var COMM = {
+    en: { commLabel: 'Community', commPost: 'Share a post', commChat: 'Open the live chat', commNote: 'Public — no account needed.' },
+    ja: { commLabel: 'コミュニティ', commPost: '投稿する', commChat: 'ライブチャットを開く', commNote: '公開・アカウント不要。' },
+    zh: { commLabel: '社区', commPost: '发布帖子', commChat: '打开实时聊天', commNote: '公开 — 无需账户。' },
+    de: { commLabel: 'Community', commPost: 'Beitrag teilen', commChat: 'Live-Chat öffnen', commNote: 'Öffentlich — kein Konto nötig.' },
+    ko: { commLabel: '커뮤니티', commPost: '글 올리기', commChat: '실시간 채팅 열기', commNote: '공개 — 계정 필요 없음.' }
+  };
+  function commT(key, fallback) {
+    var T = window.DIH_HUB_LANG;
+    if (T && typeof T.t === 'function') return T.t(key) || fallback;
+    var code = 'en';
+    try {
+      if (window.DIH_LANG && typeof window.DIH_LANG.lang === 'function') code = window.DIH_LANG.lang();
+      else code = (document.documentElement.lang || 'en').slice(0, 2);
+    } catch (e) {}
+    var dict = COMM[code] || COMM.en;
+    return dict[key] || fallback;
+  }
+
   /* Listing pages are catalogued as "page"; read their real section from the
      path so search results and saved rows carry the right icon and label. */
   function rowCat(row) {
@@ -356,18 +378,16 @@
   }
 
   function communityHTML() {
-    var T = window.DIH_HUB_LANG;
-    var t = function (key, fallback) { return T && T.t ? (T.t(key) || fallback) : fallback; };
-    var label = esc(t('commLabel', 'Community'));
+    var label = esc(commT('commLabel', 'Community'));
     return '<div class="dih-search-group dih-search-community">' +
       '<p class="dih-search-group-label">' + label + '</p>' +
       '<a class="dih-search-hit" role="option" aria-selected="false" href="/community/post">' +
         '<span class="dih-search-ico" aria-hidden="true">✍️</span>' +
-        '<span class="dih-search-copy"><strong>' + esc(t('commPost', 'Share a post')) + '</strong><span>' + esc(t('commNote', 'Public — no account needed.')) + '</span></span>' +
+        '<span class="dih-search-copy"><strong>' + esc(commT('commPost', 'Share a post')) + '</strong><span>' + esc(commT('commNote', 'Public — no account needed.')) + '</span></span>' +
         '<span class="dih-search-kind">' + label + '</span></a>' +
       '<a class="dih-search-hit" role="option" aria-selected="false" href="/community/chat">' +
         '<span class="dih-search-ico" aria-hidden="true">💬</span>' +
-        '<span class="dih-search-copy"><strong>' + esc(t('commChat', 'Open the live chat')) + '</strong><span>' + esc(t('commNote', 'Public — no account needed.')) + '</span></span>' +
+        '<span class="dih-search-copy"><strong>' + esc(commT('commChat', 'Open the live chat')) + '</strong><span>' + esc(commT('commNote', 'Public — no account needed.')) + '</span></span>' +
         '<span class="dih-search-kind">' + label + '</span></a>' +
     '</div>';
   }

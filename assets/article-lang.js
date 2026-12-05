@@ -22,7 +22,7 @@
   var applied = null;
   var note = null;
   var cache = {};
-  var CHUNK_VERSION = '20270150';
+  var CHUNK_VERSION = '20270151';
   var BRAND_WORDS = [/디지털\s*인포허브\s*\(Digital Infohub\)/gi, /デジタル情報ハブ/g, /数字信息中心/g, /Digitaler Infohub/gi, /디지털\s*인포허브/gi];
   function brand(value) {
     return BRAND_WORDS.reduce(function (text, pattern) {
@@ -113,12 +113,16 @@
       var raw = node.nodeValue;
       var key = raw.trim();
       if (Object.prototype.hasOwnProperty.call(map, key)) {
-        node.nodeValue = brand(raw.replace(key, map[key]));
+        var value = map[key];
+        /* An empty translation must never delete a sentence. Keep the
+           English node until the bundle carries real text. */
+        if (value == null || !String(value).trim()) return;
+        node.nodeValue = brand(raw.replace(key, value));
       } else if (UI[lang] && UI[lang][key]) {
         node.nodeValue = UI[lang][key];
       }
     });
-    if (data.title) {
+    if (data.title && String(data.title).trim()) {
       document.title = brand(data.title);
       shareMeta.forEach(function (item) {
         if (/title/.test(item.node.getAttribute('property') || item.node.getAttribute('name') || '')) item.node.setAttribute('content', brand(data.title));
@@ -149,6 +153,18 @@
     });
     document.body.classList.add('dih-article-translated');
     document.documentElement.setAttribute('lang', lang);
+    /* A browser-preference translation is still a translation: put its
+       language in the address so the canonical, hreflang and a shared link
+       all describe the same page. */
+    if (history.replaceState) {
+      try {
+        var live = new URL(location.href);
+        if (live.searchParams.get('lang') !== lang) {
+          live.searchParams.set('lang', lang);
+          history.replaceState(null, '', live.pathname + live.search + live.hash);
+        }
+      } catch (e) {}
+    }
     var siteNote = document.getElementById('dih-lang-note');
     if (siteNote) siteNote.remove();
     addNote(lang);

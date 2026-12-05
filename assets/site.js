@@ -665,7 +665,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20270150';
+  script.src = '/assets/explore.js?v=20270151';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -962,7 +962,7 @@
     }
     if (code === 'en') return;
     var tag = document.createElement('script');
-    tag.src = '/assets/chrome-lang.js?v=20270130';
+    tag.src = '/assets/chrome-lang.js?v=20270151';
     tag.defer = true;
     tag.setAttribute('data-dih-chrome-src', '');
     tag.onload = function () {

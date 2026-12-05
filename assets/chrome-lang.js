@@ -72,6 +72,13 @@
 
   function code() {
     try {
+      /* site.js is the single owner of the language: query, stored choice and
+         browser preference already reconciled there. Read that first so the
+         chrome follows the same language as the article on a first visit. */
+      if (window.DIH_LANG && typeof window.DIH_LANG.lang === 'function') {
+        var live = window.DIH_LANG.lang();
+        if (T[live]) return live;
+      }
       var q = new URLSearchParams(location.search).get('lang');
       var s = localStorage.getItem('dih_lang');
       var pick = (q || s || 'en').slice(0, 2);

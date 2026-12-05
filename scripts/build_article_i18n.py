@@ -119,6 +119,27 @@ def protect_brand(value):
     return re.sub(r"Digital Infohub", BRAND_TOKEN, value, flags=re.I)
 
 
+def normalize_title(value):
+    """Keep the brand in English and give it the same separator as the source."""
+    title = str(value or "").strip()
+    title = re.sub(r"\s*\|?\s*Digital Infohub\s*$", " | Digital Infohub", title)
+    return title or "Digital Infohub"
+
+
+def validate(data, slug, lang):
+    """Refuse to ship a bundle that would leave a sentence missing."""
+    texts = data.get("texts") if isinstance(data, dict) else None
+    if not isinstance(texts, dict):
+        raise RuntimeError("%s/%s has no text map" % (lang, slug))
+    empty = [key for key, value in texts.items() if not str(value).strip()]
+    if empty:
+        raise RuntimeError("%s/%s has %d empty translation(s): %s" %
+                           (lang, slug, len(empty), "; ".join(empty[:3])))
+    if "Digital Infohub" not in str(data.get("title", "")):
+        raise RuntimeError("%s/%s title lost the brand" % (lang, slug))
+    return data
+
+
 def request_translations(texts, lang):
     """One request for a whole batch, using the Chrome dictionary client.
 
@@ -145,7 +166,8 @@ def translate_batch(texts, lang):
         try:
             found = request_translations(protected, lang)
             if len(found) == len(texts):
-                return [fix_brand(value) for value in found]
+                return [fix_brand(value) if str(value).strip() else original
+                        for original, value in zip(texts, found)]
             break
         except Exception:
             time.sleep(2.5 * (attempt + 1))
@@ -158,7 +180,7 @@ def translate_one(text, lang):
     for attempt in range(3):
         try:
             found = request_translations([protected], lang)
-            if found:
+            if found and str(found[0]).strip():
                 return fix_brand(found[0])
         except Exception:
             time.sleep(2.0 * (attempt + 1))
@@ -168,7 +190,9 @@ def translate_one(text, lang):
 def translate_page(slug, lang):
     cache = CACHE / ("%s.%s.json" % (slug, lang))
     if cache.exists():
-        return slug, lang, fix_brand(json.loads(cache.read_text(encoding="utf-8")))
+        data = fix_brand(json.loads(cache.read_text(encoding="utf-8")))
+        data["title"] = normalize_title(data.get("title"))
+        return slug, lang, validate(data, slug, lang)
     source = source_for(slug)
     mapping = {}
     texts = source["texts"]
@@ -188,12 +212,16 @@ def translate_page(slug, lang):
         translated = translate_batch(chunk, lang)
         for original, value in zip(chunk, translated):
             mapping[original] = value
+    missing = [text for text in texts if text not in mapping]
+    if missing:
+        raise RuntimeError("%s/%s did not translate %d source line(s)" %
+                           (lang, slug, len(missing)))
     data = {
-        "title": translate_one(source["title"], lang),
+        "title": normalize_title(translate_one(source["title"], lang)),
         "description": translate_one(source["description"], lang) if source["description"] else "",
         "texts": mapping,
     }
-    data = fix_brand(data)
+    data = validate(fix_brand(data), slug, lang)
     CACHE.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(data, ensure_ascii=False, indent=0), encoding="utf-8")
     return slug, lang, data
