@@ -37,25 +37,29 @@
   function loadCatalog(cb) {
     if (catalog) { cb(catalog); return; }
     if (window.DIH_CATALOG) { catalog = window.DIH_CATALOG; cb(catalog); return; }
+    var done = false;
+    function finish(rows) {
+      if (done) return;
+      done = true;
+      catalog = rows || [];
+      cb(catalog);
+    }
+    /* explore.js may have inserted the shared catalog tag already. Poll the
+       global rather than relying on a queue that only one loader can drain. */
+    var existing = document.querySelector('script[src*="catalog.js"]');
+    if (existing) {
+      var tries = 0;
+      var timer = setInterval(function () {
+        if (window.DIH_CATALOG) { clearInterval(timer); finish(window.DIH_CATALOG); }
+        else if (++tries > 125) { clearInterval(timer); finish([]); }
+      }, 40);
+      return;
+    }
     var s = document.createElement('script');
     s.src = '/assets/catalog.js?v=20261204';
     s.async = true;
-    s.onload = function () { catalog = window.DIH_CATALOG || []; cb(catalog); };
-    s.onerror = function () { catalog = []; cb(catalog); };
-    window.__dihCatalogQueue = window.__dihCatalogQueue || [];
-    window.__dihCatalogQueue.push(cb);
-    /* One tag for both loaders: hub.js and explore.js can ask for the catalog on
-       the same page, and two tags would fetch and parse it twice. */
-    if (document.querySelector('script[src*="catalog.js"]')) return;
-    var waiters = window.__dihCatalogQueue;
-    s.onload = function () {
-      catalog = window.DIH_CATALOG || [];
-      waiters.splice(0).forEach(function (fn) { fn(catalog); });
-    };
-    s.onerror = function () {
-      catalog = [];
-      waiters.splice(0).forEach(function (fn) { fn(catalog); });
-    };
+    s.onload = function () { finish(window.DIH_CATALOG || []); };
+    s.onerror = function () { finish([]); };
     document.head.appendChild(s);
   }
 

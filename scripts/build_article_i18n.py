@@ -184,9 +184,8 @@ def translate_batch(texts, lang):
     for attempt in range(4):
         try:
             found = request_translations(protected, lang)
-            if len(found) == len(texts):
-                return [fix_brand(value) if str(value).strip() else original
-                        for original, value in zip(texts, found)]
+            if len(found) == len(texts) and all(str(value).strip() for value in found):
+                return [fix_brand(value) for value in found]
             break
         except Exception:
             time.sleep(2.5 * (attempt + 1))
