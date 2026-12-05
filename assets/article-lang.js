@@ -1,8 +1,9 @@
-/* Digital Infohub — article-body translation for the top guides.
+/* Digital Infohub — article-body translation for every guide.
    The translated strings are built once (scripts/build_article_i18n.py) and
-   shipped as assets/i18n/<lang>.js. This file swaps text nodes inside
-   <article class="article"> so links, headings and inline markup keep their
-   shape; English is always restored from the original node values. */
+   shipped one page at a time as assets/i18n/<lang>/<slug>.js. This file swaps
+   text nodes inside <article class="article"> so links, headings and inline
+   markup keep their shape; English is always restored from the original node
+   values. */
 (function () {
   'use strict';
 
@@ -21,6 +22,7 @@
   var applied = null;
   var note = null;
   var cache = {};
+  var CHUNK_VERSION = '20270150';
   var BRAND_WORDS = [/디지털\s*인포허브\s*\(Digital Infohub\)/gi, /デジタル情報ハブ/g, /数字信息中心/g, /Digitaler Infohub/gi, /디지털\s*인포허브/gi];
   function brand(value) {
     return BRAND_WORDS.reduce(function (text, pattern) {
@@ -153,11 +155,19 @@
     applied = lang;
   }
 
-  function useLoaded(lang) {
-    var data = window.DIH_I18N && window.DIH_I18N[lang];
+  /* Each guide ships its own small bundle, so a page downloads its own strings
+     instead of every guide in the language. */
+  function pageData(lang) {
+    if (cache[lang]) return cache[lang];
+    var bucket = window.DIH_I18N_PAGES && window.DIH_I18N_PAGES[lang];
+    return (bucket && bucket[slug]) || null;
+  }
+
+  function usePage(lang) {
+    var data = pageData(lang);
     if (!data) return false;
     cache[lang] = data;
-    if (current() === lang) apply(data.pages[slug], lang);
+    if (current() === lang) apply(data, lang);
     return true;
   }
 
@@ -165,18 +175,19 @@
     if (lang === 'en') { restore(); return; }
     if (applied === lang) return;
     restore();
-    if (cache[lang]) { apply(cache[lang].pages[slug], lang); return; }
-    if (useLoaded(lang)) return;
+    var ready = pageData(lang);
+    if (ready) { apply(ready, lang); return; }
     attempt = attempt || 0;
-    var id = 'dih-i18n-' + lang;
-    var old = document.getElementById(id);
+    var old = document.getElementById('dih-i18n-page');
     if (old) old.parentNode.removeChild(old);
     var script = document.createElement('script');
-    script.id = id;
-    script.src = '/assets/i18n/' + lang + '.js?v=20270140';
-    script.onload = function () { useLoaded(lang); };
+    script.id = 'dih-i18n-page';
+    script.src = '/assets/i18n/' + lang + '/' + slug + '.js?v=' + CHUNK_VERSION;
+    script.onload = function () {
+      if (!usePage(lang) && attempt < 1) setTimeout(function () { load(lang, attempt + 1); }, 600);
+    };
     script.onerror = function () {
-      if (attempt < 1) setTimeout(function () { load(lang, attempt + 1); }, 700);
+      if (attempt < 1) setTimeout(function () { load(lang, attempt + 1); }, 900);
       /* otherwise English remains, never a half-translated page */
     };
     document.head.appendChild(script);

@@ -546,6 +546,12 @@
   /* ----------------------------------------------------------- Hub Guide */
   var RULES = [
     {
+      test: /(\bposts?\b|\bposting\b|\bchats?\b|\bcommunity\b|\blounge\b|投稿|チャット|コミュニティ|发帖|聊天|社区|beitrag|plaudern|커뮤니티|채팅)/i,
+      title: 'Post something or join the chat',
+      body: 'The posting page and the live lounge are public and need no account. Start a thread, reply to someone, or just read the room.',
+      links: [['/community/post', 'Share a post'], ['/community/chat', 'Open the live chat']]
+    },
+    {
       test: /(手取り|給与|給料|社会保険|所得税|住民税|salary|take.home|paycheck)/i,
       title: '給与の手取りを計算する',
       body: '総額（額面）から社会保険料と税金を引いた金額を出します。月給・賞与・年齢・扶養人数を入れるだけです。',
@@ -684,7 +690,7 @@
           '<button class="hub-ai-btn" type="submit">' + tx('search', 'Search') + '</button>' +
         '</form>' +
         '<div class="hub-ai-chips">' +
-          ['Invoice', '手取り', 'VR games', 'What is quantum computing?'].map(function (q) {
+          ['Post & chat', 'Invoice', '手取り', 'VR games', 'What is quantum computing?'].map(function (q) {
             return '<button type="button" data-hub-q="' + esc(q) + '">' + esc(q) + '</button>';
           }).join('') +
         '</div>' +

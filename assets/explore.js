@@ -349,6 +349,29 @@
     '</a>';
   }
 
+  /* Posting and chat are the two things visitors most often ask where to
+     find, so they lead the search panel instead of sitting below 20 results. */
+  function wantsCommunity(q) {
+    return /(\bposts?\b|\bposting\b|\bchats?\b|\bcommunity\b|\blounge\b|\btalk\b|投稿|チャット|コミュニティ|发帖|聊天|社区|beitrag|plaudern|커뮤니티|채팅)/i.test(String(q || ''));
+  }
+
+  function communityHTML() {
+    var T = window.DIH_HUB_LANG;
+    var t = function (key, fallback) { return T && T.t ? (T.t(key) || fallback) : fallback; };
+    var label = esc(t('commLabel', 'Community'));
+    return '<div class="dih-search-group dih-search-community">' +
+      '<p class="dih-search-group-label">' + label + '</p>' +
+      '<a class="dih-search-hit" role="option" aria-selected="false" href="/community/post">' +
+        '<span class="dih-search-ico" aria-hidden="true">✍️</span>' +
+        '<span class="dih-search-copy"><strong>' + esc(t('commPost', 'Share a post')) + '</strong><span>' + esc(t('commNote', 'Public — no account needed.')) + '</span></span>' +
+        '<span class="dih-search-kind">' + label + '</span></a>' +
+      '<a class="dih-search-hit" role="option" aria-selected="false" href="/community/chat">' +
+        '<span class="dih-search-ico" aria-hidden="true">💬</span>' +
+        '<span class="dih-search-copy"><strong>' + esc(t('commChat', 'Open the live chat')) + '</strong><span>' + esc(t('commNote', 'Public — no account needed.')) + '</span></span>' +
+        '<span class="dih-search-kind">' + label + '</span></a>' +
+    '</div>';
+  }
+
   function renderResults(q) {
     lastQuery = q;
     active = -1;
@@ -356,7 +379,7 @@
     if (!query) {
       var recents = readJSON(SEARCH_KEY, []);
       var savedList = saved();
-      var html = '';
+      var html = communityHTML();
       if (recents.length) {
         html += '<div class="dih-search-group"><p class="dih-search-group-label">Recent searches</p><div class="dih-search-chips">' +
           recents.map(function (r) { return '<button type="button" data-search-chip="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
@@ -381,6 +404,7 @@
     }
 
     var rows = searchRows(query);
+    var community = filter === 'all' && wantsCommunity(query) ? communityHTML() : '';
     if (filter !== 'all') {
       rows = rows.filter(function (row) {
         if (filter === 'app') return row.cat === 'app' || row.cat === 'software' || row.cat === 'japanese';
@@ -388,11 +412,13 @@
       });
     }
     if (!rows.length) {
-      resultsEl.innerHTML = '<div class="dih-search-empty"><strong>Nothing matched “' + esc(query) + '”.</strong>' +
+      resultsEl.innerHTML = community + '<div class="dih-search-empty"><strong>Nothing matched “' + esc(query) + '”.</strong>' +
         '<p>Try a shorter word, a tool name, or ask Digi in plain English.</p>' +
         '<div class="dih-search-actions"><a class="is-primary" href="/digi?q=' + encodeURIComponent(query.slice(0, 300)) + '">Ask Digi about this →</a>' +
         '<a href="/techtopics">Browse 35 guides</a><a href="/software">Browse software</a></div></div>';
-      hits = [];
+      wireResults();
+      hits = Array.prototype.slice.call(resultsEl.querySelectorAll('.dih-search-hit'));
+      if (hits.length) setActive(0, false);
       return;
     }
 
@@ -410,7 +436,7 @@
     /* Rows already arrive best-first, so the group that appears first is the
        most relevant one — the 請求書メーカー follows the English invoice tool
        instead of sitting below weaker matches from other sections. */
-    resultsEl.innerHTML = groupOrder.map(function (key) {
+    resultsEl.innerHTML = community + groupOrder.map(function (key) {
       return '<div class="dih-search-group"><p class="dih-search-group-label">' + catMeta(key).label +
         ' <span>' + groups[key].length + '</span></p>' +
         groups[key].map(function (row) { return rowHTML(row, query, n++); }).join('') + '</div>';
@@ -536,6 +562,9 @@
     var btn = document.querySelector('.dih-search-btn');
     if (btn) btn.addEventListener('click', function () { openSearch(''); });
     renderResults('');
+    document.addEventListener('dih:langchange', function () {
+      if (overlay && !overlay.hidden) renderResults(input.value);
+    });
   }
 
   function openSearch(q) {

@@ -724,14 +724,14 @@ def render_topic(t):
         prevnext = '  <nav class="prevnext" aria-label="More tech topics">\n' + "\n".join(pn) + "\n  </nav>"
 
     related = "\n".join(related_card(s) for s in t["related"])
-    translated = t["slug"] in ORDER[:20]
+    translated = t["slug"] in ORDER[:35]
     alternates = ""
     if translated:
         alternates = (f'<link rel="alternate" hreflang="en" href="{url}">\n'
                       f'<link rel="alternate" hreflang="x-default" href="{url}">\n')
         for code in ("ja", "zh", "de", "ko"):
             alternates += f'<link rel="alternate" hreflang="{code}" href="{url}?lang={code}">\n'
-    translate_script = ('<script src="/assets/article-lang.js?v=20270133" defer></script>\n'
+    translate_script = ('<script src="/assets/article-lang.js?v=20270150" defer></script>\n'
                         if translated else "")
 
     return f'''{head_html(t["title"], t["meta"], url, share_image, t["keywords"],

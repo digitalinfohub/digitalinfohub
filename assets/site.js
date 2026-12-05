@@ -625,7 +625,7 @@
 (function () {
   if (window.__dihHubLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/hub.js?v=20270117';
+  script.src = '/assets/hub.js?v=20270150';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -665,7 +665,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20270117';
+  script.src = '/assets/explore.js?v=20270150';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -898,6 +898,9 @@
         history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
       } catch (e) {}
       ensureChrome(code);
+      /* The article body repaints through `dih:langchange`, but the header
+         control is ours: without this the old language stayed highlighted. */
+      markLang(code);
       document.dispatchEvent(new CustomEvent('dih:langchange', { detail: { lang: code } }));
       return;
     }

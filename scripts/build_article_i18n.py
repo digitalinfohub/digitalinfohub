@@ -2,12 +2,14 @@
 """Build static article-body translations for the top guides.
 
 English source lives in the generated guide HTML. The translation is produced
-once, at build time, and shipped as assets/i18n/<lang>.json: the browser swaps
-the text nodes inside <article class="article">, keeping every link, heading and
-inline emphasis exactly where it was.
+once, at build time, and shipped as one small script per page and language:
+assets/i18n/<lang>/<slug>.js. The browser swaps the text nodes inside
+<article class="article">, keeping every link, heading and inline emphasis
+exactly where it was. Per-page files mean a guide downloads only its own
+strings instead of the whole library.
 
 Usage:
-  python3 scripts/build_article_i18n.py                # first 20 sitemap pages
+  python3 scripts/build_article_i18n.py                # every sitemap guide
   python3 scripts/build_article_i18n.py --pages 3      # smoke test
   python3 scripts/build_article_i18n.py --langs ja
 Cache: assets/i18n/cache/<slug>.<lang>.json (git-ignored, safe to delete).
@@ -84,8 +86,15 @@ def source_for(slug):
     }
 
 
-BRAND_TOKEN = "@@DIGITALINFOHUB@@"
-BRAND_VARIANTS = ("デジタル情報ハブ", "数字信息中心", "Digitaler Infohub", "디지털 인포허브")
+BRAND_TOKEN = "@@DIH@@"
+BRAND_VARIANTS = (
+    "デジタル情報ハブ", "デジタル・インフォハブ", "デジタルインフォハブ",
+    "デジタルフォハブ", "デジタル・フォハブ", "デジタル フォハブ",
+    "数字信息中心", "数字信息枢纽", "数码信息中心",
+    "Digitaler Infohub", "Digitaler Info-Hub",
+    "디지털 인포허브", "디지털 인포 허브", "디지털 정보 허브",
+    "디지털 포허브", "디지털포허브",
+)
 
 
 def fix_brand(value):
@@ -94,6 +103,10 @@ def fix_brand(value):
         text = text.replace("디지털 인포허브(Digital Infohub)", "Digital Infohub")
         for variant in BRAND_VARIANTS:
             text = text.replace(variant, "Digital Infohub")
+        # Long tokens can still be bent into the local script; anything the
+        # translator wrapped in @@ is the brand, never a word to keep.
+        text = re.sub(r"@@[^@]{0,60}@@", "Digital Infohub", text)
+        text = text.replace("@@", "")
         return text
     if isinstance(value, list):
         return [fix_brand(v) for v in value]
@@ -106,47 +119,49 @@ def protect_brand(value):
     return re.sub(r"Digital Infohub", BRAND_TOKEN, value, flags=re.I)
 
 
-def translate_batch(texts, lang):
-    texts = [protect_brand(t) for t in texts]
-    q = "\n".join("[[%d]] %s" % (i, t) for i, t in enumerate(texts))
-    url = ("https://translate.googleapis.com/translate_a/single?client=gtx"
-           "&sl=en&tl=%s&dt=t&q=%s" % (lang, urllib.parse.quote(q)))
+def request_translations(texts, lang):
+    """One request for a whole batch, using the Chrome dictionary client.
+
+    translate_a/single accepts only one string and starts returning 429 after a
+    modest burst. clients5 takes repeated ``q`` parameters and answers with one
+    translated array, so a page costs a handful of requests instead of dozens.
+    """
+    params = [("client", "dict-chrome-ex"), ("sl", "en"), ("tl", lang)]
+    params += [("q", text) for text in texts]
+    url = "https://clients5.google.com/translate_a/t?" + urllib.parse.urlencode(params)
     request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=35) as response:
+        payload = json.load(response)
+    if isinstance(payload, dict):
+        payload = payload.get("sentences") or payload.get("translation") or []
+    if isinstance(payload, str):
+        payload = [payload]
+    return [item if isinstance(item, str) else str(item) for item in payload]
+
+
+def translate_batch(texts, lang):
+    protected = [protect_brand(t) for t in texts]
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                payload = json.load(response)
-            joined = "".join(part[0] for part in payload[0] if part and part[0])
-            found = {}
-            positions = list(re.finditer(r"\[\[(\d+)\]\]", joined))
-            for index, match in enumerate(positions):
-                start = match.end()
-                end = positions[index + 1].start() if index + 1 < len(positions) else len(joined)
-                found[int(match.group(1))] = joined[start:end].strip()
+            found = request_translations(protected, lang)
             if len(found) == len(texts):
-                return [fix_brand(found[i]) for i in range(len(texts))]
+                return [fix_brand(value) for value in found]
             break
         except Exception:
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(2.5 * (attempt + 1))
     # fall back to one request per line, which preserves completeness over speed
-    out = []
-    for text in texts:
-        out.append(translate_one(text, lang))
-    return out
+    return [translate_one(text, lang) for text in texts]
 
 
 def translate_one(text, lang):
-    text = protect_brand(text)
-    url = ("https://translate.googleapis.com/translate_a/single?client=gtx"
-           "&sl=en&tl=%s&dt=t&q=%s" % (lang, urllib.parse.quote(text)))
-    request = urllib.request.Request(url, headers={"User-Agent": UA})
+    protected = protect_brand(text)
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                payload = json.load(response)
-            return fix_brand("".join(part[0] for part in payload[0] if part and part[0]).strip())
+            found = request_translations([protected], lang)
+            if found:
+                return fix_brand(found[0])
         except Exception:
-            time.sleep(1.2 * (attempt + 1))
+            time.sleep(2.0 * (attempt + 1))
     return text
 
 
@@ -157,6 +172,8 @@ def translate_page(slug, lang):
     source = source_for(slug)
     mapping = {}
     texts = source["texts"]
+    if not texts:
+        raise RuntimeError("no translatable text found for %s; refusing to ship an empty bundle" % slug)
     chunk = []
     size = 0
     for text in texts:
@@ -182,27 +199,41 @@ def translate_page(slug, lang):
     return slug, lang, data
 
 
+def page_script(lang, slug, data):
+    return ("window.DIH_I18N=window.DIH_I18N||{};"
+            "window.DIH_I18N_PAGES=window.DIH_I18N_PAGES||{};"
+            "(window.DIH_I18N_PAGES[%s]=window.DIH_I18N_PAGES[%s]||{})[%s]=%s;\n" % (
+                json.dumps(lang), json.dumps(lang), json.dumps(slug),
+                json.dumps(data, ensure_ascii=False, separators=(",", ":"))))
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pages", type=int, default=20)
+    parser.add_argument("--pages", type=int, default=35)
     parser.add_argument("--langs", nargs="*", default=LANGS)
     args = parser.parse_args()
     pages = top_pages(args.pages)
     OUT.mkdir(parents=True, exist_ok=True)
     print("pages:", ", ".join(pages))
     for lang in args.langs:
-        result = {"lang": lang, "source": "en", "generator": "Google Translate, build time", "pages": {}}
+        outdir = OUT / lang
+        outdir.mkdir(parents=True, exist_ok=True)
+        written = []
+        total = 0
         jobs = [(slug, lang) for slug in pages]
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [pool.submit(translate_page, slug, lang) for slug, _ in jobs]
             for future in as_completed(futures):
                 slug, language, data = future.result()
-                result["pages"][slug] = data
+                payload = page_script(language, slug, data)
+                (outdir / (slug + ".js")).write_text(payload, encoding="utf-8")
+                written.append(slug)
+                total += len(payload.encode("utf-8"))
                 print("  %-4s %-32s %d strings" % (language, slug, len(data["texts"])))
-        payload = "window.DIH_I18N=window.DIH_I18N||{};window.DIH_I18N[%s]=%s;\n" % (
-            json.dumps(lang), json.dumps(result, ensure_ascii=False, separators=(",", ":")))
-        (OUT / (lang + ".js")).write_text(payload, encoding="utf-8")
-        print("wrote assets/i18n/%s.js (%d pages)" % (lang, len(result["pages"])))
+        for stale in outdir.glob("*.js"):
+            if stale.stem not in written:
+                stale.unlink()
+        print("wrote %d page bundles to assets/i18n/%s (%.0f KiB)" % (len(written), lang, total / 1024))
 
 
 if __name__ == "__main__":

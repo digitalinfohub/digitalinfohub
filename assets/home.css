@@ -25,6 +25,26 @@
 .hero .hub-ai-input { font-size: 16px; padding: 13px 0; }
 .hero .hub-ai-btn { padding: 10px 20px; }
 
+/* Posting and chat shortcuts, directly under the search field. */
+.hero-comm {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 8px 10px; max-width: 680px; margin: 2px auto 0; font-size: 13.5px;
+}
+.hero-comm-lead { color: var(--dih-text-muted); padding-right: 4px; }
+.hero-comm a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border: 1px solid var(--dih-border); border-radius: 999px;
+  background: var(--dih-surface); color: var(--dih-text-sub);
+  text-decoration: none; font-weight: 600; line-height: 1.2;
+  transition: color .2s var(--dih-ease), border-color .2s var(--dih-ease), transform .2s var(--dih-ease);
+}
+.hero-comm a:hover { color: var(--dih-text); border-color: var(--dih-accent); transform: translateY(-1px); }
+@media (max-width: 560px) {
+  .hero-comm { gap: 8px; font-size: 12.5px; }
+  .hero-comm-lead { width: 100%; text-align: center; padding: 0; }
+  .hero-comm a { padding: 7px 12px; }
+}
+
 /* The four numbers read as one quiet line, not four little cards. */
 .hero-stats {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0;
