@@ -701,3 +701,36 @@ html[data-theme="light"] .stream-skeleton {
     background: rgba(255, 255, 255, 0.045);
   }
 }
+
+/* A direct Digi entry in the hero search row: the first screen keeps its
+   height, because the row is already there. */
+.dih-hero-form .hero-digi-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: inherit;
+  font: 600 13px/1 Inter, system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dih-hero-form .hero-digi-link:hover,
+.dih-hero-form .hero-digi-link:focus-visible {
+  background: rgba(130, 168, 255, 0.16);
+}
+
+@media (max-width: 420px) {
+  .dih-hero-form .hero-digi-link span {
+    display: none;
+  }
+  .dih-hero-form .hero-digi-link {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}

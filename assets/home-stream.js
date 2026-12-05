@@ -44,7 +44,8 @@
       replyIn: 'Reply in', fallback: 'The community is quiet right now. Start the first conversation, or browse the latest stories.',
       fallbackCta: 'Share something →', pillPost: 'New post in Community', pillIdle: 'The lounge is open — say hello',
       chatOne: '1 new message in Chat', chatMany: '{n} new messages in Chat', chatMany9: 'New messages in Chat',
-      copied: 'Link copied — send it anywhere.', reactFail: 'Could not save that reaction — try again.'
+      copied: 'Link copied — send it anywhere.', reactFail: 'Could not save that reaction — try again.',
+      now: 'now', sharePost: 'A post by {name} on Digital Infohub'
     },
     ja: {
       openFeed: 'フィードを開く →', community: 'コミュニティ', share: '↗ 共有', story: 'ストーリー',
@@ -52,7 +53,8 @@
       replyIn: '返信する', fallback: '今はコミュニティが静かです。最初の会話を始めるか、最新のストーリーをご覧ください。',
       fallbackCta: '投稿する →', pillPost: 'コミュニティに新着投稿', pillIdle: 'ラウンジは開いています — 挨拶してみましょう',
       chatOne: 'チャットに新着メッセージ 1件', chatMany: 'チャットに新着メッセージ {n}件', chatMany9: 'チャットに新着メッセージ',
-      copied: 'リンクをコピーしました — どこでも共有できます。', reactFail: 'リアクションを保存できませんでした。もう一度お試しください。'
+      copied: 'リンクをコピーしました — どこでも共有できます。', reactFail: 'リアクションを保存できませんでした。もう一度お試しください。',
+      now: 'たった今', sharePost: '{name}さんの Digital Infohub 投稿'
     },
     zh: {
       openFeed: '打开动态 →', community: '社区', share: '↗ 分享', story: '故事',
@@ -60,7 +62,8 @@
       replyIn: '回复', fallback: '社区现在很安静。开始第一段对话，或阅读最新故事。',
       fallbackCta: '发布内容 →', pillPost: '社区有新帖子', pillIdle: '聊天室开放中 — 来打个招呼',
       chatOne: '聊天室有 1 条新消息', chatMany: '聊天室有 {n} 条新消息', chatMany9: '聊天室有新消息',
-      copied: '链接已复制 — 可发送到任何地方。', reactFail: '无法保存该反应，请重试。'
+      copied: '链接已复制 — 可发送到任何地方。', reactFail: '无法保存该反应，请重试。',
+      now: '刚刚', sharePost: '{name} 在 Digital Infohub 的帖子'
     },
     de: {
       openFeed: 'Feed öffnen →', community: 'Community', share: '↗ Teilen', story: 'Geschichte',
@@ -68,7 +71,8 @@
       replyIn: 'Antworten in', fallback: 'Die Community ist gerade ruhig. Starte das erste Gespräch oder lies die neuesten Geschichten.',
       fallbackCta: 'Etwas teilen →', pillPost: 'Neuer Beitrag in der Community', pillIdle: 'Die Lounge ist offen — sag Hallo',
       chatOne: '1 neue Nachricht im Chat', chatMany: '{n} neue Nachrichten im Chat', chatMany9: 'Neue Nachrichten im Chat',
-      copied: 'Link kopiert — überall teilbar.', reactFail: 'Reaktion konnte nicht gespeichert werden — bitte erneut versuchen.'
+      copied: 'Link kopiert — überall teilbar.', reactFail: 'Reaktion konnte nicht gespeichert werden — bitte erneut versuchen.',
+      now: 'gerade', sharePost: 'Ein Beitrag von {name} auf Digital Infohub'
     },
     ko: {
       openFeed: '피드 열기 →', community: '커뮤니티', share: '↗ 공유', story: '스토리',
@@ -76,7 +80,8 @@
       replyIn: '답장하기', fallback: '지금은 커뮤니티가 조용합니다. 첫 대화를 시작하거나 최신 이야기를 읽어 보세요.',
       fallbackCta: '글 올리기 →', pillPost: '커뮤니티에 새 글', pillIdle: '라운지가 열려 있어요 — 인사해 보세요',
       chatOne: '채팅에 새 메시지 1개', chatMany: '채팅에 새 메시지 {n}개', chatMany9: '채팅에 새 메시지',
-      copied: '링크를 복사했습니다 — 어디든 보내세요.', reactFail: '반응을 저장하지 못했습니다. 다시 시도해 주세요.'
+      copied: '링크를 복사했습니다 — 어디든 보내세요.', reactFail: '반응을 저장하지 못했습니다. 다시 시도해 주세요.',
+      now: '방금', sharePost: 'Digital Infohub의 {name}님 글'
     }
   };
   if (!STR[LANG]) LANG = 'en';
@@ -101,7 +106,7 @@
     var then = Date.parse(iso);
     if (!then || isNaN(then)) return '';
     var secs = Math.max(0, Math.round((Date.now() - then) / 1000));
-    if (secs < 60) return 'now';
+    if (secs < 60) return t('now');
     var mins = Math.round(secs / 60);
     if (mins < 60) return mins + 'm';
     var hours = Math.round(mins / 60);
@@ -237,7 +242,7 @@
         '<span class="stream-stat">💬 ' + Number(post.replyCount || 0) + '</span>' +
         '<span class="stream-stat">👁 ' + esc(views(post.views)) + '</span>' +
         '<button type="button" class="stream-share" data-stream-share data-share-url="/community/post" data-share-title="' +
-          esc('A post by ' + (post.handle || 'Guest') + ' on Digital Infohub') + '">' + esc(t('share')) + '</button>' +
+          esc(t('sharePost').replace('{name}', post.handle || 'Guest')) + '">' + esc(t('share')) + '</button>' +
       '</div>' +
     '</article>';
   }

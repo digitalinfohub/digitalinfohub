@@ -711,6 +711,7 @@
         '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
         '<input class="hub-ai-input" type="search" placeholder="' + (shortField ? tx('searchPhShort', 'Search the hub') : tx('searchPh', 'Search the hub — guides, tools, games, articles')) + '" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '" autocomplete="off" maxlength="120" readonly>' +
         '<button class="hub-ai-btn" type="submit">' + tx('search', 'Search') + '</button>' +
+        '<a class="hero-digi-link" href="/digi" title="Digi" aria-label="Digi">✦<span> Digi</span></a>' +
       '</form>';
     var form = hero.querySelector('form');
     var field = hero.querySelector('.hub-ai-input');
