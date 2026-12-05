@@ -39,6 +39,32 @@
     mixTools: 'More tools & apps',
     mixBalanced: 'Balanced mix',
     mixGuides: 'More guides & news',
+    algoOpen: 'Algorithm settings',
+    algoTitle: 'Tune your algorithm',
+    algoLead: 'Choose what your feed leans toward. Two taps, saved on this device, no account.',
+    algoMix: 'Feed mix',
+    algoMixHint: 'Pick a balance. It changes the ranking, not the whole page.',
+    algoToolsDesc: 'Tools and apps get a boost.',
+    algoBalancedDesc: 'A bit of everything, evenly.',
+    algoGuidesDesc: 'Guides and news get a boost.',
+    algoTopics: 'Topics you care about',
+    algoTopicsHint: 'Optional. Each topic nudges related cards up.',
+    algoShelves: 'Shelves to include',
+    algoShelvesHint: 'Each shelf adds a section of the hub.',
+    algoSave: 'Save algorithm',
+    algoDirty: 'Unsaved changes',
+    algoDiscard: 'Discard your unsaved algorithm changes?',
+    algoFullSetup: 'Full setup: name, colour and setup code',
+    algoFullSetupShort: 'Full setup',
+    algoReset: 'Reset choices',
+    algoAll: 'All settings',
+    algoTune: 'Algorithm',
+    algoAdjust: 'Tune',
+    algoSetup: 'Set up',
+    algoOneTopic: '1 topic',
+    algoNTopic: '{n} topics',
+    algoOneShelf: '1 shelf',
+    algoNShelf: '{n} shelves',
     launch: 'Launch my personalized hub',
     skip: 'Skip for now (explore everything)',
     foot: 'No account, no email, no cookie banner.',
@@ -58,8 +84,6 @@
     feedKicker: 'Your hub',
     feedTitle: 'Built around you, <em>on your own terms</em>',
     feedSub: 'Pick a few shelves and interests and this page becomes your own discovery feed. Everything is scored in your browser and saved on this device — no account, no tracking.',
-    build: 'Build my algorithm',
-    tune: 'Tune feed',
     fForyou: 'For You',
     fAll: 'Hub Tools & Guides',
     fCommunity: 'Community Showcase',
@@ -174,6 +198,17 @@
     step3: '興味のあること', step3hint: '上の棚より弱い信号です。カテゴリを増やさず、並び順を変えます。',
     step4: '好きな色', step4hint: 'ボタン、ピル、カードの強調に使います。文字のコントラストは自動で調整します。',
     step5: 'フィードの配合', mixTools: 'ツール多め', mixBalanced: 'バランス', mixGuides: 'ガイドとニュース多め',
+    algoOpen: 'アルゴリズム設定', algoTitle: 'アルゴリズムを調整',
+    algoLead: 'フィードをどちらに寄せるかを選べます。この端末に保存され、アカウントは不要です。',
+    algoMix: 'フィードの配合', algoMixHint: 'バランスを選ぶだけ。並び順が変わり、ページ全体は変わりません。',
+    algoToolsDesc: 'ツールとアプリを優先します。', algoBalancedDesc: 'すべてを均等に。', algoGuidesDesc: 'ガイドとニュースを優先します。',
+    algoTopics: '興味のあるトピック', algoTopicsHint: '任意。選んだトピックのカードが上がります。',
+    algoShelves: '含める棚', algoShelvesHint: '棚を選ぶと、その分野がフィードに加わります。',
+    algoSave: 'アルゴリズムを保存', algoReset: '選択をリセット', algoAll: 'すべての設定',
+    algoDirty: '未保存の変更', algoDiscard: '保存していないアルゴリズムの変更を破棄しますか？',
+    algoFullSetup: '詳細設定：名前・色・設定コード', algoFullSetupShort: '詳細設定',
+    algoTune: 'アルゴリズム', algoAdjust: '調整', algoSetup: '設定する',
+    algoOneTopic: 'トピック1件', algoNTopic: 'トピック{n}件', algoOneShelf: '棚1件', algoNShelf: '棚{n}件',
     launch: '自分用ハブを開く', skip: '今はスキップ（全部見る）', foot: 'アカウントもメールもクッキー通知もなし。',
     close: '閉じる', settings: '設定', saved: '保存しました', save: '変更を保存', reopen: 'ウェルカムを開く', reset: 'アルゴリズムを初期化',
     move: '設定の引っ越し', moveHint: 'セットアップコードをコピーすれば、フィード・ピン・色を別の端末へ。アカウント不要です。',
@@ -181,7 +216,6 @@
     defaultColour: '既定のシアンに戻す',
     feedKicker: 'あなたのハブ', feedTitle: 'あなたを中心に、<em>あなたのペースで</em>',
     feedSub: '棚と興味をいくつか選ぶと、このページがあなたの探索フィードになります。採点はブラウザ内で行われ、この端末に保存されます。',
-    build: 'アルゴリズムを作る', tune: 'フィードを調整',
     fForyou: 'あなた向け', fAll: 'ツールとガイド', fCommunity: 'コミュニティ', fChat: 'ライブチャット',
     more: 'もっと見たい', less: '減らす', loadMore: 'もっと読む',
     dock: 'クイックドック', dockHint: 'ワンクリックで開くピン', recent: '続きから', clear: 'クリア',
@@ -231,6 +265,17 @@
     step3: 'Deine Interessen', step3hint: 'Feinere Signale als die Regale: Sie sortieren Karten um, statt Kategorien hinzuzufügen.',
     step4: 'Lieblingsfarbe', step4hint: 'Für Buttons, Pills und Karten. Der Textkontrast passt sich automatisch an.',
     step5: 'Feed-Mischung', mixTools: 'Mehr Tools', mixBalanced: 'Ausgeglichen', mixGuides: 'Mehr Guides und News',
+    algoOpen: 'Algorithmus-Einstellungen', algoTitle: 'Algorithmus anpassen',
+    algoLead: 'Wähle, wohin dein Feed tendiert. Zwei Klicks, auf diesem Gerät gespeichert, kein Konto.',
+    algoMix: 'Feed-Mischung', algoMixHint: 'Wähle eine Balance. Sie ändert die Reihenfolge, nicht die ganze Seite.',
+    algoToolsDesc: 'Tools und Apps werden bevorzugt.', algoBalancedDesc: 'Von allem etwas, gleichmäßig.', algoGuidesDesc: 'Guides und News werden bevorzugt.',
+    algoTopics: 'Themen, die dich interessieren', algoTopicsHint: 'Optional. Jedes Thema hebt passende Karten an.',
+    algoShelves: 'Enthaltene Regale', algoShelvesHint: 'Jedes Regal fügt einen Bereich des Hubs hinzu.',
+    algoSave: 'Algorithmus speichern', algoReset: 'Auswahl zurücksetzen', algoAll: 'Alle Einstellungen',
+    algoDirty: 'Ungespeicherte Änderungen', algoDiscard: 'Nicht gespeicherte Algorithmus-Änderungen verwerfen?',
+    algoFullSetup: 'Vollständiges Setup: Name, Farbe und Setup-Code', algoFullSetupShort: 'Vollsetup',
+    algoTune: 'Algorithmus', algoAdjust: 'Anpassen', algoSetup: 'Einrichten',
+    algoOneTopic: '1 Thema', algoNTopic: '{n} Themen', algoOneShelf: '1 Regal', algoNShelf: '{n} Regale',
     launch: 'Meinen Hub öffnen', skip: 'Erstmal überspringen (alles ansehen)', foot: 'Kein Konto, keine E-Mail, kein Cookie-Banner.',
     close: 'Schließen', settings: 'Einstellungen', saved: 'Gespeichert', save: 'Änderungen speichern', reopen: 'Willkommen erneut öffnen', reset: 'Algorithmus zurücksetzen',
     move: 'Setup übertragen', moveHint: 'Kopiere einen Code und nimm Feed, Pins und Farbe auf ein anderes Gerät — ohne Konto.',
@@ -238,7 +283,6 @@
     defaultColour: 'Zurück zum Standard-Cyan',
     feedKicker: 'Dein Hub', feedTitle: 'Um dich herum gebaut, <em>ganz nach deinen Regeln</em>',
     feedSub: 'Wähle Regale und Interessen — diese Seite wird dein Feed. Bewertet wird im Browser, gespeichert auf diesem Gerät.',
-    build: 'Algorithmus bauen', tune: 'Feed anpassen',
     fForyou: 'Für dich', fAll: 'Tools und Guides', fCommunity: 'Community', fChat: 'Live-Chat',
     more: 'Mehr davon', less: 'Weniger davon', loadMore: 'Mehr laden',
     dock: 'Dein Schnell-Dock', dockHint: 'mit einem Klick erreichbar', recent: 'Weitermachen, wo du warst', clear: 'löschen',
@@ -286,6 +330,17 @@
     step3: '관심사', step3hint: '선반보다 약한 신호입니다. 카테고리를 늘리지 않고 순서만 바꿉니다.',
     step4: '좋아하는 색', step4hint: '버튼, 알약, 카드 강조에 씁니다. 글자 대비는 자동으로 조정됩니다.',
     step5: '피드 구성', mixTools: '도구 위주', mixBalanced: '균형', mixGuides: '가이드·뉴스 위주',
+    algoOpen: '알고리즘 설정', algoTitle: '알고리즘 조정',
+    algoLead: '피드가 어느 쪽으로 기울지 선택하세요. 이 기기에 저장되며 계정은 필요 없습니다.',
+    algoMix: '피드 구성', algoMixHint: '균형을 고르세요. 페이지 전체가 아니라 순서가 바뀝니다.',
+    algoToolsDesc: '도구와 앱을 우선합니다.', algoBalancedDesc: '모든 것을 고르게.', algoGuidesDesc: '가이드와 뉴스를 우선합니다.',
+    algoTopics: '관심 주제', algoTopicsHint: '선택 사항. 고른 주제의 카드가 위로 올라갑니다.',
+    algoShelves: '포함할 선반', algoShelvesHint: '선반마다 허브의 한 영역이 추가됩니다.',
+    algoSave: '알고리즘 저장', algoReset: '선택 초기화', algoAll: '모든 설정',
+    algoDirty: '저장하지 않은 변경', algoDiscard: '저장하지 않은 알고리즘 변경을 버릴까요?',
+    algoFullSetup: '전체 설정: 이름, 색상, 설정 코드', algoFullSetupShort: '전체 설정',
+    algoTune: '알고리즘', algoAdjust: '조정', algoSetup: '설정',
+    algoOneTopic: '주제 1개', algoNTopic: '주제 {n}개', algoOneShelf: '선반 1개', algoNShelf: '선반 {n}개',
     launch: '내 허브 열기', skip: '지금은 건너뛰기 (모두 보기)', foot: '계정도, 이메일도, 쿠키 배너도 없습니다.',
     close: '닫기', settings: '설정', saved: '저장됨', save: '변경 저장', reopen: '환영 화면 다시 열기', reset: '알고리즘 초기화',
     move: '설정 옮기기', moveHint: '설정 코드를 복사해 피드·핀·색을 다른 기기로 옮기세요. 계정은 필요 없습니다.',
@@ -293,7 +348,6 @@
     defaultColour: '기본 시안으로 되돌리기',
     feedKicker: '내 허브', feedTitle: '나를 중심으로, <em>내 방식대로</em>',
     feedSub: '선반과 관심사를 고르면 이 페이지가 나만의 피드가 됩니다. 계산은 브라우저에서, 저장은 이 기기에서.',
-    build: '알고리즘 만들기', tune: '피드 조정',
     fForyou: '내 피드', fAll: '도구·가이드', fCommunity: '커뮤니티', fChat: '라이브 채팅',
     more: '이런 것 더', less: '이런 것 덜', loadMore: '더 보기',
     dock: '빠른 독', dockHint: '한 번의 클릭으로', recent: '하던 곳에서 계속', clear: '지우기',
@@ -352,6 +406,32 @@
     mixTools: '更多工具与应用',
     mixBalanced: '均衡配比',
     mixGuides: '更多指南与新闻',
+    algoOpen: '算法设置',
+    algoTitle: '调整你的算法',
+    algoLead: '选择信息流更偏向哪一边。保存在这台设备上，不需要账户。',
+    algoMix: '信息流配比',
+    algoMixHint: '选一个平衡点。它改变排序，不会改变整个页面。',
+    algoToolsDesc: '优先显示工具与应用。',
+    algoBalancedDesc: '各类内容均衡出现。',
+    algoGuidesDesc: '优先显示指南与新闻。',
+    algoTopics: '你关注的话题',
+    algoTopicsHint: '可选。每个话题会提升相关卡片。',
+    algoShelves: '包含的书架',
+    algoShelvesHint: '每个书架会加入枢纽中的一个板块。',
+    algoSave: '保存算法',
+    algoDirty: '未保存的更改',
+    algoDiscard: '放弃未保存的算法更改？',
+    algoFullSetup: '完整设置：名称、颜色和设置代码',
+    algoFullSetupShort: '完整设置',
+    algoReset: '重置选择',
+    algoAll: '全部设置',
+    algoTune: '算法',
+    algoAdjust: '调整',
+    algoSetup: '设置',
+    algoOneTopic: '1 个话题',
+    algoNTopic: '{n} 个话题',
+    algoOneShelf: '1 个书架',
+    algoNShelf: '{n} 个书架',
     launch: '启动我的个性化枢纽',
     skip: '先跳过（浏览全部内容）',
     foot: '没有账户、没有邮箱、没有 Cookie 弹窗。',
@@ -371,8 +451,6 @@
     feedKicker: '你的枢纽',
     feedTitle: '为你而建，<em>按你的方式来</em>',
     feedSub: '选几个书架和兴趣，这一页就会变成你自己的发现流。所有排序都在浏览器里完成并存在这台设备上——没有账户，没有追踪。',
-    build: '构建我的算法',
-    tune: '调整信息流',
     fForyou: '为你推荐',
     fAll: '枢纽工具与指南',
     fCommunity: '社区作品',
@@ -729,6 +807,15 @@
     });
   }
 
+  function paintLang(code) {
+    current = code;
+    apply(document);
+    bindSwitchers(document);
+    mark(document);
+    listeners.forEach(function (fn) { try { fn(code); } catch (e) {} });
+    document.dispatchEvent(new CustomEvent('dih:lang', { detail: { lang: code } }));
+  }
+
   function setLang(code) {
     if (!PAGE_FULL) return;
     if (!NAMES[code]) code = 'en';
@@ -737,30 +824,28 @@
        so delegate before touching storage or `current`, or the comparison
        would always look equal and the shared switch would never run. */
     if (window.DIH_LANG && window.DIH_LANG.set) {
-      if (window.DIH_LANG.lang() === code) { current = code; return; }
+      if (window.DIH_LANG.lang() === code) {
+        /* The shared value can already match while this page still shows an
+           older language (storage cleared or changed elsewhere). Repaint once
+           instead of returning without updating the page. */
+        if (current !== code) paintLang(code);
+        return;
+      }
       window.DIH_LANG.set(code);
       return;
     }
-    current = code;
     try { localStorage.setItem(KEY, code); } catch (e) {}
-    apply(document);
-    bindSwitchers(document);
-    mark(document);
-    listeners.forEach(function (fn) { try { fn(code); } catch (e) {} });
-    document.dispatchEvent(new CustomEvent('dih:lang', { detail: { lang: code } }));
+    paintLang(code);
   }
 
   /* Follow the shared switcher, whichever page it was used on. */
   document.addEventListener('dih:langchange', function (e) {
     if (!PAGE_FULL) return;
     var code = e && e.detail && e.detail.lang;
-    if (!code || code === current) return;
-    current = NAMES[code] ? code : 'en';
-    apply(document);
-    bindSwitchers(document);
-    mark(document);
-    listeners.forEach(function (fn) { try { fn(current); } catch (e) {} });
-    document.dispatchEvent(new CustomEvent('dih:lang', { detail: { lang: current } }));
+    if (!code) return;
+    code = NAMES[code] ? code : 'en';
+    if (code === current) return;
+    paintLang(code);
   });
 
   window.DIH_HUB_LANG = {

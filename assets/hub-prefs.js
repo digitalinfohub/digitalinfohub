@@ -25,6 +25,9 @@
   var listeners = [];
   var modal = null;
   var drawer = null;
+  var algoModal = null;
+  var algoDraft = null;
+  var algoLastFocus = null;
 
   /* ------------------------------------------------------------------ helpers */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -65,11 +68,6 @@
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
   function get() { return normalise(read()); }
-  function hasProfile() {
-    var p = read();
-    if (!p) return false;
-    return !!(p.skipped || p.name || (p.categories && p.categories.length) || (p.interests && p.interests.length) || p.color);
-  }
   function notify(p) { listeners.forEach(function (fn) { try { fn(p); } catch (e) {} }); }
   function save(patch) {
     var current = get();
@@ -202,6 +200,260 @@
     var h = '';
     try { h = localStorage.getItem('hub_handle') || ''; } catch (e) {}
     return h || get().name || T('explorer');
+  }
+
+  /* -------------------------------------------------------- algorithm dialog */
+  /* The three mixes are discrete choices, not a continuous dial. A segmented
+     control keeps every option named and one tap away, which is clearer than a
+     slider that would imply a precision the ranking does not have. */
+  function mixLabel(mix) {
+    return mix === 'tools' ? T('mixTools') : mix === 'guides' ? T('mixGuides') : T('mixBalanced');
+  }
+  function hasAlgorithm(p) {
+    return !!p && !!((p.categories && p.categories.length) || (p.interests && p.interests.length) || (p.mix && p.mix !== 'balanced'));
+  }
+  function algoStateText(p) {
+    var text = mixLabel((p && p.mix) || 'balanced');
+    var topics = ((p && p.interests) || []).length;
+    var shelves = ((p && p.categories) || []).length;
+    if (topics) text += ' · ' + T(topics === 1 ? 'algoOneTopic' : 'algoNTopic', { n: topics });
+    else if (shelves) text += ' · ' + T(shelves === 1 ? 'algoOneShelf' : 'algoNShelf', { n: shelves });
+    return text;
+  }
+  function syncAlgoMounts() {
+    var p = get();
+    var state = algoStateText(p);
+    var action = hasAlgorithm(p) ? T('algoAdjust') : T('algoSetup');
+    $$('[data-hub-algo-state]').forEach(function (el) { el.textContent = state; });
+    $$('[data-hub-algo-action]').forEach(function (el) {
+      el.textContent = action;
+    });
+  }
+  function sameList(a, b) {
+    a = (a || []).slice().sort();
+    b = (b || []).slice().sort();
+    return a.length === b.length && a.every(function (v, i) { return v === b[i]; });
+  }
+  function algoIsDirty(draft) {
+    if (!draft) return false;
+    var p = get();
+    return (draft.mix || 'balanced') !== p.mix ||
+      !sameList(draft.interests, p.interests) ||
+      !sameList(draft.categories, p.categories);
+  }
+  function syncAlgoDirty(root) {
+    var dirty = algoIsDirty(algoDraft);
+    /* The save button lives in the dialog footer, outside the scrollable form
+       body passed in as root; scope the lookup to the whole dialog. */
+    var scope = algoModal || root;
+    var save = $('[data-algo-save]', scope);
+    if (save) save.disabled = !dirty;
+    var badge = $('[data-algo-dirty]', scope);
+    if (badge) badge.hidden = !dirty;
+  }
+  function algoChipsHTML(kind, attr, selected) {
+    selected = selected || [];
+    return (DATA[kind] || []).map(function (item) {
+      var on = selected.indexOf(item.id) > -1;
+      return '<button type="button" class="hub-tag" data-algo-' + attr + '="' + esc(item.id) + '" aria-pressed="' + on + '">' +
+        '<span aria-hidden="true">' + item.icon + '</span> ' + esc(Llabel(kind, item.id, item.label)) + '</button>';
+    }).join('');
+  }
+  function algoMixOptionHTML(value, icon, label, desc, mix) {
+    return '<label class="algo-mix-option">' +
+      '<input type="radio" name="dih-algo-mix" value="' + value + '"' + (mix === value ? ' checked' : '') + '>' +
+      '<span class="algo-mix-face"><span class="algo-mix-ico" aria-hidden="true">' + icon + '</span>' +
+        '<b>' + esc(label) + '</b><small>' + esc(desc) + '</small></span>' +
+    '</label>';
+  }
+  function algoFormHTML(p) {
+    var mix = (p && p.mix) || 'balanced';
+    return '' +
+      '<h2 class="algo-title" id="hubAlgoTitle" tabindex="-1">' + esc(T('algoTitle')) + '</h2>' +
+      '<p class="hub-lead algo-lead" id="hubAlgoLead">' + esc(T('algoLead')) + '</p>' +
+      '<div class="algo-summary"><span data-algo-summary aria-live="polite">' + esc(algoStateText(p)) + '</span>' +
+        '<span class="algo-dirty" data-algo-dirty role="status" hidden>' + esc(T('algoDirty')) + '</span></div>' +
+      '<fieldset class="algo-step">' +
+        '<legend>' + esc(T('algoMix')) + '</legend>' +
+        '<p class="algo-hint">' + esc(T('algoMixHint')) + '</p>' +
+        '<div class="algo-mix">' +
+          algoMixOptionHTML('tools', '🧰', T('mixTools'), T('algoToolsDesc'), mix) +
+          algoMixOptionHTML('balanced', '⚖️', T('mixBalanced'), T('algoBalancedDesc'), mix) +
+          algoMixOptionHTML('guides', '📚', T('mixGuides'), T('algoGuidesDesc'), mix) +
+        '</div>' +
+      '</fieldset>' +
+      '<div class="algo-step">' +
+        '<div class="algo-step-head"><h3>' + esc(T('algoTopics')) + '</h3></div>' +
+        '<p class="algo-hint">' + esc(T('algoTopicsHint')) + '</p>' +
+        '<div class="hub-tags algo-chips" data-algo-topics>' + algoChipsHTML('interests', 'topic', p && p.interests) + '</div>' +
+      '</div>' +
+      '<div class="algo-step">' +
+        '<div class="algo-step-head"><h3>' + esc(T('algoShelves')) + '</h3></div>' +
+        '<p class="algo-hint">' + esc(T('algoShelvesHint')) + '</p>' +
+        '<div class="hub-tags algo-chips" data-algo-shelves>' + algoChipsHTML('boxes', 'shelf', p && p.categories) + '</div>' +
+      '</div>' +
+      '<p class="algo-privacy"><span aria-hidden="true">🔒</span> ' + esc(T('privacy')) + '</p>';
+  }
+  function algoHTML(p) {
+    return '' +
+      '<div class="hub-algo-scrim" data-algo-close></div>' +
+      '<div class="hub-algo-card" role="document">' +
+        '<div class="hub-algo-head">' +
+          '<span class="hub-kicker">' + esc(T('algoOpen')) + '</span>' +
+          '<button type="button" class="algo-full-head" data-algo-full aria-label="' + esc(T('algoFullSetup')) + '">' + esc(T('algoFullSetupShort')) + '</button>' +
+          '<button type="button" class="hub-x" data-algo-close aria-label="' + esc(T('close')) + '">✕</button>' +
+        '</div>' +
+        '<div class="hub-algo-body" data-algo-form>' + algoFormHTML(p) + '</div>' +
+        '<div class="hub-algo-foot">' +
+          '<button type="button" class="dih-btn dih-btn-ghost" data-algo-reset>' + esc(T('algoReset')) + '</button>' +
+          '<button type="button" class="dih-btn dih-btn-ghost" data-algo-all>' + esc(T('algoAll')) + '</button>' +
+          '<button type="button" class="dih-btn dih-btn-primary algo-save" data-algo-save>' + esc(T('algoSave')) + '</button>' +
+        '</div>' +
+      '</div>';
+  }
+  function updateAlgoSummary(root, draft) {
+    var el = $('[data-algo-summary]', root);
+    if (el) el.textContent = algoStateText(draft);
+    syncAlgoDirty(root);
+  }
+  function bindAlgoForm(root, draft) {
+    if (!draft) return;
+    $$('input[name="dih-algo-mix"]', root).forEach(function (input) {
+      input.addEventListener('change', function () {
+        if (!input.checked) return;
+        draft.mix = input.value;
+        updateAlgoSummary(root, draft);
+      });
+    });
+    $$('[data-algo-topic]', root).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-algo-topic');
+        var at = draft.interests.indexOf(id);
+        if (at > -1) draft.interests.splice(at, 1); else draft.interests.push(id);
+        btn.setAttribute('aria-pressed', at > -1 ? 'false' : 'true');
+        updateAlgoSummary(root, draft);
+      });
+    });
+    $$('[data-algo-shelf]', root).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-algo-shelf');
+        var at = draft.categories.indexOf(id);
+        if (at > -1) draft.categories.splice(at, 1); else draft.categories.push(id);
+        btn.setAttribute('aria-pressed', at > -1 ? 'false' : 'true');
+        updateAlgoSummary(root, draft);
+      });
+    });
+    updateAlgoSummary(root, draft);
+  }
+  function renderAlgoBody() {
+    if (!algoModal) return;
+    var draft = algoDraft || get();
+    algoModal.innerHTML = algoHTML(draft);
+    var form = $('[data-algo-form]', algoModal);
+    if (form) bindAlgoForm(form, draft);
+    /* Re-rendering the body (language switch, reset) removes the focused
+       control. Put focus back on the title so Escape and Tab stay inside the
+       dialog rather than falling through to the page behind it. */
+    if (!algoModal.hidden) {
+      setTimeout(function () {
+        var title = $('#hubAlgoTitle', algoModal);
+        if (title) title.focus({ preventScroll: true });
+      }, 0);
+    }
+  }
+  function buildAlgoModal() {
+    if (algoModal) return algoModal;
+    algoModal = document.createElement('div');
+    algoModal.className = 'hub-algo';
+    algoModal.id = 'hubAlgorithm';
+    algoModal.setAttribute('role', 'dialog');
+    algoModal.setAttribute('aria-modal', 'true');
+    algoModal.setAttribute('aria-labelledby', 'hubAlgoTitle');
+    algoModal.setAttribute('aria-describedby', 'hubAlgoLead');
+    algoModal.hidden = true;
+    document.body.appendChild(algoModal);
+    algoModal.addEventListener('click', function (e) {
+      if (e.target.closest('[data-algo-close]')) { e.preventDefault(); closeAlgorithm(); return; }
+      if (e.target.closest('[data-algo-full]')) {
+        e.preventDefault();
+        if (!closeAlgorithm()) return;
+        openOnboarding();
+        return;
+      }
+      if (e.target.closest('[data-algo-reset]')) {
+        e.preventDefault();
+        algoDraft = { mix: 'balanced', interests: [], categories: [] };
+        renderAlgoBody();
+        var title = $('#hubAlgoTitle', algoModal);
+        if (title) title.focus({ preventScroll: true });
+        return;
+      }
+      if (e.target.closest('[data-algo-all]')) {
+        e.preventDefault();
+        if (!closeAlgorithm()) return;
+        openSettings();
+        return;
+      }
+      if (e.target.closest('[data-algo-save]')) {
+        e.preventDefault();
+        if (!algoDraft) return;
+        save({ mix: algoDraft.mix, interests: algoDraft.interests.slice(), categories: algoDraft.categories.slice(), skipped: false });
+        closeAlgorithm(true);
+      }
+    });
+    algoModal.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeAlgorithm(); return; }
+      if (e.key !== 'Tab') return;
+      var f = $$('a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])', algoModal).filter(function (el) {
+        return el.offsetParent !== null;
+      });
+      /* The title is focused on open with tabindex=-1. Include it in the ring
+         so Tab moves to the first control after it instead of jumping to the
+         header's Full setup button. */
+      var title = $('#hubAlgoTitle', algoModal);
+      if (title && f.indexOf(title) === -1) f.push(title);
+      f.sort(function (a, b) {
+        return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+      });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (f.indexOf(document.activeElement) === -1) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    });
+    return algoModal;
+  }
+  function openAlgorithm() {
+    if (algoModal && !algoModal.hidden) return;
+    var m = buildAlgoModal();
+    var p = get();
+    algoLastFocus = document.activeElement;
+    algoDraft = { mix: p.mix || 'balanced', interests: (p.interests || []).slice(), categories: (p.categories || []).slice() };
+    renderAlgoBody();
+    m.hidden = false;
+    document.body.classList.add('hub-locked');
+    document.documentElement.style.overflow = 'hidden';
+    setTimeout(function () {
+      var title = $('#hubAlgoTitle', m);
+      if (title) title.focus({ preventScroll: true });
+    }, 50);
+  }
+  function closeAlgorithm(force) {
+    if (!force && algoIsDirty(algoDraft)) {
+      if (!window.confirm(T('algoDiscard'))) return false;
+    }
+    if (algoModal) algoModal.hidden = true;
+    document.body.classList.remove('hub-locked');
+    document.documentElement.style.overflow = '';
+    if (algoLastFocus && algoLastFocus.focus) {
+      try { algoLastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    return true;
   }
 
   function formHTML(p, opts) {
@@ -385,6 +637,7 @@
   var lastFocus = null;
   var modalDraft = null;
   function openOnboarding() {
+    if (algoModal && !algoModal.hidden && !closeAlgorithm()) return;
     var m = buildModal();
     lastFocus = document.activeElement;
     m.hidden = false;
@@ -397,6 +650,7 @@
   function close() {
     if (modal) modal.hidden = true;
     if (drawer) drawer.hidden = true;
+    if (algoModal) algoModal.hidden = true;
     document.body.classList.remove('hub-locked');
     document.documentElement.style.overflow = '';
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
@@ -501,6 +755,7 @@
   }
 
   function openSettings() {
+    if (algoModal && !algoModal.hidden && !closeAlgorithm()) return;
     var pageMount = $('[data-hub-settings-page]');
     if (pageMount) {
       var form = $('[data-hub-page-form]');
@@ -581,6 +836,8 @@
     /* Language switch re-renders the dynamic parts in place. Static labels
        carry data-hub-i18n and are handled by hub-lang's apply(). */
     if (L && L.on) L.on(function () {
+      syncAlgoMounts();
+      if (algoModal && !algoModal.hidden) renderAlgoBody();
       if (modal && !modal.hidden) {
         var f = $('[data-hub-form]', modal);
         if (f) { var base = modalDraft || get(); f.innerHTML = formHTML(base); modalDraft = bindForm(f, base); }
@@ -596,12 +853,26 @@
       }
     });
 
+    /* One delegated trigger covers the static hero control, the feed header
+       button and the filter pill rendered later by hub-feed.js. */
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-hub-open-algorithm]');
+      if (!trigger) return;
+      e.preventDefault();
+      openAlgorithm();
+    });
+    /* Safety net for a focus loss inside the dialog: Escape closes it even if
+       a re-render has moved focus back to the document. */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !algoModal || algoModal.hidden) return;
+      if (algoModal.contains(document.activeElement)) return;
+      e.preventDefault();
+      closeAlgorithm();
+    });
     $$('[data-hub-open-onboarding]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.preventDefault(); openOnboarding(); });
     });
-    $$('[data-hub-open-settings]').forEach(function (b) {
-      b.addEventListener('click', function (e) { e.preventDefault(); openSettings(); });
-    });
+
 
     /* Settings page: render the form inline. */
     var pageForm = $('[data-hub-page-form]');
@@ -613,48 +884,16 @@
       });
     }
 
-    /* Homepage: a dismissible card, not an entry interstitial. Visitors tune
-       the feed when they want to; nothing covers the page or interrupts a
-       first read. */
-    if ($('#homeFeed') && !hasProfile()) {
-      renderWelcomeCard();
-    }
-  }
-
-
-  /* --------------------------------------------------------------------- welcome */
-  function renderWelcomeCard() {
-    if (document.getElementById('hubWelcome')) return;
-    var main = document.querySelector('main') || document.body;
-    var card = document.createElement('aside');
-    card.className = 'hub-welcome';
-    card.id = 'hubWelcome';
-    card.setAttribute('aria-labelledby', 'hubWelcomeTitle');
-    card.innerHTML = '' +
-      '<div class="hub-welcome-copy">' +
-        '<span class="hub-kicker">' + T('kicker') + '</span>' +
-        '<h2 id="hubWelcomeTitle">' + T('title') + '</h2>' +
-        '<p>' + T('lead') + '</p>' +
-      '</div>' +
-      '<div class="hub-welcome-actions">' +
-        '<button type="button" class="dih-btn dih-btn-primary" data-hub-welcome-tune>' + T('launch') + '</button>' +
-        '<button type="button" class="dih-btn dih-btn-ghost" data-hub-welcome-skip>' + T('skip') + '</button>' +
-      '</div>';
-    var feed = document.getElementById('homeFeed');
-    if (feed && feed.parentNode) feed.parentNode.insertBefore(card, feed);
-    else main.insertBefore(card, main.firstChild);
-    card.querySelector('[data-hub-welcome-tune]').addEventListener('click', function () { openOnboarding(); });
-    card.querySelector('[data-hub-welcome-skip]').addEventListener('click', function () {
-      save({ skipped: true });
-      card.remove();
-    });
+    /* Keep the visible algorithm strip in step with saves made elsewhere:
+       the full settings drawer, an import, or a reset. */
+    listeners.push(syncAlgoMounts);
+    syncAlgoMounts();
   }
 
   window.DIH_HUB_PREFS = {
     KEY: KEY,
     get: get,
     save: save,
-    hasProfile: hasProfile,
     setAccent: function (hex) {
       if (!validHex(hex)) return false;
       return save({ color: toHex(hex) });
@@ -663,6 +902,7 @@
     contrastFor: contrastFor,
     openOnboarding: openOnboarding,
     openSettings: openSettings,
+    openAlgorithm: openAlgorithm,
     close: close,
     reset: reset,
     exportCode: exportCode,

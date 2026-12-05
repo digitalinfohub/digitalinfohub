@@ -54,7 +54,7 @@ if(dl==='zh')dl='ja';if(dl!=='ja'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
 <link rel="stylesheet" href="/assets/site.css?v=20270119">
-<link rel="stylesheet" href="/assets/hub-feed.css?v=20270130">
+<link rel="stylesheet" href="/assets/hub-feed.css?v=20270158">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -768,6 +768,18 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <a href="/community/chat">💬 Open the chat</a>
       </div>
 
+      <!-- The algorithm is a top-level control, not a hidden setting. The
+           current mix is visible at a glance; the button opens a compact
+           dialog with the three mixes, topics and shelves. -->
+      <a class="hero-algo" id="heroAlgorithm" href="/settings" data-hub-open-algorithm aria-haspopup="dialog" aria-controls="hubAlgorithm">
+        <span class="hero-algo-badge" aria-hidden="true">⚙️</span>
+        <span class="hero-algo-copy">
+          <span class="hero-algo-label" id="heroAlgoLabel" data-hub-i18n="algoOpen">Algorithm settings</span>
+          <span class="hero-algo-state" data-hub-algo-state>Balanced mix</span>
+        </span>
+        <span class="hero-algo-open" data-hub-algo-action data-hub-i18n="algoAdjust">Tune</span>
+      </a>
+
       <div class="hero-stats">
         <div class="hero-stat"><b data-site-count="guides">35</b><span>Clear guides</span></div>
         <div class="hero-stat"><b data-site-count="tools">68</b><span>Free tools</span></div>
@@ -876,7 +888,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
             <p class="feed-sub" id="feedSub">Pick a few shelves and interests and this page becomes your own discovery feed. Everything is scored in your browser and saved on this device — no account, no tracking.</p>
           </div>
           <div class="feed-head-actions">
-            <button type="button" class="dih-btn dih-btn-primary" data-hub-open-onboarding data-hub-i18n="build">Build my algorithm</button>
+            <button type="button" class="dih-btn dih-btn-primary" data-hub-open-algorithm data-hub-i18n="algoOpen" aria-haspopup="dialog" aria-controls="hubAlgorithm">Algorithm settings</button>
             <a class="dih-btn dih-btn-ghost" href="/settings" data-hub-i18n="settings">Settings</a>
             <button type="button" class="dih-btn dih-btn-ghost" data-comm-open data-hub-i18n="cCompose">Share something</button>
           </div>
@@ -1622,14 +1634,14 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/hub-lang.js?v=20270150" defer></script>
+<script src="/assets/hub-lang.js?v=20270158" defer></script>
 <script src="/assets/hub-data.js?v=20261228" defer></script>
-<script src="/assets/hub-prefs.js?v=20261228" defer></script>
+<script src="/assets/hub-prefs.js?v=20270158" defer></script>
 <script src="/assets/community-config.js?v=20261230" defer></script>
 <script src="/assets/community.js?v=20270126" defer></script>
 <script src="/assets/dih-reactions.js?v=20270118" defer></script>
 <script src="/assets/community-home.js?v=20270127" defer></script>
-<script src="/assets/hub-feed.js?v=20270127" defer></script>
+<script src="/assets/hub-feed.js?v=20270158" defer></script>
 <script src="/assets/home-lang.js?v=20270150" defer></script>
 <script src="/assets/site.js?v=20270153" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>

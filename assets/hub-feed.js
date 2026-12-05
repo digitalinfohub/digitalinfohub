@@ -316,9 +316,22 @@
       ['community', T('fCommunity')],
       ['chat', T('fChat') + ' ↗']
     ];
-    els.filters.innerHTML = filters.map(function (f) {
-      return '<button type="button" class="feed-pill" data-filter="' + f[0] + '" aria-pressed="' + (state.filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
-    }).join('') + '<button type="button" class="feed-pill tune" data-hub-open-settings>⚙️ ' + T('tune') + '</button>';
+    /* Keep the filter nodes stable. Replacing this bar on every profile change
+       destroyed the button that opened the dialog, so focus fell back to the
+       body when Save closed it. */
+    if (!els.filters.querySelector('[data-filter]')) {
+      els.filters.innerHTML = '<button type="button" class="feed-pill tune" data-hub-open-algorithm aria-haspopup="dialog" aria-controls="hubAlgorithm">⚙️ ' + T('algoTune') + '</button>' + filters.map(function (f) {
+        return '<button type="button" class="feed-pill" data-filter="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>';
+      }).join('');
+    }
+    filters.forEach(function (f) {
+      var btn = els.filters.querySelector('[data-filter="' + f[0] + '"]');
+      if (!btn) return;
+      btn.textContent = f[1];
+      btn.setAttribute('aria-pressed', state.filter === f[0] ? 'true' : 'false');
+    });
+    var tune = els.filters.querySelector('.feed-pill.tune');
+    if (tune) tune.textContent = '⚙️ ' + T('algoTune');
   }
 
   function render() {
@@ -461,8 +474,6 @@
         toast('Recently explored cleared');
         return;
       }
-      var open = e.target.closest('[data-hub-open-settings]');
-      if (open) { e.preventDefault(); PREFS && PREFS.openSettings(); }
     });
 
     if (els.more) {
