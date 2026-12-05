@@ -471,13 +471,18 @@ html[data-theme="light"] .feed-card {
   display: none;
 }
 .hub-algo {
+  /* Set by hub-prefs.js when AdSense's fixed anchor unit is on screen. The
+     anchor sits above the page with a near-maximum z-index, so the dialog
+     moves into the space it leaves instead of putting Save/Close under it. */
+  --algo-ad-top: 0px;
+  --algo-ad-bottom: 0px;
   position: fixed;
   inset: 0;
   z-index: 2450;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: calc(18px + var(--algo-ad-top)) 18px calc(18px + var(--algo-ad-bottom));
 }
 .hub-algo-scrim {
   position: absolute;
@@ -491,8 +496,8 @@ html[data-theme="light"] .feed-card {
   display: flex;
   flex-direction: column;
   width: min(610px, 100%);
-  max-height: min(760px, calc(100vh - 36px));
-  max-height: min(760px, calc(100dvh - 36px));
+  max-height: min(760px, calc(100vh - 36px - var(--algo-ad-top) - var(--algo-ad-bottom)));
+  max-height: min(760px, calc(100dvh - 36px - var(--algo-ad-top) - var(--algo-ad-bottom)));
   overflow: hidden;
   border: 1px solid var(--dih-border-strong, rgba(255, 255, 255, 0.16));
   border-radius: 24px;
@@ -1189,10 +1194,10 @@ html[data-theme="light"] .hub-settings-panel {
     padding: 7px 7px 7px 10px;
   }
   .hero-algo-state { font-size: 11.5px; }
-  .hub-algo { padding: 10px; }
+  .hub-algo { padding: calc(10px + var(--algo-ad-top)) 10px calc(10px + var(--algo-ad-bottom)); }
   .hub-algo-card {
-    max-height: min(760px, calc(100vh - 100px));
-    max-height: min(760px, calc(100dvh - 100px));
+    max-height: min(760px, calc(100vh - 20px - var(--algo-ad-top) - var(--algo-ad-bottom)));
+    max-height: min(760px, calc(100dvh - 20px - var(--algo-ad-top) - var(--algo-ad-bottom)));
     border-radius: 20px;
   }
   .hub-algo-head { padding: 13px 15px; }

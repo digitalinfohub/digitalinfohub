@@ -220,6 +220,37 @@
     else if (shelves) text += ' · ' + T(shelves === 1 ? 'algoOneShelf' : 'algoNShelf', { n: shelves });
     return text;
   }
+  /* AdSense's anchor unit is position:fixed with a z-index near the integer
+     limit, so it paints over a centered dialog and a tap meant for Save or
+     Close can land on the ad. Rather than hiding or covering the unit, keep it
+     fully visible and move the dialog into the space it leaves. */
+  var algoAdTimer = null;
+  function algoAnchorInsets() {
+    if (!algoModal) return;
+    var top = 0, bottom = 0;
+    $$('ins.adsbygoogle').forEach(function (ins) {
+      var style;
+      try { style = getComputedStyle(ins); } catch (e) { return; }
+      if (style.position !== 'fixed' || style.display === 'none' || style.visibility === 'hidden') return;
+      var box = ins.getBoundingClientRect();
+      if (box.width < 24 || box.height < 24) return;
+      if (box.top <= 1) top = Math.max(top, Math.round(box.bottom));
+      else if (box.bottom >= window.innerHeight - 1) bottom = Math.max(bottom, Math.round(window.innerHeight - box.top));
+    });
+    algoModal.style.setProperty('--algo-ad-top', top + 'px');
+    algoModal.style.setProperty('--algo-ad-bottom', bottom + 'px');
+  }
+  function stopAlgoAdGuard() {
+    if (algoAdTimer) { clearInterval(algoAdTimer); algoAdTimer = null; }
+    window.removeEventListener('resize', algoAnchorInsets);
+  }
+  function startAlgoAdGuard() {
+    stopAlgoAdGuard();
+    algoAnchorInsets();
+    /* The anchor can fill, resize or close after the dialog opens. */
+    algoAdTimer = setInterval(algoAnchorInsets, 800);
+    window.addEventListener('resize', algoAnchorInsets);
+  }
   function syncAlgoMounts() {
     var p = get();
     var state = algoStateText(p);
@@ -435,6 +466,7 @@
     algoLastFocus = document.activeElement;
     algoDraft = { mix: p.mix || 'balanced', interests: (p.interests || []).slice(), categories: (p.categories || []).slice() };
     renderAlgoBody();
+    startAlgoAdGuard();
     m.hidden = false;
     document.body.classList.add('hub-locked');
     document.documentElement.style.overflow = 'hidden';
@@ -447,6 +479,7 @@
     if (!force && algoIsDirty(algoDraft)) {
       if (!window.confirm(T('algoDiscard'))) return false;
     }
+    stopAlgoAdGuard();
     if (algoModal) algoModal.hidden = true;
     document.body.classList.remove('hub-locked');
     document.documentElement.style.overflow = '';
