@@ -221,35 +221,33 @@
     return text;
   }
   /* AdSense's anchor unit is position:fixed with a z-index near the integer
-     limit, so it paints over a centered dialog and a tap meant for Save or
-     Close can land on the ad. Rather than hiding or covering the unit, keep it
-     fully visible and move the dialog into the space it leaves. */
-  var algoAdTimer = null;
-  function algoAnchorInsets() {
-    if (!algoModal) return;
+     limit, so it paints over dialogs and a tap meant for a control can land on
+     the ad. Rather than hiding or covering the unit, measure it on <html> and
+     let every overlay keep its own controls in the space it leaves. */
+  var anchorTimer = null;
+  function anchorInsets() {
     var top = 0, bottom = 0;
     $$('ins.adsbygoogle').forEach(function (ins) {
-      var style;
-      try { style = getComputedStyle(ins); } catch (e) { return; }
+      var style = getComputedStyle(ins);
       if (style.position !== 'fixed' || style.display === 'none' || style.visibility === 'hidden') return;
       var box = ins.getBoundingClientRect();
       if (box.width < 24 || box.height < 24) return;
       if (box.top <= 1) top = Math.max(top, Math.round(box.bottom));
       else if (box.bottom >= window.innerHeight - 1) bottom = Math.max(bottom, Math.round(window.innerHeight - box.top));
     });
-    algoModal.style.setProperty('--algo-ad-top', top + 'px');
-    algoModal.style.setProperty('--algo-ad-bottom', bottom + 'px');
+    document.documentElement.style.setProperty('--dih-anchor-top', top + 'px');
+    document.documentElement.style.setProperty('--dih-anchor-bottom', bottom + 'px');
   }
-  function stopAlgoAdGuard() {
-    if (algoAdTimer) { clearInterval(algoAdTimer); algoAdTimer = null; }
-    window.removeEventListener('resize', algoAnchorInsets);
+  function stopAnchorGuard() {
+    if (anchorTimer) { clearInterval(anchorTimer); anchorTimer = null; }
+    window.removeEventListener('resize', anchorInsets);
   }
-  function startAlgoAdGuard() {
-    stopAlgoAdGuard();
-    algoAnchorInsets();
-    /* The anchor can fill, resize or close after the dialog opens. */
-    algoAdTimer = setInterval(algoAnchorInsets, 800);
-    window.addEventListener('resize', algoAnchorInsets);
+  function startAnchorGuard() {
+    stopAnchorGuard();
+    anchorInsets();
+    /* The anchor can fill, resize or close while an overlay is open. */
+    anchorTimer = setInterval(anchorInsets, 800);
+    window.addEventListener('resize', anchorInsets);
   }
   function syncAlgoMounts() {
     var p = get();
@@ -466,7 +464,7 @@
     algoLastFocus = document.activeElement;
     algoDraft = { mix: p.mix || 'balanced', interests: (p.interests || []).slice(), categories: (p.categories || []).slice() };
     renderAlgoBody();
-    startAlgoAdGuard();
+    startAnchorGuard();
     m.hidden = false;
     document.body.classList.add('hub-locked');
     document.documentElement.style.overflow = 'hidden';
@@ -479,7 +477,7 @@
     if (!force && algoIsDirty(algoDraft)) {
       if (!window.confirm(T('algoDiscard'))) return false;
     }
-    stopAlgoAdGuard();
+    stopAnchorGuard();
     if (algoModal) algoModal.hidden = true;
     document.body.classList.remove('hub-locked');
     document.documentElement.style.overflow = '';
@@ -673,6 +671,7 @@
     if (algoModal && !algoModal.hidden && !closeAlgorithm()) return;
     var m = buildModal();
     lastFocus = document.activeElement;
+    startAnchorGuard();
     m.hidden = false;
     if (L) { L.apply(m); L.bindSwitchers(m); L.mark(m); }
     document.body.classList.add('hub-locked');
@@ -681,6 +680,7 @@
     if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
   }
   function close() {
+    stopAnchorGuard();
     if (modal) modal.hidden = true;
     if (drawer) drawer.hidden = true;
     if (algoModal) algoModal.hidden = true;
@@ -814,6 +814,7 @@
       drawer.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     }
     drawer.innerHTML = '<div class="hub-settings-scrim" data-hub-close></div><div class="hub-settings-panel">' + settingsHTML(get()) + '</div>';
+    startAnchorGuard();
     drawer.hidden = false;
     lastFocus = document.activeElement;
     wireSettings(drawer, function () {
