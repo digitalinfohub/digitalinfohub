@@ -735,6 +735,67 @@ html[data-theme="light"] .algo-mix {
   opacity: 0.45;
   cursor: not-allowed;
 }
+.algo-full-head[hidden],
+.hub-algo-foot[hidden] {
+  display: none;
+}
+.algo-saved {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 4px 10px;
+  text-align: center;
+}
+.algo-saved-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid color-mix(in srgb, var(--hub-accent, var(--dih-accent)) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hub-accent, var(--dih-accent)) 16%, transparent);
+  color: var(--hub-accent, var(--dih-accent));
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+.algo-saved .algo-title {
+  margin: 2px 0 0;
+  font-size: clamp(22px, 3vw, 28px);
+}
+.algo-saved .algo-lead {
+  max-width: 34ch;
+  margin: 0;
+  text-align: center;
+}
+.algo-saved-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 8px;
+}
+.algo-saved-actions .dih-btn {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  font-size: 12.5px;
+}
+@media (min-width: 520px) {
+  .algo-saved-actions {
+    flex-direction: row;
+  }
+  .algo-saved-actions .dih-btn {
+    flex: 1;
+  }
+}
+#feedTitle:focus,
+#feedTitle:focus-visible {
+  outline: none;
+}
 .algo-privacy {
   margin: 0;
   font-size: 10.5px;
@@ -1173,6 +1234,42 @@ html[data-theme="light"] .hub-settings-panel {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
+}
+.hub-settings-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--hub-accent, var(--dih-accent)) 38%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--hub-accent, var(--dih-accent)) 9%, var(--dih-surface));
+}
+.hub-settings-next[hidden] {
+  display: none;
+}
+.hub-settings-next p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--dih-text-sub);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.hub-settings-next .dih-btn {
+  min-height: 44px;
+  justify-content: center;
+  font-size: 12px;
+  white-space: normal;
+}
+@media (max-width: 520px) {
+  .hub-settings-next {
+    align-items: stretch;
+  }
+  .hub-settings-next .dih-btn {
+    width: 100%;
+  }
 }
 .hub-settings-page .hub-privacy {
   margin-bottom: 18px;

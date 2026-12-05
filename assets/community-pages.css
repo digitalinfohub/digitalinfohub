@@ -19,7 +19,7 @@ body[data-page="community"] { background: var(--dih-bg); }
   width: 100%;
   max-width: var(--dih-max);
   margin: 0 auto;
-  padding: 34px 22px 96px;
+  padding: calc(34px + var(--dih-anchor-top, 0px)) 22px calc(96px + var(--dih-anchor-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 30px;
@@ -426,7 +426,7 @@ html[data-theme="light"] .post-field input[type="file"] { background: #fff; }
 }
 
 @media (max-width: 640px) {
-  .comm-wrap { padding: 22px 14px 80px; gap: 22px; }
+  .comm-wrap { padding: calc(22px + var(--dih-anchor-top, 0px)) 14px calc(80px + var(--dih-anchor-bottom, 0px)); gap: 22px; }
   .comm-hero h1 { font-size: clamp(24px, 7vw, 30px); }
   .comm-lead { font-size: 13.5px; }
   .comm-actions .comm-btn { flex: 1 1 calc(50% - 5px); }
@@ -497,4 +497,151 @@ html[data-theme="light"] .post-react.is-on { color: #1d4ed8; }
 .chat-media {
   display: block; max-width: min(420px, 100%); max-height: 300px; margin-top: 6px;
   border-radius: 10px; border: 1px solid var(--dih-border); background: var(--dih-surface-3);
+}
+
+/* --------------------------------------------------- community monetization */
+.comm-ad {
+  width: 100%;
+  max-width: 970px;
+  min-height: 320px;
+  margin: 0 auto;
+  padding: 10px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--dih-border);
+  border-radius: var(--dih-radius);
+  background: var(--dih-surface);
+  text-align: center;
+  overflow: hidden;
+}
+.comm-ad-label {
+  display: block;
+  margin: 0 0 6px;
+  font-family: var(--dih-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--dih-text-muted);
+}
+.comm-ad .adsbygoogle {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+}
+@media (min-width: 760px) {
+  .comm-ad { min-height: 280px; }
+  .comm-ad .adsbygoogle { min-height: 250px; }
+}
+/* AdSense writes height:auto!important / min-height:0!important onto the
+   elements around the ins. Keep the published slot height on an outer frame
+   and take the ad itself out of flow, so those inline rules cannot collapse
+   the page around it. */
+.comm-ad-frame {
+  position: relative;
+  height: 320px;
+  min-height: 320px;
+  overflow: hidden;
+  border: 1px solid var(--dih-border);
+  border-radius: var(--dih-radius);
+  background: var(--dih-surface);
+}
+/* In-flow spacer: even if every ad wrapper gets inline height:auto, this keeps
+   the published 320px slot and the next band in the same place. */
+.comm-ad-spacer {
+  height: 320px;
+}
+.comm-ad-frame .comm-ad {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 10px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+}
+.comm-ad-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(145deg, var(--dih-accent-soft), var(--dih-surface) 72%);
+}
+.comm-ad-fallback-kicker {
+  color: var(--dih-accent);
+  font-family: var(--dih-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.comm-ad-fallback b { font-size: 14px; font-weight: 780; }
+.comm-ad-fallback span { color: var(--dih-text-muted); font-size: 12px; line-height: 1.5; }
+.comm-ad-fallback a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--dih-accent);
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+body[data-page="community"] .comm-ad-frame:has(ins.adsbygoogle[data-ad-status="filled"]) .comm-ad-fallback {
+  display: none;
+}
+
+/* ------------------------------------------------------ onward navigation */
+.comm-next {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--dih-border);
+  border-radius: var(--dih-radius);
+  background: var(--dih-surface);
+}
+.comm-next-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.comm-next a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 72px;
+  padding: 13px;
+  border: 1px solid var(--dih-border);
+  border-radius: var(--dih-radius-sm);
+  background: var(--dih-surface-2);
+  color: var(--dih-text);
+  text-decoration: none;
+  transition: border-color .2s var(--dih-ease), background .2s var(--dih-ease);
+}
+.comm-next a:hover,
+.comm-next a:focus-visible {
+  border-color: var(--dih-accent);
+  background: var(--dih-accent-soft);
+}
+.comm-next a b { font-size: 12.5px; font-weight: 750; line-height: 1.35; }
+.comm-next a span { color: var(--dih-text-muted); font-size: 11px; line-height: 1.5; }
+
+@media (max-width: 720px) {
+  .comm-ad { min-height: 320px; padding-left: 4px; padding-right: 4px; }
+  .comm-ad .adsbygoogle { min-height: 280px; }
+  .comm-next-grid { grid-template-columns: 1fr; }
+  .comm-next a { min-height: 56px; }
 }

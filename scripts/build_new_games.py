@@ -54,11 +54,11 @@ GAMES = [
         "body_class": "im-perfect-pour",
         "keywords": "perfect pour, coffee game, pouring game, browser skill game, free online game",
         "ad_anchor": '<button class="btn-primary" id="btn-start-game">Start Brewing</button>',
-        "ad_css": "#start-overlay .modal-card,#result-overlay .modal-card,#victory-overlay .modal-card{max-height:calc(100dvh - 2rem);overflow-y:auto}",
+        "ad_css": "#start-overlay .modal-card,#result-overlay .modal-card,#victory-overlay .modal-card{max-height:calc(100% - 2rem);overflow-y:auto;overscroll-behavior:contain}",
         "ad_light": True,
         "end_mounts": [
-            {"id": "dihEndAd", "before": '<button class="btn-primary mint" id="btn-result-action">'},
-            {"id": "dihEndAdWin", "before": '<button class="btn-primary" id="btn-play-again">'},
+            {"id": "dihEndAd", "after": '<button class="btn-primary mint" id="btn-result-action">Next Cup →</button>'},
+            {"id": "dihEndAdWin", "after": '<button class="btn-primary" id="btn-play-again">Brew Again</button>'},
         ],
         "end_hooks": [
             ("resultOverlay.classList.add('visible');", 1, "dihEndAd"),
@@ -98,8 +98,9 @@ AD_CSS = (
 AD_HTML = (
     '<div class="dih-ad%s" id="dihStartAd" role="complementary" aria-label="Advertisement" style="margin-bottom:14px">'
     '<small>Advertisement</small>'
-    '<ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px"'
-    ' data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>'
+    '<ins class="adsbygoogle" style="display:block;width:100%;min-height:250px"'
+    ' data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"'
+    ' data-ad-format="auto" data-full-width-responsive="true"></ins>'
     '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'
     '</div>'
 )
@@ -118,7 +119,7 @@ window.dihEndScreen = function (boxId) {
   ad.className = 'dih-ad%s';
   ad.setAttribute('role', 'complementary');
   ad.setAttribute('aria-label', 'Advertisement');
-  ad.innerHTML = '<small>Advertisement</small><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>';
+  ad.innerHTML = '<small>Advertisement</small><ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>';
   box.appendChild(ad);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 };
@@ -194,7 +195,7 @@ def build(game):
     anchor = game["ad_anchor"]
     if doc.count(anchor) != 1:
         raise SystemExit(f"{slug}: ad anchor matched {doc.count(anchor)} times")
-    ad = AD_HTML % (" dih-ad-light" if game["ad_light"] else "")
+    ad = AD_HTML.replace("%s", " dih-ad-light" if game["ad_light"] else "")
     doc = doc.replace(anchor, anchor + "\n" + ad, 1)
 
     # End-screen mount points (one per visible end screen, unique ids).
@@ -202,6 +203,12 @@ def build(game):
         marker = '<div class="dih-end-ad" id="%s"></div>' % mount["id"]
         if mount.get("after_start_ad"):
             doc = doc.replace(ad, ad + "\n" + marker, 1)
+            continue
+        if mount.get("after"):
+            needle = mount["after"]
+            if doc.count(needle) != 1:
+                raise SystemExit(f"{slug}: end mount anchor matched {doc.count(needle)} times: {needle}")
+            doc = doc.replace(needle, needle + "\n" + marker, 1)
             continue
         needle = mount["before"]
         if doc.count(needle) != 1:
@@ -216,7 +223,7 @@ def build(game):
         doc = doc.replace(needle, needle + " dihEndScreen('%s');" % box_id)
 
     # Define the helper just before the closing body tag.
-    helper = END_HELPER % (" dih-ad-light" if game["ad_light"] else "")
+    helper = END_HELPER.replace("%s", " dih-ad-light" if game["ad_light"] else "")
     if doc.count("</body>") != 1:
         raise SystemExit(f"{slug}: expected one </body>")
     doc = doc.replace("</body>", helper + "</body>", 1)

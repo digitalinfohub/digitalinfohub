@@ -1046,7 +1046,36 @@
     }
   }
 
+  /* Auto ads can put a fixed anchor over the composer or the last chat row.
+     Measure it into custom properties so the page can keep a scroll-safe gap
+     without hiding the unit. */
+  function guardAdAnchor() {
+    function measure() {
+      var top = 0, bottom = 0;
+      var nodes = document.querySelectorAll('ins.adsbygoogle');
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        var cs = window.getComputedStyle(node);
+        if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+        var r = node.getBoundingClientRect();
+        if (r.width < 24 || r.height < 24) continue;
+        if (r.top <= 0) top = Math.max(top, Math.round(r.bottom));
+        else if (r.bottom >= window.innerHeight - 1) bottom = Math.max(bottom, Math.round(window.innerHeight - r.top));
+      }
+      document.documentElement.style.setProperty('--dih-anchor-top', top + 'px');
+      document.documentElement.style.setProperty('--dih-anchor-bottom', bottom + 'px');
+    }
+    measure();
+    window.addEventListener('resize', measure);
+    var tries = 0;
+    var timer = setInterval(function () {
+      measure();
+      if (++tries > 12) clearInterval(timer);
+    }, 800);
+  }
+
   function boot() {
+    guardAdAnchor();
     var page = document.body.dataset ? document.body.dataset.dihCommunityPage : '';
     if (page === 'chat') initChat();
     else if (page === 'post') initPosts();

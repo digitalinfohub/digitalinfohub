@@ -2,7 +2,7 @@
 <html lang="en" data-dih="">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Perfect Pour — Make Coffee Perfectly | Digital Infohub</title>
 <meta name="description" content="Play Perfect Pour free: hold to pour espresso into five cups, stop inside the green target zone and chase three stars without spilling a drop.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Perfect Pour","url":"https://digitalinfohub.net/games/perfect-pour","description":"Play Perfect Pour free: hold to pour espresso into five cups, stop inside the green target zone and chase three stars without spilling a drop.","genre":"Skill","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en","publisher":{"@type":"Organization","name":"Digital Infohub","url":"https://digitalinfohub.net"},"isPartOf":{"@type":"WebSite","name":"Digital Infohub","url":"https://digitalinfohub.net"}}</script>
@@ -39,6 +39,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: var(--bg-outer);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--espresso-dark);
@@ -209,7 +210,7 @@
     .bottom-prompt-area {
       position: relative;
       z-index: 10;
-      padding: 10px 20px 22px;
+      padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -398,11 +399,44 @@
     .btn-primary.danger:active {
       box-shadow: 0 2px 0 #7a1c1c;
     }
+
+    /* Secondary action: keeps the end screens from being a dead end without
+       competing with the next-cup button. */
+    .modal-card .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border: 2px solid rgba(44, 24, 16, 0.18);
+      border-radius: 14px;
+      background: transparent;
+      color: #6f4e3c;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .modal-card .btn-secondary:hover,
+    .modal-card .btn-secondary:focus-visible {
+      background: rgba(44, 24, 16, 0.06);
+      color: var(--espresso-dark);
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--mint-ok);
+      outline-offset: 2px;
+    }
   </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/imnav.css?v=20261221">
 <style id="dih-ad-style">.dih-ad{box-sizing:border-box;width:100%;max-width:520px;margin:18px auto 0;padding:8px 10px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);overflow:hidden;text-align:left;color:inherit}.dih-ad small{display:block;font:600 9px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-bottom:4px}.dih-ad-light{background:rgba(74,44,30,.05);border-color:rgba(74,44,30,.18);color:#4a2c1e}.dih-end-ad{margin:12px auto 14px;max-width:520px}.dih-end-ad:empty{display:none}
-#start-overlay .modal-card,#result-overlay .modal-card,#victory-overlay .modal-card{max-height:calc(100dvh - 2rem);overflow-y:auto}</style>
+#start-overlay .modal-card,#result-overlay .modal-card,#victory-overlay .modal-card{max-height:calc(100% - 2rem);overflow-y:auto;overscroll-behavior:contain}</style>
 <script data-hub-accent-boot>/* saved favourite colour, applied before first paint */(function(){try{var c=localStorage.getItem('hub_accent_color');if(!c){var p=JSON.parse(localStorage.getItem('dih_hub_profile')||'null');c=p&&p.color||''}if(!c)return;var h=c.trim().replace('#','');if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h))return;if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}var L=.2126*f(r)+.7152*f(g)+.0722*f(b),ink=L>.42?'#111827':'#fff',t=L<.2?255:0,hr=Math.round(r+(t-r)*.16),hg=Math.round(g+(t-g)*.16),hb=Math.round(b+(t-b)*.16),s=document.documentElement.style;s.setProperty('--hub-accent','#'+h);s.setProperty('--hub-accent-hover','rgb('+hr+','+hg+','+hb+')');s.setProperty('--hub-accent-soft','rgba('+r+','+g+','+b+',.14)');s.setProperty('--hub-accent-line','rgba('+r+','+g+','+b+',.42)');s.setProperty('--hub-accent-contrast',ink);s.setProperty('--dih-accent','#'+h);s.setProperty('--dih-accent-soft','rgba('+r+','+g+','+b+',.13)');s.setProperty('--dih-accent-glow','rgba('+r+','+g+','+b+',.3)');document.documentElement.setAttribute('data-hub-color','#'+h)}catch(e){}})();</script>
 <!-- DIH:HEAD -->
 <script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
@@ -579,7 +613,7 @@
 
     <!-- Bottom Touch/Hold Status Bar -->
     <footer class="bottom-prompt-area">
-      <div class="pour-pill" id="pour-status-pill">
+      <div class="pour-pill" id="pour-status-pill" role="status" aria-live="polite" aria-atomic="true">
         <span class="pulse-dot" id="pour-dot"></span>
         <span id="pour-status-text">Tap &amp; Hold Anywhere to Pour</span>
       </div>
@@ -604,7 +638,7 @@
           </div>
         </div>
         <button class="btn-primary" id="btn-start-game">Start Brewing</button>
-<div class="dih-ad dih-ad-light" id="dihStartAd" role="complementary" aria-label="Advertisement" style="margin-bottom:14px"><small>Advertisement</small><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<div class="dih-ad dih-ad-light" id="dihStartAd" role="complementary" aria-label="Advertisement" style="margin-bottom:14px"><small>Advertisement</small><ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
       </div>
     </div>
 
@@ -632,8 +666,9 @@
           </div>
         </div>
 
-        <div class="dih-end-ad" id="dihEndAd"></div>
-<button class="btn-primary mint" id="btn-result-action">Next Cup →</button>
+        <button class="btn-primary mint" id="btn-result-action">Next Cup →</button>
+<div class="dih-end-ad" id="dihEndAd"></div>
+        <a class="btn-secondary" href="/games">← Back to the arcade</a>
       </div>
     </div>
 
@@ -663,8 +698,9 @@
           </div>
         </div>
 
-        <div class="dih-end-ad" id="dihEndAdWin"></div>
-<button class="btn-primary" id="btn-play-again">Brew Again</button>
+        <button class="btn-primary" id="btn-play-again">Brew Again</button>
+<div class="dih-end-ad" id="dihEndAdWin"></div>
+        <a class="btn-secondary" href="/games">← Back to the arcade</a>
       </div>
     </div>
   </main>
@@ -931,6 +967,7 @@
       const canvas = document.getElementById('game-canvas');
       const ctx = canvas.getContext('2d');
       const wrapper = document.getElementById('canvas-wrapper');
+      const gameShell = document.getElementById('game-shell');
       const sound = new SoundEngine();
 
       // UI Elements
@@ -960,6 +997,7 @@
         shakeTime: 0,
         particles: [],      // Crema bubbles, steam wisps, and overflow spill droplets
         levelScores: [],    // Stores { stars, accuracy, fill } per level
+        activeTouchId: null, // The finger that started the current pour
         lastTimestamp: 0
       };
 
@@ -1052,6 +1090,7 @@
         const level = LEVELS[index];
         state.screen = 'playing';
         state.isPouring = false;
+        state.activeTouchId = null;
         state.volume = 0;
         state.fillHeightRatio = 0;
         state.streamY = 0;
@@ -1088,9 +1127,28 @@
       /* =========================================================================
          6. INPUT HANDLING (TOUCH + MOUSE HOLD TO POUR)
          ========================================================================= */
+      /* A tap on a button, link, form control or a visible modal belongs to the
+         UI, not the cup. Checked before preventDefault so controls keep their
+         normal click/tap behaviour. */
+      function isUiTarget(target) {
+        if (!target || !target.closest) return false;
+        return !!target.closest('button, a, input, textarea, select, label, .overlay-backdrop.visible');
+      }
+
       function startPouring(e) {
-        if (e && e.cancelable) e.preventDefault();
+        if (isUiTarget(e && e.target)) return;
         if (state.screen !== 'playing' && state.screen !== 'settling') return;
+        if (state.isPouring) return;
+        /* A second finger is not a second pour. */
+        if (e && e.touches && e.touches.length > 1) return;
+        if (e && e.cancelable) e.preventDefault();
+
+        if (e && e.type === 'touchstart') {
+          var first = e.changedTouches && e.changedTouches[0];
+          state.activeTouchId = first ? first.identifier : null;
+        } else {
+          state.activeTouchId = null;
+        }
 
         sound.init();
         state.isPouring = true;
@@ -1108,9 +1166,17 @@
       }
 
       function stopPouring(e) {
-        if (e && e.cancelable) e.preventDefault();
         if (!state.isPouring) return;
+        /* Lifting a different finger (or a button tap) must not end the pour. */
+        if (e && e.changedTouches && e.changedTouches.length && state.activeTouchId != null) {
+          var ended = Array.prototype.some.call(e.changedTouches, function (touch) {
+            return touch.identifier === state.activeTouchId;
+          });
+          if (!ended) return;
+        }
+        if (e && e.cancelable) e.preventDefault();
         state.isPouring = false;
+        state.activeTouchId = null;
         sound.updatePourSound(false, state.fillHeightRatio);
 
         if (state.screen !== 'playing') return;
@@ -1125,17 +1191,29 @@
           updatePromptPill('Hold Steady... Checking Pour!', 'settling');
         } else if (h > 0 && h < level.targetMin) {
           updatePromptPill('A bit low — Tap & Hold to Top Off!', '');
+        } else if (h <= 0) {
+          updatePromptPill('Tap & Hold Anywhere to Pour', '');
         }
       }
 
-      wrapper.addEventListener('touchstart', startPouring, { passive: false });
+      /* The prompt says "anywhere", so the whole game shell is the hold target,
+         not just the canvas. Buttons and modals are filtered by isUiTarget. */
+      gameShell.addEventListener('touchstart', startPouring, { passive: false });
       window.addEventListener('touchend', stopPouring, { passive: false });
-      window.addEventListener('touchcancel', stopPouring, { passive: false });
+      window.addEventListener('touchcancel', stopPouring, { passive: true });
+      window.addEventListener('pointercancel', stopPouring, { passive: true });
 
-      wrapper.addEventListener('mousedown', (e) => {
+      gameShell.addEventListener('mousedown', (e) => {
         if (e.button === 0) startPouring(e);
       });
       window.addEventListener('mouseup', stopPouring);
+
+      /* A phone call, app switch or address-bar focus can end a touch without a
+         touchend event. Stop the pour instead of leaving it running. */
+      window.addEventListener('blur', function () { stopPouring(); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stopPouring();
+      });
 
       // Button Event Listeners
       document.getElementById('btn-start-game').addEventListener('click', () => {
@@ -1874,7 +1952,7 @@ window.dihEndScreen = function (boxId) {
   ad.className = 'dih-ad dih-ad-light';
   ad.setAttribute('role', 'complementary');
   ad.setAttribute('aria-label', 'Advertisement');
-  ad.innerHTML = '<small>Advertisement</small><ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>';
+  ad.innerHTML = '<small>Advertisement</small><ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>';
   box.appendChild(ad);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 };
@@ -2026,6 +2104,6 @@ window.dihEndScreen = function (boxId) {
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270153" defer></script>
+<script src="/assets/site.js?v=20270167" defer></script>
 </body>
 </html>

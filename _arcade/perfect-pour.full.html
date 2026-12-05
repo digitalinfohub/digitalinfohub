@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Perfect Pour — Make Coffee Perfectly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,6 +37,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: var(--bg-outer);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--espresso-dark);
@@ -207,7 +208,7 @@
     .bottom-prompt-area {
       position: relative;
       z-index: 10;
-      padding: 10px 20px 22px;
+      padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -396,6 +397,39 @@
     .btn-primary.danger:active {
       box-shadow: 0 2px 0 #7a1c1c;
     }
+
+    /* Secondary action: keeps the end screens from being a dead end without
+       competing with the next-cup button. */
+    .modal-card .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border: 2px solid rgba(44, 24, 16, 0.18);
+      border-radius: 14px;
+      background: transparent;
+      color: #6f4e3c;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .modal-card .btn-secondary:hover,
+    .modal-card .btn-secondary:focus-visible {
+      background: rgba(44, 24, 16, 0.06);
+      color: var(--espresso-dark);
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--mint-ok);
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
@@ -456,7 +490,7 @@
 
     <!-- Bottom Touch/Hold Status Bar -->
     <footer class="bottom-prompt-area">
-      <div class="pour-pill" id="pour-status-pill">
+      <div class="pour-pill" id="pour-status-pill" role="status" aria-live="polite" aria-atomic="true">
         <span class="pulse-dot" id="pour-dot"></span>
         <span id="pour-status-text">Tap &amp; Hold Anywhere to Pour</span>
       </div>
@@ -509,6 +543,7 @@
         </div>
 
         <button class="btn-primary mint" id="btn-result-action">Next Cup →</button>
+        <a class="btn-secondary" href="/games">← Back to the arcade</a>
       </div>
     </div>
 
@@ -539,6 +574,7 @@
         </div>
 
         <button class="btn-primary" id="btn-play-again">Brew Again</button>
+        <a class="btn-secondary" href="/games">← Back to the arcade</a>
       </div>
     </div>
   </main>
@@ -805,6 +841,7 @@
       const canvas = document.getElementById('game-canvas');
       const ctx = canvas.getContext('2d');
       const wrapper = document.getElementById('canvas-wrapper');
+      const gameShell = document.getElementById('game-shell');
       const sound = new SoundEngine();
 
       // UI Elements
@@ -834,6 +871,7 @@
         shakeTime: 0,
         particles: [],      // Crema bubbles, steam wisps, and overflow spill droplets
         levelScores: [],    // Stores { stars, accuracy, fill } per level
+        activeTouchId: null, // The finger that started the current pour
         lastTimestamp: 0
       };
 
@@ -926,6 +964,7 @@
         const level = LEVELS[index];
         state.screen = 'playing';
         state.isPouring = false;
+        state.activeTouchId = null;
         state.volume = 0;
         state.fillHeightRatio = 0;
         state.streamY = 0;
@@ -962,9 +1001,28 @@
       /* =========================================================================
          6. INPUT HANDLING (TOUCH + MOUSE HOLD TO POUR)
          ========================================================================= */
+      /* A tap on a button, link, form control or a visible modal belongs to the
+         UI, not the cup. Checked before preventDefault so controls keep their
+         normal click/tap behaviour. */
+      function isUiTarget(target) {
+        if (!target || !target.closest) return false;
+        return !!target.closest('button, a, input, textarea, select, label, .overlay-backdrop.visible');
+      }
+
       function startPouring(e) {
-        if (e && e.cancelable) e.preventDefault();
+        if (isUiTarget(e && e.target)) return;
         if (state.screen !== 'playing' && state.screen !== 'settling') return;
+        if (state.isPouring) return;
+        /* A second finger is not a second pour. */
+        if (e && e.touches && e.touches.length > 1) return;
+        if (e && e.cancelable) e.preventDefault();
+
+        if (e && e.type === 'touchstart') {
+          var first = e.changedTouches && e.changedTouches[0];
+          state.activeTouchId = first ? first.identifier : null;
+        } else {
+          state.activeTouchId = null;
+        }
 
         sound.init();
         state.isPouring = true;
@@ -982,9 +1040,17 @@
       }
 
       function stopPouring(e) {
-        if (e && e.cancelable) e.preventDefault();
         if (!state.isPouring) return;
+        /* Lifting a different finger (or a button tap) must not end the pour. */
+        if (e && e.changedTouches && e.changedTouches.length && state.activeTouchId != null) {
+          var ended = Array.prototype.some.call(e.changedTouches, function (touch) {
+            return touch.identifier === state.activeTouchId;
+          });
+          if (!ended) return;
+        }
+        if (e && e.cancelable) e.preventDefault();
         state.isPouring = false;
+        state.activeTouchId = null;
         sound.updatePourSound(false, state.fillHeightRatio);
 
         if (state.screen !== 'playing') return;
@@ -999,17 +1065,29 @@
           updatePromptPill('Hold Steady... Checking Pour!', 'settling');
         } else if (h > 0 && h < level.targetMin) {
           updatePromptPill('A bit low — Tap & Hold to Top Off!', '');
+        } else if (h <= 0) {
+          updatePromptPill('Tap & Hold Anywhere to Pour', '');
         }
       }
 
-      wrapper.addEventListener('touchstart', startPouring, { passive: false });
+      /* The prompt says "anywhere", so the whole game shell is the hold target,
+         not just the canvas. Buttons and modals are filtered by isUiTarget. */
+      gameShell.addEventListener('touchstart', startPouring, { passive: false });
       window.addEventListener('touchend', stopPouring, { passive: false });
-      window.addEventListener('touchcancel', stopPouring, { passive: false });
+      window.addEventListener('touchcancel', stopPouring, { passive: true });
+      window.addEventListener('pointercancel', stopPouring, { passive: true });
 
-      wrapper.addEventListener('mousedown', (e) => {
+      gameShell.addEventListener('mousedown', (e) => {
         if (e.button === 0) startPouring(e);
       });
       window.addEventListener('mouseup', stopPouring);
+
+      /* A phone call, app switch or address-bar focus can end a touch without a
+         touchend event. Stop the pour instead of leaving it running. */
+      window.addEventListener('blur', function () { stopPouring(); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stopPouring();
+      });
 
       // Button Event Listeners
       document.getElementById('btn-start-game').addEventListener('click', () => {

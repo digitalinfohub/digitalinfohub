@@ -427,7 +427,18 @@
         e.preventDefault();
         if (!algoDraft) return;
         save({ mix: algoDraft.mix, interests: algoDraft.interests.slice(), categories: algoDraft.categories.slice(), skipped: false });
+        showAlgoSaved();
+        return;
+      }
+      if (e.target.closest('[data-algo-see-feed]')) {
+        e.preventDefault();
+        goToFeed();
+        return;
+      }
+      if (e.target.closest('[data-algo-keep]')) {
+        e.preventDefault();
         closeAlgorithm(true);
+        return;
       }
     });
     algoModal.addEventListener('keydown', function (e) {
@@ -485,6 +496,77 @@
       try { algoLastFocus.focus({ preventScroll: true }); } catch (e) {}
     }
     return true;
+  }
+  function algoSavedHTML() {
+    return '<div class="algo-saved" role="status" aria-live="polite">' +
+      '<span class="algo-saved-check" aria-hidden="true">✓</span>' +
+      '<h2 class="algo-title" id="hubAlgoTitle" tabindex="-1">' + esc(T('algoSavedTitle')) + '</h2>' +
+      '<p class="hub-lead algo-lead">' + esc(T('algoSavedBody')) + '</p>' +
+      '<div class="algo-saved-actions">' +
+        '<button type="button" class="dih-btn dih-btn-primary" data-algo-see-feed>' + esc(T('algoSeeFeed')) + ' <span aria-hidden="true">→</span></button>' +
+        '<button type="button" class="dih-btn dih-btn-ghost" data-algo-keep>' + esc(T('algoKeepBrowsing')) + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+  /* Keep the dialog open after Save: the immediate next action is seeing the
+     re-ranked feed, not dismissing a form. The anchor guard stays active until
+     the dialog closes. */
+  function showAlgoSaved() {
+    if (!algoModal) return;
+    var body = $('[data-algo-form]', algoModal);
+    if (body) body.innerHTML = algoSavedHTML();
+    var foot = $('.hub-algo-foot', algoModal);
+    if (foot) foot.hidden = true;
+    var full = $('[data-algo-full]', algoModal);
+    if (full) full.hidden = true;
+    var cta = $('[data-algo-see-feed]', algoModal);
+    if (cta) setTimeout(function () { try { cta.focus({ preventScroll: true }); } catch (e) {} }, 50);
+  }
+  function goToFeed() {
+    closeAlgorithm(true);
+    var feed = document.getElementById('homeFeed');
+    if (!feed) {
+      location.href = '/#homeFeed';
+      return;
+    }
+    var header = document.querySelector('.dih-header');
+    var ticker = document.querySelector('.dih-ticker');
+    var offset = (header ? header.offsetHeight : 0) + (ticker ? ticker.offsetHeight : 0) + 12;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function align(smooth) {
+      var top = feed.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
+      try {
+        window.scrollTo({ top: Math.max(0, top), behavior: smooth && !reduced ? 'smooth' : 'auto' });
+      } catch (e) {
+        window.scrollTo(0, Math.max(0, top));
+      }
+    }
+    align(true);
+    /* Live headlines and the stream can finish laying out while the smooth
+       scroll is running, which moves the feed a little. Correct the landing
+       for a moment, but never fight a reader who starts scrolling. */
+    var settle = 0;
+    var cancelled = false;
+    function cancelSettle() { cancelled = true; }
+    window.addEventListener('wheel', cancelSettle, { passive: true, once: true });
+    window.addEventListener('touchstart', cancelSettle, { passive: true, once: true });
+    window.addEventListener('keydown', cancelSettle, { once: true });
+    function settleFeed() {
+      if (cancelled || settle++ > 5) return;
+      var drift = feed.getBoundingClientRect().top - offset;
+      if (Math.abs(drift) > 6) {
+        try { window.scrollBy({ top: drift, behavior: 'auto' }); } catch (e) { window.scrollBy(0, drift); }
+      }
+      setTimeout(settleFeed, 320);
+    }
+    setTimeout(settleFeed, 700);
+    var title = document.getElementById('feedTitle');
+    if (title) {
+      title.setAttribute('tabindex', '-1');
+      setTimeout(function () {
+        try { title.focus({ preventScroll: true }); } catch (e) {}
+      }, reduced ? 40 : 980);
+    }
   }
 
   function formHTML(p, opts) {
@@ -719,6 +801,10 @@
           '<button type="button" class="dih-btn dih-btn-ghost" data-hub-reopen data-hub-i18n="reopen">' + T('reopen') + '</button>' +
           '<button type="button" class="dih-btn dih-btn-ghost hub-danger" data-hub-reset data-hub-i18n="reset">' + T('reset') + '</button>' +
         '</div>' +
+        '<div class="hub-settings-next" data-hub-settings-next hidden>' +
+          '<p data-hub-i18n="algoSavedBody">' + T('algoSavedBody') + '</p>' +
+          '<a class="dih-btn dih-btn-primary" href="/#homeFeed" data-hub-settings-feed data-hub-i18n="algoSeeFeed">' + T('algoSeeFeed') + '</a>' +
+        '</div>' +
       '</div>';
   }
 
@@ -745,6 +831,17 @@
       });
       flash();
       if (window.DIH_HUB_FEED) window.DIH_HUB_FEED.render();
+      /* Make the next step explicit instead of ending on a "saved" badge. */
+      var next = $('[data-hub-settings-next]', root);
+      if (next) {
+        next.hidden = false;
+        var onPage = root.closest && root.closest('[data-hub-settings-page]');
+        if (onPage) {
+          try { next.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        }
+        var cta = $('[data-hub-settings-feed]', next);
+        if (cta) setTimeout(function () { try { cta.focus({ preventScroll: true }); } catch (e) {} }, onPage ? 320 : 40);
+      }
     });
     var reopen = $('[data-hub-reopen]', root);
     if (reopen) reopen.addEventListener('click', function () { openOnboarding(); });

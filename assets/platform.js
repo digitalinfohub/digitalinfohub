@@ -111,6 +111,8 @@
       'html body .google-auto-placed,html body #google_vignette,html body #google-anno-sa,html body .fc-message-root,html body .fc-monetization-dialog-container{display:none!important}',
       '.dih-ad-reserve,.dih-ad-slot,.hub-ad{height:250px!important;min-height:250px!important;max-height:250px!important;overflow:hidden!important}',
       '.dih-no-ads .dih-ad-reserve,.dih-no-ads .dih-ad-slot,.dih-no-ads .hub-ad,.dih-no-ads .adsbygoogle,.dih-no-ads [aria-label="Advertisement"]{display:none!important}',
+      /* An unfilled Google slot should not leave a labelled 250px hole. */
+      '.ad-box-inline:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-reserve:has(ins.adsbygoogle[data-ad-status="unfilled"]),.hub-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]),.comm-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]),.is-ad-empty{display:none!important}',
       '.dih-stage-bar{z-index:9600!important}',
       'body.dih-play .dih-imnav{display:none!important}',
       'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-ad-slot,body.dih-studio-full .dih-ad,body.dih-studio-full .ad-container,body.dih-studio-full .adsbygoogle,body.dih-studio-full .google-auto-placed,body.dih-studio-full [id^="google_ads_iframe"],body.dih-studio-full [id^="aswift"],body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie,body.dih-studio-full .fc-consent-root,body.dih-studio-full .fc-dialog-container,body.dih-studio-full .fc-choice-dialog,body.dih-studio-full [id^="google-consent"],body.dih-studio-full iframe[src*="fundingchoicesmessages"]{display:none!important}',
@@ -692,7 +694,7 @@
 
   function boot() {
     injectStyle();
-    if (/\/(community|settings|terminal)(\/|$)/.test(location.pathname)) document.body.classList.add('dih-no-ads');
+    if (/\/(settings|terminal)(\/|$)/.test(location.pathname)) document.body.classList.add('dih-no-ads');
     /* Google injects the offerwall/vignette after load; CSS alone can lose to
        their later !important rules, so take the nodes out of the document. */
     function clearMonetisationPrompts() {
@@ -702,6 +704,15 @@
     if (window.MutationObserver) new MutationObserver(clearMonetisationPrompts).observe(document.body, { childList: true, subtree: true });
     setTimeout(clearMonetisationPrompts, 1200);
     setTimeout(clearMonetisationPrompts, 4000);
+    /* A blocked script never sets data-ad-status, so give real fills a few
+       seconds and then collapse the labelled empty box. */
+    setTimeout(function () {
+      document.querySelectorAll('.ad-box-inline,.dih-ad-slot,.dih-ad-reserve,.hub-ad,.comm-ad').forEach(function (box) {
+        var ins = box.querySelector('ins.adsbygoogle');
+        if (!ins) return;
+        if (!ins.getAttribute('data-ad-status') && !ins.querySelector('iframe')) box.classList.add('is-ad-empty');
+      });
+    }, 4000);
     wireTransitions();
     wireReadMore();
     renderRelated();
