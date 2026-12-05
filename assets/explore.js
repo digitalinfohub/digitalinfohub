@@ -72,27 +72,83 @@
   };
   function catMeta(cat) { return CAT_META[cat] || CAT_META.page; }
 
-  /* Posting and chat are the two shortcuts that must survive translation.
-     The homepage ships the full hub dictionary; guide pages only load the
-     compact chrome file, so keep these four labels here as a shared fallback. */
-  var COMM = {
-    en: { commLabel: 'Community', commPost: 'Share a post', commChat: 'Open the live chat', commNote: 'Public — no account needed.' },
-    ja: { commLabel: 'コミュニティ', commPost: '投稿する', commChat: 'ライブチャットを開く', commNote: '公開・アカウント不要。' },
-    zh: { commLabel: '社区', commPost: '发布帖子', commChat: '打开实时聊天', commNote: '公开 — 无需账户。' },
-    de: { commLabel: 'Community', commPost: 'Beitrag teilen', commChat: 'Live-Chat öffnen', commNote: 'Öffentlich — kein Konto nötig.' },
-    ko: { commLabel: '커뮤니티', commPost: '글 올리기', commChat: '실시간 채팅 열기', commNote: '공개 — 계정 필요 없음.' }
+  /* The homepage ships the full hub dictionary; guide pages only load the
+     compact chrome file. This table covers the search panel and the posting
+     shortcuts there, using the same wording as hub-lang where they overlap. */
+  var SEARCH = {
+    en: {
+      commLabel: 'Community', commPost: 'Share a post', commChat: 'Open the live chat', commNote: 'Public — no account needed.',
+      searchPh: 'Search guides, tools, games and articles…', searchTitle: 'Search Digital Infohub', searchAria: 'Search Digital Infohub',
+      filterAll: 'Everything', filterGuides: 'Guides', filterTools: 'Tools', filterGames: 'Games', filterArticles: 'Articles',
+      recent: 'Recent searches', saved: 'Saved by you', start: 'Start here', popular: 'Popular right now',
+      empty: 'Nothing matched “{q}”.', emptyTry: 'Try a shorter word, a tool name, or ask Digi in plain English.',
+      browseGuides: 'Browse 35 guides', browseSoftware: 'Browse software', askThis: 'Ask Digi about this →',
+      notFinding: 'Not finding it?', askQ: 'Ask Digi about “{q}”', askDesc: 'An answer in plain English, with links back into the hub.',
+      foot: '<kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>↵</kbd> to open · <kbd>Esc</kbd> to close', askDigi: 'Ask Digi instead ✨',
+      resultsAria: 'Search results', filtersAria: 'Filter results by type'
+    },
+    ja: {
+      commLabel: 'コミュニティ', commPost: '投稿する', commChat: 'ライブチャットを開く', commNote: '公開・アカウント不要。',
+      searchPh: 'ガイド、ツール、ゲーム、記事を検索…', searchTitle: 'Digital Infohub を検索', searchAria: 'Digital Infohub を検索',
+      filterAll: 'すべて', filterGuides: 'ガイド', filterTools: 'ツール', filterGames: 'ゲーム', filterArticles: '記事',
+      recent: '最近の検索', saved: '保存したページ', start: 'ここから', popular: '人気の検索',
+      empty: '「{q}」に一致する結果はありません。', emptyTry: '短い単語やツール名で試すか、Digi に日本語で質問してください。',
+      browseGuides: '35 のガイドを見る', browseSoftware: 'ソフトウェアを見る', askThis: 'Digi に質問 →',
+      notFinding: '見つかりませんか？', askQ: '「{q}」を Digi に質問', askDesc: 'わかりやすい言葉で、ハブ内のリンク付きで回答します。',
+      foot: '<kbd>↑</kbd><kbd>↓</kbd> 移動 · <kbd>↵</kbd> 開く · <kbd>Esc</kbd> 閉じる', askDigi: 'Digi に聞く ✨',
+      resultsAria: '検索結果', filtersAria: '種類で絞り込む'
+    },
+    zh: {
+      commLabel: '社区', commPost: '发个帖子', commChat: '打开实时聊天', commNote: '公开 · 无需账户。',
+      searchPh: '搜索指南、工具、游戏和文章…', searchTitle: '搜索 Digital Infohub', searchAria: '搜索 Digital Infohub',
+      filterAll: '全部', filterGuides: '指南', filterTools: '工具', filterGames: '游戏', filterArticles: '文章',
+      recent: '最近搜索', saved: '你保存的页面', start: '从这里开始', popular: '热门',
+      empty: '没有找到“{q}”。', emptyTry: '试试更短的词、工具名称，或直接用中文问 Digi。',
+      browseGuides: '浏览 35 篇指南', browseSoftware: '浏览软件', askThis: '就此问 Digi →',
+      notFinding: '没找到？', askQ: '问 Digi 关于“{q}”', askDesc: '用通俗语言回答，并附上站内链接。',
+      foot: '<kbd>↑</kbd><kbd>↓</kbd> 移动 · <kbd>↵</kbd> 打开 · <kbd>Esc</kbd> 关闭', askDigi: '改用 Digi 提问 ✨',
+      resultsAria: '搜索结果', filtersAria: '按类型筛选'
+    },
+    de: {
+      commLabel: 'Community', commPost: 'Beitrag teilen', commChat: 'Live-Chat öffnen', commNote: 'Öffentlich – kein Konto nötig.',
+      searchPh: 'Guides, Tools, Spiele und Artikel durchsuchen…', searchTitle: 'Digital Infohub durchsuchen', searchAria: 'Digital Infohub durchsuchen',
+      filterAll: 'Alles', filterGuides: 'Guides', filterTools: 'Tools', filterGames: 'Spiele', filterArticles: 'Artikel',
+      recent: 'Letzte Suchen', saved: 'Von dir gespeichert', start: 'Hier starten', popular: 'Gerade beliebt',
+      empty: 'Keine Treffer für „{q}“.', emptyTry: 'Versuche ein kürzeres Wort, einen Toolnamen oder frag Digi auf Deutsch.',
+      browseGuides: '35 Guides ansehen', browseSoftware: 'Software ansehen', askThis: 'Digi dazu fragen →',
+      notFinding: 'Nichts gefunden?', askQ: 'Digi zu „{q}“ fragen', askDesc: 'Eine Antwort in klarer Sprache, mit Links zurück in den Hub.',
+      foot: '<kbd>↑</kbd><kbd>↓</kbd> bewegen · <kbd>↵</kbd> öffnen · <kbd>Esc</kbd> schließen', askDigi: 'Stattdessen Digi fragen ✨',
+      resultsAria: 'Suchergebnisse', filtersAria: 'Nach Typ filtern'
+    },
+    ko: {
+      commLabel: '커뮤니티', commPost: '글 남기기', commChat: '라이브 채팅 열기', commNote: '공개 · 계정 불필요.',
+      searchPh: '가이드, 도구, 게임, 글 검색…', searchTitle: 'Digital Infohub 검색', searchAria: 'Digital Infohub 검색',
+      filterAll: '전체', filterGuides: '가이드', filterTools: '도구', filterGames: '게임', filterArticles: '글',
+      recent: '최근 검색', saved: '내가 저장한 페이지', start: '여기서 시작', popular: '지금 인기',
+      empty: '“{q}”와 일치하는 결과가 없습니다.', emptyTry: '더 짧은 단어나 도구 이름을 입력하거나 Digi에게 한국어로 물어보세요.',
+      browseGuides: '가이드 35개 보기', browseSoftware: '소프트웨어 보기', askThis: 'Digi에게 묻기 →',
+      notFinding: '찾지 못했나요?', askQ: '“{q}”을(를) Digi에게 묻기', askDesc: '쉬운 말로 답하고 허브 링크를 함께 보여 줍니다.',
+      foot: '<kbd>↑</kbd><kbd>↓</kbd> 이동 · <kbd>↵</kbd> 열기 · <kbd>Esc</kbd> 닫기', askDigi: '대신 Digi에게 묻기 ✨',
+      resultsAria: '검색 결과', filtersAria: '유형별로 필터'
+    }
   };
-  function commT(key, fallback) {
+  var FILTERS = [['all', 'filterAll', 'Everything'], ['guide', 'filterGuides', 'Guides'], ['app', 'filterTools', 'Tools'], ['game', 'filterGames', 'Games'], ['blog', 'filterArticles', 'Articles']];
+  function uiT(key, fallback, vars) {
     var T = window.DIH_HUB_LANG;
-    if (T && typeof T.t === 'function') return T.t(key) || fallback;
-    var code = 'en';
-    try {
-      if (window.DIH_LANG && typeof window.DIH_LANG.lang === 'function') code = window.DIH_LANG.lang();
-      else code = (document.documentElement.lang || 'en').slice(0, 2);
-    } catch (e) {}
-    var dict = COMM[code] || COMM.en;
-    return dict[key] || fallback;
+    var value = T && typeof T.t === 'function' ? T.t(key) : '';
+    if (!value || value === key) {
+      var code = 'en';
+      try {
+        if (window.DIH_LANG && typeof window.DIH_LANG.lang === 'function') code = window.DIH_LANG.lang();
+        else code = (document.documentElement.lang || 'en').slice(0, 2);
+      } catch (e) {}
+      var dict = SEARCH[code] || SEARCH.en;
+      value = dict[key] || fallback;
+    }
+    if (vars) Object.keys(vars).forEach(function (k) { value = value.split('{' + k + '}').join(vars[k]); });
+    return value;
   }
+  function commT(key, fallback) { return uiT(key, fallback); }
 
   /* Listing pages are catalogued as "page"; read their real section from the
      path so search results and saved rows carry the right icon and label. */
@@ -401,25 +457,28 @@
       var savedList = saved();
       var html = communityHTML();
       if (recents.length) {
-        html += '<div class="dih-search-group"><p class="dih-search-group-label">Recent searches</p><div class="dih-search-chips">' +
+        html += '<div class="dih-search-group"><p class="dih-search-group-label">' + esc(uiT('recent', 'Recent searches')) + '</p><div class="dih-search-chips">' +
           recents.map(function (r) { return '<button type="button" data-search-chip="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
           '</div></div>';
       }
       if (savedList.length) {
-        html += '<div class="dih-search-group"><p class="dih-search-group-label">Saved by you</p>' +
+        html += '<div class="dih-search-group"><p class="dih-search-group-label">' + esc(uiT('saved', 'Saved by you')) + '</p>' +
           savedList.slice(0, 3).map(function (row, i) { return rowHTML(row, '', i); }).join('') + '</div>';
       }
-      html += '<div class="dih-search-group"><p class="dih-search-group-label">Start here</p>' +
+      html += '<div class="dih-search-group"><p class="dih-search-group-label">' + esc(uiT('start', 'Start here')) + '</p>' +
         START_PAGES.map(function (p, i) {
           var row = index[p];
           return row ? rowHTML(row, '', 100 + i) : '';
         }).join('') + '</div>';
-      html += '<div class="dih-search-group"><p class="dih-search-group-label">Popular right now</p><div class="dih-search-chips">' +
+      html += '<div class="dih-search-group"><p class="dih-search-group-label">' + esc(uiT('popular', 'Popular right now')) + '</p><div class="dih-search-chips">' +
         POPULAR.map(function (p) { return '<button type="button" data-search-chip="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') +
         '</div></div>';
       resultsEl.innerHTML = html;
       wireResults();
-      hits = [];
+      /* The two community links are real options: put the first one in the
+         keyboard model so ArrowDown/Enter works from an empty query too. */
+      hits = Array.prototype.slice.call(resultsEl.querySelectorAll('.dih-search-hit'));
+      if (hits.length) setActive(0, false);
       return;
     }
 
@@ -432,10 +491,10 @@
       });
     }
     if (!rows.length) {
-      resultsEl.innerHTML = community + '<div class="dih-search-empty"><strong>Nothing matched “' + esc(query) + '”.</strong>' +
-        '<p>Try a shorter word, a tool name, or ask Digi in plain English.</p>' +
-        '<div class="dih-search-actions"><a class="is-primary" href="/digi?q=' + encodeURIComponent(query.slice(0, 300)) + '">Ask Digi about this →</a>' +
-        '<a href="/techtopics">Browse 35 guides</a><a href="/software">Browse software</a></div></div>';
+      resultsEl.innerHTML = community + '<div class="dih-search-empty"><strong>' + uiT('empty', 'Nothing matched “{q}”.', { q: esc(query) }) + '</strong>' +
+        '<p>' + esc(uiT('emptyTry', 'Try a shorter word, a tool name, or ask Digi in plain English.')) + '</p>' +
+        '<div class="dih-search-actions"><a class="is-primary" href="/digi?q=' + encodeURIComponent(query.slice(0, 300)) + '">' + esc(uiT('askThis', 'Ask Digi about this →')) + '</a>' +
+        '<a href="/techtopics">' + esc(uiT('browseGuides', 'Browse 35 guides')) + '</a><a href="/software">' + esc(uiT('browseSoftware', 'Browse software')) + '</a></div></div>';
       wireResults();
       hits = Array.prototype.slice.call(resultsEl.querySelectorAll('.dih-search-hit'));
       if (hits.length) setActive(0, false);
@@ -461,10 +520,10 @@
         ' <span>' + groups[key].length + '</span></p>' +
         groups[key].map(function (row) { return rowHTML(row, query, n++); }).join('') + '</div>';
     }).join('') +
-      '<div class="dih-search-group"><p class="dih-search-group-label">Not finding it?</p>' +
+      '<div class="dih-search-group"><p class="dih-search-group-label">' + esc(uiT('notFinding', 'Not finding it?')) + '</p>' +
       '<a class="dih-search-hit dih-search-ask" role="option" aria-selected="false" href="/digi?q=' + encodeURIComponent(query.slice(0, 300)) + '">' +
         '<span class="dih-search-ico" aria-hidden="true">✨</span>' +
-        '<span class="dih-search-copy"><strong>Ask Digi about “' + esc(query) + '”</strong><span>An answer in plain English, with links back into the hub.</span></span>' +
+        '<span class="dih-search-copy"><strong>' + uiT('askQ', 'Ask Digi about “{q}”', { q: esc(query) }) + '</strong><span>' + esc(uiT('askDesc', 'An answer in plain English, with links back into the hub.')) + '</span></span>' +
         '<span class="dih-search-kind">AI</span></a></div>';
     wireResults();
     hits = Array.prototype.slice.call(resultsEl.querySelectorAll('.dih-search-hit'));
@@ -523,6 +582,24 @@
     renderResults(input.value);
   }
 
+  function applySearchChrome() {
+    if (!overlay || !input) return;
+    input.placeholder = uiT('searchPh', 'Search guides, tools, games and articles…');
+    input.setAttribute('aria-label', uiT('searchAria', 'Search Digital Infohub'));
+    var title = overlay.querySelector('#dihSearchTitle');
+    if (title) title.textContent = uiT('searchTitle', 'Search Digital Infohub');
+    filtersEl.setAttribute('aria-label', uiT('filtersAria', 'Filter results by type'));
+    FILTERS.forEach(function (f) {
+      var b = overlay.querySelector('[data-filter="' + f[0] + '"]');
+      if (b) b.textContent = uiT(f[1], f[2]);
+    });
+    resultsEl.setAttribute('aria-label', uiT('resultsAria', 'Search results'));
+    var hint = overlay.querySelector('.dih-search-foot span');
+    if (hint) hint.innerHTML = uiT('foot', '<kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>↵</kbd> to open · <kbd>Esc</kbd> to close');
+    var digi = overlay.querySelector('.dih-search-foot a');
+    if (digi) digi.textContent = uiT('askDigi', 'Ask Digi instead ✨');
+  }
+
   function buildSearch() {
     overlay = document.createElement('div');
     overlay.className = 'dih-search';
@@ -537,8 +614,8 @@
           '<button type="button" class="dih-search-close" aria-label="Close search">Esc</button>' +
         '</div>' +
         '<div class="dih-search-filters" role="tablist" aria-label="Filter results by type">' +
-          [['all', 'Everything'], ['guide', 'Guides'], ['app', 'Tools'], ['game', 'Games'], ['blog', 'Articles']].map(function (f, i) {
-            return '<button type="button" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '" class="' + (i === 0 ? 'is-on' : '') + '" data-filter="' + f[0] + '">' + f[1] + '</button>';
+          FILTERS.map(function (f, i) {
+            return '<button type="button" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '" class="' + (i === 0 ? 'is-on' : '') + '" data-filter="' + f[0] + '">' + f[2] + '</button>';
           }).join('') +
         '</div>' +
         '<div class="dih-search-body" id="dihSearchResults" role="listbox" aria-label="Search results"></div>' +
@@ -550,6 +627,7 @@
     input = overlay.querySelector('#dihSearchInput');
     resultsEl = overlay.querySelector('#dihSearchResults');
     filtersEl = overlay.querySelector('.dih-search-filters');
+    applySearchChrome();
 
     var timer = null;
     input.addEventListener('input', function () {
@@ -583,12 +661,14 @@
     if (btn) btn.addEventListener('click', function () { openSearch(''); });
     renderResults('');
     document.addEventListener('dih:langchange', function () {
+      applySearchChrome();
       if (overlay && !overlay.hidden) renderResults(input.value);
     });
   }
 
   function openSearch(q) {
     if (!overlay) return;
+    applySearchChrome();
     overlay.hidden = false;
     document.body.classList.add('dih-searching');
     if (typeof q === 'string' && q) input.value = q;

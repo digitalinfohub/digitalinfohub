@@ -137,6 +137,25 @@ def validate(data, slug, lang):
                            (lang, slug, len(empty), "; ".join(empty[:3])))
     if "Digital Infohub" not in str(data.get("title", "")):
         raise RuntimeError("%s/%s title lost the brand" % (lang, slug))
+    if lang in ("ja", "zh", "ko"):
+        unchanged = [key for key, value in texts.items()
+                     if len(key) > 40 and str(value).strip() == key.strip()
+                     and not re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]", str(value))]
+        if unchanged:
+            raise RuntimeError("%s/%s still has %d untranslated line(s): %s" %
+                               (lang, slug, len(unchanged), "; ".join(unchanged[:3])))
+    return data
+
+
+def validate_source(data, source, slug, lang):
+    """A cache is only valid while it still covers the current article."""
+    expected = set(source["texts"])
+    found = set(data.get("texts", {}))
+    missing = sorted(expected - found)
+    extra = sorted(found - expected)
+    if missing or extra:
+        raise RuntimeError("%s/%s does not match the current source (%d missing, %d stale)" %
+                           (lang, slug, len(missing), len(extra)))
     return data
 
 
@@ -171,8 +190,9 @@ def translate_batch(texts, lang):
             break
         except Exception:
             time.sleep(2.5 * (attempt + 1))
-    # fall back to one request per line, which preserves completeness over speed
-    return [translate_one(text, lang) for text in texts]
+    # Never fall back to English: a bundle that silently ships source text is
+    # worse than a failed build, because the page still claims to be translated.
+    raise RuntimeError("translation batch failed for %s (%d lines)" % (lang, len(texts)))
 
 
 def translate_one(text, lang):
@@ -184,16 +204,18 @@ def translate_one(text, lang):
                 return fix_brand(found[0])
         except Exception:
             time.sleep(2.0 * (attempt + 1))
-    return text
+    raise RuntimeError("translation failed for %s: %s" % (lang, text[:60]))
 
 
 def translate_page(slug, lang):
     cache = CACHE / ("%s.%s.json" % (slug, lang))
+    source = source_for(slug)
     if cache.exists():
         data = fix_brand(json.loads(cache.read_text(encoding="utf-8")))
         data["title"] = normalize_title(data.get("title"))
-        return slug, lang, validate(data, slug, lang)
-    source = source_for(slug)
+        validate(data, slug, lang)
+        validate_source(data, source, slug, lang)
+        return slug, lang, data
     mapping = {}
     texts = source["texts"]
     if not texts:
@@ -222,6 +244,7 @@ def translate_page(slug, lang):
         "texts": mapping,
     }
     data = validate(fix_brand(data), slug, lang)
+    validate_source(data, source, slug, lang)
     CACHE.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(data, ensure_ascii=False, indent=0), encoding="utf-8")
     return slug, lang, data
