@@ -19,6 +19,12 @@
      their styling. */
   var COPY = {
     ja: {
+      /* home stream */
+      '#homeSocial .dih-eyebrow': 'ライブストリーム',
+      '#socialTitle': 'ハブで<em>話題になっていること</em>',
+      '#homeSocial .dih-section-head p': 'コミュニティの投稿、ライブのラウンジ、最新のストーリーをひとつの流れに。リアクション、返信、共有、そして会話に参加できます。',
+      '#homeSocial .home-comm-actions a': ['✍️ 投稿する', '💬 チャットを開く'],
+      '.home-stream-foot a': ['コミュニティの全投稿 <span aria-hidden="true">→</span>', 'ライブチャットに参加 <span aria-hidden="true">→</span>', 'すべてのストーリー <span aria-hidden="true">→</span>'],
       /* header + drawer */
       '.dih-nav a': { '/': 'ホーム', '/blog': 'ブログ', '/techtopics': '技術ガイド', '/software': 'ソフトウェア', '/games': 'ゲーム', '/vr': 'VR', '/coincompass': 'マーケット', '/app': 'その他' },
       '.dih-actions .dih-cta': '購読する',
@@ -186,6 +192,12 @@
     },
 
     de: {
+      /* home stream */
+      '#homeSocial .dih-eyebrow': 'Live-Stream',
+      '#socialTitle': 'Worüber der Hub <em>spricht</em>',
+      '#homeSocial .dih-section-head p': 'Community-Beiträge, die Live-Lounge und die neuesten Geschichten in einem Stream. Reagieren, antworten, teilen oder direkt mitreden.',
+      '#homeSocial .home-comm-actions a': ['✍️ Beitrag teilen', '💬 Chat öffnen'],
+      '.home-stream-foot a': ['Alle Community-Beiträge <span aria-hidden="true">→</span>', 'Live-Chat beitreten <span aria-hidden="true">→</span>', 'Alle Geschichten <span aria-hidden="true">→</span>'],
       '.dih-nav a': { '/': 'Start', '/blog': 'Blog', '/techtopics': 'Tech-Themen', '/software': 'Software', '/games': 'Spiele', '/vr': 'VR', '/coincompass': 'Märkte', '/app': 'Mehr' },
       '.dih-actions .dih-cta': 'Abonnieren',
       '.dih-drawer-grid a': ['Start', 'Digi', 'Blog', 'Tech-Themen', 'Software', 'Tech-Produkte', 'Spiele', 'VR', 'Märkte', 'Mehr'],
@@ -335,6 +347,12 @@
       '.dih-footer-bottom nav a': { '/blog': 'Blog', '/techtopics': 'Leitfäden', '/software': 'Werkzeuge', '/contact': 'Kontakt', '/terminal': 'Terminal', '/vr': 'VR', '/sitemap.xml': 'Sitemap' }
     },
     ko: {
+      /* home stream */
+      '#homeSocial .dih-eyebrow': '라이브 스트림',
+      '#socialTitle': '허브에서 <em>이야기하는 것들</em>',
+      '#homeSocial .dih-section-head p': '커뮤니티 글, 라이브 라운지, 최신 스토리를 하나의 흐름으로. 반응하고 답장하고 공유하거나 대화에 바로 참여하세요.',
+      '#homeSocial .home-comm-actions a': ['✍️ 글 공유', '💬 채팅 열기'],
+      '.home-stream-foot a': ['모든 커뮤니티 글 <span aria-hidden="true">→</span>', '라이브 채팅 참여 <span aria-hidden="true">→</span>', '모든 스토리 <span aria-hidden="true">→</span>'],
       '.dih-nav a': { '/': '홈', '/blog': '블로그', '/techtopics': '기술 가이드', '/software': '소프트웨어', '/games': '게임', '/vr': 'VR', '/coincompass': '마켓', '/app': '더보기' },
       '.dih-actions .dih-cta': '구독',
       '.dih-drawer-grid a': ['홈', 'Digi', '블로그', '기술 가이드', '소프트웨어', '테크 제품', '게임', 'VR', '마켓', '더보기'],
@@ -487,6 +505,12 @@
     /* Simplified Chinese. Same selectors as Japanese; a key left out falls
        back to the authored English rather than showing a selector name. */
     zh: {
+      /* home stream */
+      '#homeSocial .dih-eyebrow': '实时动态',
+      '#socialTitle': 'Hub 上<em>正在聊什么</em>',
+      '#homeSocial .dih-section-head p': '社区帖子、实时聊天室和最新故事汇成一条动态流。可以反应、回复、分享，或直接加入对话。',
+      '#homeSocial .home-comm-actions a': ['✍️ 发布帖子', '💬 打开聊天'],
+      '.home-stream-foot a': ['全部社区帖子 <span aria-hidden="true">→</span>', '加入实时聊天 <span aria-hidden="true">→</span>', '查看所有故事 <span aria-hidden="true">→</span>'],
       '.dih-nav a': { '/': '首页', '/blog': '博客', '/techtopics': '技术指南', '/software': '软件', '/games': '游戏', '/vr': 'VR', '/coincompass': '行情', '/app': '更多' },
       '.dih-actions .dih-cta': '订阅',
       '.dih-drawer-grid a': ['首页', 'Digi', '博客', '技术指南', '软件', '科技产品', '游戏', 'VR', '行情', '更多'],

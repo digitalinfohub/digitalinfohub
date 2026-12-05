@@ -32,6 +32,59 @@
   };
   var timer = null;
 
+  /* ---------------------------------------------------------------- language */
+  var LANG = 'en';
+  try { LANG = String(localStorage.getItem('dih_lang') || 'en').slice(0, 2); } catch (e) {}
+  /* Flow copy follows the header switcher. Room and author names are content
+     and stay as written; section headings are painted by assets/home-lang.js. */
+  var STR = {
+    en: {
+      openFeed: 'Open feed →', community: 'Community', share: '↗ Share', story: 'Story',
+      readStory: 'Read the story →', liveLounge: 'Live lounge', joinRoom: 'Join room →',
+      replyIn: 'Reply in', fallback: 'The community is quiet right now. Start the first conversation, or browse the latest stories.',
+      fallbackCta: 'Share something →', pillPost: 'New post in Community', pillIdle: 'The lounge is open — say hello',
+      chatOne: '1 new message in Chat', chatMany: '{n} new messages in Chat', chatMany9: 'New messages in Chat',
+      copied: 'Link copied — send it anywhere.', reactFail: 'Could not save that reaction — try again.'
+    },
+    ja: {
+      openFeed: 'フィードを開く →', community: 'コミュニティ', share: '↗ 共有', story: 'ストーリー',
+      readStory: '記事を読む →', liveLounge: 'ライブラウンジ', joinRoom: 'ルームに参加 →',
+      replyIn: '返信する', fallback: '今はコミュニティが静かです。最初の会話を始めるか、最新のストーリーをご覧ください。',
+      fallbackCta: '投稿する →', pillPost: 'コミュニティに新着投稿', pillIdle: 'ラウンジは開いています — 挨拶してみましょう',
+      chatOne: 'チャットに新着メッセージ 1件', chatMany: 'チャットに新着メッセージ {n}件', chatMany9: 'チャットに新着メッセージ',
+      copied: 'リンクをコピーしました — どこでも共有できます。', reactFail: 'リアクションを保存できませんでした。もう一度お試しください。'
+    },
+    zh: {
+      openFeed: '打开动态 →', community: '社区', share: '↗ 分享', story: '故事',
+      readStory: '阅读故事 →', liveLounge: '实时聊天室', joinRoom: '加入房间 →',
+      replyIn: '回复', fallback: '社区现在很安静。开始第一段对话，或阅读最新故事。',
+      fallbackCta: '发布内容 →', pillPost: '社区有新帖子', pillIdle: '聊天室开放中 — 来打个招呼',
+      chatOne: '聊天室有 1 条新消息', chatMany: '聊天室有 {n} 条新消息', chatMany9: '聊天室有新消息',
+      copied: '链接已复制 — 可发送到任何地方。', reactFail: '无法保存该反应，请重试。'
+    },
+    de: {
+      openFeed: 'Feed öffnen →', community: 'Community', share: '↗ Teilen', story: 'Geschichte',
+      readStory: 'Geschichte lesen →', liveLounge: 'Live-Lounge', joinRoom: 'Raum beitreten →',
+      replyIn: 'Antworten in', fallback: 'Die Community ist gerade ruhig. Starte das erste Gespräch oder lies die neuesten Geschichten.',
+      fallbackCta: 'Etwas teilen →', pillPost: 'Neuer Beitrag in der Community', pillIdle: 'Die Lounge ist offen — sag Hallo',
+      chatOne: '1 neue Nachricht im Chat', chatMany: '{n} neue Nachrichten im Chat', chatMany9: 'Neue Nachrichten im Chat',
+      copied: 'Link kopiert — überall teilbar.', reactFail: 'Reaktion konnte nicht gespeichert werden — bitte erneut versuchen.'
+    },
+    ko: {
+      openFeed: '피드 열기 →', community: '커뮤니티', share: '↗ 공유', story: '스토리',
+      readStory: '이야기 읽기 →', liveLounge: '라이브 라운지', joinRoom: '방 참여 →',
+      replyIn: '답장하기', fallback: '지금은 커뮤니티가 조용합니다. 첫 대화를 시작하거나 최신 이야기를 읽어 보세요.',
+      fallbackCta: '글 올리기 →', pillPost: '커뮤니티에 새 글', pillIdle: '라운지가 열려 있어요 — 인사해 보세요',
+      chatOne: '채팅에 새 메시지 1개', chatMany: '채팅에 새 메시지 {n}개', chatMany9: '채팅에 새 메시지',
+      copied: '링크를 복사했습니다 — 어디든 보내세요.', reactFail: '반응을 저장하지 못했습니다. 다시 시도해 주세요.'
+    }
+  };
+  if (!STR[LANG]) LANG = 'en';
+  function t(key) {
+    var table = STR[LANG] || STR.en;
+    return table[key] != null ? table[key] : STR.en[key];
+  }
+
   /* ------------------------------------------------------------------ helpers */
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -138,7 +191,15 @@
       all.sort(function (a, b) {
         return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
       });
-      return { all: all, top: all.slice(0, 2) };
+      /* Highlights should show two different rooms, never the same room twice. */
+      var seen = {};
+      var top = [];
+      all.forEach(function (message) {
+        if (top.length >= 2 || seen[message.channel]) return;
+        seen[message.channel] = true;
+        top.push(message);
+      });
+      return { all: all, top: top };
     });
   }
 
@@ -165,8 +226,8 @@
       '<div class="stream-head">' +
         '<span class="stream-avatar" aria-hidden="true">💬</span>' +
         '<span class="stream-who"><b>' + esc(post.handle || 'Guest') + '</b>' +
-          '<span>Community · ' + esc(ago(post.createdAt)) + '</span></span>' +
-        '<a class="stream-open" href="/community/post">Open feed →</a>' +
+          '<span>' + esc(t('community')) + ' · ' + esc(ago(post.createdAt)) + '</span></span>' +
+        '<a class="stream-open" href="/community/post">' + esc(t('openFeed')) + '</a>' +
       '</div>' +
       '<div class="stream-body">' + media +
         '<p>' + esc(clip(post.body, 300)) + '</p>' +
@@ -176,7 +237,7 @@
         '<span class="stream-stat">💬 ' + Number(post.replyCount || 0) + '</span>' +
         '<span class="stream-stat">👁 ' + esc(views(post.views)) + '</span>' +
         '<button type="button" class="stream-share" data-stream-share data-share-url="/community/post" data-share-title="' +
-          esc('A post by ' + (post.handle || 'Guest') + ' on Digital Infohub') + '">↗ Share</button>' +
+          esc('A post by ' + (post.handle || 'Guest') + ' on Digital Infohub') + '">' + esc(t('share')) + '</button>' +
       '</div>' +
     '</article>';
   }
@@ -190,12 +251,12 @@
         '<figure class="stream-media"><img src="' + esc(post.image) + '" alt="" width="800" height="500" loading="lazy" decoding="async"></figure>' +
       '</a>' +
       '<div class="stream-body">' +
-        '<div class="stream-kicker"><b>Story</b><span>' + esc(post.tag || 'Blog') + ' · ' + esc(post.date || '') + '</span></div>' +
+        '<div class="stream-kicker"><b>' + esc(t('story')) + '</b><span>' + esc(post.tag || 'Blog') + ' · ' + esc(post.date || '') + '</span></div>' +
         '<h3><a href="' + esc(url) + '"' + attrs + '>' + esc(post.title) + '</a></h3>' +
         '<p>' + esc(post.excerpt || '') + '</p>' +
       '</div>' +
       '<div class="stream-actions">' +
-        '<a class="stream-read" href="' + esc(url) + '"' + attrs + '>Read the story →</a>' +
+        '<a class="stream-read" href="' + esc(url) + '"' + attrs + '>' + esc(t('readStory')) + '</a>' +
         '<button type="button" class="stream-share" data-stream-share data-share-url="' + esc(url) + '" data-share-title="' +
           esc(post.title) + '">↗ Share</button>' +
       '</div>' +
@@ -208,15 +269,15 @@
       '<div class="stream-head">' +
         '<span class="stream-avatar" aria-hidden="true">💬</span>' +
         '<span class="stream-who"><b>#' + esc(roomLabel(message.channel)) + '</b>' +
-          '<span>Live lounge · ' + esc(ago(message.createdAt)) + '</span></span>' +
-        '<a class="stream-open" href="' + url + '">Join room →</a>' +
+          '<span>' + esc(t('liveLounge')) + ' · ' + esc(ago(message.createdAt)) + '</span></span>' +
+        '<a class="stream-open" href="' + url + '">' + esc(t('joinRoom')) + '</a>' +
       '</div>' +
       '<div class="stream-body">' +
         '<p class="stream-quote">“' + esc(clip(message.body, 240)) + '”</p>' +
         '<span class="stream-handle">— ' + esc(message.handle || 'Guest') + '</span>' +
       '</div>' +
       '<div class="stream-actions">' +
-        '<a class="stream-read" href="' + url + '">Reply in #' + esc(roomLabel(message.channel)) + ' →</a>' +
+        '<a class="stream-read" href="' + url + '">' + esc(t('replyIn')) + ' #' + esc(roomLabel(message.channel)) + ' →</a>' +
         '<button type="button" class="stream-share" data-stream-share data-share-url="' + esc(url) + '" data-share-title="' +
           esc('#' + roomLabel(message.channel) + ' on Digital Infohub') + '">↗ Share</button>' +
       '</div>' +
@@ -224,8 +285,8 @@
   }
 
   function fallbackHTML() {
-    return '<div class="stream-fallback"><p>The community is quiet right now. Start the first conversation, or browse the latest stories.</p>' +
-      '<a class="dih-btn dih-btn-primary" href="/community/post">Share something →</a></div>';
+    return '<div class="stream-fallback"><p>' + esc(t('fallback')) + '</p>' +
+      '<a class="dih-btn dih-btn-primary" href="/community/post">' + esc(t('fallbackCta')) + '</a></div>';
   }
 
   function render() {
@@ -273,14 +334,14 @@
 
     if (freshChat > 0) {
       text.textContent = freshChat > 9
-        ? 'New messages in Chat'
-        : freshChat + (freshChat === 1 ? ' new message in Chat' : ' new messages in Chat');
+        ? t('chatMany9')
+        : (freshChat === 1 ? t('chatOne') : t('chatMany').replace('{n}', freshChat));
       link.href = '/community/chat';
     } else if (latestAt && Date.now() - latestAt < 259200000) {
-      text.textContent = 'New post in Community';
+      text.textContent = t('pillPost');
       link.href = '/community/post';
     } else {
-      text.textContent = 'The lounge is open — say hello';
+      text.textContent = t('pillIdle');
       link.href = '/community/chat';
     }
     box.hidden = false;
@@ -309,7 +370,7 @@
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(absolute).then(function () {
-        toast('Link copied — send it anywhere.');
+        toast(t('copied'));
       }, function () {
         window.prompt('Copy this link', absolute);
       });
@@ -342,7 +403,7 @@
         REACT.paintScope(host, post);
       }, function () {
         REACT.paintScope(host, post);
-        toast('Could not save that reaction — try again.');
+        toast(t('reactFail'));
       }).then(function () {
         react.removeAttribute('aria-busy');
       });
@@ -406,10 +467,12 @@
     window.addEventListener('keydown', stop, { once: true });
     window.addEventListener('pointerdown', stop, { once: true });
     var tries = 0;
+    var settledY = null;
     var root = document.documentElement;
     function align() {
       if (cancelled) return;
       var top = feed.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
+      settledY = Math.max(0, top);
       // The site uses scroll-behavior:smooth. A routed visit should land on the
       // feed, not animate through two screens, so jump for this correction.
       var previous = root.style.scrollBehavior;
@@ -422,7 +485,14 @@
     // The browser's own smooth hash scroll can still be animating when the
     // correction window ends, which lands the feed flush under the ticker.
     // Settle it once after that animation has finished.
-    setTimeout(function () { if (!cancelled) align(); }, 1900);
+    setTimeout(function () {
+      if (cancelled) return;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      /* A scrollbar drag or an assistive-tech scroll fires none of the events
+         above; if the reader has left the landing, leave them where they are. */
+      if (settledY != null && Math.abs(y - settledY) > 40) return;
+      align();
+    }, 1900);
   }
 
   function boot() {
@@ -441,6 +511,11 @@
     }
 
     document.addEventListener('dih:community', refresh);
+    document.addEventListener('dih:langchange', function (event) {
+      var next = String((event && event.detail && event.detail.lang) || 'en').slice(0, 2);
+      LANG = STR[next] ? next : 'en';
+      if (state.loaded) render();
+    });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && state.loaded) refresh();
     });
