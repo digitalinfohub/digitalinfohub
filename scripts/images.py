@@ -144,7 +144,7 @@ IMAGES = [
          "Processing data near the device cuts round trips and bandwidth bills. It also creates a fleet of small systems that must be updated and secured remotely.",
          "/edgecomputing", "Read the edge guide",
          "Blue and white light trails representing a fibre network"),
-    _img("vr", "photo-1783095593983-7936ec02f205", "VR & AR",
+    _img("vr", "photo-1783095593983-7936ec02f205", "VR & 3D",
          "The next interface",
          "VR and AR are finding real work in training, design review and simulation. The hardware is improving faster than the comfort and content problems.",
          "/virtualreality", "Read the VR guide",

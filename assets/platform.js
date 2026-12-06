@@ -253,7 +253,7 @@
 
     var bar = document.createElement('div');
     bar.className = 'dih-readmore';
-    bar.innerHTML = '<button type="button">Read more</button><span class="dih-readmore-note">' + hidden.length + ' more paragraphs</span>';
+    bar.innerHTML = '<button type="button" aria-expanded="false">Read more</button><span class="dih-readmore-note">' + hidden.length + ' more paragraphs</span>';
     wrap.parentNode.insertBefore(bar, wrap);
 
     var button = bar.querySelector('button');
@@ -281,7 +281,11 @@
 
     on(button, 'click', function () {
       if (running) { finishNow(); return; }
+      /* A typewriter is decoration; visitors who ask for less motion get the
+         full section at once. */
+      if (reduced) { finishNow(); return; }
       running = true;
+      button.setAttribute('aria-expanded', 'true');
       button.disabled = false;
       button.textContent = 'Skip';
       note.textContent = 'Showing all…';

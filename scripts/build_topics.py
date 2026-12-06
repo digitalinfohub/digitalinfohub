@@ -380,6 +380,23 @@ body {
 .source a { color: var(--accent); text-decoration: none; }
 .source a:hover { text-decoration: underline; }
 
+/* One calm support note at the end of a guide; never in the reading path. */
+.support-hub {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  flex-wrap: wrap; margin: 36px 0 0; padding: 20px 22px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+}
+.support-hub h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.02em; }
+.support-hub p { margin: 0; font-size: 13.5px; color: var(--text-sub); line-height: 1.55; max-width: 60ch; }
+.support-hub .support-note { margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+.support-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px;
+  border: 1px solid var(--accent); border-radius: 999px;
+  color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 700;
+  white-space: nowrap;
+}
+.support-link:hover { text-decoration: underline; }
+
 .explore { margin-top: 40px; }
 .explore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .explore-grid a {
@@ -793,6 +810,15 @@ def render_topic(t):
 
 {prevnext}
 
+    <aside class="support-hub" aria-labelledby="support-heading">
+      <div>
+        <h2 id="support-heading">Support Digital Infohub</h2>
+        <p>Help support the development, hosting and ongoing improvement of Digital Infohub.</p>
+        <p class="support-note">This guide is free and stays free. A one-off donation is optional and never unlocks extra content.</p>
+      </div>
+      <a class="support-link" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener">Donate with PayPal →</a>
+    </aside>
+
     <section class="related" aria-labelledby="related-heading">
       <h2 id="related-heading">Related tech topics</h2>
       <div class="topics-grid">
@@ -907,7 +933,7 @@ def render_index():
     </nav>
     <div class="dih-guide-actions">
       <a class="dih-guide-action primary" href="/quiz"><span aria-hidden="true">🎯</span><strong>Test yourself</strong><span>Six quick tech quizzes with a grade for every topic.</span></a>
-      <a class="dih-guide-action" href="/news"><span aria-hidden="true">📰</span><strong>Live tech news</strong><span>Fresh headlines even when the blog is quiet.</span></a>
+      <a class="dih-guide-action" href="/news"><span aria-hidden="true">📰</span><strong>Live world &amp; tech news</strong><span>Fresh headlines even when the blog is quiet.</span></a>
     </div>
   </header>
 
@@ -957,11 +983,13 @@ def build_sitemap():
 
     def add(path, priority, changefreq="monthly", lastmod=TODAY):
         loc = SITE + "/" + path if path else SITE + "/"
-        urls.append((loc, previous.get(loc, lastmod), changefreq, priority))
+        if any(u[0] == loc for u in urls):
+            return
+        urls.append((loc, max(previous.get(loc, lastmod), lastmod), changefreq, priority))
 
     for slug in ORDER:
         add(slug, "0.8", "monthly", UPDATED)
-    add("techtopics", "0.9", "weekly", UPDATED)
+    add("techtopics", "0.9", "weekly", TODAY)
     add("", "1.0", "daily")
     for hub in ["blog", "software", "techtopics", "games", "vr", "vrgames", "vrexperiences", "subscribe", "about", "advertise", "services", "contact", "techproducts", "coincompass", "digi", "privacy-policy", "news", "quiz", "app", "extension", "terminal"]:
         if (ROOT / f"{hub}.html").exists():
@@ -999,6 +1027,7 @@ def build_sitemap():
     robots_lines = ["User-agent: *", "Allow: /", ""]
     for name in crawlers:
         robots_lines += [f"User-agent: {name}", "Allow: /", ""]
+    robots_lines.append(f"# Human/AI-readable site summary: {SITE}/llms.txt")
     robots_lines.append(f"Sitemap: {SITE}/sitemap.xml")
     robots.write_text("\n".join(robots_lines) + "\n", encoding="utf-8")
     print("built robots.txt")

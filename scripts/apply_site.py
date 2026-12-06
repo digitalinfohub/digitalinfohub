@@ -77,14 +77,14 @@ PAGE_META = {
     },
     "vrgames.html": {
         "kind": "games", "type": "website",
-        "title": "VR Games — Free WebXR Arcade for Headset, Phone or AR | Digital Infohub",
-        "desc": "Play free VR games in your browser: Neon Breach, Town Square Tycoon and Poltergust Manor. VR, AR, desktop and touch — no install.",
+        "title": "VR Games — Free WebXR Arcade for Headset, Desktop or Phone | Digital Infohub",
+        "desc": "Play free VR games in your browser: Neon Breach, Town Square Tycoon and Poltergust Manor. VR, desktop and touch — no install.",
         "keywords": "vr games, free vr games, webxr games, browser vr, vr shooter, vr tycoon game, play vr without headset",
     },
     "vr.html": {
         "kind": "games", "type": "website",
         "title": "VR Hub — WebXR Games & Walk-In Experiences | Digital Infohub",
-        "desc": "Every VR thing on Digital Infohub in one place: three WebXR games with VR, AR and touch controls, plus Artify Space, a walk-in 3D art museum. Headset, desktop or phone — no install, no signup.",
+        "desc": "Every VR thing on Digital Infohub in one place: three WebXR games with VR, desktop and touch controls, plus Artify Space, a walk-in 3D art museum. Headset, desktop or phone — no install, no signup.",
         "keywords": "vr hub, webxr games, vr experiences, browser vr, ar games, virtual art museum, play vr without headset",
     },
     "vrexperiences.html": {
@@ -850,7 +850,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270119">
+<link rel="stylesheet" href="/assets/site.css?v=20270190">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 

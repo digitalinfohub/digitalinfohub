@@ -1795,12 +1795,96 @@ html[data-dih] .dih-news-refresh.is-spinning { animation: dihSpin .6s linear inf
 @keyframes dihSpin { to { transform: rotate(360deg); } }
 html[data-dih] .dih-news-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 html[data-dih] .dih-news-grid.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* One visible head per desk, so world and technology never blur together. */
+html[data-dih] .dih-news-desk {
+  margin-top: 40px; padding-top: 30px;
+  border-top: 1px solid var(--dih-border, rgba(255,255,255,.08));
+}
+html[data-dih] .dih-news-desk-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 10px 28px; flex-wrap: wrap; margin-bottom: 16px;
+}
+html[data-dih] .dih-news-desk-head h2 {
+  margin: 5px 0 0; font-size: clamp(22px, 3vw, 30px);
+  font-weight: 820; letter-spacing: -.035em; line-height: 1.15;
+}
+html[data-dih] .dih-news-desk-head p {
+  margin: 0; max-width: 560px; color: var(--dih-text-sub, #a1a1aa);
+  font-size: 13px; line-height: 1.6;
+}
+html[data-dih] .dih-news-primary > .dih-news-desk-head { margin-bottom: 14px; }
+
+/* Contextual Digi entry, injected after the page header on guides, posts and
+   tools. One button, not a floating chat bubble on every page. */
+html[data-dih] .dih-digi-ask {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin: 14px 0 2px; padding: 8px 14px;
+  border: 1px solid var(--dih-accent-line, rgba(99,102,241,.42));
+  border-radius: 999px; background: var(--dih-accent-soft, rgba(99,102,241,.12));
+  color: var(--dih-accent, #818cf8); text-decoration: none;
+  font-size: 12.5px; font-weight: 700; line-height: 1.2;
+  transition: transform .2s var(--dih-ease, ease), border-color .2s, background .2s;
+}
+html[data-dih] .dih-digi-ask:hover,
+html[data-dih] .dih-digi-ask:focus-visible {
+  transform: translateY(-2px); border-color: var(--dih-accent, #818cf8);
+  background: var(--dih-accent-soft, rgba(99,102,241,.2));
+}
+html[data-dih] .dih-digi-ask span { font-size: 14px; }
 html[data-dih] .dih-news-card {
   display: flex; flex-direction: column; gap: 8px; min-height: 180px;
   padding: 16px; border: 1px solid var(--dih-border, rgba(255,255,255,.08));
   border-radius: 13px; background: var(--dih-surface, #111); color: inherit;
   text-decoration: none; transition: transform .22s var(--dih-ease, ease), border-color .22s, box-shadow .22s;
 }
+
+
+html[data-dih] .dih-news-card-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+html[data-dih] .dih-news-card-wrap .dih-news-card { flex: 1; }
+html[data-dih] .dih-news-digi {
+  align-self: flex-start;
+  padding: 2px 2px 0;
+  color: var(--dih-accent, #818cf8);
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+}
+html[data-dih] .dih-news-digi:hover { text-decoration: underline; }
+html[data-dih] .dih-news-card-media.is-placeholder {
+  aspect-ratio: 3 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(99, 102, 241, .18), rgba(14, 165, 233, .07));
+}
+html[data-dih] .dih-news-card-media.is-placeholder span {
+  color: var(--dih-text-muted, #71717a);
+  font-family: var(--dih-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+html[data-dih] .dih-news-card-media {
+  aspect-ratio: 16 / 9;
+  margin: 2px 0 2px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgba(127, 127, 127, .08);
+}
+html[data-dih] .dih-news-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 html[data-dih] .dih-news-card:hover {
   transform: translateY(-3px); border-color: var(--dih-accent, #6366f1);
   box-shadow: 0 14px 34px -18px rgba(0,0,0,.7);
@@ -1823,6 +1907,26 @@ html[data-dih] .dih-news-card-foot {
 }
 html[data-dih] .dih-news-card-arrow { color: var(--dih-accent, #818cf8); font-weight: 700; }
 html[data-dih] .dih-news-status { margin: 12px 0 0; color: var(--dih-text-muted, #71717a); font-size: 11px; }
+/* FAQ answers are always in the DOM in full; the reveal is visual only, so
+   screen readers never receive half a sentence while an animation runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item[open] > p { animation: dihFaqIn .28s ease both; }
+}
+@keyframes dihFaqIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+.dih-news-clear {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--dih-accent, #6ee7ff);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 html[data-dih] .dih-news-empty { grid-column: 1 / -1; padding: 22px; color: var(--dih-text-muted, #71717a); font-size: 13px; }
 html[data-dih] .dih-news-inline-btn { border: 0; background: none; color: var(--dih-accent, #818cf8); font: inherit; cursor: pointer; text-decoration: underline; }
 html[data-dih] .dih-news-loading {

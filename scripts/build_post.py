@@ -63,8 +63,24 @@ def build(slug):
         html = html.replace(k, v)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / f"{slug}.html"
+    # Footer labels come from chrome.py; normalise the one generated link that
+    # older post shells still carry the pre-rename label for.
+    html = html.replace('<a href="/vr">VR &amp; AR</a>', '<a href="/vr">VR &amp; 3D</a>')
     out.write_text(html, encoding="utf-8")
     apply_site_process(out)
+    # Footer chrome is not inside a marker region, so normalise the label
+    # after the shared pipeline has run.
+    text = out.read_text(encoding="utf-8")
+    fixed = text.replace('<a href="/vr">VR &amp; AR</a>', '<a href="/vr">VR &amp; 3D</a>')
+    fixed = fixed.replace('Live tech news', 'Live world &amp; tech news')
+    if '<footer class="dih-footer">' in fixed and '/about#support' not in fixed:
+        fixed = fixed.replace(
+            '<a href="/coincompass">CoinCompass</a>\n      <a href="/privacy-policy">',
+            '<a href="/coincompass">CoinCompass</a>\n      <a href="/about#support">Support the hub</a>\n      <a href="/privacy-policy">',
+            1,
+        )
+    if fixed != text:
+        out.write_text(fixed, encoding="utf-8")
     print(f"built post/{slug}.html")
 
 if __name__ == "__main__":

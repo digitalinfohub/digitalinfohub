@@ -42,7 +42,7 @@ AI tools may be used to assist with creating content for our website, including 
 
 If you'd like to support the project, you can donate here:
 
-https://www.paypal.com/ncp/payment/QTX8WWTX8SBAG
+https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ
 
 ---
 
@@ -90,7 +90,7 @@ Digital Infohub は独立したプロジェクトです。皆さまからのご�
 
 Digital Infohub を応援していただける方は、こちらからご支援いただけます。
 
-https://www.paypal.com/ncp/payment/QTX8WWTX8SBAG
+https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ
 
 ---
 
@@ -138,4 +138,4 @@ Digital Infohub 是一个独立运营的项目。您的支持将帮助我们持�
 
 如果您希望支持 Digital Infohub，可以通过以下链接进行捐赠：
 
-https://www.paypal.com/ncp/payment/QTX8WWTX8SBAG
+https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ

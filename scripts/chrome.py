@@ -16,6 +16,7 @@ NAV = [
     ("/games", "Games"),
     ("/vr", "VR"),
     ("/coincompass", "Markets"),
+    ("/news", "News"),
     ("/app", "More"),
 ]
 
@@ -57,7 +58,7 @@ TARGETS = {
     "/vrgames": ("🎯", "VR games", "Three WebXR games for a headset, desktop or phone."),
     "/vrexperiences": ("🖼️", "VR experiences", "Walk-in 3D places, starting with Artify Space."),
     "/coincompass": ("🧭", "CoinCompass", "Track crypto and market context in one place."),
-    "/news": ("📰", "Tech News", "Live headlines from the industry, updated through the day."),
+    "/news": ("📰", "World & Tech News", "World, science, business and culture headlines, kept separate from the tech desk."),
     "/community/chat": ("💬", "Community chat", "Five rooms — general, AI, tools, markets and 3D — shared by every visitor."),
     "/community/post": ("✍️", "Share a post", "Tips, questions and projects with replies, tags and views."),
     "/quiz": ("🎯", "Tech Quiz", "Six quick quizzes with a grade for every topic."),
@@ -186,7 +187,7 @@ def header_html(prefix: str = "") -> str:
     <div class="dih-drawer-sub">
       <a class="dih-drawer-link" href="/community/chat">💬 Community chat</a>
       <a class="dih-drawer-link" href="/community/post">✍️ Share a post</a>
-      <a class="dih-drawer-link" href="/news">📰 Tech News</a>
+      <a class="dih-drawer-link" href="/news">📰 World &amp; Tech News</a>
       <a class="dih-drawer-link" href="/quiz">🎯 Tech Quiz</a>
       <a class="dih-drawer-link" href="/software#tools">⚡ Tools</a>
       <a class="dih-drawer-link" href="/vr">🥽 VR hub</a>
@@ -252,9 +253,9 @@ def footer_html() -> str:
       <a href="/terminal">Terminal mode</a>
       <a href="/techproducts">Tech Products</a>
       <a href="/games">Pixel Palace</a>
-      <a href="/vr">VR &amp; AR</a>
+      <a href="/vr">VR &amp; 3D</a>
       <a href="/digi">Digi AI guide</a>
-      <a href="/news">Live tech news</a>
+      <a href="/news">Live world &amp; tech news</a>
       <a href="/community/chat">Community chat</a>
       <a href="/community/post">Share a post</a>
       <a href="/quiz">Tech quiz</a>
@@ -265,6 +266,7 @@ def footer_html() -> str:
       <a href="/services">Services</a>
       <a href="/advertise">Advertise</a>
       <a href="/coincompass">CoinCompass</a>
+      <a href="/about#support">Support the hub</a>
       <a href="/privacy-policy">Privacy</a>
     </div>
     <div class="dih-footer-col dih-footer-cta">
@@ -292,4 +294,4 @@ def footer_html() -> str:
 def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
     # behaviour alive after the gate changed (assets/site.js).
-    return '<script src="/assets/site.js?v=20270167" defer></script>'
+    return '<script src="/assets/site.js?v=20270170" defer></script>'

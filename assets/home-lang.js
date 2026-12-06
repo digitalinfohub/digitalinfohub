@@ -1,4 +1,4 @@
-/* Digital Infohub — homepage copy in the four priority languages.
+/* Digital Infohub — homepage copy in the five priority languages.
    English is the default; Japanese, German and Korean replace the homepage's
    interface copy (navigation, hero, section headings, leads, buttons,
    newsletter, footer). Article and tool names stay in their own language
@@ -19,6 +19,13 @@
      their styling. */
   var COPY = {
     ja: {
+      /* world desk */
+      '#homeWorld .dih-eyebrow': 'ワールドデスク',
+      '#homeWorldTitle': '世界を、<em>テックの枠の外で</em>',
+      '#homeWorld .dih-section-head p': 'BBCワールドとガーディアンの世界・科学・ビジネス・カルチャー報道を、上のテクノロジーフィードとは分けて掲載しています。',
+      '#homeWorld .home-live-links a:first-child': '世界',
+      '#homeWorld .home-live-links a:last-child': '科学',
+
       /* home stream */
       '#homeSocial .dih-eyebrow': 'ライブストリーム',
       '#socialTitle': 'ハブで<em>話題になっていること</em>',
@@ -26,20 +33,20 @@
       '#homeSocial .home-comm-actions a': ['✍️ 投稿する', '💬 チャットを開く'],
       '.home-stream-foot a': ['コミュニティの全投稿 <span aria-hidden="true">→</span>', 'ライブチャットに参加 <span aria-hidden="true">→</span>', 'すべてのストーリー <span aria-hidden="true">→</span>'],
       /* header + drawer */
-      '.dih-nav a': { '/': 'ホーム', '/blog': 'ブログ', '/techtopics': '技術ガイド', '/software': 'ソフトウェア', '/games': 'ゲーム', '/vr': 'VR', '/coincompass': 'マーケット', '/app': 'その他' },
+      '.dih-nav a': { '/': 'ホーム', '/blog': 'ブログ', '/techtopics': '技術ガイド', '/software': 'ソフトウェア', '/games': 'ゲーム', '/vr': 'VR', '/coincompass': 'マーケット', '/news': 'ニュース', '/app': 'その他' },
       '.dih-actions .dih-cta': '購読する',
       '.dih-drawer-grid a': ['ホーム', 'Digi', 'ブログ', '技術ガイド', 'ソフトウェア', 'テック製品', 'ゲーム', 'VR', 'マーケット', 'その他'],
-      '.dih-drawer-sub a': ['💬 コミュニティチャット', '✍️ 投稿する', '📰 テックニュース', '🎯 テッククイズ', '⚡ ツール', '🥽 VRハブ', '🎯 VRゲーム', '🖼️ VR体験', '🧰 サービス', '⌨️ ターミナルモード', '📊 よく開くページ', '✉️ お問い合わせ'],
+      '.dih-drawer-sub a': ['💬 コミュニティチャット', '✍️ 投稿する', '📰 世界とテックのニュース', '🎯 テッククイズ', '⚡ ツール', '🥽 VRハブ', '🎯 VRゲーム', '🖼️ VR体験', '🧰 サービス', '⌨️ ターミナルモード', '📊 よく開くページ', '✉️ お問い合わせ'],
       '.dih-drawer-cta': '✉️ 購読する — 週1回のテック情報',
       '.dih-drawer-note': 'Digital Infohub · すべての人にテクノロジーを、すべての疑問にガイドを。',
       '.dih-ticker-label': '<span class="dih-dot"></span> ライブ',
       '.dih-ticker-more': 'マーケット →',
-      '.home-jump a': ['🚀 ここから', '🧭 ハブを見る', '🥽 VR・AR', '📈 マーケット', '📰 ニュース', '📝 解説', '⌨️ ターミナル'],
+      '.home-jump a': ['🚀 ここから', '🧭 ハブを見る', '🥽 VR・3D', '📈 マーケット', '📰 ニュース', '📝 解説', '⌨️ ターミナル'],
 
       /* hero */
       '#heroLine1': 'デジタルの世界を、',
       '#dynamicBadge': '無料 · アカウント不要 · ペイウォールなし',
-      '#heroSubText': '独立系のテックメディアと無料の道具箱が、同じタブに。<b>35本のやさしいガイド</b>、60以上のブラウザツール、12の小さなゲーム、ライブ相場、そして<b>歩いて入れるVR</b>。インストールもアカウントも不要、ペイウォールもありません。',
+      '#heroSubText': 'Digital Infohub は、毎日の用事を片づけるブラウザツールと、世界・テックのニュースをひとつのタブに。<b>35本のガイド</b>、ライブ相場、コミュニティも。ダウンロードもアカウントもペイウォールもありません。',
       '.hero-stat span': ['わかりやすいガイド', '無料ツール', 'VR・空間', 'ペイウォール'],
       '#homeCommunity .dih-eyebrow': 'コミュニティ',
       '#commTitle': '共有して、聞いて、<em>話せる場所</em>',
@@ -71,14 +78,15 @@
       /* straight answers */
       '#homeFaq .dih-eyebrow': '率直な答え',
       '#faqTitle': 'ここは何か、<em>平易な言葉で</em>',
-      '.faq-lead': '長くとどまる前に、みんなが聞く5つの質問。売り文句のない答えです。',
-      '.faq-item summary': ['Digital Infohub とは何ですか？', '本当に全部無料ですか？', 'ファイルをアップロードする必要はありますか？', '誰のためのサイトですか？', '5分で何ができますか？'],
+      '.faq-lead': '長くとどまる前に、みんなが聞く質問。売り文句のない答えです。',
+      '.faq-item summary': ['Digital Infohub とは何ですか？', '本当に全部無料ですか？', 'ファイルをアップロードする必要はありますか？', '誰のためのサイトですか？', '5分で何ができますか？', 'ニュースはテクノロジーだけですか？'],
       '.faq-item p': [
         'Digital Infohub は、日常の物理的なものを動くデジタルの相方に変える、無料の独立系サイトです。紙の請求書は採番されたPDFに、写真の箱はレイヤー編集に、CDの棚は音楽スタジオに、人に聞くような疑問は平易なガイドに、計画中の旅は円の予算になります。すべてブラウザの中で、インストールもアップロードもありません。',
         'はい。ガイド、ツール、ゲーム、VRの部屋はすべて無料で、アカウントもメールもカードも不要です。サイトは購読ではなく広告で支えられており、ペイウォールのページはありません。',
         'いいえ。ツールはブラウザの中で動くよう作られているので、請求書も写真も音声も書類も端末から出ません。アップロードの手順も、サーバー上のコピーもありません。',
         'テクノロジーに率直な答えを求める人すべてに。初めてノートPCを開く人、今日請求書や履歴書が必要な人、専門用語なしでAIや半導体を理解したい人に。',
-        '請求書や履歴書を作る、画像を圧縮する、円で旅の予算を組む、2分のゲームで遊ぶ、ずっと聞いている用語を1本のガイドで読む。'
+        '請求書や履歴書を作る、画像を圧縮する、円で旅の予算を組む、2分のゲームで遊ぶ、ずっと聞いている用語を1本のガイドで読む。',
+        'いいえ。ニュースデスクでは、世界・科学・ビジネス・カルチャーの報道をテクノロジー／AIのフィードから分けています。ガジェットの見出しが混ざらないので、広い視野で読めます。各カードには配信元と元記事へのリンクがあります。'
       ],
 
       '#homeAbout .dih-eyebrow': 'これは何か',
@@ -154,7 +162,7 @@
       '#homeExplore .chapter-copy > p': '終わらないスクロールなしで、ハブ全体を。部屋を選び、4〜5個見て、次へ。',
       '#homeExplore .dih-view-all': '道具箱を開く →',
       '#homeExplore figcaption': '<b>7つのタブ、それぞれ数点のピック。</b> ガイド、ツール、ゲーム、VR、マーケット、ニュース、ブログ。',
-      '.hub-tab': ['🎮 ゲーム', '🥽 VR・AR', '🛠️ ソフトウェア', '🧠 ガイド', '📈 マーケット', '📰 ニュース', '📝 ブログ'],
+      '.hub-tab': ['🎮 ゲーム', '🥽 VR・3D', '🛠️ ソフトウェア', '🧠 ガイド', '📈 マーケット', '📰 ニュース', '📝 ブログ'],
 
       /* markets + news */
       '#marketPulse .dih-eyebrow': 'マーケットパルス',
@@ -178,13 +186,13 @@
       '#pwaInstall': 'アプリを入れる',
       '#homeApp .dih-btn-primary': '無料で購読 →',
       '.dih-explore > .dih-eyebrow': 'さらに見る',
-      '.home-more-links a': ['⌨️ ターミナルモード', '🛠️ ソフトウェア', '🎮 ピクセルパレス', '🥽 VR・AR', '💻 テック製品', '📰 ニュース', '✉️ ニュースレター'],
+      '.home-more-links a': ['⌨️ ターミナルモード', '🛠️ ソフトウェア', '🎮 ピクセルパレス', '🥽 VR・3D', '💻 テック製品', '📰 ニュース', '✉️ ニュースレター'],
 
       /* footer */
       '.dih-footer-brand > p': 'すべての人のための独立系テックハブ。AIリサーチ、相場の動き、実用的なガイド、無料ツール、そしてAIガイドのDigi。',
       '.dih-footer-brand .dih-pill': '<span class="dih-dot"></span> 毎日更新',
       '.dih-footer-col h3': ['探す', '会社', '一歩先へ'],
-      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': 'ブログと分析', '/techtopics': '技術ガイド', '/software': 'ソフトとツール', '/terminal': 'ターミナルモード', '/techproducts': 'テック製品', '/games': 'ピクセルパレス', '/vr': 'VR・AR', '/digi': 'Digi AIガイド', '/news': 'ライブニュース', '/quiz': 'テッククイズ', '/about': '私たちについて', '/services': 'サービス', '/advertise': '広告掲載', '/coincompass': 'CoinCompass', '/privacy-policy': 'プライバシー' },
+      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': 'ブログと分析', '/techtopics': '技術ガイド', '/software': 'ソフトとツール', '/terminal': 'ターミナルモード', '/techproducts': 'テック製品', '/games': 'ピクセルパレス', '/vr': 'VR・3D', '/digi': 'Digi AIガイド', '/news': '世界とテックのニュース', '/quiz': 'テッククイズ', '/about': '私たちについて', '/services': 'サービス', '/advertise': '広告掲載', '/coincompass': 'CoinCompass', '/privacy-policy': 'プライバシー' },
       '.dih-footer-cta p': '週1通のメール。本当に大事なAI・相場・ソフトの話。',
       '.dih-footer-cta .dih-btn': '無料で購読',
       '.dih-footer-bottom > span': '© 2026 Digital Infohub · 独立系テクノロジーメディア',
@@ -192,16 +200,23 @@
     },
 
     de: {
+      /* world desk */
+      '#homeWorld .dih-eyebrow': 'World-Desk',
+      '#homeWorldTitle': 'Die Welt, <em>jenseits der Tech-Blase</em>',
+      '#homeWorld .dih-section-head p': 'Welt-, Wissenschafts-, Wirtschafts- und Kulturberichte von BBC World und The Guardian — getrennt vom Technik-Feed oben.',
+      '#homeWorld .home-live-links a:first-child': 'Welt',
+      '#homeWorld .home-live-links a:last-child': 'Wissenschaft',
+
       /* home stream */
       '#homeSocial .dih-eyebrow': 'Live-Stream',
       '#socialTitle': 'Worüber der Hub <em>spricht</em>',
       '#homeSocial .dih-section-head p': 'Community-Beiträge, die Live-Lounge und die neuesten Geschichten in einem Stream. Reagieren, antworten, teilen oder direkt mitreden.',
       '#homeSocial .home-comm-actions a': ['✍️ Beitrag teilen', '💬 Chat öffnen'],
       '.home-stream-foot a': ['Alle Community-Beiträge <span aria-hidden="true">→</span>', 'Live-Chat beitreten <span aria-hidden="true">→</span>', 'Alle Geschichten <span aria-hidden="true">→</span>'],
-      '.dih-nav a': { '/': 'Start', '/blog': 'Blog', '/techtopics': 'Tech-Themen', '/software': 'Software', '/games': 'Spiele', '/vr': 'VR', '/coincompass': 'Märkte', '/app': 'Mehr' },
+      '.dih-nav a': { '/': 'Start', '/blog': 'Blog', '/techtopics': 'Tech-Themen', '/software': 'Software', '/games': 'Spiele', '/vr': 'VR', '/coincompass': 'Märkte', '/news': 'News', '/app': 'Mehr' },
       '.dih-actions .dih-cta': 'Abonnieren',
       '.dih-drawer-grid a': ['Start', 'Digi', 'Blog', 'Tech-Themen', 'Software', 'Tech-Produkte', 'Spiele', 'VR', 'Märkte', 'Mehr'],
-      '.dih-drawer-sub a': ['💬 Community-Chat', '✍️ Beitrag teilen', '📰 Tech-News', '🎯 Tech-Quiz', '⚡ Werkzeuge', '🥽 VR-Hub', '🎯 VR-Spiele', '🖼️ VR-Erlebnisse', '🧰 Leistungen', '⌨️ Terminalmodus', '📊 Meistgeöffnete Seiten', '✉️ Kontakt'],
+      '.dih-drawer-sub a': ['💬 Community-Chat', '✍️ Beitrag teilen', '📰 Welt & Tech', '🎯 Tech-Quiz', '⚡ Werkzeuge', '🥽 VR-Hub', '🎯 VR-Spiele', '🖼️ VR-Erlebnisse', '🧰 Leistungen', '⌨️ Terminalmodus', '📊 Meistgeöffnete Seiten', '✉️ Kontakt'],
       '.dih-drawer-cta': '✉️ Abonnieren — Tech-Intel jede Woche',
       '.dih-drawer-note': 'Digital Infohub · Technik für alle, mit einer Antwort auf jede Frage.',
       '.dih-ticker-label': '<span class="dih-dot"></span> Live',
@@ -209,7 +224,7 @@
 
       '#heroLine1': 'Die digitale Welt,',
       '#dynamicBadge': 'Kostenlos · kein Konto · keine Paywall',
-      '#heroSubText': 'Ein unabhängiges Tech-Magazin und ein kostenloser Werkzeugkasten im selben Tab: <b>35 verständliche Leitfäden</b>, über 60 Browser-Werkzeuge, zwölf kleine Spiele, Live-Märkte und <b>VR, in die Sie hineingehen können</b>. Nichts zu installieren, kein Konto, keine Paywall.',
+      '#heroSubText': 'Digital Infohub bringt praktische Browser-Werkzeuge und Welt- sowie Tech-News in einen Tab: <b>35 verständliche Guides</b>, Live-Märkte und Community. Ohne Download, Konto oder Paywall.',
       '.hero-stat span': ['Klare Leitfäden', 'Kostenlose Tools', 'VR-Spiele & Räume', 'Paywalls'],
       '#homeCommunity .dih-eyebrow': 'Community',
       '#commTitle': 'Ein Ort zum <b>Teilen</b>, <em>Fragen und Reden</em>',
@@ -238,14 +253,15 @@
 
       '#homeFaq .dih-eyebrow': 'Klare Antworten',
       '#faqTitle': 'Was das hier ist, <em>in einfachen Worten</em>',
-      '.faq-lead': 'Die fünf Fragen, die vor dem Bleiben kommen. Antworten ohne Marketing.',
-      '.faq-item summary': ['Was ist Digital Infohub?', 'Ist wirklich alles kostenlos?', 'Muss ich meine Dateien hochladen?', 'Für wen ist das gedacht?', 'Was kann ich in fünf Minuten tun?'],
+      '.faq-lead': 'Die Fragen, die vor dem Bleiben kommen. Antworten ohne Marketing.',
+      '.faq-item summary': ['Was ist Digital Infohub?', 'Ist wirklich alles kostenlos?', 'Muss ich meine Dateien hochladen?', 'Für wen ist das gedacht?', 'Was kann ich in fünf Minuten tun?', 'Geht es in den Nachrichten nur um Technik?'],
       '.faq-item p': [
         'Digital Infohub ist eine kostenlose, unabhängige Seite, die den Dingen des Alltags eine nutzbare digitale Fassung gibt. Aus einer Papierrechnung wird eine nummerierte PDF, aus einer Schachtel Fotos ein Editor mit Ebenen, aus einem Regal voller CDs ein Musikstudio, aus einer Frage, die Sie einem Menschen stellen würden, ein Leitfaden in Alltagssprache, und aus einer geplanten Reise ein Yen-Budget — alles im Browser, ohne Installation und ohne Upload.',
         'Ja. Jeder Leitfaden, jedes Werkzeug, jedes Spiel und jeder VR-Raum ist kostenlos und braucht weder Konto noch E-Mail oder Karte. Die Seite finanziert sich über Werbung statt über Abos, und keine Seite liegt hinter einer Paywall.',
         'Nein. Die Werkzeuge laufen im Browser, deshalb bleiben Rechnungen, Fotos, Audio und Dokumente auf Ihrem Gerät. Es gibt keinen Upload-Schritt und keine Kopie auf einem Server.',
         'Für alle, die eine klare Antwort auf eine Technikfrage wollen: jemand, der den ersten Laptop öffnet, ein Profi, der heute eine Rechnung oder einen japanischen Lebenslauf braucht, oder ein Leser, der KI und Chips ohne Fachchinesisch verstehen möchte.',
-        'Eine Rechnung oder einen japanischen Lebenslauf erstellen, ein Bild komprimieren, ein Reisebudget in Yen planen, zwei Minuten spielen oder einen Leitfaden lesen, der einen Begriff erklärt, den Sie ständig hören.'
+        'Eine Rechnung oder einen japanischen Lebenslauf erstellen, ein Bild komprimieren, ein Reisebudget in Yen planen, zwei Minuten spielen oder einen Leitfaden lesen, der einen Begriff erklärt, den Sie ständig hören.',
+        'Nein. Der Nachrichten-Desk trennt Welt, Wissenschaft, Wirtschaft und Kultur vom Technik- und KI-Feed. So lesen Sie das größere Bild, ohne dass Gadget-Schlagzeilen dazwischenrutschen. Jede Karte nennt den Herausgeber und verlinkt die Originalgeschichte.'
       ],
 
       '#homeAbout .dih-eyebrow': 'Was das ist',
@@ -316,7 +332,7 @@
       '#homeExplore .chapter-copy > p': 'Der ganze Hub ohne endloses Scrollen. Raum wählen, vier oder fünf Dinge ansehen, weitergehen.',
       '#homeExplore .dih-view-all': 'Werkzeugkasten öffnen →',
       '#homeExplore figcaption': '<b>Sieben Tabs, je ein paar Empfehlungen.</b> Leitfäden, Werkzeuge, Spiele, VR, Märkte, News, Blog.',
-      '.hub-tab': ['🎮 Spiele', '🥽 VR & AR', '🛠️ Software', '🧠 Leitfäden', '📈 Märkte', '📰 News', '📝 Blog'],
+      '.hub-tab': ['🎮 Spiele', '🥽 VR & 3D', '🛠️ Software', '🧠 Leitfäden', '📈 Märkte', '📰 News', '📝 Blog'],
 
       '#marketPulse .dih-eyebrow': 'Marktpuls',
       '#pulseTitle': 'Live-Kurse, kein Lärm',
@@ -340,20 +356,27 @@
       '.dih-footer-brand > p': 'Der unabhängige Tech-Hub für alle: KI-Forschung, Marktbewegungen, praktische Leitfäden, kostenlose Werkzeuge und Digi, Ihr KI-Guide.',
       '.dih-footer-brand .dih-pill': '<span class="dih-dot"></span> Täglich aktualisiert',
       '.dih-footer-col h3': ['Entdecken', 'Unternehmen', 'Voraus bleiben'],
-      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': 'Blog & Analyse', '/techtopics': 'Tech-Themen', '/software': 'Software & Werkzeuge', '/terminal': 'Terminalmodus', '/techproducts': 'Tech-Produkte', '/games': 'Pixel Palace', '/vr': 'VR & AR', '/digi': 'Digi KI-Guide', '/news': 'Live-Tech-News', '/quiz': 'Tech-Quiz', '/about': 'Über uns', '/services': 'Leistungen', '/advertise': 'Werbung', '/coincompass': 'CoinCompass', '/privacy-policy': 'Datenschutz' },
+      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': 'Blog & Analyse', '/techtopics': 'Tech-Themen', '/software': 'Software & Werkzeuge', '/terminal': 'Terminalmodus', '/techproducts': 'Tech-Produkte', '/games': 'Pixel Palace', '/vr': 'VR & 3D', '/digi': 'Digi KI-Guide', '/news': 'Welt- & Tech-News', '/quiz': 'Tech-Quiz', '/about': 'Über uns', '/services': 'Leistungen', '/advertise': 'Werbung', '/coincompass': 'CoinCompass', '/privacy-policy': 'Datenschutz' },
       '.dih-footer-cta p': 'Eine E-Mail pro Woche: die KI-, Markt- und Software-Geschichten, die wirklich zählen.',
       '.dih-footer-cta .dih-btn': 'Kostenlos abonnieren',
       '.dih-footer-bottom > span': '© 2026 Digital Infohub · Unabhängige Technikpublikation',
       '.dih-footer-bottom nav a': { '/blog': 'Blog', '/techtopics': 'Leitfäden', '/software': 'Werkzeuge', '/contact': 'Kontakt', '/terminal': 'Terminal', '/vr': 'VR', '/sitemap.xml': 'Sitemap' }
     },
     ko: {
+      /* world desk */
+      '#homeWorld .dih-eyebrow': '월드 데스크',
+      '#homeWorldTitle': '세계를, <em>기술의 울타리 밖에서</em>',
+      '#homeWorld .dih-section-head p': 'BBC 월드와 가디언의 세계·과학·비즈니스·문화 보도를 위의 기술 피드와 분리해 보여 줍니다.',
+      '#homeWorld .home-live-links a:first-child': '세계',
+      '#homeWorld .home-live-links a:last-child': '과학',
+
       /* home stream */
       '#homeSocial .dih-eyebrow': '라이브 스트림',
       '#socialTitle': '허브에서 <em>이야기하는 것들</em>',
       '#homeSocial .dih-section-head p': '커뮤니티 글, 라이브 라운지, 최신 스토리를 하나의 흐름으로. 반응하고 답장하고 공유하거나 대화에 바로 참여하세요.',
       '#homeSocial .home-comm-actions a': ['✍️ 글 공유', '💬 채팅 열기'],
       '.home-stream-foot a': ['모든 커뮤니티 글 <span aria-hidden="true">→</span>', '라이브 채팅 참여 <span aria-hidden="true">→</span>', '모든 스토리 <span aria-hidden="true">→</span>'],
-      '.dih-nav a': { '/': '홈', '/blog': '블로그', '/techtopics': '기술 가이드', '/software': '소프트웨어', '/games': '게임', '/vr': 'VR', '/coincompass': '마켓', '/app': '더보기' },
+      '.dih-nav a': { '/': '홈', '/blog': '블로그', '/techtopics': '기술 가이드', '/software': '소프트웨어', '/games': '게임', '/vr': 'VR', '/coincompass': '마켓', '/news': '뉴스', '/app': '더보기' },
       '.dih-actions .dih-cta': '구독',
       '.dih-drawer-grid a': ['홈', 'Digi', '블로그', '기술 가이드', '소프트웨어', '테크 제품', '게임', 'VR', '마켓', '더보기'],
       '.dih-drawer-sub a': ['💬 커뮤니티 채팅', '✍️ 글 남기기', '📰 테크 뉴스', '🎯 테크 퀴즈', '⚡ 도구', '🥽 VR 허브', '🎯 VR 게임', '🖼️ VR 체험', '🧰 서비스', '⌨️ 터미널 모드', '📊 자주 연 페이지', '✉️ 문의'],
@@ -364,7 +387,7 @@
 
       '#heroLine1': '디지털 세상을,',
       '#dynamicBadge': '무료 · 계정 없음 · 유료 결제 없음',
-      '#heroSubText': '독립 테크 매체와 무료 도구함이 같은 탭에 있습니다. <b>쉬운 가이드 35편</b>, 브라우저 도구 60개 이상, 작은 게임 12개, 실시간 시세, 그리고 <b>걸어 들어가는 VR</b>. 설치도 계정도 유료 결제도 없습니다.',
+      '#heroSubText': 'Digital Infohub는 실용적인 브라우저 도구와 세계·기술 뉴스를 한 탭에 모았습니다. <b>35편의 가이드</b>, 실시간 시세, 커뮤니티도 이용하세요. 다운로드도 계정도 유료 결제도 없습니다.',
       '.hero-stat span': ['쉬운 가이드', '무료 도구', 'VR 게임·공간', '유료 장벽'],
       '#homeCommunity .dih-eyebrow': '커뮤니티',
       '#commTitle': '나누고 묻고 <em>이야기하는 곳</em>',
@@ -394,13 +417,14 @@
       '#homeFaq .dih-eyebrow': '솔직한 답',
       '#faqTitle': '여기가 무엇인지, <em>쉬운 말로</em>',
       '.faq-lead': '머물기 전에 사람들이 가장 많이 묻는 다섯 가지. 홍보 문구 없는 답입니다.',
-      '.faq-item summary': ['Digital Infohub는 무엇인가요?', '정말 전부 무료인가요?', '파일을 업로드해야 하나요?', '누구를 위한 사이트인가요?', '5분이면 무엇을 할 수 있나요?'],
+      '.faq-item summary': ['Digital Infohub는 무엇인가요?', '정말 전부 무료인가요?', '파일을 업로드해야 하나요?', '누구를 위한 사이트인가요?', '5분이면 무엇을 할 수 있나요?', '뉴스는 기술 이야기만 다루나요?'],
       '.faq-item p': [
         'Digital Infohub는 일상의 물건에 실제로 쓸 수 있는 디지털 짝을 만들어 주는 무료 독립 사이트입니다. 종이 청구서는 번호가 붙은 PDF가 되고, 사진 상자는 레이어 편집기가 되고, CD 선반은 음악 스튜디오가 되고, 누군가에게 물어볼 질문은 쉬운 가이드가 되고, 계획 중인 여행은 엔 예산이 됩니다. 모두 브라우저 안에서, 설치도 업로드도 없이.',
         '네. 모든 가이드, 도구, 게임, VR 공간은 무료이며 계정도 이메일도 카드도 필요 없습니다. 사이트는 구독이 아니라 광고로 운영되고, 유료 결제 뒤에 숨은 페이지는 없습니다.',
         '아니요. 도구는 브라우저에서 실행되므로 청구서, 사진, 오디오, 문서가 기기에서 나가지 않습니다. 업로드 단계도, 서버 사본도 없습니다.',
         '기술에 대해 솔직한 답을 원하는 모든 사람에게. 처음 노트북을 여는 사람, 오늘 청구서나 일본어 이력서가 필요한 사람, 전문용어 없이 AI와 반도체를 이해하고 싶은 독자에게.',
-        '청구서나 일본어 이력서 만들기, 이미지 압축, 엔으로 여행 예산 짜기, 2분 게임 한 판, 늘 듣던 용어를 설명하는 가이드 하나 읽기.'
+        '청구서나 일본어 이력서 만들기, 이미지 압축, 엔으로 여행 예산 짜기, 2분 게임 한 판, 늘 듣던 용어를 설명하는 가이드 하나 읽기.',
+        '아니요. 뉴스 데스크는 세계, 과학, 비즈니스, 문화 보도를 기술·AI 피드와 분리합니다. 가젯 헤드라인이 섞이지 않아 더 넓은 맥락을 읽을 수 있고, 모든 카드에는 발행처와 원문 링크가 표시됩니다.'
       ],
 
       '#homeAbout .dih-eyebrow': '무엇인가',
@@ -471,7 +495,7 @@
       '#homeExplore .chapter-copy > p': '끝없는 스크롤 없이 허브 전체를. 방을 고르고 네댓 개를 보고 다음으로.',
       '#homeExplore .dih-view-all': '도구함 열기 →',
       '#homeExplore figcaption': '<b>탭 일곱 개, 각각 몇 가지 추천.</b> 가이드, 도구, 게임, VR, 마켓, 뉴스, 블로그.',
-      '.hub-tab': ['🎮 게임', '🥽 VR·AR', '🛠️ 소프트웨어', '🧠 가이드', '📈 마켓', '📰 뉴스', '📝 블로그'],
+      '.hub-tab': ['🎮 게임', '🥽 VR·3D', '🛠️ 소프트웨어', '🧠 가이드', '📈 마켓', '📰 뉴스', '📝 블로그'],
 
       '#marketPulse .dih-eyebrow': '마켓 펄스',
       '#pulseTitle': '실시간 시세, 소음 없이',
@@ -495,7 +519,7 @@
       '.dih-footer-brand > p': '모두를 위한 독립 테크 허브: AI 리서치, 시장 움직임, 실용 가이드, 무료 도구, 그리고 AI 가이드 Digi.',
       '.dih-footer-brand .dih-pill': '<span class="dih-dot"></span> 매일 업데이트',
       '.dih-footer-col h3': ['탐색', '회사', '앞서가기'],
-      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': '블로그·분석', '/techtopics': '기술 가이드', '/software': '소프트웨어·도구', '/terminal': '터미널 모드', '/techproducts': '테크 제품', '/games': '픽셀 팰리스', '/vr': 'VR·AR', '/digi': 'Digi AI 가이드', '/news': '실시간 테크 뉴스', '/quiz': '테크 퀴즈', '/about': '소개', '/services': '서비스', '/advertise': '광고', '/coincompass': 'CoinCompass', '/privacy-policy': '개인정보' },
+      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': '블로그·분석', '/techtopics': '기술 가이드', '/software': '소프트웨어·도구', '/terminal': '터미널 모드', '/techproducts': '테크 제품', '/games': '픽셀 팰리스', '/vr': 'VR·3D', '/digi': 'Digi AI 가이드', '/news': '세계·기술 뉴스', '/quiz': '테크 퀴즈', '/about': '소개', '/services': '서비스', '/advertise': '광고', '/coincompass': 'CoinCompass', '/privacy-policy': '개인정보' },
       '.dih-footer-cta p': '주 1회 메일: 정말 중요한 AI, 시장, 소프트웨어 이야기.',
       '.dih-footer-cta .dih-btn': '무료 구독',
       '.dih-footer-bottom > span': '© 2026 Digital Infohub · 독립 기술 매체',
@@ -505,25 +529,32 @@
     /* Simplified Chinese. Same selectors as Japanese; a key left out falls
        back to the authored English rather than showing a selector name. */
     zh: {
+      /* world desk */
+      '#homeWorld .dih-eyebrow': '世界新闻台',
+      '#homeWorldTitle': '世界，<em>不止科技</em>',
+      '#homeWorld .dih-section-head p': '来自 BBC World 和《卫报》的世界、科学、商业与文化报道，与上方的科技信息流分开呈现。',
+      '#homeWorld .home-live-links a:first-child': '世界',
+      '#homeWorld .home-live-links a:last-child': '科学',
+
       /* home stream */
       '#homeSocial .dih-eyebrow': '实时动态',
       '#socialTitle': 'Hub 上<em>正在聊什么</em>',
       '#homeSocial .dih-section-head p': '社区帖子、实时聊天室和最新故事汇成一条动态流。可以反应、回复、分享，或直接加入对话。',
       '#homeSocial .home-comm-actions a': ['✍️ 发布帖子', '💬 打开聊天'],
       '.home-stream-foot a': ['全部社区帖子 <span aria-hidden="true">→</span>', '加入实时聊天 <span aria-hidden="true">→</span>', '查看所有故事 <span aria-hidden="true">→</span>'],
-      '.dih-nav a': { '/': '首页', '/blog': '博客', '/techtopics': '技术指南', '/software': '软件', '/games': '游戏', '/vr': 'VR', '/coincompass': '行情', '/app': '更多' },
+      '.dih-nav a': { '/': '首页', '/blog': '博客', '/techtopics': '技术指南', '/software': '软件', '/games': '游戏', '/vr': 'VR', '/coincompass': '行情', '/news': '新闻', '/app': '更多' },
       '.dih-actions .dih-cta': '订阅',
       '.dih-drawer-grid a': ['首页', 'Digi', '博客', '技术指南', '软件', '科技产品', '游戏', 'VR', '行情', '更多'],
-      '.dih-drawer-sub a': ['💬 社区聊天', '✍️ 发个帖子', '📰 科技新闻', '🎯 科技问答', '⚡ 工具', '🥽 VR 枢纽', '🎯 VR 游戏', '🖼️ VR 体验', '🧰 服务', '⌨️ 终端模式', '📊 常开页面', '✉️ 联系我们'],
+      '.dih-drawer-sub a': ['💬 社区聊天', '✍️ 发个帖子', '📰 世界与科技新闻', '🎯 科技问答', '⚡ 工具', '🥽 VR 枢纽', '🎯 VR 游戏', '🖼️ VR 体验', '🧰 服务', '⌨️ 终端模式', '📊 常开页面', '✉️ 联系我们'],
       '.dih-drawer-cta': '✉️ 订阅 — 每周一封科技简报',
       '.dih-drawer-note': 'Digital Infohub · 让每个人用上科技，让每个问题都有答案。',
       '.dih-ticker-label': '<span class="dih-dot"></span> 实时',
       '.dih-ticker-more': '行情 →',
-      '.home-jump a': ['🚀 从这里开始', '🧭 浏览枢纽', '🥽 VR 与 AR', '📈 行情', '📰 新闻', '📝 解读', '⌨️ 终端'],
+      '.home-jump a': ['🚀 从这里开始', '🧭 浏览枢纽', '🥽 VR 与 3D', '📈 行情', '📰 新闻', '📝 解读', '⌨️ 终端'],
 
       '#heroLine1': '数字世界，',
       '#dynamicBadge': '免费 · 无需账户 · 无付费墙',
-      '#heroSubText': 'Digital Infohub 提供实用的浏览器工具，帮你完成日常事务：开一张发票、整理照片、写一段旋律、整理课堂笔记，或规划一次旅行——全部在当前标签页里完成，无需下载、无需账户、也没有付费墙。',
+      '#heroSubText': 'Digital Infohub 把实用浏览器工具与世界、科技新闻放在同一个标签页：开票、整理照片、写旋律、整理笔记或规划旅行都能当场完成，还有 35 篇易懂指南、实时行情与社区。无需下载、无需账户、没有付费墙。',
       '.hero-stat span': ['易懂指南', '免费工具', '小游戏', 'WebXR 空间'],
       '#homeCommunity .dih-eyebrow': '社区',
       '#commTitle': '分享、提问、<em>一起聊聊</em>',
@@ -551,13 +582,14 @@
       '#homeFaq .dih-eyebrow': '直接回答',
       '#faqTitle': '这里是做什么的，<em>用大白话说</em>',
       '.faq-lead': '在久留之前，大家最常问的五个问题。没有推销话术的答案。',
-      '.faq-item summary': ['Digital Infohub 是什么？', '真的全部免费吗？', '需要上传文件吗？', '这个网站是给谁用的？', '五分钟能做点什么？'],
+      '.faq-item summary': ['Digital Infohub 是什么？', '真的全部免费吗？', '需要上传文件吗？', '这个网站是给谁用的？', '五分钟能做点什么？', '新闻只有科技内容吗？'],
       '.faq-item p': [
         'Digital Infohub 是一个免费、独立的网站，提供浏览器工具箱和通俗的技术指南库。发票变成带编号的 PDF，照片文件夹变成分层编辑器，旋律变成 MIDI 文件，关于 AI 或芯片的疑问变成一篇短文，旅行计划变成日元预算——全部在浏览器里完成，无需安装、无需账户、没有付费墙。',
         '是的。指南、工具、游戏和 VR 房间全部免费，不需要账户、邮箱或银行卡。网站靠广告而不是订阅维持，没有任何付费墙页面。',
         '不需要。工具被设计成在你的浏览器里运行，所以发票、照片、音频和文档都不会离开你的设备。没有上传步骤，也没有服务器上的副本。',
         '给所有想要关于科技的直白答案的人：第一次打开笔记本电脑的人、今天就需要一张发票或一份简历的人、想不靠术语弄懂 AI 和半导体的人。',
-        '做一张发票或简历、压缩图片、用日元规划旅行预算、玩两分钟游戏、读一篇一直想弄懂的术语指南。'
+        '做一张发票或简历、压缩图片、用日元规划旅行预算、玩两分钟游戏、读一篇一直想弄懂的术语指南。',
+        '不是。新闻台把世界、科学、商业和文化报道与科技／AI 信息流分开，这样阅读更广阔的图景时不会混入数码产品的标题。每张卡片都标注来源并链接到原文。'
       ],
 
       '#homeAbout .dih-eyebrow': '这是什么',
@@ -628,7 +660,7 @@
       '#homeExplore .chapter-copy > p': '不用无限滚动就能看完整个枢纽。选一个房间，看四五个，再去下一个。',
       '#homeExplore .dih-view-all': '打开工具箱 →',
       '#homeExplore figcaption': '<b>七个标签，各有几样精选。</b> 指南、工具、游戏、VR、行情、新闻、博客。',
-      '.hub-tab': ['🎮 游戏', '🥽 VR 与 AR', '🛠️ 软件', '🧠 指南', '📈 行情', '📰 新闻', '📝 博客'],
+      '.hub-tab': ['🎮 游戏', '🥽 VR 与 3D', '🛠️ 软件', '🧠 指南', '📈 行情', '📰 新闻', '📝 博客'],
 
       '#marketPulse .dih-eyebrow': '行情脉搏',
       '#pulseTitle': '实时价格，没有噪音',
@@ -649,12 +681,12 @@
       '#pwaInstall': '安装应用',
       '#homeApp .dih-btn-primary': '免费订阅 →',
       '.dih-explore > .dih-eyebrow': '再看一些',
-      '.home-more-links a': ['⌨️ 终端模式', '🛠️ 软件', '🎮 像素宫殿', '🥽 VR 与 AR', '💻 科技产品', '📰 新闻', '✉️ 订阅邮件'],
+      '.home-more-links a': ['⌨️ 终端模式', '🛠️ 软件', '🎮 像素宫殿', '🥽 VR 与 3D', '💻 科技产品', '📰 新闻', '✉️ 订阅邮件'],
 
       '.dih-footer-brand > p': '为每个人准备的独立科技枢纽：AI 研究、市场动态、实用指南、免费工具，以及 AI 向导 Digi。',
       '.dih-footer-brand .dih-pill': '<span class="dih-dot"></span> 每日更新',
       '.dih-footer-col h3': ['探索', '关于', '走得更远'],
-      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': '博客与分析', '/techtopics': '技术指南', '/software': '软件与工具', '/terminal': '终端模式', '/techproducts': '科技产品', '/games': '像素宫殿', '/vr': 'VR 与 AR', '/digi': 'Digi AI 向导', '/news': '实时科技新闻', '/quiz': '科技问答', '/about': '关于我们', '/services': '服务', '/advertise': '广告', '/coincompass': 'CoinCompass', '/privacy-policy': '隐私' },
+      '.dih-footer-col:not(.dih-footer-cta) a': { '/blog': '博客与分析', '/techtopics': '技术指南', '/software': '软件与工具', '/terminal': '终端模式', '/techproducts': '科技产品', '/games': '像素宫殿', '/vr': 'VR 与 3D', '/digi': 'Digi AI 向导', '/news': '世界与科技新闻', '/quiz': '科技问答', '/about': '关于我们', '/services': '服务', '/advertise': '广告', '/coincompass': 'CoinCompass', '/privacy-policy': '隐私' },
       '.dih-footer-cta p': '每周一封邮件，只讲真正重要的 AI、市场和软件。',
       '.dih-footer-cta .dih-btn': '免费订阅',
       '.dih-footer-bottom > span': '© 2026 Digital Infohub · 独立科技媒体',
@@ -665,19 +697,16 @@
   /* The English copy in this round dropped the "digital twin" metaphor for
      plain, practical wording. Keep the other tables saying the same thing
      instead of leaving the old abstract lines in three languages. */
-  COPY.ja['#heroSubText'] = 'Digital Infohub は、毎日の用事を片づけるための実用的なブラウザツールです。請求書の作成、写真の整理、メロディのスケッチ、授業ノートの整理、旅行の計画 — すべて今開いているタブの中で。ダウンロードもアカウントもペイウォールもありません。';
   COPY.ja['#homeAnswer'] = '<b>ひと言で:</b> Digital Infohub は無料の独立系テックメディア兼ブラウザの道具箱です。ツールは請求書・PDF・写真整理・音声・単位変換といった日常の用事をタブの中で片づけ、35本のガイドが技術の仕組みを平易な言葉で説明します。小ゲームとWebXRの部屋は休憩用、ライブ相場・ニュース・コミュニティが文脈を添えます。ダウンロードもアカウントもペイウォールもありません。 <span class="hero-updated">最終更新 <time datetime="2026-12-04">2026年12月4日</time></span>';
   COPY.ja['#homeBridge .dih-eyebrow'] = 'ここでできること';
   COPY.ja['#bridgeTitle'] = '毎日の用事を、<em>タブの中で片づける。</em>';
   COPY.ja['.bridge-lead'] = 'Digital Infohub は、毎日の用事のための実用的なブラウザツールです。請求書の作成、写真の整理、メロディのスケッチ、ノートの整理、旅行の計画 — すべて今開いているタブで完了します。ダウンロードもアカウントもペイウォールもありません。左が紙の版、右が実際に使える版です。';
 
-  COPY.de['#heroSubText'] = 'Digital Infohub gibt dir praktische Browser-Werkzeuge für die Aufgaben, die du ohnehin erledigst: Rechnung schreiben, Fotos aufräumen, eine Melodie skizzieren, Notizen ordnen oder eine Reise planen — alles im offenen Tab, ohne Download, ohne Konto, ohne Paywall.';
   COPY.de['#homeAnswer'] = '<b>Kurz gesagt:</b> Digital Infohub ist eine kostenlose, unabhängige Tech-Publikation mit Browser-Toolbox. Die Werkzeuge erledigen Alltägliches — Rechnungen, PDFs, Fotos, Audio, Einheiten — direkt im Tab; die 35 Guides erklären Technik in klaren Worten; Spiele und WebXR-Räume sind für die Pause da; Live-Märkte, News und Community liefern den Kontext. Kein Download, kein Konto, keine Paywall. <span class="hero-updated">Zuletzt aktualisiert <time datetime="2026-12-04">4. Dezember 2026</time></span>';
   COPY.de['#homeBridge .dih-eyebrow'] = 'Was du hier tun kannst';
   COPY.de['#bridgeTitle'] = 'Alltagsaufgaben, <em>fertig im Tab.</em>';
   COPY.de['.bridge-lead'] = 'Digital Infohub gibt dir praktische Browser-Werkzeuge für die Aufgaben, die du ohnehin erledigst. Rechnung schreiben, Fotos aufräumen, eine Melodie skizzieren, Notizen ordnen oder eine Reise planen — alles im offenen Tab, ohne Download, ohne Konto, ohne Paywall. Links die Papierfassung, rechts die nutzbare.';
 
-  COPY.ko['#heroSubText'] = 'Digital Infohub는 매일 하는 일을 위한 실용적인 브라우저 도구를 제공합니다. 청구서 작성, 사진 정리, 멜로디 스케치, 수업 노트 정리, 여행 계획까지 — 지금 열린 탭에서 모두 끝낼 수 있습니다. 다운로드도, 계정도, 유료 결제도 없습니다.';
   COPY.ko['#homeAnswer'] = '<b>한 줄로:</b> Digital Infohub는 무료 독립 기술 매체이자 브라우저 도구함입니다. 도구는 청구서·PDF·사진 정리·오디오·단위 변환 같은 일을 탭 안에서 끝내고, 35편의 가이드가 기술 원리를 쉬운 말로 설명합니다. 작은 게임과 WebXR 공간은 휴식용이며, 실시간 시세·뉴스·커뮤니티가 맥락을 더합니다. 다운로드도 계정도 유료 결제도 없습니다. <span class="hero-updated">마지막 업데이트 <time datetime="2026-12-04">2026년 12월 4일</time></span>';
   COPY.ko['#homeBridge .dih-eyebrow'] = '여기서 할 수 있는 일';
   COPY.ko['#bridgeTitle'] = '매일의 일을, <em>탭 안에서 끝내기.</em>';
@@ -750,25 +779,25 @@
   COPY.zh['#homeLive .dih-eyebrow'] = '实时';
   COPY.zh['#homeLiveTitle'] = '行情与头条，<em>一条信息带</em>';
   COPY.zh['#homeLive .dih-section-head p'] = '价格自动刷新，新闻编辑台全天更新。你和数字之间没有多余的评论。';
-  COPY.zh['.home-live-links a'] = ['行情 →', '全部新闻 →'];
+  COPY.zh['#homeLive .home-live-links a'] = ['行情 →', '全部新闻 →'];
   COPY.zh['.home-live-sub'] = ['行情脉搏', '最新科技新闻'];
 
   COPY.ja['#homeLive .dih-eyebrow'] = 'ライブ';
   COPY.ja['#homeLiveTitle'] = '相場と見出しを、<em>ひとつの帯に</em>';
   COPY.ja['#homeLive .dih-section-head p'] = '価格は自動で更新され、ニュースデスクは一日中動きます。数字との間に余計な解説はありません。';
-  COPY.ja['.home-live-links a'] = ['マーケット →', 'すべてのニュース →'];
+  COPY.ja['#homeLive .home-live-links a'] = ['マーケット →', 'すべてのニュース →'];
   COPY.ja['.home-live-sub'] = ['マーケットパルス', '最新テックニュース'];
 
   COPY.de['#homeLive .dih-eyebrow'] = 'Live';
   COPY.de['#homeLiveTitle'] = 'Märkte und Schlagzeilen, <em>eine Leiste</em>';
   COPY.de['#homeLive .dih-section-head p'] = 'Kurse aktualisieren sich selbst, die News-Redaktion arbeitet den Tag über. Kein Kommentar zwischen dir und der Zahl.';
-  COPY.de['.home-live-links a'] = ['Märkte →', 'Alle News →'];
+  COPY.de['#homeLive .home-live-links a'] = ['Märkte →', 'Alle News →'];
   COPY.de['.home-live-sub'] = ['Marktpuls', 'Frische Tech-News'];
 
   COPY.ko['#homeLive .dih-eyebrow'] = '라이브';
   COPY.ko['#homeLiveTitle'] = '시세와 헤드라인, <em>한 줄에</em>';
   COPY.ko['#homeLive .dih-section-head p'] = '가격은 스스로 갱신되고 뉴스 데스크는 하루 종일 업데이트합니다. 숫자와 당신 사이에 군더더기는 없습니다.';
-  COPY.ko['.home-live-links a'] = ['시세 →', '모든 뉴스 →'];
+  COPY.ko['#homeLive .home-live-links a'] = ['시세 →', '모든 뉴스 →'];
   COPY.ko['.home-live-sub'] = ['시장 펄스', '새 기술 뉴스'];
 
   COPY.zh['.home-pillar-cta'] = ['打开工具箱 <span aria-hidden="true">→</span>', '阅读指南 <span aria-hidden="true">→</span>', '玩点什么 <span aria-hidden="true">→</span>', '行情 <span aria-hidden="true">→</span>', '社区 <span aria-hidden="true">→</span>'];

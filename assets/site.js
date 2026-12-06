@@ -962,7 +962,7 @@
     }
     if (code === 'en') return;
     var tag = document.createElement('script');
-    tag.src = '/assets/chrome-lang.js?v=20270151';
+    tag.src = '/assets/chrome-lang.js?v=20270152';
     tag.defer = true;
     tag.setAttribute('data-dih-chrome-src', '');
     tag.onload = function () {
@@ -1127,11 +1127,25 @@
   (function loadPlatform() {
     if (window.__dihPlatform || document.querySelector('script[data-dih-platform]')) return;
     var tag = document.createElement('script');
-    tag.src = '/assets/platform.js?v=20270167';
+    tag.src = '/assets/platform.js?v=20270170';
     tag.defer = true;
     tag.setAttribute('data-dih-platform', '');
     document.head.appendChild(tag);
   })();
+  /* Contextual Digi and the FAQ reveal are only needed on reading, tool and
+     FAQ pages. Load them there rather than shipping the code everywhere. */
+  (function loadPageExtras() {
+    var needsDigi = document.querySelector('article') || document.body.getAttribute('data-page') === 'tool' || /^\/software\//.test(location.pathname);
+    var needsFaq = document.querySelector('details.faq-item');
+    if (!needsDigi && !needsFaq) return;
+    if (document.getElementById('dihPageExtras')) return;
+    var tag = document.createElement('script');
+    tag.id = 'dihPageExtras';
+    tag.src = '/assets/page-extras.js?v=20270141';
+    tag.defer = true;
+    document.head.appendChild(tag);
+  })();
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

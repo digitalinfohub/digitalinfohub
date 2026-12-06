@@ -141,7 +141,56 @@
 /* --------------------------------------------------------- social stream */
 .home-social {
   padding-top: 4px;
+  /* One column for the intro, the live pill, the stream and the foot. Before
+     this, the heading spanned the full 1136px section while the 760px stream
+     sat centred inside it, so the cards looked inset and out of alignment. */
+  --home-stream-col: 980px;
 }
+#homeSocial .dih-section-head,
+#homeSocial .home-activity-slot,
+#homeSocial .home-stream-foot,
+#homeSocial .home-stream-noscript {
+  width: 100%;
+  max-width: var(--home-stream-col);
+  margin-left: auto;
+  margin-right: auto;
+}
+#homeSocial .home-stream {
+  width: 100%;
+  max-width: var(--home-stream-col);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* The world desk shares the same 980px column as the stream above it. Its
+   three cards form one desktop row, so the third card is not orphaned. */
+#homeWorld {
+  max-width: var(--home-stream-col, 980px);
+  margin-left: auto;
+  margin-right: auto;
+}
+#homeWorld .dih-news-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  #homeWorld .dih-news-grid { grid-template-columns: 1fr; }
+}
+
+
+/* Community posts can carry a 16:9 image at full column width, which turns the
+   stream into a very long wall. Cap the preview; the post keeps the full media. */
+#homeSocial .stream-media {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+
+/* The entrance fade must not scale this band: it is aligned to the 980px
+   stream column, and a scale transform made it appear 953px wide first. */
+#homeWorld.zoom { transform: none; }
+
 /* The stream is the first-screen bridge into the community. It must not wait
    for the scroll-zoom observer (which leaves it invisible when only its top
    edge is above the fold). */

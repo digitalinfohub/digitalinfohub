@@ -83,8 +83,8 @@ TOPICS = [
     },
     {
         "slug": "virtualreality",
-        "name": "VR & AR",
-        "short": "VR & AR",
+        "name": "VR & 3D",
+        "short": "VR & 3D",
         "icon": "🥽",
         "category": "Emerging",
         "title": "VR and AR Explained: Immersive Computing Today",

@@ -14,6 +14,7 @@
 
   var T = {
     ja: {
+      'News': 'ニュース', 'World & Tech News': '世界とテックのニュース', 'Live world & tech news': '世界とテックの最新ニュース',
       'Home': 'ホーム', 'Blog': 'ブログ', 'Tech Topics': '技術ガイド', 'Software': 'ソフトウェア',
       'Games': 'ゲーム', 'VR': 'VR', 'Markets': '相場', 'More': 'もっと見る', 'Digi': 'Digi',
       'Tech Products': '製品ガイド', 'Community chat': 'コミュニティチャット', 'Share a post': '投稿する',
@@ -26,6 +27,7 @@
       'This page is published in English. Navigation and chrome follow your language.': 'このページは英語で書かれています。ナビゲーションと周辺UIは選択した言語で表示されます。'
     },
     zh: {
+      'News': '新闻', 'World & Tech News': '世界与科技新闻', 'Live world & tech news': '世界与科技最新新闻',
       'Home': '首页', 'Blog': '博客', 'Tech Topics': '技术指南', 'Software': '软件',
       'Games': '游戏', 'VR': 'VR', 'Markets': '行情', 'More': '更多', 'Digi': 'Digi',
       'Tech Products': '产品指南', 'Community chat': '社区聊天', 'Share a post': '发布帖子',
@@ -38,6 +40,7 @@
       'This page is published in English. Navigation and chrome follow your language.': '本页以英文撰写，导航与界面文字会使用你选择的语言。'
     },
     de: {
+      'News': 'News', 'World & Tech News': 'Welt & Tech', 'Live world & tech news': 'Welt- und Tech-News',
       'Home': 'Start', 'Blog': 'Blog', 'Tech Topics': 'Tech-Guides', 'Software': 'Software',
       'Games': 'Spiele', 'VR': 'VR', 'Markets': 'Märkte', 'More': 'Mehr', 'Digi': 'Digi',
       'Tech Products': 'Produktguides', 'Community chat': 'Community-Chat', 'Share a post': 'Beitrag teilen',
@@ -50,6 +53,7 @@
       'This page is published in English. Navigation and chrome follow your language.': 'Diese Seite ist auf Englisch. Navigation und Rahmen folgen deiner Sprache.'
     },
     ko: {
+      'News': '뉴스', 'World & Tech News': '세계 & 기술 뉴스', 'Live world & tech news': '세계·기술 최신 뉴스',
       'Home': '홈', 'Blog': '블로그', 'Tech Topics': '기술 가이드', 'Software': '소프트웨어',
       'Games': '게임', 'VR': 'VR', 'Markets': '시세', 'More': '더 보기', 'Digi': 'Digi',
       'Tech Products': '제품 가이드', 'Community chat': '커뮤니티 채팅', 'Share a post': '글 올리기',

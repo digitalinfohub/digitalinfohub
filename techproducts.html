@@ -276,6 +276,28 @@ body {
   border: 1px solid var(--border);
 }
 
+/* ── BUYING FRAMEWORK ── */
+.decide { margin: 26px 0 10px; padding: 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.decide-head h2 { margin: 0 0 6px; font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -.03em; }
+.decide-head p { margin: 0; max-width: 720px; color: var(--text-sub); font-size: 13.5px; line-height: 1.6; }
+.decide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+.decide-card { display: flex; flex-direction: column; gap: 5px; padding: 15px 16px; border: 1px solid var(--border); border-radius: 13px; background: rgba(255,255,255,.02); color: inherit; text-decoration: none; transition: .2s var(--ease); }
+.decide-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.decide-card b { font-size: 13.5px; color: var(--text); }
+.decide-card span { font-size: 12.5px; line-height: 1.55; color: var(--text-sub); }
+.decide-card em { margin-top: 2px; font-size: 11.5px; font-style: normal; font-weight: 700; color: var(--accent); }
+.disclosure-top { margin: 14px 0 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-size: 11.5px; line-height: 1.55; }
+.disclosure-top a { color: var(--accent); }
+.product-fit { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--text-sub); }
+.digi-compare { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--accent); font-size: 12px; font-weight: 700; text-decoration: none; }
+.digi-compare:hover { text-decoration: underline; }
+.how-we-choose { margin: 22px 0; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.how-we-choose h2 { margin: 0 0 10px; font-size: clamp(19px, 2.4vw, 24px); letter-spacing: -.02em; }
+.how-we-choose ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--text-sub); font-size: 13px; line-height: 1.6; }
+.how-we-choose b { color: var(--text); }
+.how-we-choose p { margin: 12px 0 0; color: var(--text-muted); font-size: 12px; }
+.how-we-choose a { color: var(--accent); }
+
 /* ── PRODUCT CARDS ── */
 .product-grid {
   display: grid;
@@ -523,7 +545,7 @@ body {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270119">
+<link rel="stylesheet" href="/assets/site.css?v=20270194">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/techproducts#webpage","url":"https://digitalinfohub.net/techproducts","name":"Best Tech Products & Gadget Guides | Digital Infohub","description":"Hands-on buying guidance for laptops, phones, audio and wearables — chosen for professionals and small teams, not spec-sheet bragging rights.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/techproducts.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Tech Products","item":"https://digitalinfohub.net/techproducts"},{"@type":"ListItem","position":3,"name":"Best Tech Products & Gadget Guides","item":"https://digitalinfohub.net/techproducts"}]}]}</script>
 <!-- /DIH:HEAD -->
 </head>
@@ -546,6 +568,7 @@ body {
       <a class="dih-link" href="/games">Games</a>
       <a class="dih-link" href="/vr">VR</a>
       <a class="dih-link" href="/coincompass">Markets</a>
+      <a class="dih-link" href="/news">News</a>
       <a class="dih-link" href="/app">More</a>
     </nav>
     <div class="dih-actions">
@@ -588,7 +611,7 @@ body {
     <div class="dih-drawer-sub">
       <a class="dih-drawer-link" href="/community/chat">💬 Community chat</a>
       <a class="dih-drawer-link" href="/community/post">✍️ Share a post</a>
-      <a class="dih-drawer-link" href="/news">📰 Tech News</a>
+      <a class="dih-drawer-link" href="/news">📰 World &amp; Tech News</a>
       <a class="dih-drawer-link" href="/quiz">🎯 Tech Quiz</a>
       <a class="dih-drawer-link" href="/software#tools">⚡ Tools</a>
       <a class="dih-drawer-link" href="/vr">🥽 VR hub</a>
@@ -643,6 +666,22 @@ body {
     </div>
   </section>
 
+  <!-- Buying framework: the job first, the product second. -->
+  <section class="decide" aria-labelledby="decideTitle">
+    <div class="decide-head">
+      <h2 id="decideTitle">Start with the job, not the spec sheet</h2>
+      <p>Three questions narrow almost every tech purchase. Answer them first, then check the details in the guides below.</p>
+    </div>
+    <div class="decide-grid">
+      <a class="decide-card" href="/post/newest-iphone-2026"><b>📱 A phone that lasts</b><span>Battery health, update years and repair costs matter more than the camera megapixel count.</span><em>Phone buying guide →</em></a>
+      <a class="decide-card" href="/post/newest-ipad-2026"><b>💻 A machine for work</b><span>Match the screen, ports and memory to the work you actually do, not the work you might do.</span><em>Tablet and laptop guide →</em></a>
+      <a class="decide-card" href="/post/newest-airpods-2026"><b>🎧 Audio you wear daily</b><span>Fit, battery and the ecosystem you already own decide more than the codec on the box.</span><em>Headphone guide →</em></a>
+    </div>
+  </section>
+
+  <!-- Affiliate disclosure, kept visible before the products. -->
+  <p class="disclosure-top" id="disclosure">Independent picks, not paid placements. Some links below are affiliate links: we may earn a commission if you buy through them, at no extra cost to you. <a href="#how-we-choose">How we choose →</a></p>
+
   <!-- CATEGORY FILTER -->
   <div class="category-filter" role="group" aria-label="Filter products by category">
     <button class="filter-btn active" data-filter="all">All Products</button>
@@ -672,6 +711,8 @@ body {
           <h3 class="product-name">Viewsonic VPC-A31-O1 Mini PC</h3>
           <p class="product-description">8 GB DDR4-SDRAM, 128 GB SSD Slot-in PC Mini PC. A compact workstation solution for space-conscious setups and basic computing tasks.</p>
           <p class="product-reason">Why consider it: Space-saving form factor ideal for digital signage, kiosks, or compact office desks.</p>
+          <p class="product-fit">Best for: digital signage, a kiosk or a tiny desk PC where space is the constraint. Trade-off: 8 GB of RAM and 128 GB of storage are tight for heavy multitasking, and you should check which OS licence is included.</p>
+          <a class="digi-compare" href="/digi?q=the%20Viewsonic%20VPC-A31-O1%20mini%20PC%20and%20a%20similarly%20priced%20mini%20PC%20for%20a%20small%20office&page=/techproducts&title=the%20Viewsonic%20VPC-A31-O1%20mini%20PC">✨ Ask Digi to compare</a>
           <a href="https://tidd.ly/3Xd7UMF" 
              target="_blank" 
              rel="sponsored" 
@@ -694,6 +735,8 @@ body {
           <h3 class="product-name">Apple Watch SE GPS 40mm</h3>
           <p class="product-description">Silver Aluminium Case with Denim Sport Band - S/M. Essential health, safety, and fitness features in a sleek, affordable Apple Watch.</p>
           <p class="product-reason">Why consider it: A great entry point into the Apple ecosystem with core fitness and notification tracking.</p>
+          <p class="product-fit">Best for: a first smartwatch for an iPhone owner who wants fitness, sleep and safety features. Trade-off: no always-on display or the advanced sensors of the Series models, and it only pairs with an iPhone.</p>
+          <a class="digi-compare" href="/digi?q=the%20Apple%20Watch%20SE%20and%20the%20current%20Apple%20Watch%20Series%20models%20for%20a%20first%20smartwatch&page=/techproducts&title=the%20Apple%20Watch%20SE">✨ Ask Digi to compare</a>
           <a href="https://tidd.ly/4t0YWhm" 
              target="_blank" 
              rel="sponsored" 
@@ -716,6 +759,8 @@ body {
           <h3 class="product-name">Apple AirPods (5th generation)</h3>
           <p class="product-description">The latest generation of Apple's iconic wireless earbuds, offering seamless integration with Apple devices and improved audio quality.</p>
           <p class="product-reason">Why consider it: Effortless pairing and reliable daily audio for anyone already in the Apple ecosystem.</p>
+          <p class="product-fit">Best for: iPhone and Mac owners who want earbuds that switch between devices without fuss. Trade-off: Android support is weaker, the battery is not user-replaceable, and the one-size fit does not suit every ear.</p>
+          <a class="digi-compare" href="/digi?q=the%20Apple%20AirPods%205%20and%20a%20comparable%20pair%20of%20earbuds%20for%20daily%20use%20on%20an%20iPhone&page=/techproducts&title=the%20Apple%20AirPods%205">✨ Ask Digi to compare</a>
           <a href="https://tidd.ly/4yBiM4c" 
              target="_blank" 
              rel="sponsored" 
@@ -739,6 +784,17 @@ body {
          data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
+
+  <!-- HOW WE CHOOSE -->
+  <section class="how-we-choose" id="how-we-choose" aria-labelledby="howWeChooseTitle">
+    <h2 id="howWeChooseTitle">How we choose products</h2>
+    <ul>
+      <li><b>One job per pick.</b> Each product is here because it suits a specific job — a tiny desk PC, a first smartwatch, everyday earbuds — not because it tops a generic spec table.</li>
+      <li><b>Trade-offs are named.</b> Every card says who the product is for and what you give up, so a cheaper or better-fitting option is easier to spot.</li>
+      <li><b>No paid placement.</b> Retailers cannot buy a place in this list. Recommendations are based on specifications, published reviews and the job the product suits; check the retailer's current listing and specification before buying.</li>
+    </ul>
+    <p>Prices and availability change constantly. If a link is out of date, <a href="/contact">tell us</a> and we will fix it.</p>
+  </section>
 
   <!-- AFFILIATE DISCLOSURE -->
   <div class="affiliate-disclosure">
@@ -776,11 +832,13 @@ body {
       page: window.location.pathname,
       placement: placement
     };
-    if (window.dataLayer) {
-      window.dataLayer.push(eventData);
-    } else {
-      console.log('[Affiliate Tracking]', eventData);
-    }
+    /* Queue the event even when no tag manager is installed yet: the array
+       becomes the GTM data layer as soon as one is added. */
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(eventData);
+    try {
+      window.dispatchEvent(new CustomEvent('dih:affiliate-click', { detail: eventData }));
+    } catch (e) {}
   }
 
   /* ═══════════════ THEME TOGGLE ═══════════════ */
@@ -987,9 +1045,9 @@ body {
       <a href="/terminal">Terminal mode</a>
       <a href="/techproducts">Tech Products</a>
       <a href="/games">Pixel Palace</a>
-      <a href="/vr">VR &amp; AR</a>
+      <a href="/vr">VR &amp; 3D</a>
       <a href="/digi">Digi AI guide</a>
-      <a href="/news">Live tech news</a>
+      <a href="/news">Live world &amp; tech news</a>
       <a href="/community/chat">Community chat</a>
       <a href="/community/post">Share a post</a>
       <a href="/quiz">Tech quiz</a>
@@ -1000,6 +1058,7 @@ body {
       <a href="/services">Services</a>
       <a href="/advertise">Advertise</a>
       <a href="/coincompass">CoinCompass</a>
+      <a href="/about#support">Support the hub</a>
       <a href="/privacy-policy">Privacy</a>
     </div>
     <div class="dih-footer-col dih-footer-cta">
@@ -1022,6 +1081,6 @@ body {
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270167" defer></script>
+<script src="/assets/site.js?v=20270172" defer></script>
 </body>
 </html>

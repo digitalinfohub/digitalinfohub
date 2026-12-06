@@ -1,13 +1,19 @@
-/* Digital Infohub — live tech headlines.
- * Production uses the Worker at /api/news (TechCrunch RSS, cached at the edge).
- * Local preview and feed outages fall back to rss2json, then to a small set of
- * evergreen Digital Infohub reads so the section is never blank.
+/* Digital Infohub — live headlines, one desk at a time.
+ *
+ * Each [data-news-feed] names its desk with data-news-vertical. Technology
+ * headlines never leak into the world, science, business or culture desks:
+ * they fetch from different publishers and render into different boards.
+ *
+ * Feeds go through rss2json (the same public fallback the site has used for
+ * years). Results are cached per desk in localStorage for ten minutes so a
+ * visitor moving between the homepage and /news does not refetch everything.
+ * Every desk has an honest empty state with a link to the publisher.
  */
 (function () {
   'use strict';
 
-  var feeds = Array.prototype.slice.call(document.querySelectorAll('[data-news-feed]'));
-  if (!feeds.length) return;
+  var boards = Array.prototype.slice.call(document.querySelectorAll('[data-news-feed]'));
+  if (!boards.length) return;
 
   var statusNodes = Array.prototype.slice.call(document.querySelectorAll('[data-news-status]'));
   var updatedNodes = Array.prototype.slice.call(document.querySelectorAll('[data-news-updated]'));
@@ -15,18 +21,10 @@
   var refreshButtons = Array.prototype.slice.call(document.querySelectorAll('[data-news-refresh]'));
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-news-filter]'));
   var currentFilter = 'all';
-  var allItems = [];
-  var cacheKey = 'dih_news_cache_v2';
-  var maxAge = 5 * 60 * 1000;
+  var cacheVersion = 'dih_news_v5_';
+  var maxAge = 10 * 60 * 1000;
 
-  /* World coverage sits alongside the tech feed. Both go through the same
-     rss2json fallback as TechCrunch, with the source named on every card. */
-  var WORLD = [
-    { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', source: 'BBC World' },
-    { url: 'https://www.theguardian.com/world/rss', source: 'The Guardian' }
-  ];
-
-  var FALLBACK = [
+  var FALLBACK_TECH = [
     {
       title: 'AI agents meet the next market catalysts',
       link: '/post/ai-agent-economy-october-catalysts',
@@ -52,30 +50,65 @@
       source: 'Digital Infohub'
     },
     {
-      title: 'Crypto and stock graphs, without the noise',
-      link: '/coincompass',
-      summary: 'Live prices and context in one calm dashboard, built for decisions rather than dopamine.',
-      date: new Date().toISOString(),
-      category: 'markets',
-      source: 'Digital Infohub'
-    },
-    {
       title: 'Quantum computing: the breakthroughs that matter',
       link: '/quantumcomputing',
       summary: 'A clear guide to qubits, error correction and the encryption migration to plan for.',
       date: new Date().toISOString(),
       category: 'hardware',
       source: 'Digital Infohub'
-    },
-    {
-      title: 'How well do you actually know tech?',
-      link: '/quiz',
-      summary: 'Six quick quizzes with a grade for every topic, plus a guide for what to learn next.',
-      date: new Date().toISOString(),
-      category: 'ai',
-      source: 'Digital Infohub'
     }
   ];
+
+  /* Desk definitions. `home` is the publisher page used by the empty state. */
+  var DESKS = {
+    tech: {
+      label: 'Technology',
+      home: '/news',
+      homeLabel: 'the news desk',
+      feeds: [{ url: 'https://techcrunch.com/feed/', source: 'TechCrunch' }],
+      fallback: FALLBACK_TECH
+    },
+    world: {
+      label: 'World',
+      home: 'https://www.bbc.co.uk/news/world',
+      homeLabel: 'BBC World',
+      feeds: [
+        { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', source: 'BBC World' },
+        { url: 'https://www.theguardian.com/world/rss', source: 'The Guardian' }
+      ]
+    },
+    science: {
+      label: 'Science',
+      home: 'https://www.bbc.co.uk/news/science_and_environment',
+      homeLabel: 'BBC Science',
+      feeds: [
+        { url: 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml', source: 'BBC Science' }
+      ]
+    },
+    business: {
+      label: 'Business',
+      home: 'https://www.bbc.co.uk/news/business',
+      homeLabel: 'BBC Business',
+      feeds: [
+        { url: 'https://feeds.bbci.co.uk/news/business/rss.xml', source: 'BBC Business' }
+      ]
+    },
+    culture: {
+      label: 'Culture',
+      home: 'https://www.bbc.co.uk/news/entertainment_and_arts',
+      homeLabel: 'BBC Culture',
+      feeds: [
+        { url: 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml', source: 'BBC Culture' }
+      ]
+    }
+  };
+
+  var state = {};
+
+  function deskFor(board) {
+    var key = board.getAttribute('data-news-vertical') || 'tech';
+    return DESKS[key] ? key : 'tech';
+  }
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
@@ -100,27 +133,22 @@
 
   function classify(item) {
     var haystack = (String(item.title || '') + ' ' + String(item.summary || '') + ' ' + String(item.category || '')).toLowerCase();
-    if (/\b(ai|artificial intelligence|model|openai|anthropic|llm|agent|robot)\b/.test(haystack)) return 'ai';
+    /* Security before AI: a breach story that mentions a model is still a
+       security story. Unmatched items get their own bucket instead of being
+       mislabelled as startups. */
     if (/\b(security|cyber|hack|breach|malware|ransomware|vulnerab|privacy)\b/.test(haystack)) return 'security';
+    if (/\b(ai|artificial intelligence|model|openai|anthropic|llm|agent|robot)\b/.test(haystack)) return 'ai';
     if (/\b(chip|semiconductor|hardware|device|phone|laptop|apple|nvidia|amd|intel|gpu)\b/.test(haystack)) return 'hardware';
     if (/\b(startup|funding|raises|venture|seed|series [a-c]|acquisition|ipo)\b/.test(haystack)) return 'startups';
     if (/\b(market|stock|crypto|bitcoin|nasdaq|investor|shares)\b/.test(haystack)) return 'markets';
-    return 'startups';
+    return 'general';
   }
 
-  function when(value) {
+  function published(value) {
     var date = value ? new Date(value) : null;
-    if (!date || isNaN(date.getTime())) return 'Just now';
-    var diff = Math.max(0, Date.now() - date.getTime());
-    var mins = Math.floor(diff / 60000);
-    if (mins < 2) return 'Just now';
-    if (mins < 60) return mins + ' min ago';
-    var hours = Math.floor(mins / 60);
-    if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
-    var days = Math.floor(hours / 24);
-    if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
+    if (!date || isNaN(date.getTime())) return '';
     try {
-      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
     } catch (e) {
       return date.toISOString().slice(0, 10);
     }
@@ -135,8 +163,10 @@
     return 'Updated just now' + (time ? ' · ' + time : '');
   }
 
-  function setStatus(text) {
-    statusNodes.forEach(function (node) { node.textContent = text; });
+  function setStatus(board, text) {
+    var scope = board.closest('section') || board.parentNode;
+    var node = scope ? scope.querySelector('[data-news-status]') : null;
+    if (node) node.textContent = text;
   }
 
   function setUpdated(text) {
@@ -146,34 +176,96 @@
     });
   }
 
-  function card(item) {
-    var category = item.category || classify(item);
+  function card(item, deskKey) {
+    var desk = DESKS[deskKey];
+    var category = deskKey === 'tech' ? (item.category || classify(item)) : desk.label.toLowerCase();
+    var categoryLabel = category === 'general' ? 'Tech' : category;
     var link = String(item.link || '');
     var external = /^https?:\/\//i.test(link);
     var href = external || /^\//.test(link) ? link : '/news';
-    var source = item.source || (external ? 'TechCrunch' : 'Digital Infohub');
-    return '<a class="dih-news-card" href="' + esc(href) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + ' data-news-cat="' + esc(category) + '">' +
-      '<div class="dih-news-card-top"><span class="dih-news-card-tag">' + esc(category) + '</span><span class="dih-news-card-source">' + esc(source) + '</span></div>' +
+    var source = item.source || (external ? 'External' : 'Digital Infohub');
+    var image = String(item.image || '');
+    var date = item.date ? new Date(item.date) : null;
+    var dateLabel = external && date && !isNaN(date.getTime())
+      ? '<time datetime="' + esc(date.toISOString()) + '">' + esc(published(item.date)) + '</time>'
+      : 'Digital Infohub';
+    var digi = '/digi?q=' + encodeURIComponent('Explain this news story in plain English: ' + item.title) +
+      '&page=/news&title=' + encodeURIComponent(item.title);
+    var media = image
+      ? '<div class="dih-news-card-media"><img src="' + esc(image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>'
+      : '<div class="dih-news-card-media is-placeholder" aria-hidden="true"><span>' + esc(categoryLabel) + '</span></div>';
+    return '<article class="dih-news-card-wrap">' +
+      '<a class="dih-news-card" href="' + esc(href) + '"' +
+      (external ? ' target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.title) + ' — read the full story at ' + esc(source) + ' (opens in a new tab)"' : '') +
+      ' data-news-cat="' + esc(category) + '">' +
+      '<div class="dih-news-card-top"><span class="dih-news-card-tag">' + esc(categoryLabel) + '</span>' +
+      '<span class="dih-news-card-source">' + esc(source) + (external ? ' · excerpt' : '') + '</span></div>' +
+      media +
       '<h3>' + esc(item.title) + '</h3>' +
-      '<p>' + esc(String(item.summary || '').slice(0, 190)) + (String(item.summary || '').length > 190 ? '…' : '') + '</p>' +
-      '<div class="dih-news-card-foot"><span>' + esc(when(item.date)) + '</span><span class="dih-news-card-arrow">Read →</span></div>' +
-      '</a>';
+      '<p title="Publisher excerpt from ' + esc(source) + '. Read the full story at the publisher.">' + esc(String(item.summary || '').slice(0, 190)) + (String(item.summary || '').length > 190 ? '…' : '') + '</p>' +
+      '<div class="dih-news-card-foot"><span>' + dateLabel + '</span>' +
+      '<span class="dih-news-card-arrow">Read →</span></div>' +
+      '</a>' +
+      '<a class="dih-news-digi" href="' + esc(digi) + '" aria-label="Ask Digi to explain: ' + esc(item.title) + '">✨ Ask Digi</a>' +
+      '</article>';
+  }
+
+  function emptyState(deskKey) {
+    var desk = DESKS[deskKey];
+    return '<p class="dih-news-empty">The live ' + esc(desk.label.toLowerCase()) +
+      ' feed is not answering right now. <a href="' + esc(desk.home) + '"' +
+      (/^https?:/i.test(desk.home) ? ' target="_blank" rel="noopener noreferrer"' : '') +
+      '>Open ' + esc(desk.homeLabel) + ' →</a></p>';
+  }
+
+  function filterEmpty() {
+    return '<p class="dih-news-empty">No technology stories match this filter right now. ' +
+      '<button type="button" class="dih-news-clear" data-news-clear>Show all technology stories</button></p>';
+  }
+
+  function itemsFor(deskKey, limit) {
+    var items = state[deskKey] && state[deskKey].items ? state[deskKey].items : [];
+    if (deskKey === 'tech' && currentFilter !== 'all') {
+      items = items.filter(function (item) {
+        return (item.category || classify(item)) === currentFilter;
+      });
+    }
+    return items.slice(0, limit);
+  }
+
+  function updateTabs() {
+    var items = state.tech && state.tech.items ? state.tech.items : [];
+    if (!items.length) return;
+    var counts = { all: items.length };
+    items.forEach(function (item) {
+      var category = item.category || classify(item);
+      counts[category] = (counts[category] || 0) + 1;
+    });
+    if (currentFilter !== 'all' && !counts[currentFilter]) currentFilter = 'all';
+    tabs.forEach(function (tab) {
+      var filter = tab.getAttribute('data-news-filter');
+      tab.hidden = filter !== 'all' && !counts[filter];
+      var active = filter === currentFilter;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
   }
 
   function render() {
-    var items = currentFilter === 'all' ? allItems : allItems.filter(function (item) {
-      return (item.category || classify(item)) === currentFilter;
-    });
-    feeds.forEach(function (feed) {
-      var limit = parseInt(feed.getAttribute('data-news-limit') || '8', 10) || 8;
-      var shown = items.slice(0, limit);
-      if (!shown.length) {
-        feed.innerHTML = '<p class="dih-news-empty">No stories in this filter right now. Try <button type="button" class="dih-news-inline-btn" data-news-clear>All headlines</button>.</p>';
+    boards.forEach(function (board) {
+      var deskKey = deskFor(board);
+      var limit = parseInt(board.getAttribute('data-news-limit') || '8', 10) || 8;
+      var all = state[deskKey] && state[deskKey].items ? state[deskKey].items : [];
+      var shown = itemsFor(deskKey, limit);
+      if (shown.length) {
+        board.innerHTML = shown.map(function (item) { return card(item, deskKey); }).join('');
+      } else if (all.length && deskKey === 'tech' && currentFilter !== 'all') {
+        board.innerHTML = filterEmpty();
       } else {
-        feed.innerHTML = shown.map(card).join('');
+        board.innerHTML = emptyState(deskKey);
       }
-      feed.setAttribute('aria-busy', 'false');
-      feed.classList.toggle('is-compact', feed.getAttribute('data-news-limit') === '4');
+      board.setAttribute('aria-busy', 'false');
+      board.classList.toggle('is-compact', board.getAttribute('data-news-limit') === '4');
     });
     var clear = document.querySelector('[data-news-clear]');
     if (clear) clear.addEventListener('click', function () { setFilter('all'); });
@@ -187,52 +279,45 @@
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
     render();
+    updateStatuses();
   }
 
-  function normalizeRss2Json(data, source, forcedCategory) {
+  function normalizeRss2Json(data, source, deskKey) {
     var items = (data && data.items) || [];
     return items.map(function (item) {
+      var raw = String(item.content || item.description || '');
+      var imgMatch = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
       return {
         title: stripHtml(item.title),
         link: String(item.link || ''),
-        summary: stripHtml(item.description || item.content || '').slice(0, 240),
-        date: item.pubDate || item.pubDate,
-        category: forcedCategory || classify({ title: item.title, summary: item.description, category: item.categories }),
-        source: source || 'TechCrunch'
+        summary: stripHtml(raw).slice(0, 240),
+        image: String(item.thumbnail || (item.enclosure && item.enclosure.link) || (imgMatch ? imgMatch[1] : '')),
+        date: item.pubDate || item.isoDate || '',
+        category: deskKey === 'tech' ? classify({ title: item.title, summary: item.description, category: item.categories }) : deskKey,
+        source: source
       };
     }).filter(function (item) { return item.title && item.link; });
   }
 
-  async function loadWorld() {
-    var groups = await Promise.all(WORLD.map(function (feed) {
-      return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url))
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) { return normalizeRss2Json(data, feed.source, 'world'); })
-        .catch(function () { return []; });
-    }));
-    var merged = [];
-    groups.forEach(function (items) { merged = merged.concat(items.slice(0, 6)); });
-    return merged;
-  }
-
-  function mergeWorld(base) {
-    return loadWorld().then(function (world) {
-      if (!world.length) return base;
-      var seen = {};
-      var all = base.concat(world).filter(function (item) {
-        var key = (item.title || '').toLowerCase();
-        if (seen[key]) return false;
-        seen[key] = true;
-        return true;
-      });
-      all.sort(function (a, b) { return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0); });
-      return all.slice(0, 24);
+  function dedupe(items) {
+    var seen = {};
+    return items.filter(function (item) {
+      var key = String(item.title || '').toLowerCase().replace(/\s+/g, ' ');
+      if (!key || seen[key]) return false;
+      seen[key] = true;
+      return true;
     });
   }
 
-  function readCache() {
+  function sortByDate(items) {
+    return items.slice().sort(function (a, b) {
+      return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
+    });
+  }
+
+  function readCache(deskKey) {
     try {
-      var raw = sessionStorage.getItem(cacheKey);
+      var raw = localStorage.getItem(cacheVersion + deskKey);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       if (!parsed || !parsed.t || !Array.isArray(parsed.items)) return null;
@@ -241,60 +326,106 @@
     } catch (e) { return null; }
   }
 
-  function writeCache(items) {
+  function writeCache(deskKey, items) {
     try {
-      sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), items: items }));
+      localStorage.setItem(cacheVersion + deskKey, JSON.stringify({ t: Date.now(), items: items }));
     } catch (e) {}
   }
 
-  function finish(items, source, message) {
-    allItems = items && items.length ? items : FALLBACK;
-    if (items && items.length) writeCache(allItems);
-    setUpdated(stamp());
-    setStatus(message || 'Showing ' + allItems.length + ' live headlines · source: ' + source);
-    render();
+  function fetchDesk(deskKey) {
+    var desk = DESKS[deskKey];
+    return Promise.all(desk.feeds.map(function (feed) {
+      return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { return normalizeRss2Json(data, feed.source, deskKey).slice(0, 8); })
+        .catch(function () { return []; });
+    })).then(function (groups) {
+      var merged = [];
+      groups.forEach(function (items) { merged = merged.concat(items); });
+      merged = sortByDate(dedupe(merged)).slice(0, 20);
+      return merged;
+    });
   }
 
-  async function load(force) {
+  function loadDesk(deskKey, force) {
     if (!force) {
-      var cached = readCache();
+      var cached = readCache(deskKey);
       if (cached && cached.length) {
-        allItems = cached;
-        setUpdated(stamp());
-        setStatus('Showing ' + cached.length + ' live headlines · cached for a few minutes');
-        render();
-        /* World headlines refresh on every visit, even when the tech cache is
-           still warm, so the ticker always carries both desks. */
-        mergeWorld(cached).then(function (merged) {
-          allItems = merged;
-          writeCache(merged);
-          render();
-          setStatus('Showing ' + merged.length + ' headlines · TechCrunch, BBC World, The Guardian');
-        });
-        return;
+        state[deskKey] = { items: cached };
+        return Promise.resolve(cached);
       }
     }
-
-    feeds.forEach(function (feed) { feed.setAttribute('aria-busy', 'true'); });
-    setStatus('Loading live headlines…');
-
-    try {
-      var rss = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://techcrunch.com/feed/'));
-      if (rss.ok) {
-        var data = await rss.json();
-        var normalized = normalizeRss2Json(data);
-        if (normalized.length) {
-          finish(normalized, 'TechCrunch');
-          mergeWorld(allItems).then(function (merged) { allItems = merged; render(); });
-          return;
-        }
+    return fetchDesk(deskKey).then(function (items) {
+      if (items.length) {
+        state[deskKey] = { items: items };
+        writeCache(deskKey, items);
+        return items;
       }
-    } catch (e) {}
+      var fallback = DESKS[deskKey].fallback || [];
+      state[deskKey] = { items: fallback, fallback: true };
+      return fallback;
+    });
+  }
 
-    mergeWorld(FALLBACK).then(function (merged) {
-      finish(merged, 'Digital Infohub', merged.length > FALLBACK.length
-        ? 'Tech feeds are slow; showing world headlines and recent Digital Infohub picks.'
-        : 'Live feed unavailable right now — showing recent Digital Infohub picks.');
+  function updateStatuses() {
+    boards.forEach(function (board) {
+      var deskKey = deskFor(board);
+      var total = state[deskKey] && state[deskKey].items ? state[deskKey].items.length : 0;
+      var limit = parseInt(board.getAttribute('data-news-limit') || '8', 10) || 8;
+      var shown = itemsFor(deskKey, limit).length;
+      var name = DESKS[deskKey].label.toLowerCase();
+      var fallback = !!(state[deskKey] && state[deskKey].fallback);
+      if (!total) {
+        setStatus(board, 'Live feed unavailable right now.');
+      } else if (fallback) {
+        setStatus(board, 'Live feed unavailable — showing saved Digital Infohub stories.');
+      } else if (!shown && deskKey === 'tech' && currentFilter !== 'all') {
+        setStatus(board, 'No ' + name + ' stories match this filter · ' + total + ' available');
+      } else {
+        var sources = DESKS[deskKey].feeds.map(function (feed) { return feed.source; });
+        var countLabel = shown < total ? 'Showing ' + shown + ' of ' + total : 'Showing ' + shown;
+        setStatus(board, countLabel + ' live ' + name + ' headlines · ' + sources.join(', '));
+      }
+    });
+    setUpdated(stamp());
+  }
+
+
+  function updateDigiLink() {
+    var link = document.querySelector('[data-news-digi]');
+    if (!link) return;
+    var pick = null;
+    ['world', 'tech', 'science', 'business', 'culture'].some(function (key) {
+      var items = state[key] && state[key].items;
+      if (items && items.length) { pick = items[0]; return true; }
+      return false;
+    });
+    if (!pick || !pick.title) return;
+    var q = 'Explain this news story in plain English: ' + pick.title;
+    link.href = '/digi?q=' + encodeURIComponent(q) + '&page=/news&title=' + encodeURIComponent(pick.title);
+    link.setAttribute('aria-label', 'Ask Digi to explain: ' + pick.title);
+  }
+
+  function load(force) {
+    boards.forEach(function (board) { board.setAttribute('aria-busy', 'true'); });
+    statusNodes.forEach(function (node) { node.textContent = 'Loading live headlines…'; });
+
+    var keys = [];
+    boards.forEach(function (board) {
+      var key = deskFor(board);
+      if (keys.indexOf(key) === -1) keys.push(key);
+    });
+
+    return Promise.all(keys.map(function (key) { return loadDesk(key, force); })).then(function () {
+      updateTabs();
+      render();
+      updateStatuses();
+      updateDigiLink();
+    }).catch(function () {
+      updateTabs();
+      render();
+      updateStatuses();
+      updateDigiLink();
     });
   }
 
@@ -303,6 +434,7 @@
       setFilter(tab.getAttribute('data-news-filter'));
     });
   });
+
   refreshButtons.forEach(function (button) {
     button.addEventListener('click', function () {
       button.classList.add('is-spinning');
@@ -314,6 +446,6 @@
 
   load(false);
   setInterval(function () {
-    if (allItems.length) render();
+    if (Object.keys(state).length) render();
   }, 60000);
 })();
