@@ -136,6 +136,19 @@
     });
   }
 
+  /* A bfcache snapshot can keep an entrance transition mid-flight. On restore,
+     settle anything already on screen and cancel the page-enter animation so no
+     section is left faded out or nudged off its grid. */
+  function settleRestoredPage(event) {
+    if (!event.persisted) return;
+    document.querySelectorAll('main, .shell').forEach(function (el) { el.style.animation = 'none'; });
+    document.querySelectorAll('.dih-anim, .home-content > .zoom').forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) el.classList.add('is-in');
+    });
+  }
+  window.addEventListener('pageshow', settleRestoredPage);
+
   /* ----------------------------------------------------- reading progress */
   function initProgress() {
     var isArticle = document.querySelector('article');
@@ -1127,7 +1140,7 @@
   (function loadPlatform() {
     if (window.__dihPlatform || document.querySelector('script[data-dih-platform]')) return;
     var tag = document.createElement('script');
-    tag.src = '/assets/platform.js?v=20270170';
+    tag.src = '/assets/platform.js?v=20270201';
     tag.defer = true;
     tag.setAttribute('data-dih-platform', '');
     document.head.appendChild(tag);

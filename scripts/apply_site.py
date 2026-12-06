@@ -850,7 +850,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270190">
+<link rel="stylesheet" href="/assets/site.css?v=20270201">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 

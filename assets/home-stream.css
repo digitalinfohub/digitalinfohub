@@ -69,26 +69,182 @@
   }
 }
 
-/* ------------------------------------------------------- compact live strip */
+/* ------------------------------------------- markets + headlines, separated */
+/* Two independent panels, not one fused strip: prices stay in their own card,
+   technology headlines stay in theirs, and the two cannot read as one list. */
+#homeLive {
+  width: 100%;
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+  --home-stream-col: 980px;
+}
 #homeLive .dih-section-head {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
-#homeLive .hub-split {
-  gap: 18px;
+#homeLive .home-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  /* Both panels share one height: two tidy blocks, not two ragged columns. */
+  align-items: stretch;
 }
-/* The shared split becomes a single column under 900px. Without minmax(0,1fr)
-   its implicit width follows the longest headline and the live cards bleed off
-   a phone screen. */
-#homeLive .hub-split > * {
+#homeLive .home-brief > * {
   min-width: 0;
 }
-@media (max-width: 900px) {
-  #homeLive .hub-split {
-    grid-template-columns: minmax(0, 1fr);
-  }
+#homeLive .home-brief-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border: 1px solid var(--dih-border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+}
+html[data-theme="light"] #homeLive .home-brief-panel {
+  background: linear-gradient(180deg, #fff, #fbfbfa);
+  border-color: #e7e5e4;
+}
+#homeLive .home-brief-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#homeLive .home-brief-head .home-live-sub {
+  margin: 0;
+}
+#homeLive .home-brief-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  color: var(--dih-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#homeLive .home-brief-more:hover,
+#homeLive .home-brief-more:focus-visible {
+  text-decoration: underline;
+}
+#homeLive .pulse-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(74px, 1fr));
+  gap: 10px;
+}
+#homeLive .pulse-card {
+  min-height: 74px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--dih-surface-2);
+}
+#homeLive .pulse-card:hover {
+  transform: translateY(-2px);
 }
 #homeLive .pulse-note {
-  margin-top: 8px;
+  margin: auto 0 0;
+  padding-top: 12px;
+}
+
+/* Headlines are a scannable list of distinct rows, not three poster cards. */
+#homeLive .dih-news-grid,
+#homeLive .dih-news-grid.is-compact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+#homeLive .dih-news-card-wrap {
+  gap: 0;
+}
+#homeLive .dih-news-digi {
+  display: none;
+}
+#homeLive .dih-news-card {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  grid-template-areas: "media top" "media title" "media foot";
+  grid-template-rows: auto 1fr auto;
+  gap: 3px 12px;
+  min-height: 0;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--dih-surface-2);
+}
+#homeLive .dih-news-card:hover {
+  transform: translateY(-1px);
+}
+#homeLive .dih-news-card-top {
+  grid-area: top;
+  min-width: 0;
+}
+#homeLive .dih-news-card-media {
+  grid-area: media;
+  width: 82px;
+  height: 82px;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 10px;
+  align-self: start;
+}
+#homeLive .dih-news-card-media.is-placeholder {
+  aspect-ratio: 1;
+}
+#homeLive .dih-news-card h3 {
+  grid-area: title;
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+#homeLive .dih-news-card p {
+  display: none;
+}
+#homeLive .dih-news-card-foot {
+  grid-area: foot;
+  margin-top: 0;
+  padding-top: 2px;
+  font-size: 10px;
+}
+#homeLive .dih-news-card-tag {
+  padding: 2px 6px;
+  font-size: 8.5px;
+}
+#homeLive .dih-news-card-source {
+  overflow: hidden;
+  font-size: 9.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#homeLive .dih-news-status {
+  margin: auto 0 0;
+  padding-top: 10px;
+}
+
+/* On a narrow desktop/laptop the content column reaches the viewport edge,
+   where the fixed back-to-top button sits. Reserve that corner so the two
+   section links are never covered by it. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  #homeLive .home-live-links,
+  #homeWorld .home-live-links {
+    padding-right: 52px;
+  }
+}
+
+@media (max-width: 900px) {
+  #homeLive .home-brief {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #homeLive .home-brief-panel {
+    padding: 14px;
+    border-radius: 16px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -98,45 +254,32 @@
   #homeLive .dih-section-head p {
     display: none;
   }
-  /* assets/news.js drops .is-compact for a 3-item feed, so target the grid. */
-  #homeLive .dih-news-grid > *:nth-child(3) {
-    display: none;
-  }
-  #homeLive .dih-news-grid {
-    gap: 8px;
-  }
-  #homeLive .dih-news-card {
-    gap: 6px;
-    padding: 12px 13px;
-  }
-  #homeLive .dih-news-card p,
   #homeLive .dih-news-status {
     display: none;
   }
+  #homeLive .dih-news-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 2px 10px;
+  }
+  #homeLive .dih-news-card-media {
+    width: 72px;
+    height: 72px;
+  }
   #homeLive .dih-news-card h3 {
-    font-size: 14.5px;
+    font-size: 13px;
+    -webkit-line-clamp: 3;
   }
   #homeLive .dih-news-loading {
-    min-height: 111px;
-  }
-  #homeLive .pulse-grid {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 2px 2px 8px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-  }
-  #homeLive .pulse-card {
-    flex: 0 0 46%;
-    min-width: 150px;
-    scroll-snap-align: start;
-  }
-  #homeLive .pulse-note {
-    display: none;
+    min-height: 92px;
   }
 }
+
+@media (max-width: 360px) {
+  #homeLive .pulse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 
 /* --------------------------------------------------------- social stream */
 .home-social {
@@ -187,9 +330,10 @@
 }
 
 
-/* The entrance fade must not scale this band: it is aligned to the 980px
-   stream column, and a scale transform made it appear 953px wide first. */
-#homeWorld.zoom { transform: none; }
+/* The entrance fade must not scale these bands: they are aligned to the 980px
+   editorial column, and a scale transform made them appear narrower first. */
+#homeWorld.zoom,
+#homeLive.zoom { transform: none; }
 
 /* The stream is the first-screen bridge into the community. It must not wait
    for the scroll-zoom observer (which leaves it invisible when only its top
@@ -307,7 +451,37 @@ html[data-theme="light"] .home-activity-x:focus-visible {
   min-height: 200px;
 }
 #homeHero h1 {
-  min-height: 2.08em;
+  /* Two lines, reserved: the cycling status can never push the hero down. */
+  min-height: 2.12em;
+}
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  max-width: 100%;
+  min-height: 1.12em;
+  vertical-align: baseline;
+}
+.hero-status-dot {
+  flex: none;
+  width: 0.26em;
+  height: 0.26em;
+  border-radius: 50%;
+  background: #3ddc97;
+  box-shadow: 0 0 0 0.11em rgba(61, 220, 151, 0.18);
+  animation: heroStatusPulse 2.4s ease-out infinite;
+}
+@keyframes heroStatusPulse {
+  0% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.34); }
+  70% { box-shadow: 0 0 0 0.3em rgba(61, 220, 151, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-status-dot { animation: none; }
+}
+@media (max-width: 640px) {
+  .hero-status-dot { width: 0.3em; height: 0.3em; }
 }
 @media (min-width: 480px) {
   .home-stream[aria-busy="true"] {

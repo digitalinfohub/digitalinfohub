@@ -135,10 +135,53 @@
       'body.dih-play--pour{display:block!important}',
       'body.dih-play--pour main#game-shell{width:100%;max-width:min(100%,520px);height:100dvh;max-height:none;margin:0 auto;padding-top:52px;box-sizing:border-box;border:0;border-radius:0;flex:0 0 auto}',
       'body.dih-play--pour main#game-shell .hud-header{padding-top:6px}',
-      'body.dih-play--pour main#game-shell canvas#game-canvas{width:auto;height:calc(100dvh - 250px);aspect-ratio:3/4;max-width:100%;max-height:calc(100dvh - 250px);margin:0 auto}',
+      'body.dih-play--pour main#game-shell canvas#game-canvas{width:min(100%,calc((100dvh - 250px) * 0.75));height:auto;aspect-ratio:3/4;max-width:100%;max-height:none;margin:0 auto}',
       'body.dih-play--bare .fixed.top-0.left-0.right-0.z-2{padding-top:46px}',
+      /* The bare game paints an absolute full-viewport canvas; without a fixed
+         bar the Arcade/Exit controls end up underneath it. */
+      'body.dih-play--bare .dih-stage-bar{position:fixed;top:0;left:0;right:0;z-index:9500}',
       'body.dih-play--bare #game-canvas{position:absolute;inset:0;width:100%;height:100%}',
-      'body.dih-play [aria-label="Advertisement"],body.dih-play .dih-ad-slot,body.dih-play .dih-ad-reserve,body.dih-play .adsbygoogle,body.dih-play .ad-container,body.dih-play iframe[id^="aswift"],body.dih-play iframe[id^="google_ads_iframe"],body.dih-play [id^="google_ads_iframe"],body.dih-play #google-anno-sa,body.dih-play .google-auto-placed{display:none!important}'
+      'body.dih-play [aria-label="Advertisement"],body.dih-play .dih-ad-slot,body.dih-play .dih-ad-reserve,body.dih-play .adsbygoogle,body.dih-play .ad-container,body.dih-play iframe[id^="aswift"],body.dih-play iframe[id^="google_ads_iframe"],body.dih-play [id^="google_ads_iframe"],body.dih-play #google-anno-sa,body.dih-play .google-auto-placed{display:none!important}',
+      /* Stage controls: one clear way in, one clear way out. */
+      '.dih-stage-toggle{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:9300;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(9,11,19,.9);color:#eef1ff;font:700 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:border-color .2s,transform .2s,background .2s}',
+      '.dih-stage-toggle svg{width:16px;height:16px;flex:none}',
+      '.dih-stage-toggle:hover,.dih-stage-toggle:focus-visible{border-color:#818cf8;background:rgba(16,20,34,.96);transform:translateY(-2px)}',
+      'html[data-theme="light"] .dih-stage-toggle{background:rgba(255,255,255,.95);color:#18181b;border-color:rgba(12,18,34,.14);box-shadow:0 12px 30px rgba(12,18,34,.16)}',
+      '.dih-stage-toggle--inline{position:static;margin-top:12px;min-height:42px;padding:9px 15px;background:var(--dih-surface-2,rgba(255,255,255,.04));color:var(--dih-text,#eef);border-color:var(--dih-border-strong,rgba(255,255,255,.2));box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:12px}',
+      '.dih-stage-toggle--inline:hover,.dih-stage-toggle--inline:focus-visible{background:var(--dih-accent-soft,rgba(129,140,248,.14));color:var(--dih-text,#eef)}',
+      '.dih-stage-exit{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 13px;border-radius:9px;border:1px solid rgba(129,140,248,.34);background:rgba(129,140,248,.13);color:#dfe3ff;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}',
+      '.dih-stage-exit:hover,.dih-stage-exit:focus-visible{border-color:rgba(129,140,248,.65);background:rgba(129,140,248,.22)}',
+      'body.dih-play .dih-stage-bar .dih-stage-help{margin-left:auto}',
+      'body.dih-play .dih-stage-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      /* Fit the stage to the real viewport, including notches and home bars. */
+      'body.dih-play .arcade{padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}',
+      'body.dih-play .arcade-stage{padding:2px 0;overflow:hidden}',
+      /* Use the height the stage gives us instead of leaving a 400px board in
+         the middle of a desktop monitor; the two real canvas ratios get their
+         own size so nothing is stretched. */
+      'body.dih-play .arcade-canvas{width:min(100%,calc(100dvh - 230px));height:auto;max-width:100%;max-height:none;aspect-ratio:1/1}',
+      'body.dih-play .arcade-canvas.arcade-wide{width:min(100%,calc((100dvh - 230px) * 1.7333));aspect-ratio:26/15}',
+      'body.dih-play .arcade-controls{line-height:1.5}',
+      /* Page-level notes and ad shells have already been moved into the How-to
+         sheet; leftovers such as the trailing Related line stay out of the
+         stage instead of floating under the game. */
+      'body.dih-play main.hub-app > .hub-note,body.dih-play main.hub-app > .dih-ad-slot,body.dih-play main.hub-app > .hub-ad,body.dih-play main.hub-app > .dih-ad-reserve{display:none!important}',
+      'body.dih-tool-full main{padding:14px max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;box-sizing:border-box!important;overscroll-behavior:contain}',
+      'body.dih-tool-full main>*{box-sizing:border-box}',
+      'body.dih-tool-full main>*{max-width:1100px;margin-left:auto;margin-right:auto}',
+      '.dih-studio-bar .dih-stage-exit{margin-left:auto}',
+      '@media (max-width:600px){body.dih-play .dih-stage-bar{gap:6px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}body.dih-play .dih-stage-bar b{font-size:12px}body.dih-play .dih-stage-bar .dih-stage-help{padding:7px 9px;font-size:11px}body.dih-play .dih-stage-bar a{padding:7px 8px;font-size:11.5px}body.dih-play .dih-stage-exit{padding:7px 10px;font-size:11px}}',
+      '@media (max-width:430px){body.dih-play .dih-stage-bar b{display:none}body.dih-play .dih-stage-help{margin-left:0}}',
+      /* Touch screens: every stage control is a comfortable 44px target. */
+      '@media (pointer:coarse){body.dih-play .dih-stage-exit,body.dih-tool-full .dih-stage-exit,body.dih-studio-full .dih-stage-exit,body.dih-play .dih-stage-help{min-height:44px;padding-top:10px;padding-bottom:10px}.dih-stage-sheet-close{width:44px;height:44px}.dih-stage-toggle--inline{min-height:44px}body.dih-play .dih-stage-bar a,body.dih-tool-full .dih-tool-bar a,body.dih-studio-full .dih-studio-bar a{min-height:44px;display:inline-flex;align-items:center}body.dih-play--pour main#game-shell,body.dih-play--alt #app{padding-top:57px}body.dih-play--bare .fixed.top-0.left-0.right-0.z-2{padding-top:57px}}',
+      /* A short landscape screen has room for the board if the chrome is
+         compact. The old 230px reserve shrank a 844x390 board to 160px. */
+      '@media (orientation:landscape) and (max-height:560px){body.dih-play .dih-stage-bar{min-height:52px;padding:4px 10px}body.dih-play .arcade{gap:4px;padding-top:4px}body.dih-play .arcade-stat{padding:4px 8px}body.dih-play .arcade-canvas{width:min(100%,calc(100dvh - 160px))}body.dih-play .arcade-canvas.arcade-wide{width:min(100%,calc((100dvh - 160px) * 1.7333))}body.dih-play--pour main#game-shell{padding-top:52px}body.dih-play--pour main#game-shell .hud-header{padding:4px 10px 2px;gap:5px}body.dih-play--pour .brand-badge{font-size:.8rem;padding:4px 9px}body.dih-play--pour .icon-btn{width:32px;height:32px}body.dih-play--pour .level-info-card{padding:5px 9px;border-radius:12px}body.dih-play--pour .level-title-group h2{font-size:.95rem}body.dih-play--pour .level-title-group p{font-size:.7rem}body.dih-play--pour main#game-shell canvas#game-canvas{width:min(100%,calc((100dvh - 210px) * 0.75));height:auto;max-height:none}body.dih-play--pour .overlay-backdrop{padding:8px}body.dih-play--pour .modal-card{padding:12px 16px;max-height:calc(100dvh - 16px);overflow-y:auto}body.dih-play--pour .modal-emoji{display:none}body.dih-play--pour .modal-title{font-size:1.3rem;margin-bottom:2px}body.dih-play--pour .modal-subtitle{font-size:.8rem;line-height:1.35;margin-bottom:8px}body.dih-play--pour .stat-pill-box{padding:6px 8px;margin-bottom:8px}body.dih-play--pour .btn-primary{min-height:44px;padding:10px 16px}}',
+      /* Portrait cabinets cannot grow wider than the screen is tall. The stage
+         bar carries the tip, so it never covers the board or its controls. */
+      '.dih-stage-tip{display:none;flex:none;margin-left:auto;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--dih-text-sub,#b5bccb);white-space:nowrap}',
+      '@media (orientation:landscape) and (max-height:560px){body.dih-play--alt .dih-stage-tip{display:inline-flex}}',
+      '@media (prefers-reduced-motion: reduce){.dih-stage-toggle,.dih-stage-exit{transition:none}}'
     ].join('\n');
     document.head.appendChild(css);
   }
@@ -149,14 +192,59 @@
     return store(MOTION_KEY) !== '1';
   }
 
+  var veilTimer = null;
+  var veilSafety = null;
+  var navigating = false;
+
+  function clearWormhole() {
+    if (veilTimer) { clearTimeout(veilTimer); veilTimer = null; }
+    if (veilSafety) { clearTimeout(veilSafety); veilSafety = null; }
+    qa('.dih-wormhole').forEach(function (veil) {
+      veil.classList.remove('is-on');
+      if (veil.parentNode) veil.parentNode.removeChild(veil);
+    });
+  }
+
+  function resetWormhole() {
+    navigating = false;
+    clearWormhole();
+  }
+
   function wormhole(href) {
+    if (navigating) return;
+    navigating = true;
+    /* A previous veil can survive a cancelled navigation or a bfcache snapshot.
+       Remove it before adding the new one so two never stack. */
+    clearWormhole();
     var veil = document.createElement('div');
     veil.className = 'dih-wormhole';
     veil.setAttribute('aria-hidden', 'true');
     document.body.appendChild(veil);
-    requestAnimationFrame(function () { veil.classList.add('is-on'); });
-    setTimeout(function () { location.href = href; }, 190);
+    requestAnimationFrame(function () {
+      if (veil.isConnected !== false) veil.classList.add('is-on');
+    });
+    veilTimer = setTimeout(function () {
+      veilTimer = null;
+      location.href = href;
+    }, 190);
+    /* If the navigation never commits, the veil must not become a permanent
+       overlay: drop it after a short grace period. */
+    veilSafety = setTimeout(function () {
+      veilSafety = null;
+      if (navigating) resetWormhole();
+    }, 2600);
   }
+
+  /* bfcache restores the DOM exactly as it was left, including the opaque
+     wormhole veil that was on screen mid-navigation. Clearing on pageshow is
+     what un-freezes the page on browser back/forward. */
+  window.addEventListener('pageshow', resetWormhole);
+  window.addEventListener('pagehide', clearWormhole);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && navigating && !veilTimer) {
+      resetWormhole();
+    }
+  });
 
   function wireTransitions() {
     if (!motionEnabled()) return;
@@ -574,126 +662,336 @@
   }
 
   /* ------------------------------------------ full-viewport games / studio */
+  /* Stage mode is an option, not a trap. Phones open it by default because the
+     extra height helps; desktop starts on the normal page. A floating control
+     opens it, the bar's Exit button leaves it, and the choice is remembered. */
+  var STAGE_KEY = 'dih_stage';
+
+  function stageDefault() {
+    try { return window.matchMedia('(max-width: 900px)').matches; } catch (e) { return false; }
+  }
+
+  function stageWanted() {
+    var saved = store(STAGE_KEY);
+    if (saved === '1') return true;
+    if (saved === '0') return false;
+    return stageDefault();
+  }
+
+  function rememberStage(onOff) { save(STAGE_KEY, onOff ? '1' : '0'); }
+
+  /* Inline !important styles are how stage mode wins against page CSS and
+     auto ads. Remember the previous values so leaving the stage restores the
+     page exactly instead of leaving it locked to the viewport. */
+  function setStyles(el, props) {
+    var previous = {};
+    Object.keys(props).forEach(function (name) {
+      previous[name] = [el.style.getPropertyValue(name), el.style.getPropertyPriority(name)];
+      el.style.setProperty(name, props[name], 'important');
+    });
+    return previous;
+  }
+
+  function restoreStyles(el, previous) {
+    Object.keys(previous).forEach(function (name) {
+      var pair = previous[name];
+      if (pair && pair[0]) el.style.setProperty(name, pair[0], pair[1]);
+      else el.style.removeProperty(name);
+    });
+  }
+
+  var STAGE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+
+  function stageToggle(onEnter) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dih-stage-toggle';
+    button.innerHTML = STAGE_SVG + '<span>Full screen</span>';
+    button.setAttribute('aria-label', 'Open full screen');
+    on(button, 'click', onEnter);
+    /* Prefer the tool/game intro block: an inline control cannot float over
+       the form or the board as the page scrolls. */
+    var host = document.querySelector('main.hub-app .hub-app-head, main.hub-app > header');
+    if (host) {
+      button.classList.add('dih-stage-toggle--inline');
+      host.appendChild(button);
+    } else {
+      document.body.appendChild(button);
+    }
+    return button;
+  }
+
+  function stageExit(onExit) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dih-stage-exit';
+    button.setAttribute('aria-label', 'Exit full screen');
+    button.innerHTML = '<span aria-hidden="true">⤡</span> Exit';
+    on(button, 'click', onExit);
+    return button;
+  }
+
+  function stageRunner(enter, exit) {
+    var open = false;
+    var toggle = null;
+    function show(fromClick) {
+      if (open) return;
+      open = true;
+      if (toggle) { toggle.remove(); toggle = null; }
+      enter();
+      if (fromClick) rememberStage(true);
+    }
+    function hide(fromClick) {
+      if (!open) return;
+      open = false;
+      exit();
+      if (fromClick) rememberStage(false);
+      toggle = stageToggle(function () { show(true); });
+    }
+    return {
+      boot: function () {
+        if (stageWanted()) show(false);
+        else toggle = stageToggle(function () { show(true); });
+      },
+      close: hide,
+      isOpen: function () { return open; }
+    };
+  }
+
   function wireGameStage() {
     if (document.body.getAttribute('data-page') !== 'games') return;
     var mount = document.getElementById('game');
     var main = document.querySelector('main.hub-app');
-    if (!mount || !main || document.body.classList.contains('dih-play')) return;
-    if (mount.closest('[data-arcade]') === null) return;
+    if (!mount || !main || mount.closest('[data-arcade]') === null) return;
 
-    document.body.classList.add('dih-play');
-    var title = (main.querySelector('h1') || {}).textContent || 'Game';
-    var bar = document.createElement('div');
-    bar.className = 'dih-stage-bar';
-    bar.innerHTML = '<a href="/games">← Arcade</a><b>' + title.trim() + '</b>' +
-      '<button type="button" class="dih-stage-help">How to play</button>';
+    var bar = null, sheet = null, moved = [], runner;
+    var title = ((main.querySelector('h1') || {}).textContent || 'Game').trim();
 
-    var sheet = document.createElement('div');
-    sheet.className = 'dih-stage-sheet';
-    sheet.hidden = true;
-    sheet.innerHTML = '<div class="dih-stage-sheet-inner" role="dialog" aria-modal="true" aria-label="How to play ' + title.trim() + '">' +
-      '<div class="dih-stage-sheet-head"><strong>' + title.trim() + '</strong><button type="button" class="dih-stage-sheet-close" aria-label="Close">✕</button></div><div class="dih-stage-sheet-body"></div></div>';
+    function buildSheet() {
+      sheet = document.createElement('div');
+      sheet.className = 'dih-stage-sheet';
+      sheet.hidden = true;
+      var inner = document.createElement('div');
+      inner.className = 'dih-stage-sheet-inner';
+      inner.setAttribute('role', 'dialog');
+      inner.setAttribute('aria-modal', 'true');
+      inner.setAttribute('aria-label', 'How to play ' + title);
+      var head = document.createElement('div');
+      head.className = 'dih-stage-sheet-head';
+      var strong = document.createElement('strong');
+      strong.textContent = title;
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'dih-stage-sheet-close';
+      closeBtn.setAttribute('aria-label', 'Close');
+      closeBtn.textContent = '✕';
+      head.appendChild(strong);
+      head.appendChild(closeBtn);
+      var body = document.createElement('div');
+      body.className = 'dih-stage-sheet-body';
+      inner.appendChild(head);
+      inner.appendChild(body);
+      sheet.appendChild(inner);
+      [main.querySelector('.hub-app-head'), main.querySelector('.hub-grid'),
+       main.querySelector('[aria-labelledby="faqTitle"]'), main.querySelector('.hub-note'),
+       main.querySelector('.dih-ad-slot'), main.querySelector('.hub-ad')].forEach(function (node) {
+        if (!node) return;
+        moved.push({ node: node, parent: node.parentNode, next: node.nextSibling });
+        body.appendChild(node);
+      });
+      on(closeBtn, 'click', function () { sheet.hidden = true; });
+      on(sheet, 'click', function (e) { if (e.target === sheet) sheet.hidden = true; });
+      document.body.appendChild(sheet);
+    }
 
-    var body = sheet.querySelector('.dih-stage-sheet-body');
-    [main.querySelector('.hub-app-head'), main.querySelector('.hub-grid'),
-     main.querySelector('[aria-labelledby="faqTitle"]'), main.querySelector('.hub-note'),
-     main.querySelector('.dih-ad-slot'), main.querySelector('.hub-ad')].forEach(function (node) {
-      if (node) body.appendChild(node);
+    function restoreMoved() {
+      moved.forEach(function (item) {
+        if (item.next && item.next.parentNode === item.parent) item.parent.insertBefore(item.node, item.next);
+        else item.parent.appendChild(item.node);
+      });
+      moved = [];
+    }
+
+    runner = stageRunner(function () {
+      document.body.classList.add('dih-play');
+      buildSheet();
+      bar = document.createElement('div');
+      bar.className = 'dih-stage-bar';
+      var back = document.createElement('a');
+      back.href = '/games';
+      back.textContent = '← Arcade';
+      var label = document.createElement('b');
+      label.textContent = title;
+      var help = document.createElement('button');
+      help.type = 'button';
+      help.className = 'dih-stage-help';
+      help.textContent = 'How to play';
+      on(help, 'click', function () { if (sheet) sheet.hidden = false; });
+      bar.appendChild(back);
+      bar.appendChild(label);
+      bar.appendChild(help);
+      bar.appendChild(stageExit(function () { runner.close(true); }));
+      main.insertBefore(bar, main.firstChild);
+    }, function () {
+      document.body.classList.remove('dih-play');
+      if (bar) { bar.remove(); bar = null; }
+      /* Put the how-to and FAQ content back on the page before the sheet (and
+         the nodes inside it) leaves the document. */
+      restoreMoved();
+      if (sheet) { sheet.remove(); sheet = null; }
     });
 
-    main.insertBefore(bar, main.firstChild);
-    document.body.appendChild(sheet);
-    function close() { sheet.hidden = true; }
-    on(bar.querySelector('.dih-stage-help'), 'click', function () { sheet.hidden = false; });
-    on(sheet.querySelector('.dih-stage-sheet-close'), 'click', close);
-    on(sheet, 'click', function (e) { if (e.target === sheet) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+    runner.boot();
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sheet && !sheet.hidden) sheet.hidden = true;
+    });
   }
 
   /* Neon Horizon is a single full-screen canvas with its own HUD; it only
      needs the site header removed and a way back. */
   function wireBareGameStage() {
     if (document.body.getAttribute('data-page') !== 'games') return;
-    if (document.body.classList.contains('dih-play')) return;
     if (!document.getElementById('game-canvas')) return;
     if (document.querySelector('main')) return;
+    /* This cabinet is one absolute, viewport-sized canvas with its own HUD. It
+       has no normal-page layout to return to, so its stage is permanent: only
+       the Arcade link and the title sit above it. */
     document.body.classList.add('dih-play', 'dih-play--bare');
     var bar = document.createElement('div');
     bar.className = 'dih-stage-bar';
-    bar.innerHTML = '<a href="/games">← Arcade</a><b>Neon Horizon</b>';
+    var back = document.createElement('a');
+    back.href = '/games';
+    back.textContent = '← Arcade';
+    var label = document.createElement('b');
+    label.textContent = 'Neon Horizon';
+    bar.appendChild(back);
+    bar.appendChild(label);
     document.body.appendChild(bar);
   }
 
   /* Some cabinets (Block Defender, Perfect Pour) use their own full-height
-     shell rather than the shared arcade mount. Give them the same exit bar and
-     let their existing layout take the viewport. */
+     shell rather than the shared arcade mount. Give them the same title bar
+     and let their existing layout take the viewport. */
   function wireAltGameStage() {
     if (document.body.getAttribute('data-page') !== 'games') return;
-    if (document.body.classList.contains('dih-play')) return;
     var app = document.getElementById('app');
     var shell = document.getElementById('game-shell');
     var root = app || shell;
     if (!root) return;
+    /* These cabinets bring their own fixed, full-height shell; outside the
+       stage their canvas collapses and the surrounding page shows through. The
+       stage is therefore permanent for them, with a clear way back to /games. */
     document.body.classList.add('dih-play', 'dih-play--alt');
     if (shell) document.body.classList.add('dih-play--pour');
-    var title = (document.querySelector('.title, .game-logo, .brand-badge span:last-child') || {}).textContent || document.title.split('—')[0];
+    var titleEl = document.querySelector('.title, .game-logo, .brand-badge span:last-child');
+    var title = ((titleEl && titleEl.textContent) || document.title.split('—')[0] || 'Game').trim();
     var bar = document.createElement('div');
     bar.className = 'dih-stage-bar';
-    bar.innerHTML = '<a href="/games">← Arcade</a><b>' + title.trim() + '</b>' +
-      '<button type="button" class="dih-stage-help" hidden>How to play</button>';
+    var back = document.createElement('a');
+    back.href = '/games';
+    back.textContent = '← Arcade';
+    var label = document.createElement('b');
+    label.textContent = title;
+    bar.appendChild(back);
+    bar.appendChild(label);
+    /* These two are portrait cabinets. On a phone turned sideways the board is
+       necessarily narrow, so the stage bar carries a quiet rotate tip instead
+       of an overlay that would cover the controls. */
+    var tip = document.createElement('span');
+    tip.className = 'dih-stage-tip';
+    tip.innerHTML = '<span aria-hidden="true">↻</span> Rotate upright for a bigger board';
+    bar.appendChild(tip);
     document.body.appendChild(bar);
   }
 
-  /* Every software page becomes an edge-to-edge workspace: its own header,
+  /* Every software page can become an edge-to-edge workspace: its own header,
      footer, intro card and ads leave, a fixed exit bar arrives, and the tool
      content scrolls inside the remaining viewport. Spectrogram keeps its own
      richer stage. */
   function wireToolStage() {
     if (!/^\/software\//.test(location.pathname)) return;
     if (/\/software\/spectrogram-studio(?:\.html)?$/.test(location.pathname)) return;
-    if (document.body.classList.contains('dih-tool-full')) return;
     var main = document.querySelector('main.st') || document.querySelector('.shell main') || document.querySelector('main');
     var titleEl = document.querySelector('.st-head h1, .tool-header h1, main h1, h1');
     var title = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : document.title.split('—')[0].trim();
-    document.body.classList.add('dih-tool-full');
-    /* Auto ads and page styles both stamp inline !important heights; take the
-       viewport and the padding back on the elements themselves. */
-    document.body.style.setProperty('padding-top', 'calc(52px + env(safe-area-inset-top))', 'important');
-    document.body.style.setProperty('height', '100dvh', 'important');
-    document.body.style.setProperty('overflow', 'hidden', 'important');
-    if (main) {
-      main.style.setProperty('height', 'calc(100dvh - 52px - env(safe-area-inset-top))', 'important');
-      main.style.setProperty('overflow', 'auto', 'important');
-      main.style.setProperty('width', '100%', 'important');
-      main.style.setProperty('max-width', 'none', 'important');
-      main.style.setProperty('margin', '0', 'important');
-    }
-    var bar = document.createElement('div');
-    bar.className = 'dih-tool-bar';
-    bar.innerHTML = '<a href="/software">← Software</a><b>' + title + '</b><span>Full page</span>';
-    document.body.appendChild(bar);
-    if (!main) return;
-    var first = main.querySelector('.st-panel');
-    if (first && !first.getAttribute('tabindex')) first.setAttribute('tabindex', '-1');
+    var bar = null, bodyStyles = null, mainStyles = null;
+
+    var runner = stageRunner(function () {
+      document.body.classList.add('dih-tool-full');
+      /* Auto ads and page styles both stamp inline !important heights; take the
+         viewport and the padding back on the elements themselves. */
+      bodyStyles = setStyles(document.body, {
+        'padding-top': 'calc(52px + env(safe-area-inset-top))',
+        height: '100dvh',
+        overflow: 'hidden'
+      });
+      if (main) {
+        mainStyles = setStyles(main, {
+          height: 'calc(100dvh - 52px - env(safe-area-inset-top))',
+          overflow: 'auto',
+          width: '100%',
+          'max-width': 'none',
+          margin: '0'
+        });
+      }
+      bar = document.createElement('div');
+      bar.className = 'dih-tool-bar';
+      var back = document.createElement('a');
+      back.href = '/software';
+      back.textContent = '← Software';
+      var label = document.createElement('b');
+      label.textContent = title;
+      bar.appendChild(back);
+      bar.appendChild(label);
+      bar.appendChild(stageExit(function () { runner.close(true); }));
+      document.body.appendChild(bar);
+      if (main) {
+        var first = main.querySelector('.st-panel');
+        if (first && !first.getAttribute('tabindex')) first.setAttribute('tabindex', '-1');
+      }
+    }, function () {
+      document.body.classList.remove('dih-tool-full');
+      if (bodyStyles) { restoreStyles(document.body, bodyStyles); bodyStyles = null; }
+      if (mainStyles && main) { restoreStyles(main, mainStyles); mainStyles = null; }
+      if (bar) { bar.remove(); bar = null; }
+    });
+    runner.boot();
   }
 
   function wireStudio() {
     if (!/\/software\/spectrogram-studio(?:\.html)?$/.test(location.pathname)) return;
-    if (document.body.classList.contains('dih-studio-full')) return;
     var main = document.querySelector('main.st');
     if (!main) return;
-    document.body.classList.add('dih-studio-full');
-    /* Auto ads can stamp height:auto !important on the main element; take the
-       viewport back so the editor, not an ad, owns the first screen. */
-    main.style.setProperty('height', 'calc(100dvh - env(safe-area-inset-top))', 'important');
-    main.style.setProperty('overflow', 'hidden', 'important');
-    main.style.setProperty('width', '100%', 'important');
-    main.style.setProperty('max-width', 'none', 'important');
-    main.style.setProperty('margin', '0', 'important');
-    var bar = document.createElement('div');
-    bar.className = 'dih-studio-bar';
-    bar.innerHTML = '<a href="/software">← Software</a><span>Spectrogram Music Maker · full page</span>';
-    main.insertBefore(bar, main.firstChild);
+    var bar = null, mainStyles = null;
+
+    var runner = stageRunner(function () {
+      document.body.classList.add('dih-studio-full');
+      /* Auto ads can stamp height:auto !important on the main element; take the
+         viewport back so the editor, not an ad, owns the first screen. */
+      mainStyles = setStyles(main, {
+        height: 'calc(100dvh - env(safe-area-inset-top))',
+        overflow: 'hidden',
+        width: '100%',
+        'max-width': 'none',
+        margin: '0'
+      });
+      bar = document.createElement('div');
+      bar.className = 'dih-studio-bar';
+      var back = document.createElement('a');
+      back.href = '/software';
+      back.textContent = '← Software';
+      var label = document.createElement('span');
+      label.textContent = 'Spectrogram Music Maker';
+      bar.appendChild(back);
+      bar.appendChild(label);
+      bar.appendChild(stageExit(function () { runner.close(true); }));
+      main.insertBefore(bar, main.firstChild);
+    }, function () {
+      document.body.classList.remove('dih-studio-full');
+      if (mainStyles) { restoreStyles(main, mainStyles); mainStyles = null; }
+      if (bar) { bar.remove(); bar = null; }
+    });
+    runner.boot();
   }
 
   function boot() {

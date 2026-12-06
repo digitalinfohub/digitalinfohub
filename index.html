@@ -54,9 +54,9 @@ var dl=ql||localStorage.getItem('dih_lang')||localStorage.getItem('dih_home_lang
 if(dl!=='ja'&&dl!=='zh'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
-<link rel="stylesheet" href="/assets/site.css?v=20270194">
+<link rel="stylesheet" href="/assets/site.css?v=20270201">
 <link rel="stylesheet" href="/assets/hub-feed.css?v=20270164">
-<link rel="stylesheet" href="/assets/home-stream.css?v=20270188">
+<link rel="stylesheet" href="/assets/home-stream.css?v=20270201">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -755,8 +755,11 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
       <div class="hero-glow" aria-hidden="true"></div>
       <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">Free · no account · no paywall</span></span>
       <h1 data-typed-headline>
-        <span id="heroLine1">The digital world,</span><br>
-        <span class="grad hub-typed-wrap"><span id="heroLine2" data-typed data-phrases="made easier to understand|explained without the jargon|all in one place|built for every day">made easier to understand</span><span class="hub-caret" aria-hidden="true"></span></span>
+        <span id="heroLine1">The digital world</span><br>
+        <span class="hero-status">
+          <span class="hero-status-dot" aria-hidden="true"></span>
+          <span class="grad hub-typed-wrap"><span id="heroLine2" data-typed data-phrases="New post live|New chat message|Fresh news drops|New blog out|Markets just moved|New tool is live">New post live</span><span class="hub-caret" aria-hidden="true"></span></span>
+        </span>
       </h1>
       <p class="hero-sub" id="heroSubText">Free browser tools, plain-language guides, world and tech news, live markets and a community — all in one tab. No downloads, no accounts, no paywalls.</p>
 
@@ -808,34 +811,39 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
         <div>
           <span class="dih-eyebrow">Live now</span>
           <h2 id="homeLiveTitle">Markets and headlines, <em>at a glance</em></h2>
-          <p>Prices refresh on their own, headlines update through the day. One compact strip before the feed.</p>
+          <p>Live prices and today's technology headlines, in two separate panels so markets and news never blur together.</p>
         </div>
         <div class="home-live-links">
           <a class="dih-view-all" href="/coincompass">Markets <span aria-hidden="true">→</span></a>
           <a class="dih-view-all" href="/news">All news <span aria-hidden="true">→</span></a>
         </div>
       </div>
-      <div class="hub-split">
-      <section class="pulse" id="marketPulse">
-        <h3 class="home-live-sub">Market pulse</h3>
-        <div class="pulse-grid" id="pulseGrid">
-          <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">AAPL</div><div class="pulse-name">Apple</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
-          <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">NVDA</div><div class="pulse-name">NVIDIA</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
-          <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">BTC</div><div class="pulse-name">Bitcoin</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
-          <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">ETH</div><div class="pulse-name">Ethereum</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
-        </div>
-        <p class="pulse-note">Delayed quotes · not investment advice</p>
-      </section>
+      <div class="home-brief">
+        <section class="home-brief-panel" id="marketPulse" aria-labelledby="marketPulseTitle">
+          <div class="home-brief-head">
+            <h3 class="home-live-sub" id="marketPulseTitle">Market pulse</h3>
+            <a class="home-brief-more" href="/coincompass">Live prices <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="pulse-grid" id="pulseGrid">
+            <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">AAPL</div><div class="pulse-name">Apple</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
+            <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">NVDA</div><div class="pulse-name">NVIDIA</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
+            <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">BTC</div><div class="pulse-name">Bitcoin</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
+            <a class="pulse-card pulse-skeleton" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">ETH</div><div class="pulse-name">Ethereum</div></div><div class="pulse-right"><div class="pulse-price">—</div><div class="pulse-chg">loading</div></div></a>
+          </div>
+          <p class="pulse-note">Delayed quotes · not investment advice</p>
+        </section>
 
-      <section id="homeNews">
-        <h3 class="home-live-sub" id="homeNewsTitle">Fresh tech news</h3>
-        <div class="dih-news-grid is-compact" data-news-feed data-news-limit="3" aria-live="polite" aria-busy="true">
-          <div class="dih-news-loading" aria-hidden="true"></div>
-          <div class="dih-news-loading" aria-hidden="true"></div>
-          <div class="dih-news-loading" aria-hidden="true"></div>
-        </div>
-        <p class="dih-news-status" data-news-status>Loading live headlines…</p>
-      </section>
+        <section class="home-brief-panel" id="homeNews" aria-labelledby="homeNewsTitle">
+          <div class="home-brief-head">
+            <h3 class="home-live-sub" id="homeNewsTitle">Fresh tech news</h3>
+          </div>
+          <div class="dih-news-grid is-compact is-rows" data-news-feed data-news-limit="3" aria-live="polite" aria-busy="true">
+            <div class="dih-news-loading" aria-hidden="true"></div>
+            <div class="dih-news-loading" aria-hidden="true"></div>
+            <div class="dih-news-loading" aria-hidden="true"></div>
+          </div>
+          <p class="dih-news-status" data-news-status>Loading live headlines…</p>
+        </section>
       </div>
     </section>
 
@@ -1192,46 +1200,68 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
   if (typed) {
     var TYPED = {
       en: (typed.getAttribute('data-phrases') || typed.textContent || '').split('|'),
-      ja: ['もっとわかりやすく', '専門用語なしで', 'ひとつの場所に', '毎日のために'],
-      de: ['leichter zu verstehen', 'ohne Fachchinesisch', 'an einem Ort', 'für jeden Tag'],
-      ko: ['더 쉽게 이해할 수 있게', '전문용어 없이', '한 곳에서', '매일 쓰도록'],
-      zh: ['更容易理解', '没有术语', '都在一个地方', '为每天而做']
+      ja: ['新着記事が公開', '新着チャット', 'ニュース更新中', '新着ブログ', '相場が動きました', '新ツール公開'],
+      de: ['Neuer Beitrag live', 'Neue Chat-Nachricht', 'Frische News', 'Neuer Blog-Beitrag', 'Märkte bewegen sich', 'Neues Tool ist live'],
+      ko: ['새 글 게시됨', '새 채팅 메시지', '새 뉴스 도착', '새 블로그 공개', '시장이 움직였습니다', '새 도구 공개'],
+      zh: ['新文章已发布', '新聊天消息', '最新新闻', '新博客上线', '市场刚刚波动', '新工具已上线']
     };
     var tLang = TYPED[window.DIH_HOME_LANG] ? window.DIH_HOME_LANG : 'en';
-    var tPhrases = TYPED[tLang], tIndex = 0, tChars = tPhrases[0].length, tDeleting = false, tTimer = null, tAlive = false;
+    var tPhrases = TYPED[tLang], tIndex = 0, tChars = tPhrases[0].length, tDeleting = false, tTimer = null, tAlive = false, tPaused = false;
     function tSay(n) { typed.textContent = tPhrases[tIndex].slice(0, n); }
+    function tSchedule(ms) {
+      clearTimeout(tTimer);
+      if (!tAlive || tPaused) return;
+      tTimer = setTimeout(tStep, ms);
+    }
     function tStep() {
-      if (!tAlive) return;
+      if (!tAlive || tPaused) return;
       var phrase = tPhrases[tIndex];
       if (!tDeleting && tChars < phrase.length) {
         tChars += 1;
         tSay(tChars);
         if (tChars % 7 === 0 && window.DIH && window.DIH.sfx) window.DIH.sfx.play('type');
-        tTimer = setTimeout(tStep, 42);
+        tSchedule(42);
       } else if (!tDeleting) {
         tDeleting = true;
-        tTimer = setTimeout(tStep, 2000);
+        tSchedule(2200);
       } else if (tChars > 0) {
         tChars -= 1;
         tSay(tChars);
-        tTimer = setTimeout(tStep, 18);
+        tSchedule(18);
       } else {
         tDeleting = false;
         tIndex = (tIndex + 1) % tPhrases.length;
-        tTimer = setTimeout(tStep, 320);
+        tSchedule(340);
       }
     }
     function tStart() {
       if (reduced || tAlive) return;
       tAlive = true;
-      tTimer = setTimeout(tStep, 1400);
+      tPaused = document.hidden;
+      tSchedule(1200);
+    }
+    function tPause() {
+      tPaused = true;
+      clearTimeout(tTimer);
+    }
+    function tResume() {
+      tPaused = false;
+      if (!tAlive) tStart();
+      else tSchedule(260);
     }
     tSay(tChars);
     tStart();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) tPause(); else tResume();
+    });
+    /* bfcache restores keep the old timer state; resume the loop instead of
+       leaving the headline on a half-typed, frozen phrase. */
+    window.addEventListener('pageshow', function () { tResume(); });
     window.DIH_TYPED = {
       setLang: function (lang) {
         clearTimeout(tTimer);
         tAlive = false;
+        tPaused = false;
         tLang = TYPED[lang] ? lang : 'en';
         tPhrases = TYPED[tLang];
         tIndex = 0;
@@ -1321,7 +1351,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 
 
 <script src="/assets/news.js?v=20270140" defer></script>
-<script src="/assets/home-app.js?v=20270120" defer></script>
+<script src="/assets/home-app.js?v=20270201" defer></script>
 
 
 <!-- DIH:EXPLORE -->
@@ -1387,8 +1417,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <script src="/assets/community.js?v=20270126" defer></script>
 <script src="/assets/dih-reactions.js?v=20270118" defer></script>
 <script src="/assets/hub-feed.js?v=20270161" defer></script>
-<script src="/assets/home-lang.js?v=20270159" defer></script>
-<script src="/assets/site.js?v=20270172" defer></script>
+<script src="/assets/home-lang.js?v=20270201" defer></script>
+<script src="/assets/site.js?v=20270201" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 <script src="/assets/site-data.js?v=20270118" defer></script>
 <script src="/assets/home-feed-data.js?v=20270128" defer></script>

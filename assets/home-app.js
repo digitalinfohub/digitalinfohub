@@ -150,14 +150,15 @@
   function renderPulse(items) {
     var grid = $('#pulseGrid');
     if (!grid) return;
-    var cards = items.map(function (it) {
+    /* Four quotes keep the panel a calm 2×2 board. The old sixth and seventh
+       tiles (plus a “deep dives” banner) turned the strip into a clutter. */
+    var cards = items.slice(0, 4).map(function (it) {
       var up = it.pct >= 0;
       return '<a class="pulse-card" href="/coincompass">' +
         '<div class="pulse-left"><div class="pulse-sym">' + esc(it.sym) + '</div><div class="pulse-name">' + esc(it.name) + '</div></div>' +
         '<div class="pulse-right"><div class="pulse-price">' + esc(fmtPrice(it)) + '</div>' +
         '<div class="pulse-chg ' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(it.pct).toFixed(2) + '%</div></div></a>';
     });
-    cards.push('<a class="pulse-card pulse-card--wide" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">DEEP DIVES</div><div class="pulse-name">35 clear guides</div></div><div class="pulse-right"><div class="pulse-price">AI →</div><div class="pulse-chg up">Explore</div></div></a>');
     grid.innerHTML = cards.join('');
   }
 
@@ -171,7 +172,8 @@
           grid.innerHTML =
             '<a class="pulse-card" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">MARKETS</div><div class="pulse-name">Live quotes in CoinCompass</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
             '<a class="pulse-card" href="/post/tech-market-sell-off-october-2026"><div class="pulse-left"><div class="pulse-sym">ANALYSIS</div><div class="pulse-name">What the sell-off means</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
-            '<a class="pulse-card pulse-card--wide" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">DEEP DIVES</div><div class="pulse-name">35 clear guides</div></div><div class="pulse-right"><div class="pulse-price">AI →</div></div></a>';
+            '<a class="pulse-card" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">GUIDES</div><div class="pulse-name">35 clear tech guides</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
+            '<a class="pulse-card" href="/software"><div class="pulse-left"><div class="pulse-sym">TOOLS</div><div class="pulse-name">68 free browser tools</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>';
         }
         return;
       }

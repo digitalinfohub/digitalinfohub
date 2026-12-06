@@ -44,7 +44,7 @@
       '.home-jump a': ['🚀 ここから', '🧭 ハブを見る', '🥽 VR・3D', '📈 マーケット', '📰 ニュース', '📝 解説', '⌨️ ターミナル'],
 
       /* hero */
-      '#heroLine1': 'デジタルの世界を、',
+      '#heroLine1': 'デジタルの世界',
       '#dynamicBadge': '無料 · アカウント不要 · ペイウォールなし',
       '#heroSubText': 'Digital Infohub は、毎日の用事を片づけるブラウザツールと、世界・テックのニュースをひとつのタブに。<b>35本のガイド</b>、ライブ相場、コミュニティも。ダウンロードもアカウントもペイウォールもありません。',
       '.hero-stat span': ['わかりやすいガイド', '無料ツール', 'VR・空間', 'ペイウォール'],
@@ -222,7 +222,7 @@
       '.dih-ticker-label': '<span class="dih-dot"></span> Live',
       '.dih-ticker-more': 'Märkte →',
 
-      '#heroLine1': 'Die digitale Welt,',
+      '#heroLine1': 'Die digitale Welt',
       '#dynamicBadge': 'Kostenlos · kein Konto · keine Paywall',
       '#heroSubText': 'Digital Infohub bringt praktische Browser-Werkzeuge und Welt- sowie Tech-News in einen Tab: <b>35 verständliche Guides</b>, Live-Märkte und Community. Ohne Download, Konto oder Paywall.',
       '.hero-stat span': ['Klare Leitfäden', 'Kostenlose Tools', 'VR-Spiele & Räume', 'Paywalls'],
@@ -385,7 +385,7 @@
       '.dih-ticker-label': '<span class="dih-dot"></span> 실시간',
       '.dih-ticker-more': '마켓 →',
 
-      '#heroLine1': '디지털 세상을,',
+      '#heroLine1': '디지털 세상',
       '#dynamicBadge': '무료 · 계정 없음 · 유료 결제 없음',
       '#heroSubText': 'Digital Infohub는 실용적인 브라우저 도구와 세계·기술 뉴스를 한 탭에 모았습니다. <b>35편의 가이드</b>, 실시간 시세, 커뮤니티도 이용하세요. 다운로드도 계정도 유료 결제도 없습니다.',
       '.hero-stat span': ['쉬운 가이드', '무료 도구', 'VR 게임·공간', '유료 장벽'],
@@ -552,7 +552,7 @@
       '.dih-ticker-more': '行情 →',
       '.home-jump a': ['🚀 从这里开始', '🧭 浏览枢纽', '🥽 VR 与 3D', '📈 行情', '📰 新闻', '📝 解读', '⌨️ 终端'],
 
-      '#heroLine1': '数字世界，',
+      '#heroLine1': '数字世界',
       '#dynamicBadge': '免费 · 无需账户 · 无付费墙',
       '#heroSubText': 'Digital Infohub 把实用浏览器工具与世界、科技新闻放在同一个标签页：开票、整理照片、写旋律、整理笔记或规划旅行都能当场完成，还有 35 篇易懂指南、实时行情与社区。无需下载、无需账户、没有付费墙。',
       '.hero-stat span': ['易懂指南', '免费工具', '小游戏', 'WebXR 空间'],
@@ -777,28 +777,32 @@
   /* The live strip and the split Markets / Community pillar were the last
      English-only blocks on the homepage; they follow the same choice. */
   COPY.zh['#homeLive .dih-eyebrow'] = '实时';
-  COPY.zh['#homeLiveTitle'] = '行情与头条，<em>一条信息带</em>';
-  COPY.zh['#homeLive .dih-section-head p'] = '价格自动刷新，新闻编辑台全天更新。你和数字之间没有多余的评论。';
+  COPY.zh['#homeLiveTitle'] = '行情与头条，<em>两块分开的面板</em>';
+  COPY.zh['#homeLive .dih-section-head p'] = '实时价格和今天的科技头条各占一块面板：行情与新闻不再混在一起。';
   COPY.zh['#homeLive .home-live-links a'] = ['行情 →', '全部新闻 →'];
   COPY.zh['.home-live-sub'] = ['行情脉搏', '最新科技新闻'];
+  COPY.zh['#homeLive .home-brief-more'] = '实时行情 <span aria-hidden="true">→</span>';
 
   COPY.ja['#homeLive .dih-eyebrow'] = 'ライブ';
-  COPY.ja['#homeLiveTitle'] = '相場と見出しを、<em>ひとつの帯に</em>';
-  COPY.ja['#homeLive .dih-section-head p'] = '価格は自動で更新され、ニュースデスクは一日中動きます。数字との間に余計な解説はありません。';
+  COPY.ja['#homeLiveTitle'] = '相場と見出しを、<em>ふたつのパネルに</em>';
+  COPY.ja['#homeLive .dih-section-head p'] = '価格と今日のテックニュースを別々のパネルに。相場とニュースが混ざりません。';
   COPY.ja['#homeLive .home-live-links a'] = ['マーケット →', 'すべてのニュース →'];
   COPY.ja['.home-live-sub'] = ['マーケットパルス', '最新テックニュース'];
+  COPY.ja['#homeLive .home-brief-more'] = 'リアルタイム相場 <span aria-hidden="true">→</span>';
 
   COPY.de['#homeLive .dih-eyebrow'] = 'Live';
-  COPY.de['#homeLiveTitle'] = 'Märkte und Schlagzeilen, <em>eine Leiste</em>';
-  COPY.de['#homeLive .dih-section-head p'] = 'Kurse aktualisieren sich selbst, die News-Redaktion arbeitet den Tag über. Kein Kommentar zwischen dir und der Zahl.';
+  COPY.de['#homeLiveTitle'] = 'Märkte und Schlagzeilen, <em>zwei klare Panels</em>';
+  COPY.de['#homeLive .dih-section-head p'] = 'Live-Kurse und die Tech-Schlagzeilen des Tages in zwei getrennten Panels — Märkte und News bleiben auseinander.';
   COPY.de['#homeLive .home-live-links a'] = ['Märkte →', 'Alle News →'];
   COPY.de['.home-live-sub'] = ['Marktpuls', 'Frische Tech-News'];
+  COPY.de['#homeLive .home-brief-more'] = 'Live-Kurse <span aria-hidden="true">→</span>';
 
   COPY.ko['#homeLive .dih-eyebrow'] = '라이브';
-  COPY.ko['#homeLiveTitle'] = '시세와 헤드라인, <em>한 줄에</em>';
-  COPY.ko['#homeLive .dih-section-head p'] = '가격은 스스로 갱신되고 뉴스 데스크는 하루 종일 업데이트합니다. 숫자와 당신 사이에 군더더기는 없습니다.';
+  COPY.ko['#homeLiveTitle'] = '시세와 헤드라인, <em>두 개의 패널</em>';
+  COPY.ko['#homeLive .dih-section-head p'] = '실시간 시세와 오늘의 기술 헤드라인을 각각의 패널에 담았습니다. 시장과 뉴스가 섞이지 않습니다.';
   COPY.ko['#homeLive .home-live-links a'] = ['시세 →', '모든 뉴스 →'];
   COPY.ko['.home-live-sub'] = ['시장 펄스', '새 기술 뉴스'];
+  COPY.ko['#homeLive .home-brief-more'] = '실시간 시세 <span aria-hidden="true">→</span>';
 
   COPY.zh['.home-pillar-cta'] = ['打开工具箱 <span aria-hidden="true">→</span>', '阅读指南 <span aria-hidden="true">→</span>', '玩点什么 <span aria-hidden="true">→</span>', '行情 <span aria-hidden="true">→</span>', '社区 <span aria-hidden="true">→</span>'];
   COPY.ja['.home-pillar-cta'] = ['道具箱を開く <span aria-hidden="true">→</span>', 'ガイドを読む <span aria-hidden="true">→</span>', '何か遊ぶ <span aria-hidden="true">→</span>', 'マーケット <span aria-hidden="true">→</span>', 'コミュニティ <span aria-hidden="true">→</span>'];

@@ -119,7 +119,7 @@ def head(title: str, desc: str, path: str, schema_type: str, schema_extra: dict)
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270118">
+<link rel="stylesheet" href="/assets/site.css?v=20270201">
 <link rel="stylesheet" href="/assets/community-pages.css?v=20270118">
 <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False, separators=(",", ":"))}</script>
 </head>
