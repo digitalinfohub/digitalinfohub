@@ -164,9 +164,13 @@ def ensure_head(html: str) -> str:
     return head + html
 
 
-def ensure_bottom(html: str) -> str:
+def ensure_bottom(html: str, rel: Path) -> str:
     html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
+    # The partner unit must not sit over a game or a VR scene. Those pages keep
+    # their AdSense units but drop the bottom script completely.
+    if rel.parts and rel.parts[0] in {"games", "vrgames", "vrexperiences"}:
+        return html
     if "</body>" in html:
         return html.replace("</body>", BOTTOM + "\n</body>", 1)
     return html + "\n" + BOTTOM
@@ -290,7 +294,7 @@ def inject(html: str, rel: Path) -> str:
         return strip_ad_code(html)
     html = strip_ads(html)
     html = ensure_head(html)
-    html = ensure_bottom(html)
+    html = ensure_bottom(html, rel)
     html = ensure_consent(html)
 
     kinds = plan(rel)

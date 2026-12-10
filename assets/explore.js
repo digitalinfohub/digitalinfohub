@@ -710,43 +710,82 @@
     if (!hero) return;
     hero.setAttribute('data-hub-ready', '1');
     hero.classList.add('dih-hero-search');
-    var shortField = window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
     var LT = window.DIH_HUB_LANG;
     var tx = function (key, fallback) { return LT && LT.t ? (LT.t(key) || fallback) : fallback; };
     hero.innerHTML =
-      '<form class="hub-ai-form dih-hero-form" role="search">' +
+      '<button type="button" class="hero-search-trigger" aria-haspopup="dialog" aria-controls="dihSearch" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '">' +
         '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
-        '<input class="hub-ai-input" type="search" placeholder="' + (shortField ? tx('searchPhShort', 'Search the hub') : tx('searchPh', 'Search the hub — guides, tools, games, articles')) + '" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '" autocomplete="off" maxlength="120" enterkeyhint="search">' +
+        '<span class="hero-search-trigger-text">' + tx('searchPh', 'Search tools, guides, games and posts') + '</span>' +
         '<kbd class="hero-search-kbd" aria-hidden="true">Enter</kbd>' +
-        '<button class="hub-ai-btn" type="submit">' + tx('search', 'Search') + '</button>' +
-        '<a class="hero-digi-link" href="/digi" title="Digi" aria-label="Digi">✦<span> Digi</span></a>' +
-      '</form>';
-    var form = hero.querySelector('form');
-    var field = hero.querySelector('.hub-ai-input');
-    if (!form || !field) return;
+        '<span class="hero-search-trigger-btn">' + tx('search', 'Search') + '</span>' +
+      '</button>' +
+      '<a class="hero-digi-link" href="/digi" title="Digi" aria-label="Digi">✦<span> Digi</span></a>';
+    var trigger = hero.querySelector('.hero-search-trigger');
+    if (!trigger) return;
+    trigger.addEventListener('click', function () { openSearch(''); });
     document.addEventListener('dih:langchange', function () {
       var L2 = window.DIH_HUB_LANG;
       var t2 = function (key, fallback) { return L2 && L2.t ? (L2.t(key) || fallback) : fallback; };
-      var short2 = window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
-      field.placeholder = short2 ? t2('searchPhShort', 'Search the hub') : t2('searchPh', 'Search the hub — guides, tools, games, articles');
-      field.setAttribute('aria-label', t2('searchAria', 'Search Digital Infohub'));
-      var b = hero.querySelector('.hub-ai-btn');
-      if (b) b.textContent = t2('search', 'Search');
+      var text = hero.querySelector('.hero-search-trigger-text');
+      var btn = hero.querySelector('.hero-search-trigger-btn');
+      if (text) text.textContent = t2('searchPh', 'Search tools, guides, games and posts');
+      if (btn) btn.textContent = t2('search', 'Search');
+      trigger.setAttribute('aria-label', t2('searchAria', 'Search Digital Infohub'));
     });
-    function open(e) {
-      if (e) e.preventDefault();
-      openSearch(field.value.trim());
-    }
-    form.addEventListener('submit', open);
 
     /* hub.js can still finish its own async mount after us on a slow first
-       visit. If it replaces the field, put the one-search version back. */
+       visit. If it replaces the trigger, put the one-search version back. */
     if (!hero.getAttribute('data-dih-search-guard') && 'MutationObserver' in window) {
       hero.setAttribute('data-dih-search-guard', '1');
       new MutationObserver(function () {
-        if (!hero.querySelector('.dih-hero-form')) wireHeroSearch();
+        if (!hero.querySelector('.hero-search-trigger')) wireHeroSearch();
       }).observe(hero, { childList: true });
     }
+  }
+
+  /* A small typewriter under the hero title shows the kinds of things a
+     visitor can do. It is decoration, so reduced-motion users see one phrase. */
+  function wireHeroTypewriter() {
+    var el = document.getElementById('heroTypewriter');
+    if (!el) return;
+    var phrases = [
+      'edit a photo',
+      'check a market',
+      'make an invoice',
+      'learn about AI',
+      'play a quick game',
+      'compress a PDF',
+      'plan a trip',
+      'write a résumé'
+    ];
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = phrases[0];
+      return;
+    }
+    var index = 0;
+    var pos = 0;
+    var deleting = false;
+    function tick() {
+      var word = phrases[index];
+      if (!deleting) {
+        pos += 1;
+        el.textContent = word.slice(0, pos);
+        if (pos === word.length) {
+          deleting = true;
+          setTimeout(tick, 1500);
+          return;
+        }
+      } else {
+        pos -= 1;
+        el.textContent = word.slice(0, pos);
+        if (pos === 0) {
+          deleting = false;
+          index = (index + 1) % phrases.length;
+        }
+      }
+      setTimeout(tick, deleting ? 35 : 65);
+    }
+    tick();
   }
 
   /* ----------------------------------------------------------- your hub */
@@ -1032,6 +1071,7 @@
       injectButtons();
       buildSearch();
       wireHeroSearch();
+      wireHeroTypewriter();
       buildHub();
       injectRelated();
       recordVisit();
