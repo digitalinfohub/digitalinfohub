@@ -676,8 +676,10 @@
     });
   }
 
+  var searchOpener = null;
   function openSearch(q) {
     if (!overlay) return;
+    searchOpener = document.activeElement;
     applySearchChrome();
     overlay.hidden = false;
     document.body.classList.add('dih-searching');
@@ -691,7 +693,12 @@
     overlay.classList.remove('is-open');
     document.body.classList.remove('dih-searching');
     var btn = document.querySelector('.dih-search-btn');
-    if (btn) btn.focus({ preventScroll: true });
+    if (searchOpener && document.contains(searchOpener) && searchOpener !== document.body) {
+      searchOpener.focus({ preventScroll: true });
+    } else if (btn) {
+      btn.focus({ preventScroll: true });
+    }
+    searchOpener = null;
     setTimeout(function () { if (!overlay.classList.contains('is-open')) overlay.hidden = true; }, reduced ? 0 : 180);
   }
 
@@ -709,7 +716,8 @@
     hero.innerHTML =
       '<form class="hub-ai-form dih-hero-form" role="search">' +
         '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
-        '<input class="hub-ai-input" type="search" placeholder="' + (shortField ? tx('searchPhShort', 'Search the hub') : tx('searchPh', 'Search the hub — guides, tools, games, articles')) + '" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '" autocomplete="off" maxlength="120" readonly>' +
+        '<input class="hub-ai-input" type="search" placeholder="' + (shortField ? tx('searchPhShort', 'Search the hub') : tx('searchPh', 'Search the hub — guides, tools, games, articles')) + '" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '" autocomplete="off" maxlength="120" enterkeyhint="search">' +
+        '<kbd class="hero-search-kbd" aria-hidden="true">Enter</kbd>' +
         '<button class="hub-ai-btn" type="submit">' + tx('search', 'Search') + '</button>' +
         '<a class="hero-digi-link" href="/digi" title="Digi" aria-label="Digi">✦<span> Digi</span></a>' +
       '</form>';
@@ -727,11 +735,9 @@
     });
     function open(e) {
       if (e) e.preventDefault();
-      openSearch('');
+      openSearch(field.value.trim());
     }
     form.addEventListener('submit', open);
-    field.addEventListener('focus', open);
-    field.addEventListener('click', open);
 
     /* hub.js can still finish its own async mount after us on a slow first
        visit. If it replaces the field, put the one-search version back. */
