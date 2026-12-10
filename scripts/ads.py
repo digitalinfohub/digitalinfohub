@@ -88,7 +88,7 @@ html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);backgroun
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
 .dih-ad-gap.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],#google-anno-sa{display:none!important}
+ins.adsbygoogle[data-anchor-status],#google-anno-sa,.google-anno-skip,.google-anno-sc{display:none!important}
 body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .dih-ad-gap,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad-gap,.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-gap{display:none!important}
 @media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>"""
@@ -201,7 +201,7 @@ def ensure_ads_init(html: str) -> str:
         html,
     )
     html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
-    init = '<script src="/assets/ads-init.js?v=20261210" defer></script>'
+    init = '<script src="/assets/ads-init.js?v=20261211" defer></script>'
     if "</body>" in html:
         return html.replace("</body>", init + "\n</body>", 1)
     return html + "\n" + init

@@ -413,4 +413,4 @@ def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
     # behaviour alive after the script changed (assets/site.js).
     return ('<script src="/assets/site.js?v=20270213" defer></script>\n'
-            '<script src="/assets/ads-init.js?v=20261210" defer></script>')
+            '<script src="/assets/ads-init.js?v=20261211" defer></script>')

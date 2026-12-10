@@ -8,7 +8,15 @@
   window.adsbygoogle = window.adsbygoogle || [];
   window.adsbygoogle.requestNonPersonalizedAds = 1;
 
+  function hideAutoLinks() {
+    var nodes = document.querySelectorAll('.google-anno-skip,.google-anno-sc,ins.adsbygoogle[data-anchor-status],#google-anno-sa');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].style.setProperty('display', 'none', 'important');
+    }
+  }
+
   function pushSlots() {
+    hideAutoLinks();
     window.adsbygoogle = window.adsbygoogle || [];
     window.adsbygoogle.requestNonPersonalizedAds = 1;
     var slots = document.querySelectorAll('ins.adsbygoogle');
