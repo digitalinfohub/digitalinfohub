@@ -19,11 +19,88 @@
 .hero-sub { max-width: 640px; margin-bottom: 28px; }
 .hero .dih-pill { margin-bottom: 22px; }
 
-/* The search field is the one thing to do here: give it room. */
-.hero .hub-ai { max-width: 680px; margin: 26px auto 10px; }
-.hero .hub-ai-form { padding: 7px 8px 7px 20px; }
-.hero .hub-ai-input { font-size: 16px; padding: 13px 0; }
-.hero .hub-ai-btn { padding: 10px 20px; }
+/* Search is the first action on the page. The block blends into the hero
+   glow instead of reading as a separate widget. */
+.hero-search-block {
+  position: relative;
+  max-width: 780px;
+  margin: 18px auto 0;
+  padding: 0;
+}
+.hero-search-block::before {
+  content: "";
+  position: absolute;
+  inset: -34px -30px -18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(76, 141, 255, .16), transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: -1;
+}
+html[data-dih] body[data-page="home"] .digi-corner { display: none; }
+.hero-search-kicker {
+  margin: 0;
+  font-family: var(--dih-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--dih-accent);
+}
+.hero-search-title {
+  margin: 4px 0 0;
+  font-size: clamp(20px, 2.6vw, 26px);
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+.hero .hub-ai { max-width: 720px; margin: 12px auto 0; }
+.hero .hub-ai-form {
+  padding: 8px 8px 8px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(76, 141, 255, .42);
+  background: rgba(9, 14, 26, .92);
+  box-shadow: 0 0 0 6px rgba(76, 141, 255, .05), 0 18px 50px rgba(0, 0, 0, .35);
+}
+.hero .hub-ai-form:focus-within {
+  border-color: var(--dih-accent);
+  box-shadow: 0 0 0 6px rgba(76, 141, 255, .12), 0 18px 50px rgba(0, 0, 0, .4);
+}
+.hero .hub-ai-input { font-size: 17px; padding: 15px 0; }
+.hero .hub-ai-btn { padding: 12px 24px; font-size: 13.5px; }
+.hero-search-kbd {
+  flex: 0 0 auto;
+  margin-right: 8px;
+  padding: 3px 7px;
+  border: 1px solid var(--dih-border);
+  border-radius: 6px;
+  font-family: var(--dih-mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: var(--dih-text-muted);
+}
+.hero .hero-quick { margin-top: 14px; }
+.hero-paths { margin-top: 34px; }
+.hero-paths-label {
+  margin: 0 0 2px;
+  text-align: center;
+  font-family: var(--dih-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--dih-text-muted);
+}
+.hero .dih-journeys { margin-top: 10px; }
+
+@media (max-width: 640px) {
+  .hero-search-block { margin-top: 16px; }
+  .hero-search-title { font-size: 20px; }
+  .hero .hub-ai { margin-top: 10px; }
+  .hero .hub-ai-input { font-size: 16px; padding: 12px 0; }
+  .hero .hub-ai-btn { padding: 10px 16px; }
+  .hero-search-kbd { display: none; }
+  .hero-paths { margin-top: 26px; }
+}
 
 /* Posting and chat shortcuts, directly under the search field. */
 .hero-comm {

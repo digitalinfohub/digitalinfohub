@@ -413,5 +413,5 @@ def footer_html() -> str:
 def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
     # behaviour alive after the gate changed (assets/site.js).
-    return ('<script src="/assets/site.js?v=20270206" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270213" defer></script>\n'
             '<script src="/assets/consent.js?v=20270210" defer></script>')

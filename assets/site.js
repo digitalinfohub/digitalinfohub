@@ -713,7 +713,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20270183';
+  script.src = '/assets/explore.js?v=20270213';
   script.defer = true;
   document.head.appendChild(script);
 })();
