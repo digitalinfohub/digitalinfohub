@@ -705,6 +705,120 @@ a.dih-ticker-item:hover { color: var(--dih-text); }
 .dih-footer-bottom a:hover { color: var(--dih-text); }
 
 /* ==========================================================================
+   Footer additions: subscribe, partners, social
+   ========================================================================== */
+.dih-footer-tagline { color: var(--dih-text) !important; font-weight: 650; font-size: 13.5px !important; }
+
+.dih-footer-subscribe { display: grid; gap: 7px; margin-top: 6px; width: 100%; max-width: 340px; }
+.dih-footer-subscribe label, .dih-footer-sub-lead { margin: 0; font-size: 12px; font-weight: 700; color: var(--dih-text); }
+.dih-footer-subscribe .dih-btn { width: auto; }
+.dih-footer-subscribe-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.dih-footer-subscribe input {
+  flex: 1 1 130px; min-width: 0; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--dih-border-strong); background: var(--dih-surface-2);
+  color: var(--dih-text); font: inherit; font-size: 12.5px;
+}
+.dih-footer-subscribe input:focus-visible { outline: 2px solid var(--dih-accent); outline-offset: 1px; }
+.dih-footer-subscribe .dih-btn { width: auto !important; max-width: 210px; min-height: 0; padding: 10px 18px; font-size: 12px; white-space: nowrap; }
+.dih-footer-subscribe small { color: var(--dih-text-muted); font-size: 11px; line-height: 1.5; }
+
+.dih-footer-partners { max-width: var(--dih-max); margin: 0 auto; padding: 0 22px; }
+.dih-footer-social-wrap { max-width: var(--dih-max); margin: 0 auto; padding: 0 22px; }
+
+.dih-partners { border-top: 1px solid var(--dih-border); padding: 22px 0 4px; }
+.dih-partners-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.dih-partners-head h3 { margin: 0; font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--dih-text-muted); }
+.dih-partners-head p { margin: 0; font-size: 11.5px; color: var(--dih-text-muted); }
+.dih-partners-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dih-partner {
+  display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+  border: 1px solid var(--dih-border); border-radius: 14px;
+  background: var(--dih-surface); color: var(--dih-text); text-decoration: none;
+  transition: border-color .2s, transform .2s;
+}
+.dih-partner:hover { border-color: var(--dih-accent); transform: translateY(-2px); }
+.dih-partner-icon { font-size: 19px; line-height: 1; }
+.dih-partner-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.dih-partner-copy strong { font-size: 12.5px; font-weight: 750; }
+.dih-partner-copy span { font-size: 11.5px; color: var(--dih-text-muted); line-height: 1.45; }
+.dih-partner-cta { font-size: 11.5px; font-weight: 750; color: var(--dih-accent); white-space: nowrap; }
+
+.dih-follow { border-top: 1px solid var(--dih-border); padding: 22px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.dih-follow-copy h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 750; letter-spacing: -.01em; }
+.dih-follow-copy p { margin: 0; font-size: 11.5px; color: var(--dih-text-muted); line-height: 1.5; max-width: 52ch; }
+.dih-social { display: flex; gap: 7px; flex-wrap: wrap; }
+.dih-social-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px;
+  border: 1px solid var(--dih-border); border-radius: 999px;
+  color: var(--dih-text-sub); text-decoration: none; font-size: 11px; font-weight: 650;
+  transition: color .18s, border-color .18s, transform .18s;
+}
+.dih-social-link svg { width: 15px; height: 15px; flex: none; }
+.dih-social-link:hover { color: var(--dih-accent); border-color: var(--dih-accent); transform: translateY(-2px); }
+.dih-social-link:focus-visible { outline: 2px solid var(--dih-accent); outline-offset: 2px; }
+
+/* ==========================================================================
+   Contextual sponsor card
+   ========================================================================== */
+.dih-sponsor {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+  gap: 22px; align-items: center; margin: 38px auto 0; max-width: var(--dih-max);
+  padding: 26px; border: 1px solid var(--dih-border); border-radius: 20px;
+  background: linear-gradient(150deg, rgba(76,141,255,.10), rgba(139,92,246,.05) 60%, transparent);
+}
+.dih-sponsor-copy { display: grid; gap: 9px; justify-items: start; }
+.dih-sponsor-label { font-family: var(--dih-mono); font-size: 9.5px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; color: var(--dih-text-muted); border: 1px solid var(--dih-border-strong); border-radius: 999px; padding: 4px 9px; }
+.dih-sponsor h2 { margin: 0; font-size: clamp(19px, 2.6vw, 25px); letter-spacing: -.03em; line-height: 1.18; }
+.dih-sponsor p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--dih-text-sub); max-width: 62ch; }
+.dih-sponsor-note { font-size: 11px !important; color: var(--dih-text-muted) !important; }
+.dih-sponsor .dih-btn { margin-top: 5px; }
+.dih-sponsor-art { display: flex; justify-content: center; gap: 10px; font-size: 34px; opacity: .9; }
+.dih-sponsor-art span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; border: 1px solid var(--dih-border-strong); background: rgba(255,255,255,.04); }
+
+/* ==========================================================================
+   Homepage: three journeys + headline search
+   ========================================================================== */
+.dih-journeys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 26px auto 0; max-width: 900px; text-align: left; }
+.dih-journey {
+  position: relative; display: grid; gap: 6px; padding: 18px 18px 16px;
+  border: 1px solid var(--dih-border); border-radius: 17px;
+  background: linear-gradient(160deg, rgba(76,141,255,.09), rgba(255,255,255,.015));
+  color: var(--dih-text); text-decoration: none; overflow: hidden;
+  transition: border-color .22s, transform .22s, box-shadow .22s;
+}
+.dih-journey::after { content: ""; position: absolute; inset: auto -30% -60% -30%; height: 70%; background: radial-gradient(closest-side, rgba(76,141,255,.18), transparent 72%); opacity: 0; transition: opacity .25s; }
+.dih-journey:hover { border-color: var(--dih-accent); transform: translateY(-3px); box-shadow: 0 16px 36px rgba(0,0,0,.26); }
+.dih-journey:hover::after { opacity: 1; }
+.dih-journey:focus-visible { outline: 2px solid var(--dih-accent); outline-offset: 3px; }
+.dih-journey-kicker { font-family: var(--dih-mono); font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--dih-accent); }
+.dih-journey strong { font-size: 15.5px; font-weight: 780; letter-spacing: -.02em; line-height: 1.25; }
+.dih-journey span.dih-journey-desc { font-size: 12px; line-height: 1.55; color: var(--dih-text-muted); }
+.dih-journey em { font-style: normal; margin-top: 4px; font-size: 12px; font-weight: 750; color: var(--dih-text-sub); }
+.dih-journey:hover em { color: var(--dih-accent); }
+.dih-journey-icon { font-size: 20px; line-height: 1; }
+
+@media (max-width: 860px) {
+  .dih-journeys { grid-template-columns: 1fr; gap: 8px; }
+  .dih-journey { padding: 14px 16px; }
+  .dih-sponsor { grid-template-columns: 1fr; padding: 20px; }
+  .dih-sponsor-art { display: none; }
+  .dih-partners-grid { grid-template-columns: 1fr; }
+  .dih-footer-partners, .dih-footer-social-wrap { padding: 0 16px; }
+  .dih-follow { padding: 18px 0; }
+}
+
+/* The More trigger sits in the primary nav and looks like a link. */
+.dih-more { background: none; border: 0; font: inherit; cursor: pointer; }
+
+/* On a reading or tool page the contextual "Ask Digi about this page" link
+   already sits under the title. Keep the fixed launcher off that content so it
+   never covers a sentence; the corner avatar still opens Digi. */
+body:has(.dih-digi-ask) .dih-ask-launch { display: none; }
+@media (max-width: 640px) {
+  .dih-ask-launch { display: none; }
+}
+
+/* ==========================================================================
    Install / bookmark prompt
    ========================================================================== */
 .dih-install {
@@ -3673,6 +3787,23 @@ html[data-theme="light"] .dih-lang-menu button:hover { background: rgba(12,18,34
 }
 
 /* Freshness line on articles and tool pages (added by scripts/apply_site.py). */
+/* Consent banner */
+.dih-consent { position: fixed; left: 50%; bottom: 16px; transform: translate(-50%, 24px); width: min(680px, calc(100vw - 24px)); z-index: 1200; opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+.dih-consent.is-open { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.dih-consent-card { border: 1px solid rgba(77, 184, 255, .35); border-radius: 18px; padding: 18px 20px; background: rgba(9, 14, 26, .96); box-shadow: 0 18px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04) inset; backdrop-filter: blur(14px); }
+.dih-consent-eyebrow { margin: 0 0 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #4db8ff; }
+.dih-consent h2 { margin: 0 0 6px; font-size: 17px; color: #f2f7ff; }
+.dih-consent p { margin: 0; font-size: 13px; line-height: 1.6; color: #b7c9da; }
+.dih-consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.dih-consent-actions button { border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.dih-consent-accept { border: 1px solid transparent; background: linear-gradient(135deg, #4c8dff, #8b5cf6); color: #fff; }
+.dih-consent-reject { border: 1px solid rgba(255, 255, 255, .22); background: transparent; color: #e6eef8; }
+.dih-consent-actions a { font-size: 12.5px; color: #8fc7ff; }
+@media (max-width: 560px) { .dih-consent { bottom: 10px; } .dih-consent-card { padding: 15px 16px; } .dih-consent-actions button { flex: 1 1 auto; } }
+
+.dih-newlinks { display: block; margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--dih-accent, #4db8ff); border-radius: 0 10px 10px 0; background: rgba(77, 184, 255, .07); font-size: 14px; line-height: 1.6; }
+.dih-newlinks a { display: inline; }
+.dih-newlinks b { color: var(--dih-accent, #4db8ff); font-weight: 600; }
 .dih-updated {
   display: flex;
   flex-wrap: wrap;

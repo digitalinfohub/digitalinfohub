@@ -348,7 +348,7 @@
       match: '/games',
       label: 'Games',
       items: [
-        ['/games', '🎮', 'Pixel Palace', 'All nine games'],
+        ['/games', '🎮', 'Pixel Palace', 'All 13 games'],
         ['/games/snake', '🐍', 'Snake', 'Classic, keyboard or swipe'],
         ['/games/2048', '🔢', '2048', 'Merge to the 2048 tile'],
         ['/games/pong', '🏓', 'Pong', 'Beat the machine'],
@@ -519,13 +519,6 @@
       fa3.href = '/extension';
       fa3.textContent = 'Extension';
       footNav.appendChild(fa3);
-    }
-    var footCol = document.querySelector('.dih-footer-col');
-    if (footCol && !footCol.querySelector('a[href="/games/snake"]')) {
-      var g = document.createElement('a');
-      g.href = '/games/snake';
-      g.textContent = 'Play Snake';
-      footCol.appendChild(g);
     }
   }
 

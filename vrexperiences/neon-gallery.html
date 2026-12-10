@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Neon Gallery — Free WebXR Art Experience | Digital Infohub</title>
+<meta name="description" content="Step into Neon Gallery, a free WebXR light gallery in your browser: six glowing procedural pieces around a floating core. Headset, desktop or phone — no install, no signup.">
+<meta name="keywords" content="webxr gallery, vr art experience, neon gallery, browser vr, 3d gallery, free vr experience, digital infohub">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<link rel="canonical" href="https://digitalinfohub.net/vrexperiences/neon-gallery">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="Neon Gallery — Free WebXR Art Experience | Digital Infohub">
+<meta property="og:description" content="Six glowing procedural pieces around a floating core. Walk in with a headset, or look around with a mouse or a finger.">
+<meta property="og:url" content="https://digitalinfohub.net/vrexperiences/neon-gallery">
+<meta property="og:image" content="https://digitalinfohub.net/assets/og/vrexperiences-neon-gallery.jpg">
+<meta property="og:image:secure_url" content="https://digitalinfohub.net/assets/og/vrexperiences-neon-gallery.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Neon Gallery — a WebXR light gallery by Digital Infohub">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Neon Gallery — Free WebXR Art Experience">
+<meta name="twitter:description" content="Six glowing procedural pieces around a floating core. Headset, desktop or phone.">
+<meta name="twitter:image" content="https://digitalinfohub.net/assets/og/vrexperiences-neon-gallery.jpg">
+<meta name="theme-color" content="#07070c">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Neon Gallery — Free WebXR Art Experience","url":"https://digitalinfohub.net/vrexperiences/neon-gallery","description":"A walk-in WebXR light gallery with six procedural neon pieces around a floating core, built with Three.js. Headset, desktop or phone.","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Digital Infohub","url":"https://digitalinfohub.net"},"publisher":{"@type":"Organization","name":"Digital Infohub","url":"https://digitalinfohub.net"}}</script>
+<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="/assets/imnav.css?v=20261221">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #07070c; color: #eef6ff; font-family: Inter, system-ui, sans-serif; touch-action: none; overscroll-behavior: none; }
+  #scene { position: fixed; inset: 0; z-index: 1; }
+  canvas { display: block; outline: none; }
+  .ng-hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 68px 14px 14px; }
+  @media (max-width: 900px) { .ng-hud { padding-top: 62px; } }
+  .ng-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .ng-brand { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid rgba(120, 200, 255, .28); border-radius: 14px; background: rgba(8, 12, 22, .72); backdrop-filter: blur(12px); }
+  .ng-brand i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #22d3ee, #8b5cf6); box-shadow: 0 0 18px rgba(34, 211, 238, .45); }
+  .ng-brand h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.2; letter-spacing: -.01em; }
+  .ng-brand span { display: block; font-size: 10.5px; color: #93a7bd; }
+  .ng-actions { pointer-events: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ng-btn { border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; background: rgba(8, 12, 22, .72); color: #e8f2ff; font: inherit; font-size: 12px; font-weight: 600; padding: 9px 13px; cursor: pointer; backdrop-filter: blur(10px); }
+  .ng-btn:hover { border-color: rgba(34, 211, 238, .6); }
+  .ng-btn.primary { border-color: transparent; background: linear-gradient(135deg, #22d3ee, #8b5cf6); color: #061018; }
+  .ng-btn:disabled { opacity: .55; cursor: not-allowed; }
+  .ng-bottom { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .ng-hint { pointer-events: auto; max-width: 560px; padding: 10px 14px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; background: rgba(8, 12, 22, .72); backdrop-filter: blur(10px); font-size: 12px; line-height: 1.55; color: #b9c9da; }
+  .ng-hint b { color: #eaf4ff; }
+  .ng-panel { position: fixed; z-index: 8; right: 14px; bottom: 14px; width: min(360px, calc(100vw - 28px)); border: 1px solid rgba(34, 211, 238, .35); border-radius: 16px; padding: 16px 18px; background: rgba(8, 12, 22, .94); backdrop-filter: blur(16px); box-shadow: 0 18px 60px rgba(0, 0, 0, .55); transform: translateY(16px); opacity: 0; pointer-events: none; transition: .22s ease; }
+  .ng-panel.open { transform: none; opacity: 1; pointer-events: auto; }
+  .ng-panel small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: #22d3ee; margin-bottom: 5px; }
+  .ng-panel h2 { margin: 0 0 6px; font-size: 18px; }
+  .ng-panel p { margin: 0; font-size: 13px; line-height: 1.65; color: #b9c9da; }
+  .ng-panel button { margin-top: 12px; }
+  .ng-note { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 7; padding: 8px 14px; border-radius: 999px; background: rgba(8, 12, 22, .9); border: 1px solid rgba(255, 255, 255, .14); font-size: 12px; color: #cfe1f3; opacity: 0; transition: .2s; pointer-events: none; }
+  .ng-note.show { opacity: 1; }
+  .ng-fail { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: #cfe1f3; font-size: 15px; line-height: 1.6; }
+  @media (max-width: 640px) {
+    .ng-brand span { display: none; }
+    .ng-hint { font-size: 11px; }
+    .ng-panel { left: 14px; right: 14px; width: auto; }
+  }
+</style>
+</head>
+<body>
+<script src="/assets/imnav.js?v=20261221"></script>
+<div id="scene" aria-hidden="true"></div>
+<noscript><p class="ng-fail">Neon Gallery needs JavaScript and WebGL. Turn them on, then reload the page.</p></noscript>
+
+<div class="ng-hud">
+  <div class="ng-top">
+    <div class="ng-brand">
+      <i aria-hidden="true"></i>
+      <div><h1>Neon Gallery</h1><span>Six light pieces · WebXR</span></div>
+    </div>
+    <div class="ng-actions">
+      <button class="ng-btn" type="button" id="ngReset">Reset view</button>
+      <button class="ng-btn primary" type="button" id="ngVr">Enter VR</button>
+      <a class="ng-btn" href="/vrexperiences">All experiences</a>
+    </div>
+  </div>
+  <div class="ng-bottom">
+    <p class="ng-hint"><b>Drag</b> to look · <b>WASD</b> or arrow keys to move · <b>Click</b> a glowing frame to read about it. On a phone, drag to look and tap a frame.</p>
+  </div>
+</div>
+
+<aside class="ng-panel" id="ngPanel" role="dialog" aria-modal="false" aria-labelledby="ngPanelTitle">
+  <small id="ngPanelTag">Light piece</small>
+  <h2 id="ngPanelTitle">Piece</h2>
+  <p id="ngPanelText"></p>
+  <button class="ng-btn" type="button" id="ngPanelClose">Close</button>
+</aside>
+<div class="ng-note" id="ngNote" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  if (typeof THREE === 'undefined') {
+    document.getElementById('scene').innerHTML = '<p class="ng-fail">The 3D engine did not load. Check your connection, then reload the page.</p>';
+    return;
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var container = document.getElementById('scene');
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07070c);
+  scene.fog = new THREE.FogExp2(0x07070c, 0.045);
+
+  var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 120);
+  var start = { x: 0, z: 3.2, yaw: 0, pitch: 0 };
+  camera.position.set(0, 1.6, 0);
+  var rig = new THREE.Group();
+  rig.position.set(start.x, 0, start.z);
+  scene.add(rig);
+  rig.add(camera);
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.xr.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0x8fb8ff, 0.55));
+  var key = new THREE.PointLight(0x22d3ee, 2.2, 30);
+  key.position.set(0, 5, 2);
+  scene.add(key);
+  var warm = new THREE.PointLight(0x8b5cf6, 1.8, 26);
+  warm.position.set(-5, 3, -3);
+  scene.add(warm);
+
+  var floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 60),
+    new THREE.MeshStandardMaterial({ color: 0x0a0f1a, roughness: 0.85, metalness: 0.25 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+  var grid = new THREE.GridHelper(40, 40, 0x1b3a5c, 0x102234);
+  grid.position.y = 0.01;
+  scene.add(grid);
+
+  var core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.3, 2),
+    new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 1.4, roughness: 0.25, metalness: 0.6 })
+  );
+  core.position.set(0, 0.85, 0);
+  scene.add(core);
+  var halo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.58, 0.009, 8, 80),
+    new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.7 })
+  );
+  halo.position.copy(core.position);
+  halo.rotation.x = Math.PI / 2.4;
+  scene.add(halo);
+
+  function texture(kind, title, accent) {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 640;
+    var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 512, 640);
+    bg.addColorStop(0, '#0a1020');
+    bg.addColorStop(1, '#05070d');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 512, 640);
+    g.strokeStyle = accent;
+    g.fillStyle = accent;
+    g.lineWidth = 3;
+    g.shadowColor = accent;
+    g.shadowBlur = 18;
+    var i, x, y;
+    if (kind === 'rings') {
+      for (i = 0; i < 9; i++) { g.beginPath(); g.arc(256, 300, 26 + i * 24, 0, Math.PI * 2); g.stroke(); }
+    } else if (kind === 'wave') {
+      for (i = 0; i < 7; i++) {
+        g.beginPath();
+        for (x = 0; x <= 512; x += 8) {
+          y = 320 + Math.sin((x / 512) * Math.PI * 4 + i * 0.7) * (30 + i * 14);
+          if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+    } else if (kind === 'grid') {
+      for (i = 0; i < 12; i++) { g.beginPath(); g.moveTo(i * 46, 80); g.lineTo(i * 46, 560); g.stroke(); }
+      for (i = 0; i < 11; i++) { g.beginPath(); g.moveTo(40, 80 + i * 48); g.lineTo(472, 80 + i * 48); g.stroke(); }
+    } else if (kind === 'bars') {
+      for (i = 0; i < 14; i++) {
+        var h = 40 + Math.abs(Math.sin(i * 1.7)) * 300;
+        g.fillRect(48 + i * 30, 560 - h, 16, h);
+      }
+    } else if (kind === 'spiral') {
+      g.beginPath();
+      for (i = 0; i < 520; i++) {
+        var a = i * 0.12, r = 4 + i * 0.42;
+        x = 256 + Math.cos(a) * r; y = 320 + Math.sin(a) * r;
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    } else {
+      for (i = 0; i < 90; i++) {
+        x = Math.random() * 512; y = Math.random() * 640;
+        g.globalAlpha = 0.25 + Math.random() * 0.7;
+        g.beginPath(); g.arc(x, y, 1 + Math.random() * 3, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    g.shadowBlur = 0;
+    g.fillStyle = '#eaf6ff';
+    g.font = '600 26px Inter, sans-serif';
+    g.fillText(title, 40, 600);
+    var t = new THREE.CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  }
+
+  var pieces = [
+    { title: 'Signal Bloom', kind: 'rings', accent: '#22d3ee', text: 'Concentric rings that pulse like a carrier wave. Each ring is a different radius, so the piece reads as a single signal from any angle.' },
+    { title: 'Phase Drift', kind: 'wave', accent: '#8b5cf6', text: 'Seven sine waves, each slightly out of step. The gap between them is the subject: small delays that add up to a visible shift.' },
+    { title: 'Grid Memory', kind: 'grid', accent: '#38bdf8', text: 'A strict grid with no content in it. The lines remember where data would sit, which is the point.' },
+    { title: 'Load Average', kind: 'bars', accent: '#f472b6', text: 'Fourteen bars drawn from a fixed seed. The shape looks like a busy week but it never changes.' },
+    { title: 'Return Path', kind: 'spiral', accent: '#34d399', text: 'One line that keeps turning inward. Follow it with your eye and you end where you started, a little closer to the centre.' },
+    { title: 'Static Field', kind: 'dust', accent: '#fbbf24', text: 'Ninety points of light with no pattern. The field is redrawn on every visit, so no two views match.' }
+  ];
+
+  var frames = [];
+  var frameGeo = new THREE.BoxGeometry(1.9, 2.4, 0.12);
+  pieces.forEach(function (piece, i) {
+    var angle = (-Math.PI / 2) + (i / pieces.length) * Math.PI * 2;
+    var radius = 5.4;
+    var x = Math.cos(angle) * radius;
+    var z = Math.sin(angle) * radius;
+    var group = new THREE.Group();
+    group.position.set(x, 1.75, z);
+    group.lookAt(0, 1.75, 0);
+
+    var edge = new THREE.Mesh(
+      new THREE.BoxGeometry(2.06, 2.56, 0.06),
+      new THREE.MeshBasicMaterial({ color: piece.accent, transparent: true, opacity: 0.85 })
+    );
+    edge.position.z = -0.04;
+    group.add(edge);
+
+    var art = new THREE.Mesh(
+      frameGeo,
+      new THREE.MeshBasicMaterial({ map: texture(piece.kind, piece.title, piece.accent) })
+    );
+    art.userData.piece = piece;
+    group.add(art);
+    frames.push(art);
+
+    var plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.36, 0.5, 16),
+      new THREE.MeshStandardMaterial({ color: 0x101a2a, roughness: 0.6, metalness: 0.4 })
+    );
+    plinth.position.set(x, 0.25, z);
+    scene.add(plinth);
+    scene.add(group);
+  });
+
+  var yaw = start.yaw, pitch = start.pitch;
+  var dragging = false, lastX = 0, lastY = 0, moved = 0;
+  var keys = {};
+
+  function applyLook() {
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+  }
+  applyLook();
+
+  renderer.domElement.addEventListener('pointerdown', function (e) {
+    dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
+    renderer.domElement.setPointerCapture(e.pointerId);
+  });
+  renderer.domElement.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    yaw -= dx * 0.0042;
+    pitch -= dy * 0.0032;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch));
+    applyLook();
+  });
+  renderer.domElement.addEventListener('pointerup', function (e) {
+    dragging = false;
+    if (moved < 6) pick(e.clientX, e.clientY);
+  });
+  renderer.domElement.addEventListener('pointercancel', function () { dragging = false; });
+
+  var raycaster = new THREE.Raycaster();
+  var pointer = new THREE.Vector2();
+  var panel = document.getElementById('ngPanel');
+  var panelTitle = document.getElementById('ngPanelTitle');
+  var panelText = document.getElementById('ngPanelText');
+  var panelTag = document.getElementById('ngPanelTag');
+
+  function pick(clientX, clientY) {
+    var rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    var hit = raycaster.intersectObjects(frames, false)[0];
+    if (!hit) return;
+    var piece = hit.object.userData.piece;
+    panelTag.textContent = 'Light piece';
+    panelTitle.textContent = piece.title;
+    panelText.textContent = piece.text;
+    panel.classList.add('open');
+  }
+
+  function closePanel() { panel.classList.remove('open'); }
+  document.getElementById('ngPanelClose').addEventListener('click', closePanel);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePanel();
+    keys[e.key.toLowerCase()] = true;
+  });
+  document.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+
+  var note = document.getElementById('ngNote');
+  var noteTimer = null;
+  function say(msg) {
+    note.textContent = msg;
+    note.classList.add('show');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { note.classList.remove('show'); }, 2600);
+  }
+
+  document.getElementById('ngReset').addEventListener('click', function () {
+    rig.position.set(start.x, 0, start.z);
+    camera.position.set(0, 1.6, 0);
+    yaw = start.yaw; pitch = start.pitch;
+    applyLook();
+    closePanel();
+    say('View reset');
+  });
+
+  var vrButton = document.getElementById('ngVr');
+  var xrSession = null;
+
+  if (navigator.xr && navigator.xr.isSessionSupported) {
+    navigator.xr.isSessionSupported('immersive-vr').then(function (ok) {
+      if (!ok) {
+        vrButton.disabled = true;
+        vrButton.textContent = 'VR not available';
+        vrButton.title = 'This browser or device has no immersive VR support. Desktop and touch still work.';
+      }
+    }).catch(function () {
+      vrButton.disabled = true;
+      vrButton.textContent = 'VR not available';
+    });
+  } else {
+    vrButton.disabled = true;
+    vrButton.textContent = 'VR not available';
+    vrButton.title = 'This browser has no WebXR support. Desktop and touch still work.';
+  }
+
+  vrButton.addEventListener('click', function () {
+    if (xrSession) {
+      xrSession.end();
+      return;
+    }
+    if (!navigator.xr) return;
+    navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] }).then(function (session) {
+      xrSession = session;
+      renderer.xr.setSession(session);
+      // The headset pose supplies eye height; the rig keeps the visitor
+      // inside the ring instead of spawning at the scene origin.
+      camera.position.y = 0;
+      vrButton.textContent = 'Exit VR';
+      session.addEventListener('end', function () {
+        xrSession = null;
+        camera.position.y = 1.6;
+        vrButton.textContent = 'Enter VR';
+      });
+    }).catch(function () {
+      say('VR session could not start');
+    });
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var t = clock.elapsedTime;
+    if (!reduceMotion) {
+      core.rotation.y = t * 0.35;
+      core.rotation.x = Math.sin(t * 0.4) * 0.2;
+      halo.rotation.z = t * 0.25;
+      core.position.y = 0.85 + Math.sin(t * 0.9) * 0.04;
+      halo.position.y = core.position.y;
+    }
+    if (!renderer.xr.isPresenting) {
+      var speed = 3.4 * dt;
+      var forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      var right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      if (keys.w || keys.arrowup) rig.position.addScaledVector(forward, speed);
+      if (keys.s || keys.arrowdown) rig.position.addScaledVector(forward, -speed);
+      if (keys.a || keys.arrowleft) rig.position.addScaledVector(right, -speed);
+      if (keys.d || keys.arrowright) rig.position.addScaledVector(right, speed);
+      var r = Math.hypot(rig.position.x, rig.position.z);
+      if (r > 4.7) { rig.position.x *= 4.7 / r; rig.position.z *= 4.7 / r; }
+      if (r < 2.0) { rig.position.x *= 2.0 / r; rig.position.z *= 2.0 / r; }
+    }
+    renderer.render(scene, camera);
+  }
+  renderer.setAnimationLoop(animate);
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+<script type="text/plain" data-dih-consent="ads" async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+<script src="/assets/consent.js?v=20270210" defer></script>
+</body>
+</html>

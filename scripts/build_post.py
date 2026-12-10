@@ -34,12 +34,15 @@ def with_inline_ad(body):
 
 
 def sources_html(sources, lang):
-    out = []
+    heading = {"en": "Sources", "ja": "情報源", "zh": "参考来源"}[lang]
+    out = [f'      <h2 id="sources{SUFFIX[lang]}">{heading}</h2>',
+           '      <ol class="src-list">']
     for i, s in enumerate(sources, 1):
         out.append(f'          <li id="src-{i}{SUFFIX[lang]}">\n'
                    f'            <span class="src-title">{s["title"]}</span>\n'
-                   f'            <a class="src-url" href="{s["url"]}" target="_blank" rel="noopener">{s["display"]}</a>\n'
+                   f'            <a class="src-url" href="{s["url"]}" target="_blank" rel="noopener noreferrer">{s["display"]}</a>\n'
                    f'          </li>')
+    out.append('      </ol>')
     return "\n".join(out)
 
 def build(slug):
@@ -58,6 +61,8 @@ def build(slug):
         reps[f"{{{{TITLE_{l}}}}}"] = data["title"][l]
         reps[f"{{{{SUBTITLE_{l}}}}}"] = data["subtitle"][l]
         reps[f"{{{{BODY_{l}}}}}"] = body_html(data["body"][l], l)
+        if data.get("sources"):
+            reps[f"{{{{BODY_{l}}}}}"] += "\n" + sources_html(data["sources"], l)
     reps["{{BODY_en}}"] = with_inline_ad(reps["{{BODY_en}}"])
     for k, v in reps.items():
         html = html.replace(k, v)

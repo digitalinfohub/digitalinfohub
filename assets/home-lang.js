@@ -44,9 +44,9 @@
       '.home-jump a': ['🚀 ここから', '🧭 ハブを見る', '🥽 VR・3D', '📈 マーケット', '📰 ニュース', '📝 解説', '⌨️ ターミナル'],
 
       /* hero */
-      '#heroLine1': 'デジタルの世界',
+      '#heroLine1': 'テクノロジーとツールを、すべての人に。',
       '#dynamicBadge': '無料 · アカウント不要 · ペイウォールなし',
-      '#heroSubText': 'Digital Infohub は、毎日の用事を片づけるブラウザツールと、世界・テックのニュースをひとつのタブに。<b>35本のガイド</b>、ライブ相場、コミュニティも。ダウンロードもアカウントもペイウォールもありません。',
+      '#heroSubText': '無料のブラウザツール、便利なソフトウェア、わかりやすいテクノロジーガイド、インタラクティブなゲーム、最新のテクノロジー動向をひとつの場所に。',
       '.hero-stat span': ['わかりやすいガイド', '無料ツール', 'VR・空間', 'ペイウォール'],
       '#homeCommunity .dih-eyebrow': 'コミュニティ',
       '#commTitle': '共有して、聞いて、<em>話せる場所</em>',
@@ -222,9 +222,9 @@
       '.dih-ticker-label': '<span class="dih-dot"></span> Live',
       '.dih-ticker-more': 'Märkte →',
 
-      '#heroLine1': 'Die digitale Welt',
+      '#heroLine1': 'Technologie, Werkzeuge und Ideen für alle.',
       '#dynamicBadge': 'Kostenlos · kein Konto · keine Paywall',
-      '#heroSubText': 'Digital Infohub bringt praktische Browser-Werkzeuge und Welt- sowie Tech-News in einen Tab: <b>35 verständliche Guides</b>, Live-Märkte und Community. Ohne Download, Konto oder Paywall.',
+      '#heroSubText': 'Entdecke kostenlose Browser-Werkzeuge, nützliche Software, verständliche Technik-Guides, interaktive Spiele und die neuesten Technikentwicklungen. Alles an einem Ort.',
       '.hero-stat span': ['Klare Leitfäden', 'Kostenlose Tools', 'VR-Spiele & Räume', 'Paywalls'],
       '#homeCommunity .dih-eyebrow': 'Community',
       '#commTitle': 'Ein Ort zum <b>Teilen</b>, <em>Fragen und Reden</em>',
@@ -385,9 +385,9 @@
       '.dih-ticker-label': '<span class="dih-dot"></span> 실시간',
       '.dih-ticker-more': '마켓 →',
 
-      '#heroLine1': '디지털 세상',
+      '#heroLine1': '기술과 도구, 아이디어를 모두에게.',
       '#dynamicBadge': '무료 · 계정 없음 · 유료 결제 없음',
-      '#heroSubText': 'Digital Infohub는 실용적인 브라우저 도구와 세계·기술 뉴스를 한 탭에 모았습니다. <b>35편의 가이드</b>, 실시간 시세, 커뮤니티도 이용하세요. 다운로드도 계정도 유료 결제도 없습니다.',
+      '#heroSubText': '무료 브라우저 도구, 유용한 소프트웨어, 알기 쉬운 기술 가이드, 인터랙티브 게임과 최신 기술 동향을 한곳에서 살펴보세요.',
       '.hero-stat span': ['쉬운 가이드', '무료 도구', 'VR 게임·공간', '유료 장벽'],
       '#homeCommunity .dih-eyebrow': '커뮤니티',
       '#commTitle': '나누고 묻고 <em>이야기하는 곳</em>',
@@ -552,9 +552,9 @@
       '.dih-ticker-more': '行情 →',
       '.home-jump a': ['🚀 从这里开始', '🧭 浏览枢纽', '🥽 VR 与 3D', '📈 行情', '📰 新闻', '📝 解读', '⌨️ 终端'],
 
-      '#heroLine1': '数字世界',
+      '#heroLine1': '技术、工具与想法，为人人而生。',
       '#dynamicBadge': '免费 · 无需账户 · 无付费墙',
-      '#heroSubText': 'Digital Infohub 把实用浏览器工具与世界、科技新闻放在同一个标签页：开票、整理照片、写旋律、整理笔记或规划旅行都能当场完成，还有 35 篇易懂指南、实时行情与社区。无需下载、无需账户、没有付费墙。',
+      '#heroSubText': '免费浏览器工具、实用软件、通俗易懂的科技指南、互动游戏与最新科技动态，全部集中在这里。',
       '.hero-stat span': ['易懂指南', '免费工具', '小游戏', 'WebXR 空间'],
       '#homeCommunity .dih-eyebrow': '社区',
       '#commTitle': '分享、提问、<em>一起聊聊</em>',

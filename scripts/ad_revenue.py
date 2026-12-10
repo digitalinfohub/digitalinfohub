@@ -28,12 +28,13 @@ ADSENSE = "ca-pub-5443646750699471"
 SLOT = "8451723433"
 
 SKIP = {
-    "contact.html", "privacy-policy.html", "404.html", "digi.html",
+    "contact.html", "privacy-policy.html", "terms.html", "404.html", "digi.html",
     "terminal.html",
 }
 
 LOADER = (
-    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+    '<script type="text/plain" data-dih-consent="ads" async '
+    'src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     f'?client={ADSENSE}" crossorigin="anonymous"></script>'
 )
 
@@ -48,7 +49,6 @@ UNIT = (
     'text-transform:uppercase;color:#8b93a7;margin:0 0 6px">Advertisement</span>'
     f'<ins class="adsbygoogle" style="display:block" data-ad-client="{ADSENSE}" '
     f'data-ad-slot="{SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins>'
-    '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'
     '</aside>'
 )
 
@@ -103,11 +103,8 @@ def mid_anchor(html: str) -> str | None:
 
 
 def bottom_anchor(html: str) -> str | None:
+    # Never reuse the mid-page marker: that put two ad units side by side.
     for marker in (
-        '<section class="dih-gallery"',
-        '<section class="dih-explore"',
-        '<!-- DIH:GALLERY -->',
-        '<!-- DIH:EXPLORE -->',
         '<footer class="dih-footer"',
         '<!-- DIH:FOOTER -->',
     ):
@@ -132,7 +129,8 @@ def game_anchor(html: str) -> str | None:
 def process(path: Path, dry: bool = False) -> tuple[int, int]:
     html = path.read_text(encoding="utf-8")
     before = units(html)
-    if before >= 2:
+    # apply_site imports process() directly, so the skip list must live here too.
+    if path.name in SKIP or before >= 2:
         return before, before
     out = ensure_loader(html)
     is_game = path.parent.name == "games"

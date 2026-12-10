@@ -55,18 +55,40 @@
     if (drawer.dataset.dihDrawerReady) return;
     drawer.dataset.dihDrawerReady = '1';
 
+    function focusables() {
+      return Array.prototype.slice.call(drawer.querySelectorAll('a[href], button:not([disabled])'))
+        .filter(function (el) { return el.getClientRects().length > 0; });
+    }
+
     function setOpen(open) {
       drawer.classList.toggle('open', open);
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
       document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        setTimeout(function () { var first = focusables()[0]; if (first) first.focus(); }, 40);
+      } else if (drawer.contains(document.activeElement)) {
+        burger.focus();
+      }
     }
 
     burger.addEventListener('click', function () { setOpen(!drawer.classList.contains('open')); haptic(); });
+    document.querySelectorAll('[data-dih-more]').forEach(function (btn) {
+      if (btn.dataset.dihMoreReady) return;
+      btn.dataset.dihMoreReady = '1';
+      btn.addEventListener('click', function () { setOpen(!drawer.classList.contains('open')); haptic(); });
+    });
     drawer.addEventListener('click', function (e) {
       if (e.target === drawer || e.target.closest('[data-dih-close]')) setOpen(false);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && drawer.classList.contains('open')) setOpen(false);
+      if (!drawer.classList.contains('open')) return;
+      if (e.key === 'Escape') { setOpen(false); return; }
+      if (e.key !== 'Tab') return;
+      var items = focusables();
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
     drawer.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', function () { setOpen(false); });
@@ -75,6 +97,18 @@
       if (window.innerWidth > 920 && drawer.classList.contains('open')) setOpen(false);
     });
   }
+
+  /* Topic guides live at the site root, so the primary nav needs a list to
+     keep "Guides" marked as the current section on them. */
+  var _TOPIC_SLUGS = ['artificialintelligence', 'machinelearning', 'blockchain',
+    'cloudcomputing', 'cybersecurity', 'internetofthings', 'quantumcomputing',
+    'bigdata', 'virtualreality', '5gnetworks', 'apis', 'devops', 'opensource',
+    'robotics', 'edgecomputing', 'web3', 'semiconductors', '3dprinting',
+    'biotechnology', 'greentechnology', 'digitaltwins', 'zerotrustsecurity',
+    'serverlesscomputing', 'neuromorphiccomputing', 'augmentedreality', 'drones',
+    'nanotechnology', 'spacetechnology', 'wearabletechnology', 'smartcities',
+    'spatialcomputing', 'autonomousvehicles', 'digitalidentity', 'humanoidrobots',
+    'datacenters'];
 
   /* ---------------------------------------------------------- active link */
   function initActiveNav() {
@@ -87,6 +121,7 @@
     else if (/^\/vrexperiences(\/|$)/.test(path)) path = '/vr';
     else if (/^\/vr(\/|$)/.test(path)) path = '/vr';
     else if (/^\/tool-/.test(path) || path === '/expense-tracker' || path === '/extension') path = '/software';
+    else if (_TOPIC_SLUGS.indexOf(path.slice(1)) !== -1) path = '/techtopics';
     document.querySelectorAll('[data-dih-nav], #dihDrawer').forEach(function (scope) {
       scope.querySelectorAll('a[href]').forEach(function (a) {
         var href = (a.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '').replace(/\.html$/, '');
@@ -638,7 +673,7 @@
 (function () {
   if (window.__dihHubLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/hub.js?v=20270153';
+  script.src = '/assets/hub.js?v=20270204';
   script.defer = true;
   document.head.appendChild(script);
 })();
