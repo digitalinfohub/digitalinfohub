@@ -619,7 +619,7 @@ def head_html(title, description, url, image, keywords=None, og_type="article", 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- AdSense -->
-<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE}" crossorigin="anonymous"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE}" crossorigin="anonymous"></script>
 
 {ld_blocks}<style>{CSS}</style>
 </head>'''

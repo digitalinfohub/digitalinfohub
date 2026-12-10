@@ -376,7 +376,6 @@ def footer_html() -> str:
       <a href="/privacy-policy">Privacy policy</a>
       <a href="/terms">Terms of use</a>
       <a href="/privacy-policy#cookies">Cookies and advertising</a>
-      <a href="#" data-dih-consent-open>Cookie settings</a>
       <a href="/privacy-policy#affiliates">Affiliate disclosure</a>
       <a href="/advertise">Advertise</a>
       <a href="/services">Services</a>
@@ -405,13 +404,13 @@ def footer_html() -> str:
     </nav>
   </div>
 </footer>
-<script type="text/plain" data-dih-consent="ads" async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
 <!-- /DIH:FOOTER -->"""
 
 
 def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
-    # behaviour alive after the gate changed (assets/site.js).
+    # behaviour alive after the script changed (assets/site.js).
     return ('<script src="/assets/site.js?v=20270213" defer></script>\n'
-            '<script src="/assets/consent.js?v=20270215" defer></script>')
+            '<script src="/assets/ads-init.js?v=20261210" defer></script>')

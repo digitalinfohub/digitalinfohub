@@ -70,7 +70,7 @@ GAMES = [
 SITE = "https://digitalinfohub.net"
 
 ADSENSE_LOADER = (
-    '<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     '?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>'
 )
 

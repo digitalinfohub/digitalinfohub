@@ -284,9 +284,6 @@
     document.addEventListener('dih:langchange', dailyInsight);
     initResume();
     loadMarkets();
-  loadWorldNews();
-
-    /* The homepage covers its own ad slot once, after layout settles. */
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      loadWorldNews();
   });
 })();

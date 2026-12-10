@@ -3,9 +3,8 @@
 
 The units live in scripts/ads.py. This pass is idempotent: it removes earlier
 units, the legacy wrappers and every duplicate loader, then places one plan
-per page type. The loader and the bottom partner script stay inert until the
-visitor accepts the consent banner; assets/consent.js then pushes each slot
-once.
+per page type. The loader and the bottom partner script load by default;
+assets/ads-init.js requests non-personalized ads and pushes each slot once.
 
     python3 scripts/ad_revenue.py --dry-run
     python3 scripts/ad_revenue.py

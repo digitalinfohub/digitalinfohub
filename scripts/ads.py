@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Reusable AdSense units for Digital Infohub.
 
-One loader, one bottom partner script, and six named formats. The units stay
-inert until the visitor accepts the consent banner; assets/consent.js then
-loads the library and pushes each slot once.
+One loader, one bottom partner script, and six named formats. The units load
+by default. assets/ads-init.js requests non-personalized ads and pushes each
+slot once, including units added later by the page scripts.
 
     python3 scripts/ad_revenue.py            # apply to every public page
 """
@@ -16,15 +16,22 @@ ADSENSE = "ca-pub-5443646750699471"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
 
+ADS_SETUP = (
+    '<script data-dih-ads-setup>'
+    'window.adsbygoogle=window.adsbygoogle||[];'
+    'window.adsbygoogle.requestNonPersonalizedAds=1;'
+    '</script>'
+)
+
 LOADER = (
-    '<script type="text/plain" data-dih-consent="ads" async '
-    'src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+    ADS_SETUP + "\n"
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     f'?client={ADSENSE}" crossorigin="anonymous"></script>'
 )
 
 BOTTOM = (
-    '<script type="text/plain" data-dih-consent="ads" async fetchpriority="high" '
-    f'data-cfasync="false" src="{BAUVAL_SRC}"></script>\n'
+    '<script async fetchpriority="high" data-cfasync="false" '
+    f'src="{BAUVAL_SRC}"></script>\n'
     f'<div id="{BAUVAL_ID}"></div>'
 )
 
@@ -63,6 +70,7 @@ FORMATS = {
     ),
 }
 
+# Utility screens carry no editorial content; offline also cannot load ads.
 NO_AD_PAGES = {"offline.html", "settings.html", "community/chat.html"}
 
 AD_STYLE = """<style data-dih-ads>
@@ -75,7 +83,12 @@ AD_STYLE = """<style data-dih-ads>
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+.dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
+html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
+html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
+.dih-ad-gap.is-ad-empty{display:none}
+body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .dih-ad-gap,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad-gap,.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-gap{display:none!important}
 @media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>"""
 
@@ -132,6 +145,7 @@ def strip_ads(html: str) -> str:
     html = re.sub(r'<div class="ad-box-inline".*?</div>\s*</div>\n?', "", html, flags=re.S)
     html = re.sub(r'<div class="ad-container".*?</div>\n?', "", html, flags=re.S)
     html = re.sub(r'<div class="ad-box".*?</div>\n?', "", html, flags=re.S)
+    html = re.sub(r'<div class="dih-ad-gap"[^>]*></div>\n?', "", html)
     html = re.sub(r'<ins class="adsbygoogle.*?</ins>\n?', "", html, flags=re.S)
     html = re.sub(r"<script>\s*\(adsbygoogle = window\.adsbygoogle.*?</script>\n?", "", html, flags=re.S)
     html = re.sub(r"<script>\s*if \(window\.dihAdsAllowed\).*?</script>\n?", "", html, flags=re.S)
@@ -142,16 +156,18 @@ def strip_ads(html: str) -> str:
 def strip_ad_code(html: str) -> str:
     """Remove all ad code from a screen that must not carry ads."""
     html = strip_ads(html)
+    html = re.sub(r'<script data-dih-ads-setup>.*?</script>\n?', "", html, flags=re.S)
     html = re.sub(r'<script[^>]*src="https://pagead2\.googlesyndication\.com[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
     html = re.sub(r"<style data-dih-ads>.*?</style>\n?", "", html, flags=re.S)
-    html = re.sub(r'<script[^>]*src="/assets/consent\.js[^"]*"[^>]*></script>\n?', "", html)
+    html = re.sub(r'<script[^>]*src="/assets/(?:consent|ads-init)\.js[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
     return html
 
 
 def ensure_head(html: str) -> str:
+    html = re.sub(r'<script data-dih-ads-setup>.*?</script>\n?', "", html, flags=re.S)
     html = re.sub(
         r'<script[^>]*src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^"]*"[^>]*></script>\n?',
         "",
@@ -176,15 +192,18 @@ def ensure_bottom(html: str, rel: Path) -> str:
     return html + "\n" + BOTTOM
 
 
-def ensure_consent(html: str) -> str:
-    html = re.sub(r"consent\.js\?v=\d+", "consent.js?v=20270215", html)
-    if "consent.js" in html:
-        return html
+def ensure_ads_init(html: str) -> str:
+    """Load the ad starter once, after every unit exists."""
+    html = re.sub(
+        r'<script[^>]*src="/assets/(?:consent|ads-init)\.js[^"]*"[^>]*></script>\n?',
+        "",
+        html,
+    )
+    html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
+    init = '<script src="/assets/ads-init.js?v=20261210" defer></script>'
     if "</body>" in html:
-        return html.replace(
-            "</body>", '<script src="/assets/consent.js?v=20270215" defer></script>\n</body>', 1
-        )
-    return html
+        return html.replace("</body>", init + "\n</body>", 1)
+    return html + "\n" + init
 
 
 def _before(html: str, markers: tuple[str, ...], block: str) -> str | None:
@@ -295,7 +314,7 @@ def inject(html: str, rel: Path) -> str:
     html = strip_ads(html)
     html = ensure_head(html)
     html = ensure_bottom(html, rel)
-    html = ensure_consent(html)
+    html = ensure_ads_init(html)
 
     kinds = plan(rel)
     if "in_article" in kinds:
@@ -320,7 +339,7 @@ def inject(html: str, rel: Path) -> str:
         if rel.parts and rel.parts[0] == "vrgames":
             html = _vr_placeholder(html, "display")
         elif rel.name == "artify-space.html":
-            html = _insert(html, "display", ('<div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">', "</main>"))
+            html = _insert(html, "display", ('<!-- DIH:ARTIFY-AD -->', "</main>"))
         elif rel.name == "index.html":
             html = _insert(html, "display", ('<section id="homeWorld"', "</main>"))
         elif rel.parts and rel.parts[0] == "games":
@@ -336,7 +355,7 @@ def inject(html: str, rel: Path) -> str:
         html = _insert(html, "multiplex", ("<!-- DIH:FOOTER -->", '<footer class="dih-footer"', "</main>"))
     if "banner" in kinds:
         if rel.name == "neon-gallery.html":
-            html = _insert(html, "banner", ('<button class="ng-btn" type="button" id="ngPanelClose">', "</main>"))
+            html = _insert(html, "banner", ('<!-- DIH:NG-AD -->', "</main>"))
         else:
             html = _insert(html, "banner", ("<!-- DIH:FOOTER -->", '<footer class="dih-footer"', "</main>"))
     return html
