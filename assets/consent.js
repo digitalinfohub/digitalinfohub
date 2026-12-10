@@ -20,6 +20,10 @@
 
   function pushAds() {
     if (!window.dihAdsAllowed) return;
+    // The site uses its own consent banner, not a Google-certified CMP. Ask
+    // for non-personalized ads so EEA, UK and Swiss serving stays policy-safe.
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adsbygoogle.requestNonPersonalizedAds = 1;
     var slots = document.querySelectorAll('ins.adsbygoogle');
     for (var i = 0; i < slots.length; i++) {
       if (slots[i].getAttribute('data-adsbygoogle-status')) continue;

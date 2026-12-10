@@ -967,7 +967,7 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     if "/assets/site.js" not in html:
         tail += script_tag() + "\n"
     if "consent.js" not in tail:
-        tail += '<script src="/assets/consent.js?v=20270210" defer></script>\n'
+        tail += '<script src="/assets/consent.js?v=20270215" defer></script>\n'
     idx = html.rfind("</body>")
     if idx == -1:
         return html

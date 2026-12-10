@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+"""Reusable AdSense units for Digital Infohub.
+
+One loader, one bottom partner script, and six named formats. The units stay
+inert until the visitor accepts the consent banner; assets/consent.js then
+loads the library and pushes each slot once.
+
+    python3 scripts/ad_revenue.py            # apply to every public page
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ADSENSE = "ca-pub-5443646750699471"
+BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
+BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
+
+LOADER = (
+    '<script type="text/plain" data-dih-consent="ads" async '
+    'src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+    f'?client={ADSENSE}" crossorigin="anonymous"></script>'
+)
+
+BOTTOM = (
+    '<script type="text/plain" data-dih-consent="ads" async fetchpriority="high" '
+    f'data-cfasync="false" src="{BAUVAL_SRC}"></script>\n'
+    f'<div id="{BAUVAL_ID}"></div>'
+)
+
+# name: (slot, ins attributes, reserved height)
+FORMATS = {
+    "in_article": (
+        "6977708598",
+        'style="display:block; text-align:center;" data-ad-layout="in-article" '
+        'data-ad-format="fluid"',
+        180,
+    ),
+    "banner": (
+        "5114952266",
+        'style="display:inline-block;width:300px;height:90px"',
+        90,
+    ),
+    "multiplex": (
+        "3227989677",
+        'style="display:inline-block;width:600px;height:300px"',
+        300,
+    ),
+    "display": (
+        "8451723433",
+        'style="display:block" data-ad-format="auto" data-full-width-responsive="true"',
+        250,
+    ),
+    "in_feed": (
+        "4566409587",
+        'style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w"',
+        200,
+    ),
+    "vertical": (
+        "2436979425",
+        'style="display:block" data-ad-format="auto" data-full-width-responsive="true"',
+        250,
+    ),
+}
+
+NO_AD_PAGES = {"offline.html", "settings.html", "community/chat.html"}
+
+AD_STYLE = """<style data-dih-ads>
+.dih-ad-block{width:100%;max-width:970px;margin:28px auto;padding:10px 10px 8px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center;clear:both;box-sizing:border-box;grid-column:1/-1;flex:0 0 100%}
+.dih-ad-label{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px}
+.dih-ad-frame{display:flex;justify-content:center;align-items:center;overflow:hidden;max-width:100%;min-height:90px}
+.dih-ad-frame ins{max-width:100%}
+.dih-ad-block[data-dih-ad="in_article"] .dih-ad-frame{min-height:180px}
+.dih-ad-block[data-dih-ad="display"] .dih-ad-frame,.dih-ad-block[data-dih-ad="vertical"] .dih-ad-frame{min-height:250px}
+.dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
+.dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
+.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+.dih-ad-gap{height:130px}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
+</style>"""
+
+
+def unit(kind: str) -> str:
+    slot, ins_attrs, _ = FORMATS[kind]
+    return (
+        f"<!-- DIH:AD:{kind} -->\n"
+        f'<aside class="dih-ad-block" data-dih-ad="{kind}" aria-label="Advertisement">\n'
+        f'  <span class="dih-ad-label">Advertisements</span>\n'
+        f'  <div class="dih-ad-frame">\n'
+        f'    <ins class="adsbygoogle" {ins_attrs} data-ad-client="{ADSENSE}" '
+        f'data-ad-slot="{slot}"></ins>\n'
+        f"  </div>\n"
+        f"</aside>\n"
+        f"<!-- /DIH:AD:{kind} -->"
+    )
+
+
+def unit_inner(kind: str) -> str:
+    slot, ins_attrs, _ = FORMATS[kind]
+    return (
+        f"<!-- DIH:AD:{kind} -->\n"
+        f'<div class="dih-ad-frame">\n'
+        f'<ins class="adsbygoogle" {ins_attrs} data-ad-client="{ADSENSE}" '
+        f'data-ad-slot="{slot}"></ins>\n'
+        f"</div>\n"
+        f"<!-- /DIH:AD:{kind} -->"
+    )
+
+
+def _vr_placeholder(html: str, kind: str) -> str:
+    """Put the unit inside a VR game's existing menu ad card."""
+    pattern = re.compile(
+        r'(<div[^>]*aria-label="Advertisement"[^>]*>\s*<(?:div|span)[^>]*>[^<]*</(?:div|span)>)',
+        re.S,
+    )
+    if pattern.search(html):
+        html = pattern.sub(lambda m: m.group(1) + "\n" + unit_inner(kind), html, count=1)
+        html = re.sub(
+            r'(aria-label="Advertisement"[^>]*>\s*<(?:div|span)[^>]*>)\s*Advertisement\s*(</(?:div|span)>)',
+            r"\1Advertisements\2",
+            html,
+            count=1,
+        )
+        return html
+    return html
+
+
+def strip_ads(html: str) -> str:
+    """Remove every earlier ad block, including the legacy wrappers."""
+    html = re.sub(r"<!-- DIH:AD:[a-z_]+ -->.*?<!-- /DIH:AD:[a-z_]+ -->\n?", "", html, flags=re.S)
+    html = re.sub(r'<aside class="dih-ad-slot".*?</aside>\n?', "", html, flags=re.S)
+    html = re.sub(r'<div class="ad-box-inline".*?</div>\s*</div>\n?', "", html, flags=re.S)
+    html = re.sub(r'<div class="ad-container".*?</div>\n?', "", html, flags=re.S)
+    html = re.sub(r'<div class="ad-box".*?</div>\n?', "", html, flags=re.S)
+    html = re.sub(r'<ins class="adsbygoogle.*?</ins>\n?', "", html, flags=re.S)
+    html = re.sub(r"<script>\s*\(adsbygoogle = window\.adsbygoogle.*?</script>\n?", "", html, flags=re.S)
+    html = re.sub(r"<script>\s*if \(window\.dihAdsAllowed\).*?</script>\n?", "", html, flags=re.S)
+    html = re.sub(r"<script>\s*if\(window\.dihAdsAllowed\).*?</script>\n?", "", html, flags=re.S)
+    return html
+
+
+def strip_ad_code(html: str) -> str:
+    """Remove all ad code from a screen that must not carry ads."""
+    html = strip_ads(html)
+    html = re.sub(r'<script[^>]*src="https://pagead2\.googlesyndication\.com[^"]*"[^>]*></script>\n?', "", html)
+    html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
+    html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
+    html = re.sub(r"<style data-dih-ads>.*?</style>\n?", "", html, flags=re.S)
+    html = re.sub(r'<script[^>]*src="/assets/consent\.js[^"]*"[^>]*></script>\n?', "", html)
+    html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
+    return html
+
+
+def ensure_head(html: str) -> str:
+    html = re.sub(
+        r'<script[^>]*src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^"]*"[^>]*></script>\n?',
+        "",
+        html,
+    )
+    html = re.sub(r"<style data-dih-ads>.*?</style>\n?", "", html, flags=re.S)
+    head = LOADER + "\n" + AD_STYLE + "\n"
+    if "</head>" in html:
+        return html.replace("</head>", head + "</head>", 1)
+    return head + html
+
+
+def ensure_bottom(html: str) -> str:
+    html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
+    html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
+    if "</body>" in html:
+        return html.replace("</body>", BOTTOM + "\n</body>", 1)
+    return html + "\n" + BOTTOM
+
+
+def ensure_consent(html: str) -> str:
+    html = re.sub(r"consent\.js\?v=\d+", "consent.js?v=20270215", html)
+    if "consent.js" in html:
+        return html
+    if "</body>" in html:
+        return html.replace(
+            "</body>", '<script src="/assets/consent.js?v=20270215" defer></script>\n</body>', 1
+        )
+    return html
+
+
+def _before(html: str, markers: tuple[str, ...], block: str) -> str | None:
+    for marker in markers:
+        idx = html.find(marker)
+        if idx != -1:
+            return html[:idx] + block + "\n" + html[idx:]
+    return None
+
+
+def _insert(html: str, kind: str, markers: tuple[str, ...]) -> str:
+    placed = _before(html, markers, unit(kind))
+    if placed is not None:
+        return placed
+    if "</main>" in html:
+        idx = html.rfind("</main>")
+        return html[:idx] + unit(kind) + "\n" + html[idx:]
+    if "</body>" in html:
+        idx = html.rfind("</body>")
+        return html[:idx] + unit(kind) + "\n" + html[idx:]
+    return html
+
+
+def _into_empty_container(html: str, open_pattern: str, kind: str) -> str | None:
+    pattern = re.compile(open_pattern + r"\s*</div>", re.S)
+    if pattern.search(html):
+        return pattern.sub(lambda m: m.group(1) + "\n" + unit(kind) + "\n</div>", html, count=1)
+    return None
+
+
+def _grid_infeed(html: str, container: str, card_open: str, card_close: str, count: int, kind: str) -> str:
+    """Place an in-feed unit inside a static card grid after N cards."""
+    start = html.find(container)
+    if start == -1:
+        return html
+    pos = start
+    for _ in range(count):
+        opened = html.find(card_open, pos)
+        if opened == -1:
+            return html
+        closed = html.find(card_close, opened)
+        if closed == -1:
+            return html
+        pos = closed + len(card_close)
+    return html[:pos] + "\n" + unit(kind) + html[pos:]
+
+
+def _in_article(html: str) -> str:
+    art = html.find("<article")
+    if art == -1:
+        return html
+    end = html.find("</article>", art)
+    chunk = html[art:end if end != -1 else len(html)]
+    h2s = [m.start() for m in re.finditer(r"<h2\b", chunk)]
+    if len(h2s) >= 2:
+        pos = art + h2s[1]
+        return html[:pos] + unit("in_article") + "\n" + html[pos:]
+    if end != -1:
+        return html[:end] + unit("in_article") + "\n" + html[end:]
+    return html
+
+
+def plan(rel: Path) -> list[str]:
+    parts = rel.parts
+    name = rel.name
+    if name == "index.html":
+        return ["display", "banner"]
+    if parts[0] == "post":
+        return ["in_article", "display", "banner"]
+    if name == "software.html":
+        return ["in_feed", "display"]
+    if parts[0] == "software":
+        return ["display", "banner"]
+    if name == "blog.html":
+        return ["in_feed", "display", "multiplex"]
+    if name == "news.html":
+        return ["in_feed", "display"]
+    if name == "techproducts.html":
+        return ["display", "in_feed", "banner"]
+    if name == "techtopics.html":
+        return ["in_feed", "display", "multiplex"]
+    if name == "games.html":
+        return ["in_feed", "display"]
+    if parts[0] == "games":
+        return ["display", "banner"]
+    if name == "vr.html":
+        return ["display", "banner"]
+    if parts[0] == "community":
+        return ["display"]
+    if name == "neon-gallery.html":
+        return ["banner"]
+    if parts[0] in ("vrgames", "vrexperiences"):
+        return ["display"]
+    if name in {"digi.html", "terminal.html"}:
+        return ["display"]
+    if name in {
+        "privacy-policy.html", "terms.html", "contact.html", "404.html", "about.html",
+        "advertise.html", "services.html", "subscribe.html", "quiz.html", "settings.html",
+        "app.html", "extension.html", "offline.html", "pomodoro.html", "expense-tracker.html",
+    }:
+        return ["display"]
+    return ["in_article", "display", "vertical"]
+
+
+def inject(html: str, rel: Path) -> str:
+    if rel.as_posix() in NO_AD_PAGES:
+        return strip_ad_code(html)
+    html = strip_ads(html)
+    html = ensure_head(html)
+    html = ensure_bottom(html)
+    html = ensure_consent(html)
+
+    kinds = plan(rel)
+    if "in_article" in kinds:
+        html = _in_article(html)
+    if "in_feed" in kinds:
+        # Static listings get the unit among the cards. Blog, software and news
+        # move it at render time because their grids are built by scripts.
+        if rel.name == "games.html":
+            html = _grid_infeed(html, '<div class="cabs">', '<a class="cab"', "</a>", 6, "in_feed")
+        elif rel.name == "techproducts.html":
+            html = _grid_infeed(html, '<div class="product-grid" id="productGrid">', '<article class="product-card"', "</article>", 3, "in_feed")
+        elif rel.name == "techtopics.html":
+            html = _grid_infeed(html, '<div class="topics-grid" role="list">', '<a class="topic-card"', "</a>", 3, "in_feed")
+        elif rel.name == "blog.html":
+            html = _into_empty_container(html, r'(<div class="folder-container" id="folderContainer">)', "in_feed") or _insert(html, "in_feed", ('</main>',))
+        elif rel.name == "software.html":
+            html = _into_empty_container(html, r'(<div class="apps-grid" id="appsGrid" role="list">)', "in_feed") or _insert(html, "in_feed", ('</main>',))
+        else:
+            html = _insert(html, "in_feed", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))
+    if "display" in kinds:
+        # Keep the display unit away from the in-feed unit when both are used.
+        if rel.parts and rel.parts[0] == "vrgames":
+            html = _vr_placeholder(html, "display")
+        elif rel.name == "artify-space.html":
+            html = _insert(html, "display", ('<div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">', "</main>"))
+        elif rel.name == "index.html":
+            html = _insert(html, "display", ('<section id="homeWorld"', "</main>"))
+        elif rel.parts and rel.parts[0] == "games":
+            html = _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))
+            html = html.replace(unit("display"), '<div class="dih-ad-gap" aria-hidden="true"></div>\n' + unit("display"), 1)
+        elif "in_feed" in kinds:
+            html = _insert(html, "display", ("<!-- DIH:EXPLORE -->", '<section class="dih-explore"', "</main>"))
+        else:
+            html = _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))
+    if "vertical" in kinds:
+        html = _insert(html, "vertical", ("<!-- DIH:EXPLORE -->", '<section class="dih-explore"', "</main>"))
+    if "multiplex" in kinds:
+        html = _insert(html, "multiplex", ("<!-- DIH:FOOTER -->", '<footer class="dih-footer"', "</main>"))
+    if "banner" in kinds:
+        if rel.name == "neon-gallery.html":
+            html = _insert(html, "banner", ('<button class="ng-btn" type="button" id="ngPanelClose">', "</main>"))
+        else:
+            html = _insert(html, "banner", ("<!-- DIH:FOOTER -->", '<footer class="dih-footer"', "</main>"))
+    return html

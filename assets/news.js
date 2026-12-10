@@ -14,6 +14,7 @@
 
   var boards = Array.prototype.slice.call(document.querySelectorAll('[data-news-feed]'));
   if (!boards.length) return;
+  var inFeedAd = document.querySelector('.dih-ad-block[data-dih-ad="in_feed"]');
 
   var statusNodes = Array.prototype.slice.call(document.querySelectorAll('[data-news-status]'));
   var updatedNodes = Array.prototype.slice.call(document.querySelectorAll('[data-news-updated]'));
@@ -259,6 +260,11 @@
       var shown = itemsFor(deskKey, limit);
       if (shown.length) {
         board.innerHTML = shown.map(function (item) { return card(item, deskKey); }).join('');
+        if (deskKey === 'tech' && inFeedAd) {
+          var cards = board.children;
+          if (cards.length > 3) board.insertBefore(inFeedAd, cards[3]);
+          else board.appendChild(inFeedAd);
+        }
       } else if (all.length && deskKey === 'tech' && currentFilter !== 'all') {
         board.innerHTML = filterEmpty();
       } else {

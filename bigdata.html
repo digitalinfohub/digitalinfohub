@@ -19,7 +19,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- AdSense -->
-<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 
 <script type="application/ld+json">
 {
@@ -516,6 +515,20 @@ body {
 <link rel="stylesheet" href="/assets/site.css?v=20270214">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/bigdata#webpage","url":"https://digitalinfohub.net/bigdata","name":"Big Data Explained: The 5 Vs and Modern Data Stacks | Digital Infohub","description":"What big data means beyond the buzzword: the five Vs, how a modern data pipeline works, which tools teams actually use, and how to turn raw volume into decisions.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/bigdata.jpg","width":1200,"height":630}}]}</script>
 <!-- /DIH:HEAD -->
+<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<style data-dih-ads>
+.dih-ad-block{width:100%;max-width:970px;margin:28px auto;padding:10px 10px 8px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center;clear:both;box-sizing:border-box;grid-column:1/-1;flex:0 0 100%}
+.dih-ad-label{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px}
+.dih-ad-frame{display:flex;justify-content:center;align-items:center;overflow:hidden;max-width:100%;min-height:90px}
+.dih-ad-frame ins{max-width:100%}
+.dih-ad-block[data-dih-ad="in_article"] .dih-ad-frame{min-height:180px}
+.dih-ad-block[data-dih-ad="display"] .dih-ad-frame,.dih-ad-block[data-dih-ad="vertical"] .dih-ad-frame{min-height:250px}
+.dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
+.dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
+.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+.dih-ad-gap{height:130px}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
+</style>
 </head>
 <body>
 <!-- DIH:AMBIENT -->
@@ -664,20 +677,16 @@ body {
     <p>Every organisation now produces more data than it can read by hand: clickstreams, logs, transactions, sensor readings, support tickets, video. Big data is the discipline of storing and processing that flow so it can answer questions at a scale spreadsheets cannot reach.</p>
     <p>The term is relative. For a small studio, a few million rows may already be big. What matters is whether the volume, speed or variety breaks the current tooling.</p>
 
-    <div class="ad-box-inline" role="complementary" aria-label="Advertisement">
-  <div style="width:100%;">
-    <div class="ad-label">Sponsored</div>
-    <ins class="adsbygoogle ad-box-ins"
-         style="display:block"
-         data-ad-client="ca-pub-5443646750699471"
-         data-ad-slot="8451723433"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
     
+    <!-- DIH:AD:in_article -->
+<aside class="dih-ad-block" data-dih-ad="in_article" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisements</span>
+  <div class="dih-ad-frame">
+    <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-5443646750699471" data-ad-slot="6977708598"></ins>
   </div>
-</div>
-
-    <h2 id="five-vs">The five Vs that define a data problem</h2>
+</aside>
+<!-- /DIH:AD:in_article -->
+<h2 id="five-vs">The five Vs that define a data problem</h2>
     <p>Volume describes scale. Velocity describes how quickly data arrives and how fresh answers must be. Variety describes the mix of structured tables, semi-structured JSON and unstructured text, images or audio.</p>
     <p>Two more Vs matter just as much in practice. Veracity asks whether the data is trustworthy, and value asks whether anyone will act on the result. A pipeline that produces elegant dashboards nobody reads is an expensive hobby.</p>
     <ul>
@@ -690,19 +699,7 @@ body {
     <h2 id="pipeline">How a modern data pipeline works</h2>
     <p>Data is ingested from applications and devices, landed in cheap durable storage, cleaned and modelled into trustworthy tables, then served to dashboards, models and products. Each stage owns a contract so that a change upstream does not silently corrupt everything downstream.</p>
     <p>Batch processing runs on a schedule for reporting. Stream processing handles events continuously for alerts, live pricing and fraud detection. Most mature teams run both and treat the warehouse as the shared source of truth.</p>
-    <div class="ad-box-inline" role="complementary" aria-label="Advertisement">
-      <div style="width:100%;">
-        <div class="ad-label">Sponsored</div>
-        <ins class="adsbygoogle ad-box-ins"
-             style="display:block"
-             data-ad-client="ca-pub-5443646750699471"
-             data-ad-slot="8451723433"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        
-      </div>
-    </div>
-    <h2 id="tools">The tools behind the stack</h2>
+        <h2 id="tools">The tools behind the stack</h2>
     <p>Object storage holds raw files cheaply. Distributed engines process them in parallel. Columnar warehouses answer analytical queries quickly, and lakehouse formats add table semantics on top of plain files. Message brokers carry streams, and transformation tools keep SQL models versioned like software.</p>
     <p>Tool names change every few years; the layers do not. Understanding ingestion, storage, processing, modelling and serving will outlast any specific product.</p>
     <ul>
@@ -798,19 +795,7 @@ body {
       </div>
     </section>
 
-    <div class="ad-box-inline" role="complementary" aria-label="Advertisement">
-  <div style="width:100%;">
-    <div class="ad-label">Sponsored</div>
-    <ins class="adsbygoogle ad-box-ins"
-         style="display:block"
-         data-ad-client="ca-pub-5443646750699471"
-         data-ad-slot="8451723433"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    
-  </div>
-</div>
-  </article>
+      </article>
 
   <footer class="site-footer">
     <span>&copy; 2026 Digital Infohub. All rights reserved.</span>
@@ -861,6 +846,14 @@ body {
 })();
 </script>
 <script src="/assets/article-lang.js?v=20270151" defer></script>
+<!-- DIH:AD:display -->
+<aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisements</span>
+  <div class="dih-ad-frame">
+    <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>
+  </div>
+</aside>
+<!-- /DIH:AD:display -->
 <!-- DIH:GALLERY -->
 <section class="dih-gallery" aria-labelledby="dihGalleryTitle">
   <div class="dih-gallery-head">
@@ -942,6 +935,14 @@ body {
   <p class="dih-gallery-credit">Photography by Unsplash contributors. Cards link to related Digital Infohub guides.</p>
 </section>
 <!-- /DIH:GALLERY -->
+<!-- DIH:AD:vertical -->
+<aside class="dih-ad-block" data-dih-ad="vertical" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisements</span>
+  <div class="dih-ad-frame">
+    <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="2436979425"></ins>
+  </div>
+</aside>
+<!-- /DIH:AD:vertical -->
 <!-- DIH:EXPLORE -->
 <section class="dih-explore" aria-labelledby="dihExploreTitle">
   <div class="dih-explore-head">
@@ -1090,10 +1091,10 @@ body {
     </nav>
   </div>
 </footer>
-<script type="text/plain" data-dih-consent="ads" async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
-<div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
 <!-- /DIH:FOOTER -->
 <script src="/assets/site.js?v=20270206" defer></script>
-<script src="/assets/consent.js?v=20270210" defer></script>
+<script src="/assets/consent.js?v=20270215" defer></script>
+<script type="text/plain" data-dih-consent="ads" async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
 </body>
 </html>
