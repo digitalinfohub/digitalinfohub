@@ -70,7 +70,7 @@ GAMES = [
 SITE = "https://digitalinfohub.net"
 
 ADSENSE_LOADER = (
-    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+    '<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     '?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>'
 )
 
@@ -101,7 +101,7 @@ AD_HTML = (
     '<ins class="adsbygoogle" style="display:block;width:100%;min-height:250px"'
     ' data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"'
     ' data-ad-format="auto" data-full-width-responsive="true"></ins>'
-    '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'
+    ''
     '</div>'
 )
 
@@ -121,7 +121,7 @@ window.dihEndScreen = function (boxId) {
   ad.setAttribute('aria-label', 'Advertisement');
   ad.innerHTML = '<small>Advertisement</small><ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>';
   box.appendChild(ad);
-  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  if (window.dihAdsAllowed) { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} }
 };
 </script>
 """

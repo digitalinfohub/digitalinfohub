@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from chrome import SITE, explore_html, footer_html, header_html, script_tag  # noqa: E402
+from chrome import SITE, explore_html, footer_html, header_html, script_tag, sponsor_html  # noqa: E402
 from images import (  # noqa: E402
     TOPIC_IMAGES,
     ambient_html,
@@ -72,8 +72,32 @@ PAGE_META = {
     "games.html": {
         "kind": "games", "type": "website",
         "title": "Free Browser Games — Pixel Palace Arcade | Digital Infohub",
-        "desc": "Play free arcade games in your browser: Snake, 2048, Pong, Memory, Typing Rush and more. No downloads, works on mobile.",
-        "keywords": "free browser games, online arcade, snake game, 2048, pong, typing game",
+        "desc": "Play thirteen free arcade games in your browser: Block Defender, Neon Horizon, Signal Shift, Snake, 2048, Pong and more. No downloads, works on mobile.",
+        "keywords": "free browser games, online arcade, snake game, 2048, pong, typing game, signal shift",
+    },
+    "focus-flow.html": {
+        "kind": "software-detail", "type": "website",
+        "title": "FocusFlow — Free Pomodoro Timer, Tasks & Focus Stats | Digital Infohub",
+        "desc": "A free Pomodoro timer with a daily task list, focus streaks and session statistics. Customisable work and break lengths, sound alerts and local saving — no signup.",
+        "keywords": "pomodoro timer, focus timer, task list, productivity app, study timer, focus statistics",
+    },
+    "filekit.html": {
+        "kind": "software-detail", "type": "website",
+        "title": "Local FileKit — Resize, Convert & Compress Images Privately | Digital Infohub",
+        "desc": "A free browser image toolkit: resize, convert between JPG, PNG and WebP, compress files and remove metadata. Batch friendly and fully local — images never leave your device.",
+        "keywords": "image resizer, image converter, image compressor, remove metadata, batch resize, private image tool",
+    },
+    "daily-desk.html": {
+        "kind": "software-detail", "type": "website",
+        "title": "DailyDesk — Free Daily Planner, Notes & Deadlines | Digital Infohub",
+        "desc": "A lightweight daily workspace: plan tasks, set priorities and deadlines, keep a note for the day and export the list. Private, local and free — no account needed.",
+        "keywords": "daily planner, task planner, prioritise tasks, deadline tracker, daily notes, export task list",
+    },
+    "signal-shift.html": {
+        "kind": "games", "type": "website",
+        "title": "Signal Shift — Free Network Puzzle Game | Digital Infohub",
+        "desc": "Signal Shift is a free browser logic puzzle: rotate network tiles until the signal reaches the other side. Five levels, hints, move and time tracking, touch and keyboard controls.",
+        "keywords": "signal shift, network puzzle, logic puzzle game, free browser puzzle, tile rotation game",
     },
     "vrgames.html": {
         "kind": "games", "type": "website",
@@ -84,14 +108,14 @@ PAGE_META = {
     "vr.html": {
         "kind": "games", "type": "website",
         "title": "VR Hub — WebXR Games & Walk-In Experiences | Digital Infohub",
-        "desc": "Every VR thing on Digital Infohub in one place: three WebXR games with VR, desktop and touch controls, plus Artify Space, a walk-in 3D art museum. Headset, desktop or phone — no install, no signup.",
-        "keywords": "vr hub, webxr games, vr experiences, browser vr, ar games, virtual art museum, play vr without headset",
+        "desc": "Every VR thing on Digital Infohub in one place: three WebXR games with VR, desktop and touch controls, plus Artify Space and Neon Gallery, two walk-in 3D spaces. Headset, desktop or phone — no install, no signup.",
+        "keywords": "vr hub, webxr games, vr experiences, browser vr, ar games, virtual art museum, neon gallery, play vr without headset",
     },
     "vrexperiences.html": {
         "kind": "games", "type": "website",
         "title": "3D & VR Experiences — Browser WebXR Spaces | Digital Infohub",
-        "desc": "Explore free 3D experiences in your browser: Artify Space is a walk-in art gallery with 14 artworks, three portfolio portals and a visitor lounge. Headset, desktop or phone — no install, no signup.",
-        "keywords": "vr experiences, webxr experiences, virtual art museum, 3d art gallery, walk-in vr, artify space, play vr without headset",
+        "desc": "Explore two free 3D experiences in your browser: Artify Space, a walk-in art museum with 14 artworks, and Neon Gallery, six glowing light pieces around a floating core. Headset, desktop or phone — no install, no signup.",
+        "keywords": "vr experiences, webxr experiences, virtual art museum, 3d art gallery, walk-in vr, artify space, neon gallery, play vr without headset",
     },
     "app.html": {
         "kind": "app", "type": "website",
@@ -351,6 +375,12 @@ PAGE_META = {
         "desc": "How Digital Infohub handles data, cookies, advertising and analytics.",
         "keywords": "privacy policy, digital infohub privacy, cookies",
     },
+    "terms.html": {
+        "kind": "privacy", "type": "website",
+        "title": "Terms of Use | Digital Infohub",
+        "desc": "The simple terms for using Digital Infohub's free tools, guides, games and community pages.",
+        "keywords": "terms of use, digital infohub terms, website terms",
+    },
     "news.html": {
         "kind": "news", "type": "website",
         "title": "Live Tech News: AI, Startups and Hardware | Digital Infohub",
@@ -402,6 +432,7 @@ def strip_injected(html: str) -> str:
         ("<!-- DIH:AMBIENT -->", "<!-- /DIH:AMBIENT -->"),
         ("<!-- DIH:HEADER -->", "<!-- /DIH:HEADER -->"),
         ("<!-- DIH:EXPLORE -->", "<!-- /DIH:EXPLORE -->"),
+        ("<!-- DIH:SPONSOR -->", "<!-- /DIH:SPONSOR -->"),
         ("<!-- DIH:FOOTER -->", "<!-- /DIH:FOOTER -->"),
     ]:
         html = re.sub(re.escape(start) + r".*?" + re.escape(end) + r"\n?", "", html, flags=re.S)
@@ -410,6 +441,14 @@ def strip_injected(html: str) -> str:
 
 
 FALLBACK_DATE = "2026-12-04"
+# Publication dates that must survive a sitemap rebuild: the three articles
+# published on 9 December 2026 are dated from the source, not from the day the
+# builder happened to run.
+POST_DATES = {
+    "post/nano-banana-3-precision-image-editing": "2026-12-09",
+    "post/ai-agents-moving-into-everyday-work": "2026-12-09",
+    "post/google-mit-quantum-computer-encryption": "2026-12-09",
+}
 _SITEMAP_DATES = None
 
 
@@ -435,6 +474,9 @@ def sitemap_dates():
 
 def page_date(rel: Path):
     """(published, modified) as ISO dates for one page."""
+    slug = str(rel).replace("\\", "/")
+    if slug in POST_DATES:
+        return POST_DATES[slug], POST_DATES[slug]
     value = sitemap_dates().get(canonical(rel), "")
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", value or ""):
         value = FALLBACK_DATE
@@ -518,7 +560,7 @@ SHARE_COPY = {
     },
     "games.html": {
         "share_title": "Take a five-minute break in Pixel Palace",
-        "desc": "Eight free browser games — Snake, 2048, Pong, Memory and more. No downloads, no accounts, works on desktop and mobile.",
+        "desc": "Thirteen free browser games — Block Defender, Neon Horizon, Signal Shift, Snake, 2048 and more. No downloads, no accounts, works on desktop and mobile.",
         "keywords": "free browser games, online arcade, snake game, 2048, pong, typing game",
     },
     "subscribe.html": {
@@ -850,7 +892,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270201">
+<link rel="stylesheet" href="/assets/site.css?v=20270210">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 
@@ -914,13 +956,18 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     # before writing the new ones instead of stacking a second set.
     html = re.sub(r'<p class="dih-updated">.*?</p>\s*', "", html, flags=re.S)
     html = re.sub(r'<script src="/assets/site\.js(?:\?v=[0-9]+)?" defer></script>\s*', "", html)
+    html = re.sub(r'<script src="/assets/consent\.js(?:\?v=[0-9]+)?" defer></script>\s*', "", html)
 
     # CoinCompass is deliberately minimal: it owns its "keep exploring" shelf
     # and does not need the gallery or the generic explore grid.
     tail = "" if kind == "coincompass" else updated_note(rel, kind, meta) + gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n"
+    if kind in ("blog", "post", "techproducts", "software", "software-detail", "tool", "games"):
+        tail += sponsor_html(sponsor_kind(str(rel))) + "\n"
     tail += footer_html() + "\n"
     if "/assets/site.js" not in html:
         tail += script_tag() + "\n"
+    if "consent.js" not in tail:
+        tail += '<script src="/assets/consent.js?v=20270210" defer></script>\n'
     idx = html.rfind("</body>")
     if idx == -1:
         return html
@@ -928,9 +975,39 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
 
 
 UPDATED_COPY = {
-    "en": ("Last updated", "Checked for working links and current prices;", "how this page is maintained"),
-    "ja": ("最終更新", "リンク切れと価格を確認済み：", "このページの更新方針"),
+    "en": ("Last updated", "Checked for working links;", "how this page is maintained"),
+    "ja": ("最終更新", "リンク切れを確認済み：", "このページの更新方針"),
 }
+
+# A price check only makes sense on a shopping page.
+UPDATED_COPY_BY_KIND = {
+    "post": {
+        "en": ("Last updated", "Reviewed for accuracy;", "how this page is maintained"),
+        "ja": ("最終更新", "内容を確認済み：", "このページの更新方針"),
+    },
+    "techproducts": {
+        "en": ("Last updated", "Checked for working links and current prices;", "how this page is maintained"),
+        "ja": ("最終更新", "リンク切れと価格を確認済み：", "このページの更新方針"),
+    },
+}
+
+
+MONEY_PAGES = {
+    "coincompass", "invoice", "loan", "save-money-assistant", "savesmart",
+    "marketlens", "expense-tracker", "tool-expense-tracker",
+}
+
+
+def sponsor_kind(rel: str) -> str:
+    """Which partner card fits this page. Money pages get SaveGrow Lab, the
+    rest get the handmade shop that suits creative and gift content."""
+    name = rel.replace("\\", "/")
+    stem = name.rsplit("/", 1)[-1].replace(".html", "")
+    if stem in MONEY_PAGES:
+        return "money"
+    if any(word in name for word in ("money", "loan", "invoice", "budget", "invest", "finance")):
+        return "money"
+    return "creative"
 
 
 def updated_note(rel: Path, kind: str, meta: dict) -> str:
@@ -943,7 +1020,9 @@ def updated_note(rel: Path, kind: str, meta: dict) -> str:
     if kind not in ("post", "software-detail", "tool"):
         return ""
     _, modified = page_date(rel)
-    label, checked, link = UPDATED_COPY.get(meta.get("lang", "en"), UPDATED_COPY["en"])
+    lang = meta.get("lang", "en")
+    table = UPDATED_COPY_BY_KIND.get(kind, UPDATED_COPY)
+    label, checked, link = table.get(lang, table["en"])
     return (f'<p class="dih-updated"><span>{label} '
             f'<time datetime="{modified}">{human_date(modified)}</time></span>'
             f'<span>{checked} <a href="/about">{link}</a>.</span></p>\n')

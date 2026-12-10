@@ -515,7 +515,7 @@ def ad_block(label="Sponsored", inline=True):
         f'         data-ad-slot="{AD_SLOT}"\n'
         f'         data-ad-format="auto"\n'
         f'         data-full-width-responsive="true"></ins>\n'
-        f'    <script>(adsbygoogle = window.adsbygoogle || []).push({{}});</script>\n'
+        f'    \n'
         f'  </div>\n'
         f'</div>'
     )
@@ -619,7 +619,7 @@ def head_html(title, description, url, image, keywords=None, og_type="article", 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE}" crossorigin="anonymous"></script>
+<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE}" crossorigin="anonymous"></script>
 
 {ld_blocks}<style>{CSS}</style>
 </head>'''
@@ -991,7 +991,7 @@ def build_sitemap():
         add(slug, "0.8", "monthly", UPDATED)
     add("techtopics", "0.9", "weekly", TODAY)
     add("", "1.0", "daily")
-    for hub in ["blog", "software", "techtopics", "games", "vr", "vrgames", "vrexperiences", "subscribe", "about", "advertise", "services", "contact", "techproducts", "coincompass", "digi", "privacy-policy", "news", "quiz", "app", "extension", "terminal"]:
+    for hub in ["blog", "software", "techtopics", "games", "vr", "vrgames", "vrexperiences", "subscribe", "about", "advertise", "services", "contact", "techproducts", "coincompass", "digi", "privacy-policy", "terms", "news", "quiz", "app", "extension", "terminal", "expense-tracker", "offline", "pomodoro", "settings"]:
         if (ROOT / f"{hub}.html").exists():
             add(hub, "0.7", "weekly")
     # The community pages change whenever somebody posts, so they are listed as
@@ -999,15 +999,26 @@ def build_sitemap():
     for page in ["community/chat", "community/post"]:
         if (ROOT / f"{page}.html").exists():
             add(page, "0.6", "daily")
+    # Posts keep their publication date even when the file was rebuilt today.
+    post_dates = {
+        "nano-banana-3-precision-image-editing": "2026-12-09",
+        "ai-agents-moving-into-everyday-work": "2026-12-09",
+        "google-mit-quantum-computer-encryption": "2026-12-09",
+    }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub
         if folder.is_dir():
             for f in sorted(folder.glob("*.html")):
-                mtime = datetime.fromtimestamp(f.stat().st_mtime).date().isoformat()
+                mtime = post_dates.get(f.stem) or datetime.fromtimestamp(f.stat().st_mtime).date().isoformat()
                 add(f"{sub}/{f.stem}", "0.7" if sub == "post" else "0.6", "monthly", mtime)
     for f in sorted(ROOT.glob("tool-*.html")):
         mtime = datetime.fromtimestamp(f.stat().st_mtime).date().isoformat()
         add(f.stem, "0.5", "monthly", mtime)
+    # The published-on date wins over a rebuild for the three December posts.
+    for i, (loc, lastmod, changefreq, priority) in enumerate(urls):
+        slug = loc.rstrip("/").rsplit("/", 1)[-1]
+        if loc.startswith(SITE + "/post/") and slug in post_dates:
+            urls[i] = (loc, post_dates[slug], changefreq, priority)
 
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

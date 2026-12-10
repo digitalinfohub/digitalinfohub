@@ -13,8 +13,8 @@ FOOTER = CURRENT[CURRENT.index("<!-- DIH:FOOTER -->"): CURRENT.index("<!-- /DIH:
 BODY = (ROOT / "_arcade" / "games-body.html").read_text(encoding="utf-8")
 
 TITLE = "Free Browser Games — Pixel Palace Arcade | Digital Infohub"
-DESC = ("Twelve free browser games from Digital Infohub: Block Defender, Neon Horizon, Perfect Pour, Snake, 2048 and more. "
-        "Each opens on its own page.")
+DESC = ("Thirteen free browser games from Digital Infohub: Block Defender, Neon Horizon, Perfect Pour, Signal Shift, Snake, 2048 and more. "
+        "Each opens on its own page, with no downloads and no accounts.")
 URL = "https://digitalinfohub.net/games"
 
 head = f"""<!DOCTYPE html>
@@ -25,7 +25,7 @@ head = f"""<!DOCTYPE html>
 <title>{TITLE}</title>
 <meta name="description" content="{DESC}">
 <meta name="keywords" content="free browser games, online arcade, block defender, neon horizon, perfect pour, snake, 2048, digital infohub">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script type="text/plain" data-dih-consent="ads" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">

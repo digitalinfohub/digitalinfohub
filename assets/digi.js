@@ -44,7 +44,7 @@
   function pageContext() {
     var heading = pageHeading();
     var base = [
-      A('Browse 30 guides', '/techtopics'),
+      A('Browse 35 guides', '/techtopics'),
       A('Try a quiz', '/quiz'),
       A('Live tech news', '/news')
     ];
@@ -52,7 +52,7 @@
     if (path === '/') {
       return {
         intro: "Hi, I'm Digi — your guide to Digital Infohub. I can explain a tech topic, find a guide, check the headlines or take you to the markets. There's something here whether you're curious or a pro.",
-        fact: 'Did you know? Digital Infohub has 30 guides, 12 free tools, six graded quizzes and a live TechCrunch desk — all without a paywall.',
+        fact: 'Did you know? Digital Infohub has 35 guides, 71 free tools, six graded quizzes and a live TechCrunch desk — all without a paywall.',
         actions: [A('Open full Digi chat', '/digi'), A('Find a guide', '/techtopics'), A('Live tech news', '/news')]
       };
     }
@@ -72,29 +72,29 @@
     }
     if (path === '/techtopics') {
       return {
-        intro: 'This is the guide index: 30 clear explainers, from AI and cybersecurity to space technology and smart cities.',
+        intro: 'This is the guide index: 35 clear explainers, from AI and cybersecurity to space technology and smart cities.',
         fact: 'Did you know? Every guide gives you the mental model, the limits and a practical next step.',
         actions: [A('Take the quiz', '/quiz'), A('Live tech news', '/news'), A('Open the blog', '/blog')]
       };
     }
     if (path === '/software') {
       return {
-        intro: 'This is the toolbox: 12 free browser tools, including AI chat, JSON, passwords, markdown and market data.',
-        fact: 'Did you know? All 12 tools run in your browser — no signup, no paywall.',
-        actions: [A('Open InfohubGPT', '/software/infohubgpt'), A('All 12 tools', '/software'), A('Try a quiz', '/quiz')]
+        intro: 'This is the toolbox: 71 free browser tools, including AI chat, JSON, passwords, markdown and market data.',
+        fact: 'Did you know? All 71 tools run in your browser — no signup, no paywall.',
+        actions: [A('Open InfohubGPT', '/software/infohubgpt'), A('All 71 tools', '/software'), A('Try a quiz', '/quiz')]
       };
     }
     if (path.indexOf('/software/') === 0) {
       return {
         intro: "You're in a free AI tool. I can point you to the AI guide, the quiz or the rest of the toolbox.",
-        fact: 'Did you know? The AI chat is one of 12 free browser tools on the site.',
+        fact: 'Did you know? The AI chat is one of 71 free browser tools on the site.',
         actions: [A('AI guide', '/artificialintelligence'), A('All tools', '/software'), A('Try the AI quiz', '/quiz')]
       };
     }
     if (path === '/games') {
       return {
-        intro: "You're in the arcade. Eight browser games, no download, no signup.",
-        fact: 'Did you know? The arcade has eight browser games and works on a phone.',
+        intro: "You're in the arcade. Thirteen browser games, no download, no signup.",
+        fact: 'Did you know? The arcade has thirteen browser games and works on a phone.',
         actions: [A('Open the arcade', '/games'), A('Take a quiz', '/quiz'), A('Live tech news', '/news')]
       };
     }
@@ -123,12 +123,12 @@
       return {
         intro: "You're on the " + heading + " page. I can take you to the quiz, the full guide index or today's tech news.",
         fact: 'Did you know? Every guide is built to give you a mental model, the limits and a practical next step.',
-        actions: [A('Take a quiz', '/quiz'), A('Browse all 30 guides', '/techtopics'), A('Live tech news', '/news')]
+        actions: [A('Take a quiz', '/quiz'), A('Browse all 35 guides', '/techtopics'), A('Live tech news', '/news')]
       };
     }
     return {
-      intro: "I'm Digi, your guide to Digital Infohub. I know the 30 guides, the quiz, the live news desk, the toolbox and the arcade.",
-      fact: "Did you know? The fastest path is usually one of the 30 guides, the live news desk or a five-question quiz.",
+      intro: "I'm Digi, your guide to Digital Infohub. I know the 35 guides, the quiz, the live news desk, the toolbox and the arcade.",
+      fact: "Did you know? The fastest path is usually one of the 35 guides, the live news desk or a five-question quiz.",
       actions: base
     };
   }
@@ -317,7 +317,7 @@
   var RULES = [
     {
       keys: ['ai', 'artificial intelligence', 'machine learning', 'ml', 'llm', 'model', 'neural', 'deep learning'],
-      text: 'AI is one of the 30 guides. Start with the clear explainer, then test yourself with the AI quiz.',
+      text: 'AI is one of the 35 guides. Start with the clear explainer, then test yourself with the AI quiz.',
       actions: [A('Read the AI guide', '/artificialintelligence'), A('Machine learning guide', '/machinelearning'), A('Try the AI quiz', '/quiz')]
     },
     {
@@ -377,13 +377,13 @@
     },
     {
       keys: ['game', 'games', 'arcade', 'snake', '2048', 'pong', 'break'],
-      text: 'The arcade has eight browser games, including Snake, 2048, Pong and Memory. No download needed.',
+      text: 'The arcade has thirteen browser games, including Snake, 2048, Pong and Memory. No download needed.',
       actions: [A('Enter the arcade', '/games'), A('Take a quiz', '/quiz'), A('Live tech news', '/news')]
     },
     {
       keys: ['guide', 'guides', 'topic', 'topics', 'learn', 'beginner', 'explain', 'explained'],
-      text: 'The guide index has 30 clear explainers, from AI to smart cities. Each one ends with a practical next step.',
-      actions: [A('Browse all 30 guides', '/techtopics'), A('Try a quiz', '/quiz'), A('Live tech news', '/news')]
+      text: 'The guide index has 35 clear explainers, from AI to smart cities. Each one ends with a practical next step.',
+      actions: [A('Browse all 35 guides', '/techtopics'), A('Try a quiz', '/quiz'), A('Live tech news', '/news')]
     },
     {
       keys: ['ar', 'augmented reality', 'vr', 'virtual reality', 'headset'],
@@ -721,7 +721,7 @@
     }
     if (/(help|what can you do|how do you work)/.test(q)) {
       var known = profileSentences(readProfile());
-      speak('I know 30 guides, 12 free tools, six quizzes, eight games and the live news desk. Ask about a topic, or tap one of these.' +
+      speak('I know 35 guides, 71 free tools, six quizzes, thirteen games and the live news desk. Ask about a topic, or tap one of these.' +
         (known.length ? ' ' + known.join(' ') : ''), personalisedActions(ctx));
       return;
     }
