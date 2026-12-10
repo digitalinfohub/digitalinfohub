@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from chrome import SITE, explore_html, footer_html, header_html, script_tag  # noqa: E402
+from chrome import SITE, SOCIAL, explore_html, footer_html, header_html, script_tag  # noqa: E402
 from images import (  # noqa: E402
     TOPIC_IMAGES,
     ambient_html,
@@ -53,26 +53,26 @@ PAGE_META = {
     "blog.html": {
         "kind": "blog", "type": "website",
         "title": "Tech Blog: AI, Hardware & Market Analysis | Digital Infohub",
-        "desc": "Expert analysis on AI, cybersecurity, hardware, markets and the digital trends shaping how professionals work and businesses compete.",
-        "keywords": "tech blog, AI analysis, technology news, cybersecurity, hardware reviews, market analysis",
+        "desc": "Clear analysis of AI, cybersecurity, hardware, markets and the digital trends shaping how people work, learn and live with technology.",
+        "keywords": "tech blog, AI analysis, technology news, cybersecurity, hardware, market analysis",
     },
     "software.html": {
         "kind": "software", "type": "website",
         "title": "Free AI Tools & Browser Software | Digital Infohub",
-        "desc": "Free browser-based AI assistants, calculators, converters, formatters and productivity tools. No signup, no install, no tracking.",
+        "desc": "Free browser-based AI assistants, calculators, converters, formatters and productivity tools. No account and no install; local tools keep files on your device.",
         "keywords": "free online tools, AI assistant, calculator, unit converter, JSON formatter, password generator",
     },
     "techproducts.html": {
         "kind": "techproducts", "type": "website",
         "title": "Best Tech Products & Gadget Guides | Digital Infohub",
-        "desc": "Practical buying guides for laptops, phones, audio, wearables and productivity hardware, chosen for professionals and small teams.",
+        "desc": "Practical buying guides for laptops, phones, audio, wearables and productivity hardware, chosen for work, creativity and everyday use.",
         "keywords": "tech products, gadget reviews, buying guide, laptops, phones, wearables",
     },
     "games.html": {
         "kind": "games", "type": "website",
         "title": "Free Browser Games — Pixel Palace Arcade | Digital Infohub",
-        "desc": "Play free arcade games in your browser: Snake, 2048, Pong, Memory, Typing Rush and more. No downloads, works on mobile.",
-        "keywords": "free browser games, online arcade, snake game, 2048, pong, typing game",
+        "desc": "Play free browser games: Signal Shift, Snake, 2048, Pong, Memory, Typing Rush and more. No downloads, works on mobile and desktop.",
+        "keywords": "free browser games, online arcade, signal shift, snake game, 2048, pong, typing game",
     },
     "subscribe.html": {
         "kind": "subscribe", "type": "website",
@@ -140,6 +140,81 @@ PAGE_META = {
     },
 }
 
+PAGE_META.update({
+    "vr.html": {
+        "kind": "vr", "type": "website",
+        "title": "VR Hub: WebXR Check, Guides and Browser Experiences | Digital Infohub",
+        "desc": "Check WebXR support, read the plain-language VR guide, open Artify Space and find honest headset, desktop and mobile compatibility notes.",
+        "keywords": "VR hub, WebXR, virtual reality guide, browser VR, Artify Space, headset compatibility",
+        "share_title": "VR without the guesswork",
+        "share_desc": "Check your browser, learn what VR can do and explore immersive work with a clear compatibility check.",
+    },
+    "community.html": {
+        "kind": "community", "type": "website",
+        "title": "Community — Follow Digital Infohub | Digital Infohub",
+        "desc": "Follow Digital Infohub for new tools, technology updates, games and useful digital discoveries. Find the newsletter, social profiles and ways to take part.",
+        "keywords": "digital infohub community, tech newsletter, technology social media, digital infohub",
+        "share_title": "Stay connected with Digital Infohub",
+        "share_desc": "New tools, technology updates and useful digital discoveries. Find every way to follow the hub.",
+    },
+    "contact.html": {
+        "kind": "contact", "type": "website",
+        "title": "Contact Digital Infohub | Questions, Corrections and Partnerships",
+        "desc": "Contact Digital Infohub about a question, correction, partnership, advertising or a tool you would like to see.",
+        "keywords": "contact digital infohub, tech publication contact, advertising, corrections",
+    },
+    "search.html": {
+        "kind": "search", "type": "website",
+        "title": "Search Digital Infohub — Tools, Guides, Articles and Games",
+        "desc": "Search every Digital Infohub tool, technology guide, article and game in one place.",
+        "keywords": "search digital infohub, tech tools, technology guides, tech articles, browser games",
+    },
+    "terms.html": {
+        "kind": "privacy", "type": "website",
+        "title": "Terms of Use | Digital Infohub",
+        "desc": "The terms that apply when you use Digital Infohub, including content, tools, external links and acceptable use.",
+        "keywords": "digital infohub terms, website terms, acceptable use",
+    },
+    "cookie-policy.html": {
+        "kind": "privacy", "type": "website",
+        "title": "Cookie Policy | Digital Infohub",
+        "desc": "How Digital Infohub uses local storage, cookies and third-party advertising and analytics services.",
+        "keywords": "digital infohub cookies, cookie policy, advertising cookies, local storage",
+    },
+    "affiliate-disclosure.html": {
+        "kind": "privacy", "type": "website",
+        "title": "Affiliate Disclosure | Digital Infohub",
+        "desc": "How affiliate links and sponsored partner links work on Digital Infohub, and how they are labelled.",
+        "keywords": "affiliate disclosure, sponsored links, digital infohub partners",
+    },
+    "signal-shift.html": {
+        "kind": "games", "type": "website",
+        "title": "Signal Shift — Free Network Puzzle Game | Digital Infohub",
+        "desc": "Rotate network tiles, route the signal and clear five increasingly difficult levels. Free, no download and works with touch or keyboard.",
+        "keywords": "signal shift, free browser game, network puzzle, logic game, online puzzle",
+        "share_title": "Signal Shift: route the network",
+        "share_desc": "A free neon logic puzzle with five levels, touch controls and keyboard support.",
+    },
+})
+
+SOFTWARE_DESCRIPTIONS = {
+    "infohubgpt.html": "Free AI research and drafting assistant from Digital Infohub. Prompts are processed by a third-party AI provider; do not send secrets.",
+    "taskygpt.html": "Turn a goal into a practical task list with this free AI assistant. Prompts are processed by a third-party provider.",
+    "buildengine.html": "A free AI coding helper for planning, debugging and explaining code. Prompts are processed by a third-party provider.",
+    "cookinstep.html": "A free AI recipe assistant for ingredients, steps and substitutions. Prompts are processed by a third-party provider.",
+    "savesmart.html": "A free AI finance helper for budgeting and savings questions. Educational only, not financial advice; prompts use a third-party provider.",
+    "marketlens.html": "A free market and crypto briefing tool. Prices and charts are requested from public market-data services.",
+    "kayakmeocean.html": "A free browser tool for checking local ocean conditions. Conditions are requested from public marine-data services.",
+    "calculator.html": "A free browser calculator from Digital Infohub. It runs locally in your browser with no account or install.",
+    "converter.html": "A free unit converter for length, weight, temperature and more. It runs locally in your browser.",
+    "password.html": "Generate strong random passwords locally in your browser. No account or install required.",
+    "json.html": "Format, validate and inspect JSON locally in your browser. No account or install required.",
+    "markdown.html": "Write Markdown with a live preview and export HTML. The editor runs locally in your browser.",
+    "focusflow.html": "FocusFlow is a free local-first focus timer with custom sessions, breaks, tasks, history and simple statistics. No account required.",
+    "localfilekit.html": "Resize, convert and compress images in your browser. Local FileKit keeps files on your device: no uploads and no accounts.",
+    "dailydesk.html": "Plan today with DailyDesk: tasks, priorities, deadlines, projects, a completion overview and autosaving notes. Local-first and free.",
+}
+
 TOOL_TITLES = {
     "tool-calendar.html": ("Calendar App", "Plan your week with a fast, private calendar that runs in your browser."),
     "tool-expense-tracker.html": ("Expense Tracker", "Track spending and stay on budget with a private browser tool."),
@@ -155,6 +230,32 @@ TOOL_TITLES = {
 
 
 def strip_injected(html: str) -> str:
+    # Remove old duplicate AdSense loaders. The shared head adds exactly one.
+    html = re.sub(
+        r'\n?<script[^>]*pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*>\s*</script>',
+        '', html, flags=re.I | re.S,
+    )
+    # Remove legacy inline AdSense boxes. The shared bottom ad is the only
+    # ad unit on the page; this also prevents stale units from stacking up.
+    html = re.sub(
+        r'\n?<div[^>]*>\s*(?:(?:<(?:div|span)[^>]*class="ad-label"[^>]*>.*?</(?:div|span)>)|(?:<div[^>]*>\s*(?:Sponsored|Advertisement)\s*</div>))?\s*<ins class="adsbygoogle".*?</ins>\s*<script>\(adsbygoogle = window\.adsbygoogle \|\| \[\]\)\.push\(\{\}\);</script>\s*</div>',
+        '', html, flags=re.I | re.S,
+    )
+    html = re.sub(
+        r'\n?<div class="ad-box(?:-inline)?"[^>]*>.*?<script>\(adsbygoogle = window\.adsbygoogle \|\| \[\]\)\.push\(\{\}\);</script>\s*</div>\s*</div>',
+        '', html, flags=re.I | re.S,
+    )
+    html = re.sub(
+        r'\n?<div class="ad-container"[^>]*>.*?<script>\(adsbygoogle = window\.adsbygoogle \|\| \[\]\)\.push\(\{\}\);</script>\s*</div>',
+        '', html, flags=re.I | re.S,
+    )
+    # The bottom ad sits outside the old footer marker, so clean it explicitly
+    # before inserting the shared footer (which includes exactly one copy).
+    html = re.sub(r'\n?<aside class="dih-ad-slot".*?</aside>\s*', '', html, flags=re.S)
+    html = re.sub(
+        r'\n?<script[^>]*bauval\.org/21/786faf31cebebf2392e5aaf4c1229cce[^>]*>\s*</script>\s*',
+        '', html, flags=re.I | re.S,
+    )
     for start, end in [
         ("<!-- DIH:HEAD -->", "<!-- /DIH:HEAD -->"),
         ("<!-- DIH:GALLERY -->", "<!-- /DIH:GALLERY -->"),
@@ -227,19 +328,19 @@ SHARE_COPY = {
         "keywords": "tech blog, AI analysis, technology news, cybersecurity, hardware reviews, market analysis, 2026",
     },
     "software.html": {
-        "share_title": "12 free browser tools that replace paid software",
-        "desc": "AI assistants, formatters, converters and productivity tools that run locally in your browser. No signup, no install, no tracking.",
+        "share_title": "15 free browser tools that replace paid software",
+        "desc": "AI assistants, focus timers, private image tools, formatters, converters and productivity apps. No account or install; local tools keep your files on your device.",
         "keywords": "free online tools, AI assistant, calculator, unit converter, JSON formatter, password generator, browser tools",
     },
     "techproducts.html": {
         "share_title": "Tech that earns its place: 2026 buying guides",
-        "desc": "Hands-on buying guidance for laptops, phones, audio and wearables — chosen for professionals and small teams, not spec-sheet bragging rights.",
+        "desc": "Practical buying guidance for laptops, phones, audio and wearables — chosen for real work and everyday use, not spec-sheet bragging rights.",
         "keywords": "tech products, gadget reviews, buying guide, laptops, phones, wearables, 2026",
     },
     "games.html": {
         "share_title": "Take a five-minute break in Pixel Palace",
-        "desc": "Eight free browser games — Snake, 2048, Pong, Memory and more. No downloads, no accounts, works on desktop and mobile.",
-        "keywords": "free browser games, online arcade, snake game, 2048, pong, typing game",
+        "desc": "Ten free browser games — Signal Shift, Snake, 2048, Pong, Memory and more. No downloads, no accounts, works on desktop and mobile.",
+        "keywords": "free browser games, online arcade, signal shift, snake game, 2048, pong, typing game",
     },
     "subscribe.html": {
         "share_title": "One email a week. All the signal.",
@@ -274,6 +375,24 @@ SHARE_COPY = {
 
 # Search-result and social copy for posts whose original headlines were long.
 POST_META = {
+    "nano-banana-3-precision-image-editing": {
+        "title": "Nano Banana 3: Precise AI Image Editing Explained | Digital Infohub",
+        "share_title": "Nano Banana 3: AI image editing gets more precise",
+        "published": "2026-12-09",
+        "updated": "2026-12-09",
+    },
+    "ai-agents-moving-into-everyday-work": {
+        "title": "AI Agents at Work: Google's Gemini Expansion | Digital Infohub",
+        "share_title": "AI agents are moving into everyday work",
+        "published": "2026-12-09",
+        "updated": "2026-12-09",
+    },
+    "google-mit-quantum-computer-encryption": {
+        "title": "Google and MIT's Quantum Computer: Encryption | Digital Infohub",
+        "share_title": "Google and MIT's quantum computer plan",
+        "published": "2026-12-09",
+        "updated": "2026-12-09",
+    },
     "ai-agent-economy-october-catalysts": {
         "title": "AI Agents Meet October's Market Catalysts | Digital Infohub",
         "share_title": "AI agents meet October's market catalysts",
@@ -374,7 +493,7 @@ def choose_meta(rel: Path, html: str):
         return {
             "kind": "software-detail", "type": "website",
             "title": title,
-            "desc": f"{h1} is a free browser-based tool from Digital Infohub. No signup, no install — it runs locally in your browser.",
+            "desc": SOFTWARE_DESCRIPTIONS.get(key) or f"{h1} is a free browser tool from Digital Infohub. No account is required.",
             "keywords": f"{h1}, free online tool, browser tool, digital infohub",
         }
     if rel.parent.name == "post":
@@ -390,6 +509,8 @@ def choose_meta(rel: Path, html: str):
             "desc": desc,
             "keywords": existing_keywords(html) or "technology, AI, digital infohub",
             "share_title": override.get("share_title") or re.sub(r"\s*\|\s*Digital Infohub.*$", "", title),
+            "published": override.get("published"),
+            "updated": override.get("updated") or override.get("published"),
         }
     stem = rel.stem
     if stem in TOPIC_IMAGES:
@@ -430,19 +551,28 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
     keywords = meta.get("keywords", "")
     kind = meta.get("kind", "blog")
     image = meta.get("image") or f"{SITE}/assets/og-cover.png"
-    image_alt = meta.get("image_alt") or "Digital Infohub — tech intelligence for professionals"
+    image_alt = meta.get("image_alt") or "Digital Infohub — technology, tools and ideas for everyone"
     share_title = meta.get("share_title") or title
     share_desc = clean(meta.get("share_desc") or desc)
     section = {
         "blog": "Blog", "techtopics": "Tech Topics", "software": "Software",
         "software-detail": "Software", "techproducts": "Tech Products",
         "games": "Games", "tool": "Tools", "coincompass": "CoinCompass", "post": "Blog",
-        "news": "News", "quiz": "Quiz",
+        "news": "News", "quiz": "Quiz", "vr": "VR Hub", "community": "Community",
+        "search": "Search", "contact": "Contact",
     }.get(kind, "")
 
     crumbs = [{"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"}]
+    section_urls = {
+        "Tools": "software", "VR Hub": "vr", "Tech Topics": "techtopics",
+        "Tech Products": "techproducts", "Games": "games", "Blog": "blog",
+        "News": "news", "Quiz": "quiz", "CoinCompass": "coincompass",
+        "Community": "community", "Search": "search", "Contact": "contact",
+    }
     if section and page_slug(rel):
-        crumbs.append({"@type": "ListItem", "position": 2, "name": section, "item": f"{SITE}/{section.lower().replace(' ', '')}"})
+        section_url = section_urls.get(section, section.lower().replace(' ', ''))
+        if section_url != page_slug(rel):
+            crumbs.append({"@type": "ListItem", "position": 2, "name": section, "item": f"{SITE}/{section_url}"})
     if page_slug(rel):
         crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title.split("|")[0].strip(), "item": url})
 
@@ -452,8 +582,8 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
                 "@type": "Organization", "@id": f"{SITE}/#organization",
                 "name": "Digital Infohub", "url": f"{SITE}/",
                 "logo": {"@type": "ImageObject", "url": f"{SITE}/assets/icon-512.png", "width": 512, "height": 512},
-                "description": "Independent technology publication for professionals: AI, markets, software and practical guides.",
-                "sameAs": [],
+                "description": "Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.",
+                "sameAs": [url for _, url, _ in SOCIAL],
             },
             {
                 "@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/",
@@ -461,7 +591,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
                 "inLanguage": "en",
                 "potentialAction": {
                     "@type": "SearchAction",
-                    "target": {"@type": "EntryPoint", "urlTemplate": f"{SITE}/blog?q={{search_term_string}}"},
+                    "target": {"@type": "EntryPoint", "urlTemplate": f"{SITE}/search?q={{search_term_string}}"},
                     "query-input": "required name=search_term_string",
                 },
             },
@@ -474,12 +604,51 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
                 "primaryImageOfPage": {"@type": "ImageObject", "url": image, "width": 1200, "height": 630},
             },
     ]
+    if kind == "software-detail":
+        graph_nodes.append({
+            "@type": "SoftwareApplication",
+            "@id": f"{url}#app",
+            "name": title.split("—")[0].strip(),
+            "description": desc,
+            "url": url,
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Any modern browser with JavaScript",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
+        })
+    if rel.stem == "signal-shift":
+        graph_nodes.append({
+            "@type": "VideoGame",
+            "@id": f"{url}#game",
+            "name": "Signal Shift",
+            "description": "A free five-level browser puzzle game. Rotate network tiles to reconnect every target to the source.",
+            "url": url,
+            "gamePlatform": "Web browser",
+            "applicationCategory": "PuzzleGame",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
+        })
+    if meta.get("published"):
+        graph_nodes.append({
+            "@type": "BlogPosting",
+            "@id": f"{url}#article",
+            "headline": share_title,
+            "description": desc,
+            "datePublished": meta["published"],
+            "dateModified": meta.get("updated") or meta["published"],
+            "mainEntityOfPage": {"@id": f"{url}#webpage"},
+            "image": image,
+            "author": {"@type": "Organization", "name": "Digital Infohub editorial team", "url": f"{SITE}/about"},
+            "publisher": {"@id": f"{SITE}/#organization"},
+            "inLanguage": "en",
+        })
     if not existing_ld:
         graph_nodes.append({"@type": "BreadcrumbList", "itemListElement": crumbs})
     graph = {"@context": "https://schema.org", "@graph": graph_nodes}
     ld = json.dumps(graph, ensure_ascii=False, separators=(",", ":"))
 
     return f"""<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <script>try{{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}}catch(e){{document.documentElement.setAttribute('data-dih','');}}</script>
 <meta name="theme-color" content="#07070c">
 <meta name="color-scheme" content="dark light">
@@ -513,6 +682,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 
@@ -538,6 +708,12 @@ def update_head(html: str, rel: Path, meta: dict) -> str:
 
     # Remove stale social / canonical / icon tags; the shared block replaces them.
     html = re.sub(r'\n?<link\s+rel="canonical"[^>]*>', "", html, flags=re.I)
+    # Remove duplicate copies of the shared stylesheets, default font request and
+    # preconnects before the single shared block is inserted. Page-specific font
+    # links (for example Press Start 2P or Space Grotesk) stay in place.
+    html = re.sub(r'\n?<link[^>]+href="/assets/(?:site|experience)\.css"[^>]*>', "", html, flags=re.I)
+    html = re.sub(r'\n?<link[^>]+href="https://fonts\.googleapis\.com/css2\?family=Inter[^"]*"[^>]*>', "", html, flags=re.I)
+    html = re.sub(r'\n?<link\s+rel="preconnect"\s+href="https://fonts\.(?:googleapis|gstatic)\.com"[^>]*>', "", html, flags=re.I)
     html = re.sub(r'\n?<meta\s+(?:property|name)="(?:og|twitter):[^"]*"[^>]*>', "", html, flags=re.I)
     html = re.sub(r'\n?<link\s+rel="(?:icon|apple-touch-icon|shortcut icon|manifest)"[^>]*>', "", html, flags=re.I)
     html = re.sub(r'\n?<meta\s+name="theme-color"[^>]*>', "", html, flags=re.I)
@@ -547,6 +723,26 @@ def update_head(html: str, rel: Path, meta: dict) -> str:
 
     html = html.replace("</head>", seo_block(rel, meta, html) + "\n</head>", 1)
     return html
+
+
+def harden_external_links(html: str) -> str:
+    """Add rel="noopener noreferrer" to external new-tab links that lack it."""
+    def fix(match: re.Match) -> str:
+        tag = match.group(0)
+        if not re.search(r'target\s*=\s*["\']_blank', tag, re.I):
+            return tag
+        href = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
+        if not href or not re.match(r'https?://', href.group(1), re.I) or '${' in href.group(1):
+            return tag
+        rel = re.search(r'rel\s*=\s*["\']([^"\']*)', tag, re.I)
+        if rel:
+            tokens = rel.group(1).split()
+            if not any(t.lower() == 'noopener' for t in tokens):
+                tokens.append('noopener')
+            token_text = ' '.join(dict.fromkeys(tokens))
+            return tag[:rel.start(1)] + token_text + tag[rel.end(1):]
+        return tag[:-1].rstrip() + ' rel="noopener noreferrer">'
+    return re.sub(r'<a\b[^>]*>', fix, html, flags=re.I)
 
 
 def update_body(html: str, rel: Path, meta: dict) -> str:
@@ -568,7 +764,9 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     body_open = re.search(r"<body[^>]*>", html, re.I)
     html = html[: body_open.end()] + "\n" + ambient_html(str(rel)) + "\n" + header_html() + html[body_open.end():]
 
-    tail = gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n" + footer_html() + "\n" + script_tag() + "\n"
+    gallery_kinds = {"blog", "techtopics", "software", "techproducts", "games", "vr", "news"}
+    gallery = gallery_html(str(rel), kind) if kind in gallery_kinds and rel.stem != "signal-shift" else ""
+    tail = gallery + "\n" + explore_html(kind) + "\n" + footer_html() + "\n" + script_tag() + "\n"
     idx = html.rfind("</body>")
     if idx == -1:
         return html
@@ -585,7 +783,7 @@ def strip_visuals(html: str) -> str:
 
 
 def process_index(path: Path) -> bool:
-    """Homepage: keep its hand-authored head and chrome, add the visual layer."""
+    """Homepage: keep its hand-authored head and content, refresh shared chrome."""
     rel = path.relative_to(ROOT)
     html = path.read_text(encoding="utf-8")
     cleaned = strip_visuals(html)
@@ -593,6 +791,30 @@ def process_index(path: Path) -> bool:
     if not body_open:
         return False
     cleaned = cleaned[: body_open.end()] + "\n" + ambient_html(str(rel)) + cleaned[body_open.end():]
+
+    # The homepage keeps its custom head, but shares the global ad loader and
+    # experience stylesheet with every generated page.
+    if 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471' not in cleaned:
+        cleaned = cleaned.replace(
+            '</head>',
+            '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>\n</head>',
+            1,
+        )
+    if '/assets/experience.css' not in cleaned:
+        cleaned = cleaned.replace(
+            '<link rel="stylesheet" href="/assets/site.css">',
+            '<link rel="stylesheet" href="/assets/site.css">\n<link rel="stylesheet" href="/assets/experience.css">',
+            1,
+        )
+    social_json = ", ".join(json.dumps(u) for _, u, _ in SOCIAL)
+    cleaned = cleaned.replace('"sameAs":[]', '"sameAs":[' + social_json + ']', 1)
+
+    # Replace, rather than append, the shared header/footer and the bottom ad.
+    cleaned = re.sub(r'<aside class="dih-ad-slot".*?</aside>\s*', '', cleaned, flags=re.S)
+    cleaned = re.sub(r'<script[^>]*bauval\.org/21/786faf31cebebf2392e5aaf4c1229cce[^>]*>\s*</script>\s*', '', cleaned, flags=re.S)
+    cleaned = re.sub(r'<!-- DIH:HEADER -->.*?<!-- /DIH:HEADER -->', header_html(), cleaned, count=1, flags=re.S)
+    cleaned = re.sub(r'<!-- DIH:FOOTER -->.*?<!-- /DIH:FOOTER -->', footer_html(), cleaned, count=1, flags=re.S)
+
     marker = "<!-- DIH:FOOTER -->"
     if marker in cleaned:
         cleaned = cleaned.replace(marker, gallery_html(str(rel), "home") + "\n" + marker, 1)
@@ -601,6 +823,7 @@ def process_index(path: Path) -> bool:
         if idx == -1:
             return False
         cleaned = cleaned[:idx] + gallery_html(str(rel), "home") + "\n" + cleaned[idx:]
+    cleaned = harden_external_links(cleaned)
     if cleaned != html:
         path.write_text(cleaned, encoding="utf-8")
         return True
@@ -614,7 +837,7 @@ def process(path: Path) -> bool:
     image_id = image_key_for(str(rel))
     meta["image"] = share_url(image_id)
     meta["image_alt"] = image_alt(image_id)
-    updated = update_body(update_head(html, rel, meta), rel, meta)
+    updated = harden_external_links(update_body(update_head(html, rel, meta), rel, meta))
     if updated != html:
         path.write_text(updated, encoding="utf-8")
         return True

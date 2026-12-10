@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-dih="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DailyDesk — Free Daily Planner &amp; Notes | Digital Infohub</title>
+<meta name="description" content="Plan today with DailyDesk: tasks, priorities, deadlines, projects, a completion overview and autosaving notes. Local-first and free.">
+<meta name="color-scheme" content="dark light">
+<style>
+  .dd-page {
+    --dd-bg: var(--dih-bg, #07070c);
+    --dd-surface: var(--dih-surface, #101019);
+    --dd-surface-2: var(--dih-surface-2, #15151f);
+    --dd-surface-3: var(--dih-surface-3, #1c1c29);
+    --dd-line: var(--dih-border, rgba(255,255,255,.08));
+    --dd-line-strong: var(--dih-border-strong, rgba(255,255,255,.16));
+    --dd-text: var(--dih-text, #f4f6fb);
+    --dd-sub: var(--dih-text-sub, #a8aebe);
+    --dd-muted: var(--dih-text-muted, #6d7387);
+    --dd-blue: var(--dih-accent, #4c8dff);
+    --dd-violet: var(--dih-accent-2, #8b5cf6);
+    --dd-cyan: var(--dih-accent-3, #22d3ee);
+    --dd-green: var(--dih-green, #34d399);
+    --dd-red: var(--dih-red, #fb7185);
+    --dd-amber: var(--dih-orange, #fbbf24);
+    --dd-radius: var(--dih-radius, 18px);
+    --dd-radius-sm: var(--dih-radius-sm, 12px);
+    --dd-font: var(--dih-font, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    --dd-mono: var(--dih-mono, 'JetBrains Mono', ui-monospace, monospace);
+    --dd-ease: var(--dih-ease, cubic-bezier(.16,1,.3,1));
+    min-height: 70vh;
+    padding: 34px 22px 96px;
+    color: var(--dd-text);
+  }
+
+  .dd-shell { width: min(100%, 1180px); margin: 0 auto; }
+  .dd-sr-only {
+    position: absolute !important; width: 1px !important; height: 1px !important;
+    padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+    clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important;
+  }
+
+  .dd-hero {
+    position: relative; overflow: hidden; display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+    gap: 28px; align-items: end; margin-bottom: 24px; padding: 34px;
+    border: 1px solid var(--dd-line); border-radius: 24px;
+    background:
+      radial-gradient(600px 260px at 92% -10%, rgba(139,92,246,.22), transparent 70%),
+      radial-gradient(520px 260px at 8% 110%, rgba(76,141,255,.16), transparent 70%),
+      linear-gradient(145deg, var(--dd-surface-2), var(--dd-surface));
+    box-shadow: 0 24px 70px rgba(0,0,0,.26);
+  }
+  .dd-hero::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .28;
+    background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(115deg, transparent 20%, #000 80%);
+    -webkit-mask-image: linear-gradient(115deg, transparent 20%, #000 80%);
+  }
+  .dd-hero > * { position: relative; z-index: 1; }
+  .dd-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 13px;
+    color: var(--dd-cyan); font-family: var(--dd-mono); font-size: 10px;
+    font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+  }
+  .dd-eyebrow-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--dd-green);
+    box-shadow: 0 0 14px var(--dd-green); animation: ddPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes ddPulse { 0%,100% { opacity: 1; } 50% { opacity: .42; } }
+  .dd-hero h1 {
+    margin: 0 0 10px; font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+    line-height: .98; letter-spacing: -.055em; font-weight: 900;
+  }
+  .dd-hero h1 span {
+    background: linear-gradient(100deg, var(--dd-cyan), var(--dd-blue) 48%, #c4b5fd);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .dd-hero p { max-width: 650px; margin: 0; color: var(--dd-sub); font-size: 14px; line-height: 1.7; }
+  .dd-hero-points { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+  .dd-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border: 1px solid var(--dd-line); border-radius: 999px;
+    background: rgba(255,255,255,.035); color: var(--dd-sub);
+    font-family: var(--dd-mono); font-size: 10px; font-weight: 500;
+  }
+  .dd-hero-note {
+    align-self: stretch; display: flex; flex-direction: column; justify-content: space-between;
+    gap: 20px; padding: 18px; border: 1px solid var(--dd-line);
+    border-radius: 16px; background: rgba(5,6,12,.4);
+  }
+  .dd-hero-note strong { font-size: 13px; line-height: 1.4; }
+  .dd-hero-note p { margin: 6px 0 0; font-size: 11.5px; color: var(--dd-muted); line-height: 1.55; }
+  .dd-hero-date {
+    color: var(--dd-cyan); font-family: var(--dd-mono); font-size: 10px;
+    letter-spacing: .07em; text-transform: uppercase;
+  }
+
+  .dd-overview {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(210px, .9fr);
+    gap: 10px; margin-bottom: 24px;
+  }
+  .dd-stat, .dd-progress-card {
+    padding: 16px 17px; border: 1px solid var(--dd-line); border-radius: 15px;
+    background: var(--dd-surface); min-width: 0;
+  }
+  .dd-stat-label {
+    color: var(--dd-muted); font-family: var(--dd-mono); font-size: 9.5px;
+    font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  }
+  .dd-stat-value {
+    display: block; margin-top: 7px; font-family: var(--dd-mono);
+    font-size: 25px; font-weight: 700; line-height: 1; letter-spacing: -.04em;
+  }
+  .dd-stat-value.is-danger { color: var(--dd-red); }
+  .dd-stat-value.is-good { color: var(--dd-green); }
+  .dd-progress-card { display: flex; align-items: center; gap: 14px; }
+  .dd-ring {
+    --p: 0; position: relative; width: 54px; height: 54px; flex: 0 0 54px; border-radius: 50%;
+    background: conic-gradient(var(--dd-cyan) calc(var(--p) * 1%), var(--dd-surface-3) 0);
+    display: grid; place-items: center;
+  }
+  .dd-ring::before {
+    content: ''; position: absolute; inset: 5px; border-radius: 50%;
+    background: var(--dd-surface);
+  }
+  .dd-ring span {
+    position: relative; z-index: 1; font-family: var(--dd-mono); font-size: 11px;
+    font-weight: 700; color: var(--dd-text);
+  }
+  .dd-progress-copy { min-width: 0; }
+  .dd-progress-copy strong { display: block; font-size: 12.5px; line-height: 1.35; }
+  .dd-progress-copy span { display: block; margin-top: 4px; color: var(--dd-muted); font-size: 10.5px; line-height: 1.45; }
+
+  .dd-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
+  .dd-board, .dd-panel {
+    border: 1px solid var(--dd-line); border-radius: var(--dd-radius);
+    background: var(--dd-surface); min-width: 0;
+  }
+  .dd-board { overflow: hidden; }
+  .dd-board-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 16px; }
+  .dd-board-head h2, .dd-panel h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+  .dd-board-head p, .dd-panel-head p { margin: 4px 0 0; color: var(--dd-muted); font-size: 11.5px; line-height: 1.5; }
+  .dd-board-head .dd-live-dot { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--dd-muted); font-family: var(--dd-mono); font-size: 9px; white-space: nowrap; }
+  .dd-live-dot i { width: 6px; height: 6px; border-radius: 50%; background: var(--dd-green); box-shadow: 0 0 8px var(--dd-green); }
+
+  .dd-add-form {
+    display: grid; grid-template-columns: minmax(0, 1fr) 116px 142px 142px auto;
+    gap: 8px; padding: 0 20px 16px; border-bottom: 1px solid var(--dd-line);
+  }
+  .dd-field { min-width: 0; }
+  .dd-field label {
+    display: block; margin-bottom: 5px; color: var(--dd-muted);
+    font-family: var(--dd-mono); font-size: 8.5px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  .dd-input, .dd-select, .dd-textarea {
+    width: 100%; border: 1px solid var(--dd-line); border-radius: 10px;
+    background: var(--dd-surface-2); color: var(--dd-text); font: inherit;
+    font-size: 12.5px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .dd-input, .dd-select { min-height: 40px; padding: 8px 10px; }
+  .dd-select { cursor: pointer; }
+  .dd-input::placeholder, .dd-textarea::placeholder { color: var(--dd-muted); }
+  .dd-input:focus, .dd-select:focus, .dd-textarea:focus {
+    border-color: var(--dd-blue); background: var(--dd-surface-3);
+    box-shadow: 0 0 0 3px var(--dih-accent-soft, rgba(76,141,255,.13));
+  }
+  .dd-add-btn {
+    align-self: end; min-height: 40px; padding: 8px 16px; border: 1px solid transparent;
+    border-radius: 10px; background: linear-gradient(120deg, var(--dd-blue), var(--dd-violet));
+    color: #fff; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(76,141,255,.24); transition: transform .2s var(--dd-ease), box-shadow .2s;
+    white-space: nowrap;
+  }
+  .dd-add-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(76,141,255,.35); }
+  .dd-add-btn:active { transform: translateY(0); }
+
+  .dd-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; padding: 13px 20px; border-bottom: 1px solid var(--dd-line);
+    background: rgba(255,255,255,.012);
+  }
+  .dd-filters { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--dd-line); border-radius: 999px; background: var(--dd-surface-2); }
+  .dd-filter {
+    min-height: 30px; padding: 5px 11px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--dd-muted); font: inherit; font-size: 10.5px;
+    font-weight: 650; cursor: pointer; transition: .2s;
+  }
+  .dd-filter:hover { color: var(--dd-text); }
+  .dd-filter[aria-pressed="true"] { background: var(--dd-surface-3); color: var(--dd-text); box-shadow: 0 1px 0 rgba(255,255,255,.06) inset; }
+  .dd-toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dd-project-filter { width: auto; min-width: 145px; min-height: 32px; padding: 4px 9px; font-size: 10.5px; }
+  .dd-count { color: var(--dd-muted); font-family: var(--dd-mono); font-size: 9.5px; white-space: nowrap; }
+
+  .dd-task-list { padding: 12px 14px 16px; min-height: 210px; }
+  .dd-group + .dd-group { margin-top: 18px; }
+  .dd-group-head {
+    display: flex; align-items: center; gap: 8px; padding: 4px 4px 7px;
+    color: var(--dd-muted); font-family: var(--dd-mono); font-size: 9px;
+    font-weight: 650; letter-spacing: .09em; text-transform: uppercase;
+  }
+  .dd-group-head::after { content: ''; flex: 1; height: 1px; background: var(--dd-line); }
+  .dd-group-head b { color: var(--dd-sub); font-weight: 600; }
+  .dd-task {
+    display: grid; grid-template-columns: 25px minmax(0, 1fr) auto; align-items: start;
+    gap: 10px; padding: 11px 10px; border: 1px solid transparent; border-radius: 12px;
+    transition: background .18s, border-color .18s, opacity .18s;
+  }
+  .dd-task + .dd-task { border-top-color: var(--dd-line); }
+  .dd-task:hover { border-color: var(--dd-line); background: var(--dd-surface-2); }
+  .dd-task.is-complete { opacity: .64; }
+  .dd-task.is-complete .dd-task-title { text-decoration: line-through; color: var(--dd-muted); }
+  .dd-check {
+    appearance: none; -webkit-appearance: none; width: 19px; height: 19px;
+    margin: 2px 0 0; border: 1.5px solid var(--dd-line-strong); border-radius: 6px;
+    background: var(--dd-surface-2); cursor: pointer; display: grid; place-items: center;
+    transition: background .18s, border-color .18s, transform .18s;
+  }
+  .dd-check:hover { border-color: var(--dd-green); transform: scale(1.06); }
+  .dd-check:checked { border-color: var(--dd-green); background: var(--dd-green); }
+  .dd-check:checked::after {
+    content: '✓'; color: #052e20; font-size: 12px; font-weight: 900; line-height: 1;
+  }
+  .dd-task-main { min-width: 0; }
+  .dd-task-title {
+    display: block; color: var(--dd-text); font-size: 13px; font-weight: 600;
+    line-height: 1.45; overflow-wrap: anywhere;
+  }
+  .dd-task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .dd-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+    border: 1px solid var(--dd-line); border-radius: 999px;
+    color: var(--dd-muted); font-family: var(--dd-mono); font-size: 8.5px;
+    font-weight: 600; line-height: 1.5;
+  }
+  .dd-pill.priority-high { border-color: rgba(251,113,133,.3); background: rgba(251,113,133,.08); color: #fda4af; }
+  .dd-pill.priority-medium { border-color: rgba(251,191,36,.28); background: rgba(251,191,36,.07); color: #fcd34d; }
+  .dd-pill.priority-low { border-color: rgba(52,211,153,.24); background: rgba(52,211,153,.07); color: #6ee7b7; }
+  .dd-pill.due-overdue { border-color: rgba(251,113,133,.38); background: rgba(251,113,133,.1); color: #fda4af; }
+  .dd-pill.due-today { border-color: rgba(251,191,36,.36); background: rgba(251,191,36,.08); color: #fcd34d; }
+  .dd-pill.due-soon { border-color: rgba(76,141,255,.3); background: rgba(76,141,255,.07); color: #93c5fd; }
+  .dd-task-actions { display: flex; align-items: center; gap: 2px; opacity: .45; transition: opacity .18s; }
+  .dd-task:hover .dd-task-actions, .dd-task:focus-within .dd-task-actions { opacity: 1; }
+  .dd-icon-btn {
+    width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid transparent;
+    border-radius: 7px; background: transparent; color: var(--dd-muted); font: inherit;
+    cursor: pointer; transition: .18s;
+  }
+  .dd-icon-btn:hover { border-color: var(--dd-line); background: var(--dd-surface-3); color: var(--dd-text); }
+  .dd-icon-btn.danger:hover { color: var(--dd-red); border-color: rgba(251,113,133,.25); background: rgba(251,113,133,.08); }
+  .dd-icon-btn svg { width: 14px; height: 14px; display: block; }
+
+  .dd-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 7px; min-height: 190px; padding: 28px 18px; text-align: center;
+  }
+  .dd-empty-icon {
+    width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px;
+    border: 1px solid var(--dd-line); background: var(--dd-surface-2); font-size: 21px;
+  }
+  .dd-empty strong { font-size: 13px; }
+  .dd-empty span { max-width: 300px; color: var(--dd-muted); font-size: 11.5px; line-height: 1.55; }
+
+  .dd-side { display: grid; gap: 18px; }
+  .dd-panel { padding: 18px; }
+  .dd-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dd-panel-head h2 { font-size: 14px; }
+  .dd-save-state { color: var(--dd-muted); font-family: var(--dd-mono); font-size: 8.5px; text-align: right; line-height: 1.4; }
+  .dd-save-state.saved { color: var(--dd-green); }
+  .dd-notes {
+    min-height: 225px; margin-top: 13px; padding: 11px 12px;
+    resize: vertical; line-height: 1.65; font-size: 12.5px;
+  }
+  .dd-notes-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; color: var(--dd-muted); font-family: var(--dd-mono); font-size: 8.5px; }
+  .dd-notes-foot kbd {
+    padding: 1px 4px; border: 1px solid var(--dd-line); border-radius: 4px;
+    background: var(--dd-surface-2); color: var(--dd-sub); font-family: inherit; font-size: 8px;
+  }
+
+  .dd-export { display: grid; gap: 8px; margin-top: 13px; }
+  .dd-export button {
+    display: flex; align-items: center; justify-content: space-between; gap: 9px;
+    min-height: 42px; width: 100%; padding: 9px 11px; text-align: left;
+    border: 1px solid var(--dd-line); border-radius: 10px;
+    background: var(--dd-surface-2); color: var(--dd-text); font: inherit; cursor: pointer;
+    transition: .2s var(--dd-ease);
+  }
+  .dd-export button:hover { border-color: var(--dd-line-strong); background: var(--dd-surface-3); transform: translateY(-1px); }
+  .dd-export button strong { display: block; font-size: 11.5px; font-weight: 650; }
+  .dd-export button small { display: block; margin-top: 1px; color: var(--dd-muted); font-size: 9.5px; }
+  .dd-export button span[aria-hidden] { color: var(--dd-cyan); font-family: var(--dd-mono); font-size: 12px; }
+  .dd-privacy { margin: 14px 0 0; color: var(--dd-muted); font-size: 10px; line-height: 1.55; }
+  .dd-privacy a { color: var(--dd-blue); text-decoration: none; }
+  .dd-privacy a:hover { text-decoration: underline; }
+
+  .dd-dialog {
+    width: min(94vw, 470px); max-height: min(88vh, 640px); overflow: auto;
+    padding: 0; border: 1px solid var(--dd-line-strong); border-radius: 18px;
+    background: var(--dd-surface); color: var(--dd-text); box-shadow: 0 30px 100px rgba(0,0,0,.6);
+  }
+  .dd-dialog::backdrop { background: rgba(3,4,10,.7); backdrop-filter: blur(6px); }
+  .dd-dialog form { padding: 20px; }
+  .dd-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+  .dd-dialog-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+  .dd-dialog-head p { margin: 4px 0 0; color: var(--dd-muted); font-size: 11px; }
+  .dd-dialog-close {
+    width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--dd-line);
+    border-radius: 8px; background: var(--dd-surface-2); color: var(--dd-sub);
+    font: inherit; font-size: 15px; cursor: pointer;
+  }
+  .dd-dialog-close:hover { color: var(--dd-text); border-color: var(--dd-line-strong); }
+  .dd-dialog-fields { display: grid; gap: 12px; }
+  .dd-dialog-fields .dd-field label { margin-bottom: 6px; font-size: 9px; }
+  .dd-dialog-fields .dd-input, .dd-dialog-fields .dd-select { min-height: 44px; font-size: 13px; }
+  .dd-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .dd-btn {
+    min-height: 40px; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--dd-line-strong);
+    background: var(--dd-surface-2); color: var(--dd-text); font: inherit; font-size: 12px;
+    font-weight: 650; cursor: pointer; transition: .2s;
+  }
+  .dd-btn:hover { border-color: var(--dd-blue); transform: translateY(-1px); }
+  .dd-btn.primary {
+    border-color: transparent; background: linear-gradient(120deg, var(--dd-blue), var(--dd-violet));
+    color: #fff; box-shadow: 0 7px 18px rgba(76,141,255,.24);
+  }
+  .dd-btn.primary:hover { box-shadow: 0 10px 24px rgba(76,141,255,.34); }
+
+  .dd-toast {
+    position: fixed; left: 50%; bottom: 22px; z-index: 2100;
+    display: flex; align-items: center; gap: 13px; width: max-content; max-width: calc(100vw - 28px);
+    padding: 10px 12px 10px 14px; border: 1px solid var(--dd-line-strong);
+    border-radius: 11px; background: #15151f; color: #f4f6fb;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45); font-size: 12px;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    transition: opacity .22s, transform .22s;
+  }
+  .dd-toast.is-visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .dd-toast button {
+    padding: 4px 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 6px;
+    background: transparent; color: var(--dd-cyan); font: inherit; font-size: 11px;
+    font-weight: 700; cursor: pointer;
+  }
+  .dd-toast button:hover { background: rgba(255,255,255,.08); }
+  .dd-toast.is-error button { color: var(--dd-red); }
+
+  @media (max-width: 1040px) {
+    .dd-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dd-progress-card { grid-column: 1 / -1; }
+    .dd-layout { grid-template-columns: minmax(0, 1.45fr) minmax(280px, .7fr); }
+    .dd-add-form { grid-template-columns: minmax(0, 1fr) 108px 130px 130px; }
+    .dd-add-btn { grid-column: 1 / -1; justify-self: end; }
+  }
+  @media (max-width: 780px) {
+    .dd-page { padding: 22px 14px 80px; }
+    .dd-hero { grid-template-columns: 1fr; padding: 25px 20px; gap: 20px; }
+    .dd-hero-note { display: none; }
+    .dd-hero h1 { font-size: clamp(2.2rem, 11vw, 3.5rem); }
+    .dd-layout { grid-template-columns: 1fr; }
+    .dd-add-form { grid-template-columns: 1fr 1fr; }
+    .dd-add-form .dd-field:first-child { grid-column: 1 / -1; }
+    .dd-add-btn { grid-column: 1 / -1; width: 100%; }
+    .dd-side { grid-row: auto; }
+  }
+  @media (max-width: 540px) {
+    .dd-overview { grid-template-columns: 1fr 1fr; }
+    .dd-progress-card { grid-column: 1 / -1; }
+    .dd-board-head, .dd-add-form, .dd-toolbar { padding-left: 14px; padding-right: 14px; }
+    .dd-task-list { padding: 8px 7px 12px; }
+    .dd-task { grid-template-columns: 24px minmax(0, 1fr) auto; padding: 10px 7px; }
+    .dd-task-actions { opacity: 1; }
+    .dd-icon-btn { width: 28px; height: 28px; }
+    .dd-toolbar { align-items: flex-start; }
+    .dd-toolbar-right { width: 100%; justify-content: space-between; }
+    .dd-project-filter { flex: 1; }
+    .dd-add-form { grid-template-columns: 1fr; }
+    .dd-add-form .dd-field:first-child { grid-column: auto; }
+    .dd-panel { padding: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dd-page *, .dd-page *::before, .dd-page *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important; transition-duration: .01ms !important;
+    }
+  }
+</style>
+<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="Plan the day. Keep the momentum., free online tool, browser tool, digital infohub">
+<link rel="canonical" href="https://digitalinfohub.net/software/dailydesk">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="DailyDesk — Free Daily Planner &amp; Notes | Digital Infohub">
+<meta property="og:description" content="Plan today with DailyDesk: tasks, priorities, deadlines, projects, a completion overview and autosaving notes. Local-first and free.">
+<meta property="og:url" content="https://digitalinfohub.net/software/dailydesk">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DailyDesk — Free Daily Planner &amp; Notes | Digital Infohub">
+<meta name="twitter:description" content="Plan today with DailyDesk: tasks, priorities, deadlines, projects, a completion overview and autosaving notes. Local-first and free.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta name="twitter:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/search?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/software/dailydesk#webpage","url":"https://digitalinfohub.net/software/dailydesk","name":"DailyDesk — Free Daily Planner & Notes | Digital Infohub","description":"Plan today with DailyDesk: tasks, priorities, deadlines, projects, a completion overview and autosaving notes. Local-first and free.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","width":1200,"height":630}},{"@type":"SoftwareApplication","@id":"https://digitalinfohub.net/software/dailydesk#app","name":"DailyDesk","description":"Plan today with DailyDesk: tasks, priorities, deadlines, projects, a completion overview and autosaving notes. Local-first and free.","url":"https://digitalinfohub.net/software/dailydesk","applicationCategory":"WebApplication","operatingSystem":"Any modern browser with JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Software","item":"https://digitalinfohub.net/software"},{"@type":"ListItem","position":3,"name":"DailyDesk — Free Daily Planner & Notes","item":"https://digitalinfohub.net/software/dailydesk"}]}]}</script>
+<!-- /DIH:HEAD -->
+</head>
+<body class="dd-page">
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1600&amp;h=900&amp;fit=crop&amp;auto=format&amp;q=45')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<a class="dih-skip" href="#dihMain">Skip to main content</a>
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+      <a class="dih-link" href="/">Home</a>
+      <a class="dih-link" href="/software">Software</a>
+      <a class="dih-link" href="/techtopics">Guides</a>
+      <a class="dih-link" href="/blog">Blog</a>
+      <a class="dih-link" href="/techproducts">Tech Products</a>
+      <a class="dih-link" href="/games">Games</a>
+      <a class="dih-link" href="/vr">VR</a>
+      <a class="dih-link" href="/news">News</a>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-trigger" type="button" data-dih-search aria-label="Search Digital Infohub" title="Search (press /)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>
+      <a class="dih-tools" href="/software" title="Free browser tools" aria-label="Free browser tools">⚡<span>Tools</span></a>
+      <button class="dih-icon" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">☀</button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-grid">
+      <a class="dih-drawer-link" href="/">Home</a>
+      <a class="dih-drawer-link" href="/software">Software</a>
+      <a class="dih-drawer-link" href="/techtopics">Guides</a>
+      <a class="dih-drawer-link" href="/blog">Blog</a>
+      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
+      <a class="dih-drawer-link" href="/games">Games</a>
+      <a class="dih-drawer-link" href="/vr">VR</a>
+      <a class="dih-drawer-link" href="/news">News</a>
+    </div>
+    <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/coincompass">Markets</a>
+      <a class="dih-drawer-link" href="/quiz">Tech Quiz</a>
+      <a class="dih-drawer-link" href="/community">Community</a>
+      <a class="dih-drawer-link" href="/search">Search</a>
+      <a class="dih-drawer-link" href="/about">About</a>
+      <a class="dih-drawer-link" href="/services">Services</a>
+      <a class="dih-drawer-link" href="/advertise">Advertise</a>
+      <a class="dih-drawer-link" href="/contact">Contact</a>
+      <button class="dih-drawer-link" type="button" data-dih-digi>💬 Ask Digi</button>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+<main class="dd-shell" id="ddMain">
+  <header class="dd-hero">
+    <div>
+      <span class="dd-eyebrow"><i class="dd-eyebrow-dot" aria-hidden="true"></i> DailyDesk · local workspace</span>
+      <h1>Plan the day.<br><span>Keep the momentum.</span></h1>
+      <p>A calm place for the work that matters today: quick tasks, clear priorities, real deadlines and notes that save as you type. Everything stays on this device.</p>
+      <div class="dd-hero-points" aria-label="DailyDesk features">
+        <span class="dd-chip">No signup</span>
+        <span class="dd-chip">Local storage</span>
+        <span class="dd-chip">Markdown export</span>
+        <span class="dd-chip">Keyboard friendly</span>
+      </div>
+    </div>
+    <aside class="dd-hero-note" aria-label="Today at a glance">
+      <div>
+        <span class="dd-hero-date" id="ddTodayLabel">Today</span>
+        <strong style="display:block;margin-top:8px;">A small plan beats a busy list.</strong>
+        <p>Add the next real action. Group it by project. Finish one thing before you add five more.</p>
+      </div>
+      <p id="ddHeroSummary">Your workspace is ready.</p>
+    </aside>
+  </header>
+
+  <section class="dd-overview" aria-label="Daily completion overview">
+    <div class="dd-stat">
+      <span class="dd-stat-label">Open tasks</span>
+      <strong class="dd-stat-value" id="ddOpenCount">0</strong>
+    </div>
+    <div class="dd-stat">
+      <span class="dd-stat-label">Due today</span>
+      <strong class="dd-stat-value" id="ddDueCount">0</strong>
+    </div>
+    <div class="dd-stat">
+      <span class="dd-stat-label">Done today</span>
+      <strong class="dd-stat-value is-good" id="ddDoneCount">0</strong>
+    </div>
+    <div class="dd-stat">
+      <span class="dd-stat-label">Overdue</span>
+      <strong class="dd-stat-value" id="ddOverdueCount">0</strong>
+    </div>
+    <div class="dd-progress-card">
+      <div class="dd-ring" id="ddRing" style="--p:0" role="img" aria-label="Today's task progress: 0 percent">
+        <span id="ddRingLabel">0%</span>
+      </div>
+      <div class="dd-progress-copy">
+        <strong id="ddProgressTitle">A clear slate</strong>
+        <span id="ddProgressText">Add a task for today to start the progress ring.</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="dd-layout">
+    <section class="dd-board" aria-labelledby="ddTasksTitle">
+      <div class="dd-board-head">
+        <div>
+          <h2 id="ddTasksTitle">Today's workspace</h2>
+          <p>Prioritise, group and finish. Your list stays in this browser.</p>
+        </div>
+        <span class="dd-live-dot"><i aria-hidden="true"></i> Autosaves locally</span>
+      </div>
+
+      <form class="dd-add-form" id="ddAddForm" novalidate>
+        <div class="dd-field">
+          <label for="ddTaskInput">New task</label>
+          <input class="dd-input" id="ddTaskInput" name="title" type="text" placeholder="What needs doing?" autocomplete="off" maxlength="180" required>
+        </div>
+        <div class="dd-field">
+          <label for="ddPriority">Priority</label>
+          <select class="dd-select" id="ddPriority" name="priority">
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="dd-field">
+          <label for="ddDeadline">Deadline</label>
+          <input class="dd-input" id="ddDeadline" name="deadline" type="date">
+        </div>
+        <div class="dd-field">
+          <label for="ddProject">Project</label>
+          <input class="dd-input" id="ddProject" name="project" type="text" list="ddProjectOptions" placeholder="Inbox" maxlength="48" autocomplete="off">
+          <datalist id="ddProjectOptions"></datalist>
+        </div>
+        <button class="dd-add-btn" type="submit">Add task <span aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="dd-toolbar">
+        <div class="dd-filters" role="group" aria-label="Filter tasks">
+          <button class="dd-filter" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="dd-filter" type="button" data-filter="open" aria-pressed="false">Open</button>
+          <button class="dd-filter" type="button" data-filter="done" aria-pressed="false">Done</button>
+        </div>
+        <div class="dd-toolbar-right">
+          <label class="dd-sr-only" for="ddProjectFilter">Filter by project</label>
+          <select class="dd-select dd-project-filter" id="ddProjectFilter">
+            <option value="all">All projects</option>
+          </select>
+          <span class="dd-count" id="ddVisibleCount">0 shown</span>
+        </div>
+      </div>
+
+      <div class="dd-task-list" id="ddTaskList" aria-live="polite" aria-relevant="additions removals"></div>
+    </section>
+
+    <aside class="dd-side" aria-label="Daily notes and export">
+      <section class="dd-panel" aria-labelledby="ddNotesTitle">
+        <div class="dd-panel-head">
+          <div>
+            <h2 id="ddNotesTitle">Daily notes</h2>
+            <p>Scratchpad, decisions, links. Autosaves.</p>
+          </div>
+          <span class="dd-save-state" id="ddSaveState" aria-live="polite">Saved locally</span>
+        </div>
+        <label class="dd-sr-only" for="ddNotes">Daily notes</label>
+        <textarea class="dd-textarea dd-notes" id="ddNotes" placeholder="Write the context you do not want to lose…" spellcheck="true"></textarea>
+        <div class="dd-notes-foot">
+          <span id="ddNotesCount">0 characters</span>
+          <span><kbd>n</kbd> focus task</span>
+        </div>
+      </section>
+
+      <section class="dd-panel" aria-labelledby="ddExportTitle">
+        <div class="dd-panel-head">
+          <div>
+            <h2 id="ddExportTitle">Take it with you</h2>
+            <p>Download a copy. Nothing is uploaded.</p>
+          </div>
+        </div>
+        <div class="dd-export">
+          <button type="button" id="ddExportMd">
+            <span><strong>Markdown plan</strong><small>Tasks grouped by project, plus notes</small></span>
+            <span aria-hidden="true">↓</span>
+          </button>
+          <button type="button" id="ddExportJson">
+            <span><strong>JSON backup</strong><small>Full task and notes data</small></span>
+            <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+        <p class="dd-privacy">DailyDesk stores data in your browser's local storage. It does not send tasks or notes to a server. <a href="/privacy-policy">Privacy</a></p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<dialog class="dd-dialog" id="ddEditDialog" aria-labelledby="ddEditTitle">
+  <form id="ddEditForm" novalidate>
+    <div class="dd-dialog-head">
+      <div>
+        <h2 id="ddEditTitle">Edit task</h2>
+        <p>Update the detail without losing the rest of the plan.</p>
+      </div>
+      <button class="dd-dialog-close" type="button" id="ddEditClose" aria-label="Close edit dialog">✕</button>
+    </div>
+    <input type="hidden" id="ddEditId">
+    <div class="dd-dialog-fields">
+      <div class="dd-field">
+        <label for="ddEditTask">Task</label>
+        <input class="dd-input" id="ddEditTask" type="text" maxlength="180" required>
+      </div>
+      <div class="dd-field">
+        <label for="ddEditPriority">Priority</label>
+        <select class="dd-select" id="ddEditPriority">
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="dd-field">
+        <label for="ddEditDeadline">Deadline</label>
+        <input class="dd-input" id="ddEditDeadline" type="date">
+      </div>
+      <div class="dd-field">
+        <label for="ddEditProject">Project</label>
+        <input class="dd-input" id="ddEditProject" type="text" list="ddProjectOptions" maxlength="48" placeholder="Inbox">
+      </div>
+    </div>
+    <div class="dd-dialog-actions">
+      <button class="dd-btn" type="button" id="ddEditCancel">Cancel</button>
+      <button class="dd-btn primary" type="submit">Save task</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="dd-toast" id="ddToast" role="status" aria-live="polite">
+  <span id="ddToastText"></span>
+  <button type="button" id="ddToastAction" hidden></button>
+</div>
+
+<noscript>
+  <p style="max-width:600px;margin:30px auto;padding:16px;border:1px solid #444;border-radius:12px;color:#ddd;background:#111;">DailyDesk needs JavaScript for tasks and local saving. The page remains readable, but the planner cannot run without it.</p>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'dih_dailydesk_v1';
+  var state = { tasks: [], notes: '', filter: 'all', project: 'all', updatedAt: null };
+  var editingId = null;
+  var focusTaskId = null;
+  var lastDeleted = null;
+  var toastTimer = null;
+  var saveTimer = null;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var $ = function (selector, root) { return (root || document).querySelector(selector); };
+  var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
+
+  function uid() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'task-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function localDateKey(date) {
+    var d = date || new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function parseLocalDate(key) {
+    if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+    var bits = key.split('-').map(Number);
+    var d = new Date(bits[0], bits[1] - 1, bits[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function dateLabel(key) {
+    var date = parseLocalDate(key);
+    if (!date) return '';
+    try {
+      return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: date.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined }).format(date);
+    } catch (e) {
+      return key;
+    }
+  }
+
+  function daysFromToday(key) {
+    var date = parseLocalDate(key);
+    if (!date) return null;
+    var today = parseLocalDate(localDateKey());
+    return Math.round((date.getTime() - today.getTime()) / 86400000);
+  }
+
+  function deadlineState(task) {
+    if (!task.deadline || task.completed) return { className: '', text: dateLabel(task.deadline) };
+    var days = daysFromToday(task.deadline);
+    if (days === null) return { className: '', text: '' };
+    if (days < 0) return { className: 'due-overdue', text: 'Overdue · ' + dateLabel(task.deadline) };
+    if (days === 0) return { className: 'due-today', text: 'Due today' };
+    if (days === 1) return { className: 'due-soon', text: 'Due tomorrow' };
+    if (days <= 3) return { className: 'due-soon', text: 'Due in ' + days + ' days' };
+    return { className: '', text: 'Due ' + dateLabel(task.deadline) };
+  }
+
+  function priorityLabel(priority) {
+    return priority === 'high' ? 'High' : priority === 'low' ? 'Low' : 'Medium';
+  }
+
+  function normalizeTask(task) {
+    if (!task || typeof task !== 'object') return null;
+    var title = String(task.title || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+    if (!title) return null;
+    var priority = ['high', 'medium', 'low'].indexOf(task.priority) !== -1 ? task.priority : 'medium';
+    return {
+      id: String(task.id || uid()),
+      title: title,
+      priority: priority,
+      deadline: /^\d{4}-\d{2}-\d{2}$/.test(String(task.deadline || '')) ? String(task.deadline) : '',
+      project: String(task.project || 'Inbox').replace(/\s+/g, ' ').trim().slice(0, 48) || 'Inbox',
+      createdAt: task.createdAt || new Date().toISOString(),
+      completedAt: task.completedAt || null
+    };
+  }
+
+  function load() {
+    var raw;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      state.tasks = Array.isArray(data.tasks) ? data.tasks.map(normalizeTask).filter(Boolean) : [];
+      state.notes = typeof data.notes === 'string' ? data.notes.slice(0, 20000) : '';
+      state.updatedAt = data.updatedAt || null;
+    } catch (e) {
+      state.tasks = [];
+      state.notes = '';
+    }
+  }
+
+  function persist(message) {
+    state.updatedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 1,
+        tasks: state.tasks,
+        notes: state.notes,
+        updatedAt: state.updatedAt
+      }));
+      setSaveState('Saved locally', true);
+    } catch (e) {
+      setSaveState('Could not save', false);
+      toast('Your browser blocked local storage. The list may not persist.', 'error');
+    }
+    if (message) toast(message);
+  }
+
+  function setSaveState(text, saved) {
+    var el = $('#ddSaveState');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('saved', !!saved);
+  }
+
+  function isToday(iso) {
+    if (!iso) return false;
+    var d = new Date(iso);
+    return !isNaN(d.getTime()) && localDateKey(d) === localDateKey();
+  }
+
+  function metrics() {
+    var open = state.tasks.filter(function (t) { return !t.completedAt; });
+    var doneToday = state.tasks.filter(function (t) { return isToday(t.completedAt); });
+    var dueToday = open.filter(function (t) { return t.deadline && daysFromToday(t.deadline) === 0; });
+    var overdue = open.filter(function (t) { return t.deadline && daysFromToday(t.deadline) < 0; });
+    var todayTotal = dueToday.length + doneToday.length;
+    var pct = todayTotal ? Math.round((doneToday.length / todayTotal) * 100) : (doneToday.length ? 100 : 0);
+    return { open: open.length, doneToday: doneToday.length, dueToday: dueToday.length, overdue: overdue.length, todayTotal: todayTotal, pct: pct };
+  }
+
+  function renderOverview() {
+    var m = metrics();
+    $('#ddOpenCount').textContent = m.open;
+    $('#ddDueCount').textContent = m.dueToday;
+    $('#ddDoneCount').textContent = m.doneToday;
+    $('#ddOverdueCount').textContent = m.overdue;
+    $('#ddOverdueCount').classList.toggle('is-danger', m.overdue > 0);
+    $('#ddRing').style.setProperty('--p', m.pct);
+    $('#ddRing').setAttribute('aria-label', "Today's task progress: " + m.pct + ' percent');
+    $('#ddRingLabel').textContent = m.pct + '%';
+
+    var title = m.todayTotal === 0 ? 'A clear slate' : m.pct === 100 ? 'Day complete' : m.pct >= 50 ? 'Good momentum' : 'Start with one';
+    var text = m.todayTotal === 0
+      ? 'Add a task for today to start the progress ring.'
+      : m.doneToday + ' of ' + m.todayTotal + ' tasks planned for today are done.';
+    $('#ddProgressTitle').textContent = title;
+    $('#ddProgressText').textContent = text;
+    $('#ddHeroSummary').textContent = m.overdue
+      ? m.overdue + ' overdue task' + (m.overdue === 1 ? '' : 's') + ' need a new date.'
+      : m.open
+        ? m.open + ' open task' + (m.open === 1 ? '' : 's') + ' across your workspace.'
+        : 'Your workspace is clear. Add the next real action.';
+  }
+
+  function projects() {
+    var seen = {};
+    state.tasks.forEach(function (t) {
+      var key = t.project || 'Inbox';
+      seen[key] = (seen[key] || 0) + 1;
+    });
+    return Object.keys(seen).sort(function (a, b) {
+      if (a === 'Inbox') return 1;
+      if (b === 'Inbox') return -1;
+      return a.localeCompare(b);
+    });
+  }
+
+  function renderProjectOptions() {
+    var list = projects();
+    var datalist = $('#ddProjectOptions');
+    datalist.innerHTML = list.map(function (p) { return '<option value="' + escapeHtml(p) + '"></option>'; }).join('');
+    var filter = $('#ddProjectFilter');
+    var current = state.project || 'all';
+    if (current !== 'all' && list.indexOf(current) === -1) current = 'all';
+    state.project = current;
+    filter.innerHTML = '<option value="all">All projects</option>' + list.map(function (p) {
+      return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>';
+    }).join('');
+    filter.value = current;
+  }
+
+  function sortTasks(a, b) {
+    var aDone = a.completedAt ? 1 : 0;
+    var bDone = b.completedAt ? 1 : 0;
+    if (aDone !== bDone) return aDone - bDone;
+    var rank = { high: 0, medium: 1, low: 2 };
+    if (rank[a.priority] !== rank[b.priority]) return rank[a.priority] - rank[b.priority];
+    if (a.deadline && b.deadline) return a.deadline.localeCompare(b.deadline);
+    if (a.deadline) return -1;
+    if (b.deadline) return 1;
+    return String(a.createdAt).localeCompare(String(b.createdAt));
+  }
+
+  function renderTasks() {
+    var filtered = state.tasks.filter(function (t) {
+      if (state.filter === 'open' && t.completedAt) return false;
+      if (state.filter === 'done' && !t.completedAt) return false;
+      if (state.project !== 'all' && t.project !== state.project) return false;
+      return true;
+    });
+    filtered.sort(sortTasks);
+
+    var list = $('#ddTaskList');
+    $('#ddVisibleCount').textContent = filtered.length + ' shown';
+    if (!filtered.length) {
+      var emptyTitle = state.filter === 'done' ? 'No completed tasks yet' : state.filter === 'open' ? 'Nothing open in this view' : 'Your list is clear';
+      var emptyText = state.filter === 'done'
+        ? 'Tick a task as done and it will collect here for today.'
+        : state.filter === 'open'
+          ? 'Try another project, or add the next action with the form above.'
+          : 'Add the smallest useful next action above. Keep it concrete.';
+      list.innerHTML = '<div class="dd-empty"><span class="dd-empty-icon" aria-hidden="true">' + (state.filter === 'done' ? '✓' : '☐') + '</span><strong>' + emptyTitle + '</strong><span>' + emptyText + '</span></div>';
+      focusTaskId = null;
+      return;
+    }
+
+    var groups = {};
+    filtered.forEach(function (t) {
+      var key = t.project || 'Inbox';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(t);
+    });
+
+    var html = Object.keys(groups).sort(function (a, b) {
+      if (a === 'Inbox') return 1;
+      if (b === 'Inbox') return -1;
+      return a.localeCompare(b);
+    }).map(function (project) {
+      var tasks = groups[project];
+      var body = tasks.map(function (task) {
+        var due = deadlineState(task);
+        var done = !!task.completedAt;
+        return '<article class="dd-task' + (done ? ' is-complete' : '') + '" data-task-id="' + escapeHtml(task.id) + '">' +
+          '<input class="dd-check" type="checkbox" data-action="toggle" aria-label="' + (done ? 'Mark incomplete: ' : 'Mark complete: ') + escapeHtml(task.title) + '"' + (done ? ' checked' : '') + '>' +
+          '<div class="dd-task-main">' +
+            '<span class="dd-task-title">' + escapeHtml(task.title) + '</span>' +
+            '<div class="dd-task-meta">' +
+              '<span class="dd-pill priority-' + task.priority + '">' + priorityLabel(task.priority) + '</span>' +
+              (task.deadline ? '<span class="dd-pill ' + due.className + '">' + escapeHtml(due.text) + '</span>' : '') +
+              (done ? '<span class="dd-pill">Done</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="dd-task-actions" role="group" aria-label="Actions for ' + escapeHtml(task.title) + '">' +
+            '<button class="dd-icon-btn" type="button" data-action="edit" aria-label="Edit task: ' + escapeHtml(task.title) + '" title="Edit">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+            '</button>' +
+            '<button class="dd-icon-btn danger" type="button" data-action="delete" aria-label="Delete task: ' + escapeHtml(task.title) + '" title="Delete">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+      return '<section class="dd-group"><div class="dd-group-head"><b>' + escapeHtml(project) + '</b><span>' + tasks.length + '</span></div>' + body + '</section>';
+    }).join('');
+
+    list.innerHTML = html;
+
+    /* Keep keyboard focus on the same task after the row is re-rendered. */
+    if (focusTaskId) {
+      var idToFocus = focusTaskId;
+      focusTaskId = null;
+      var row = $$('.dd-task', list).find(function (el) { return el.getAttribute('data-task-id') === idToFocus; });
+      var check = row && row.querySelector('.dd-check');
+      if (check) check.focus({ preventScroll: true });
+    }
+  }
+
+  function renderAll() {
+    $('#ddNotes').value = state.notes;
+    updateNotesCount();
+    renderProjectOptions();
+    renderTasks();
+    renderOverview();
+  }
+
+  function updateNotesCount() {
+    var count = state.notes.length;
+    $('#ddNotesCount').textContent = count.toLocaleString() + ' character' + (count === 1 ? '' : 's');
+  }
+
+  function addTask(event) {
+    event.preventDefault();
+    var title = $('#ddTaskInput').value.replace(/\s+/g, ' ').trim();
+    if (!title) {
+      toast('Add a task title first.', 'error');
+      $('#ddTaskInput').focus();
+      return;
+    }
+    var task = normalizeTask({
+      title: title,
+      priority: $('#ddPriority').value,
+      deadline: $('#ddDeadline').value,
+      project: $('#ddProject').value
+    });
+    state.tasks.push(task);
+    persist('Task added.');
+    $('#ddTaskInput').value = '';
+    $('#ddDeadline').value = '';
+    $('#ddPriority').value = 'medium';
+    renderAll();
+    $('#ddTaskInput').focus();
+  }
+
+  function findTask(id) {
+    return state.tasks.find(function (t) { return t.id === id; }) || null;
+  }
+
+  function toggleTask(id) {
+    var task = findTask(id);
+    if (!task) return;
+    focusTaskId = id;
+    task.completedAt = task.completedAt ? null : new Date().toISOString();
+    persist(task.completedAt ? 'Task completed.' : 'Task reopened.');
+    renderAll();
+  }
+
+  function deleteTask(id) {
+    var index = state.tasks.findIndex(function (t) { return t.id === id; });
+    if (index === -1) return;
+    lastDeleted = { task: state.tasks[index], index: index };
+    state.tasks.splice(index, 1);
+    persist('Task deleted.');
+    renderAll();
+    toast('Task deleted.', 'info', 'Undo', undoDelete);
+  }
+
+  function undoDelete() {
+    if (!lastDeleted) return;
+    var item = lastDeleted;
+    lastDeleted = null;
+    if (!findTask(item.task.id)) {
+      state.tasks.splice(Math.min(item.index, state.tasks.length), 0, item.task);
+      persist('Task restored.');
+      renderAll();
+    }
+  }
+
+  function openEdit(id) {
+    var task = findTask(id);
+    if (!task) return;
+    editingId = id;
+    $('#ddEditId').value = id;
+    $('#ddEditTask').value = task.title;
+    $('#ddEditPriority').value = task.priority;
+    $('#ddEditDeadline').value = task.deadline || '';
+    $('#ddEditProject').value = task.project || 'Inbox';
+    var dialog = $('#ddEditDialog');
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    setTimeout(function () { $('#ddEditTask').focus(); $('#ddEditTask').select(); }, 30);
+  }
+
+  function closeEdit() {
+    var dialog = $('#ddEditDialog');
+    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else dialog.removeAttribute('open');
+    editingId = null;
+  }
+
+  function saveEdit(event) {
+    event.preventDefault();
+    var task = findTask(editingId);
+    if (!task) { closeEdit(); return; }
+    var title = $('#ddEditTask').value.replace(/\s+/g, ' ').trim();
+    if (!title) { toast('A task needs a title.', 'error'); $('#ddEditTask').focus(); return; }
+    task.title = title.slice(0, 180);
+    task.priority = $('#ddEditPriority').value;
+    task.deadline = $('#ddEditDeadline').value;
+    task.project = $('#ddEditProject').value.replace(/\s+/g, ' ').trim().slice(0, 48) || 'Inbox';
+    persist('Task updated.');
+    closeEdit();
+    renderAll();
+  }
+
+  function download(filename, content, type) {
+    try {
+      var blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return true;
+    } catch (e) {
+      toast('The download could not start. Try again.', 'error');
+      return false;
+    }
+  }
+
+  function exportMarkdown() {
+    var lines = ['# DailyDesk plan', '', 'Date: ' + dateLabel(localDateKey()), '', '## Tasks', ''];
+    var groups = {};
+    state.tasks.forEach(function (t) {
+      var key = t.project || 'Inbox';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(t);
+    });
+    var names = Object.keys(groups).sort(function (a, b) { return a === 'Inbox' ? 1 : b === 'Inbox' ? -1 : a.localeCompare(b); });
+    if (!names.length) lines.push('_No tasks yet._');
+    names.forEach(function (project) {
+      lines.push('### ' + project, '');
+      groups[project].slice().sort(sortTasks).forEach(function (task) {
+        var mark = task.completedAt ? '[x]' : '[ ]';
+        var bits = ['- ' + mark + ' ' + task.title, '  - Priority: ' + priorityLabel(task.priority)];
+        if (task.deadline) bits.push('  - Deadline: ' + task.deadline);
+        if (task.completedAt) bits.push('  - Completed: ' + new Date(task.completedAt).toISOString());
+        lines = lines.concat(bits);
+      });
+      lines.push('');
+    });
+    lines.push('## Notes', '', state.notes.trim() || '_No notes._', '');
+    var ok = download('dailydesk-' + localDateKey() + '.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+    if (ok) toast('Markdown plan downloaded.');
+  }
+
+  function exportJson() {
+    var payload = {
+      app: 'DailyDesk',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      tasks: state.tasks,
+      notes: state.notes,
+      updatedAt: state.updatedAt
+    };
+    var ok = download('dailydesk-' + localDateKey() + '.json', JSON.stringify(payload, null, 2) + '\n', 'application/json;charset=utf-8');
+    if (ok) toast('JSON backup downloaded.');
+  }
+
+  function toast(message, kind, actionLabel, action) {
+    var el = $('#ddToast');
+    var text = $('#ddToastText');
+    var button = $('#ddToastAction');
+    if (!el || !text || !button) return;
+    text.textContent = message;
+    el.classList.toggle('is-error', kind === 'error');
+    button.hidden = !actionLabel;
+    button.textContent = actionLabel || '';
+    button.onclick = action || null;
+    el.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-visible'); }, actionLabel ? 8000 : 3200);
+  }
+
+  function setFilter(filter) {
+    state.filter = filter;
+    $$('[data-filter]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-filter') === filter ? 'true' : 'false');
+    });
+    renderTasks();
+  }
+
+  function scheduleNotesSave() {
+    setSaveState('Saving…', false);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: 1,
+          tasks: state.tasks,
+          notes: state.notes,
+          updatedAt: new Date().toISOString()
+        }));
+        setSaveState('Saved locally', true);
+      } catch (e) {
+        setSaveState('Could not save', false);
+      }
+    }, 320);
+  }
+
+  function init() {
+    load();
+    $('#ddTodayLabel').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+    renderAll();
+
+    $('#ddAddForm').addEventListener('submit', addTask);
+    $('#ddTaskList').addEventListener('click', function (event) {
+      var button = event.target.closest('[data-action]');
+      if (!button) return;
+      var row = event.target.closest('[data-task-id]');
+      if (!row) return;
+      var id = row.getAttribute('data-task-id');
+      if (button.getAttribute('data-action') === 'edit') openEdit(id);
+      if (button.getAttribute('data-action') === 'delete') deleteTask(id);
+    });
+    $('#ddTaskList').addEventListener('change', function (event) {
+      var checkbox = event.target.closest('[data-action="toggle"]');
+      if (!checkbox) return;
+      var row = event.target.closest('[data-task-id]');
+      if (row) toggleTask(row.getAttribute('data-task-id'));
+    });
+    $$('[data-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setFilter(btn.getAttribute('data-filter')); });
+    });
+    $('#ddProjectFilter').addEventListener('change', function () {
+      state.project = this.value;
+      renderTasks();
+    });
+    $('#ddNotes').addEventListener('input', function () {
+      state.notes = this.value.slice(0, 20000);
+      updateNotesCount();
+      scheduleNotesSave();
+    });
+    $('#ddExportMd').addEventListener('click', exportMarkdown);
+    $('#ddExportJson').addEventListener('click', exportJson);
+    $('#ddEditForm').addEventListener('submit', saveEdit);
+    $('#ddEditClose').addEventListener('click', closeEdit);
+    $('#ddEditCancel').addEventListener('click', closeEdit);
+    $('#ddEditDialog').addEventListener('click', function (event) {
+      if (event.target === this) closeEdit();
+    });
+    $('#ddEditDialog').addEventListener('close', function () { editingId = null; });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && $('#ddEditDialog').open) { closeEdit(); return; }
+      if (event.key.toLowerCase() === 'n' && !$('#ddEditDialog').open && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        var tag = (event.target && event.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || event.target.isContentEditable) return;
+        event.preventDefault();
+        $('#ddTaskInput').focus();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Every tool in the suite is free and runs in your browser.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities, many of which run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/blog">
+        <span class="dih-explore-icon" aria-hidden="true">📝</span>
+        <strong>Blog &amp; analysis</strong>
+        <span>Deep dives on AI, hardware, markets and digital culture.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Plain-language guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/games">
+        <span class="dih-explore-icon" aria-hidden="true">🎮</span>
+        <strong>Pixel Palace</strong>
+        <span>Free arcade games, playable on desktop and mobile.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+  <aside class="dih-partner" aria-label="Sponsored partner: SaveGrow Lab">
+  <div class="dih-partner-mark dih-partner-mark--finance" aria-hidden="true"><span>＋</span><span>＝</span><span>↗</span></div>
+  <div class="dih-partner-body">
+    <span class="dih-partner-label">Sponsored partner</span>
+    <strong>Make smarter money decisions with SaveGrow Lab</strong>
+    <p>Explore practical savings calculators, simple budgeting tools, travel planning and straightforward financial education. Build better money habits with accessible tools designed for everyday decisions.</p>
+  </div>
+  <a class="dih-partner-link" href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">Explore SaveGrow Lab →</a>
+</aside>
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p>Digital Infohub — Technology, tools and ideas for everyone. Independent guides, working browser tools, free games and a clear view of what comes next.</p>
+      <span class="dih-pill"><span class="dih-dot"></span> Updated daily</span>
+      <div class="dih-social" aria-label="Follow Digital Infohub">
+<a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.7.3-1 1-1z"></path></svg><span class="dih-sr">Facebook</span></a>
+<a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"></path></svg><span class="dih-sr">Instagram</span></a>
+<a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h4c.2 2.1 1.5 3.5 3.5 3.7v4c-1.5 0-2.8-.4-3.9-1.2v5.9a5.9 5.9 0 1 1-5.1-5.8v4a2.3 2.3 0 1 0 1.5 2.2V3Z"></path></svg><span class="dih-sr">TikTok</span></a>
+<a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3A1.5 1.5 0 1 0 4.5 6a1.5 1.5 0 0 0 0-3ZM3 8h3v13H3V8Zm5 0h2.9v1.8h.1c.4-.7 1.5-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21h-3v-6.8c0-1.6-.1-3.7-2.2-3.7-2 0-2.3 1.6-2.3 3.6V21H8V8Z"></path></svg><span class="dih-sr">LinkedIn</span></a>
+<a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path></svg><span class="dih-sr">YouTube</span></a>
+<a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2C10.8 7.8 7.4 4.5 4.7 3.2c-.8-.4-1.2 0-1.2.8v5.3c0 .7.5 1.5 1.1 1.8 1.6.8 5.7 1.4 7.4 1.4-1.7 0-5.8.6-7.4 1.4-.6.3-1.1 1.1-1.1 1.8V21c0 .8.4 1.2 1.2.8 2.7-1.3 6.1-4.6 7.3-7 1.2 2.4 4.6 5.7 7.3 7 .8.4 1.2 0 1.2-.8v-5.3c0-.7-.5-1.5-1.1-1.8-1.6-.8-5.7-1.4-7.4-1.4 1.7 0 5.8-.6 7.4-1.4.6-.3 1.1-1.1 1.1-1.8V4c0-.8-.4-1.2-1.2-.8-2.7 1.3-6.1 4.6-7.3 7Z"></path></svg><span class="dih-sr">Bluesky</span></a>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Guides</a>
+      <a href="/blog">Blog</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR Hub</a>
+      <a href="/news">News</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community">Community</a>
+      <a href="/subscribe">Subscribe</a>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/advertise">Advertise</a>
+      <a href="/quiz">Tech quiz</a>
+      <a href="/search">Search</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Our partners</h3>
+      <a href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">RMDeluxe</a>
+      <a href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">SaveGrow Lab</a>
+      <h3 class="dih-footer-subhead">Information</h3>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/cookie-policy">Cookie Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/affiliate-disclosure">Affiliate Disclosure</a>
+    </div>
+    <div class="dih-footer-col dih-footer-cta">
+      <h3>Stay ahead</h3>
+      <p>One email a week: the technology stories, tools and ideas that actually matter.</p>
+      <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free</a>
+      <p class="dih-footer-small">Free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Technology, tools and ideas for everyone.</span>
+    <nav aria-label="Footer links">
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<div class="dih-ad-slot dih-adsense" aria-label="Sponsored">
+  <span class="dih-ad-label">Sponsored</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+<aside class="dih-ad-slot" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisement</span>
+  <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</aside>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

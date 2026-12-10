@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Usage: python3 scripts/build_post.py <slug> | --all"""
 import json, re, sys
+from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -37,7 +39,10 @@ def build(slug):
         "{{OG_DESC}}": data["og_description"],
         "{{OG_IMAGE}}": data.get("og_image") or share_url(POST_IMAGES.get(slug, "network")),
         "{{JS_TITLES}}": ",\n    ".join(f"{l}: {json.dumps(data['title'][l], ensure_ascii=False)}" for l in LANGS),
-        "{{TAGS}}": "\n        ".join(f'<a class="tag" href="#">{t}</a>' for t in data["tags"]),
+        "{{TAGS}}": "\n        ".join(
+            f'<a class="tag" href="/search?q={quote(t.lstrip("#"))}">{escape(t)}</a>'
+            for t in data["tags"]
+        ),
     }
     for l in LANGS:
         reps[f"{{{{META_{l}}}}}"] = data["read_time"][l]

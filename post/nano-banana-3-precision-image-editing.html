@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-dih="">
+<head>
+  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nano Banana 3: Precise AI Image Editing Explained | Digital Infohub</title>
+<meta name="description" content="Google's Nano Banana 3 introduces more precise AI image editing, object-level changes, layered visuals and transparent backgrounds. Here's what it means for creators.">
+
+<style>
+:root, [data-theme="light"] {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --ink: #1c1917;
+  --ink-muted: #78716c;
+  --accent: #292524;
+  --border: #e7e5e4;
+  --toggle-icon: #1c1917;
+}
+
+[data-theme="dark"] {
+  --bg: #0c0a09;
+  --surface: #1c1917;
+  --ink: #e7e5e4;
+  --ink-muted: #a8a29e;
+  --accent: #d6d3d1;
+  --border: #292524;
+  --toggle-icon: #e7e5e4;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 100;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.lang-switch {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.lang-switch button {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  padding: 0.55em 0.95em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lang-switch button:hover { color: var(--ink); }
+
+.lang-switch button.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover { border-color: var(--ink-muted); }
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--toggle-icon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.3s ease;
+}
+
+.theme-toggle .icon-moon { display: block; }
+.theme-toggle .icon-sun { display: none; }
+
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+/* ---------- Language content ---------- */
+.lang-content { display: none; }
+.lang-content.active { display: block; }
+
+/* ---------- Header ---------- */
+header {
+  padding: 4rem 0 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+  transition: border-color 0.3s ease;
+}
+
+.meta {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 1rem;
+  transition: color 0.3s ease;
+}
+
+h1 {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  transition: color 0.3s ease;
+}
+
+.subtitle {
+  font-size: 1.125rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+  transition: color 0.3s ease;
+}
+
+/* CJK typography */
+html[lang="ja"] body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Inter", sans-serif; }
+html[lang="ja"] h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif; line-height: 1.4; }
+html[lang="ja"] article p, html[lang="ja"] .subtitle { line-height: 1.95; }
+
+html[lang="zh-Hans"] body { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Inter", sans-serif; }
+html[lang="zh-Hans"] h1 { font-family: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif; line-height: 1.4; }
+html[lang="zh-Hans"] article p, html[lang="zh-Hans"] .subtitle { line-height: 1.95; }
+
+/* ---------- Content ---------- */
+article p {
+  margin-bottom: 1.5rem;
+  transition: color 0.3s ease;
+}
+
+article strong { font-weight: 600; }
+
+figure { margin: 2.5rem 0; }
+
+figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 2px;
+}
+
+figcaption {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 0.75rem;
+  letter-spacing: 0.02em;
+  transition: color 0.3s ease;
+}
+
+/* ---------- Links ---------- */
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border);
+  transition: text-decoration-color 0.2s, color 0.3s ease;
+}
+
+a:hover { text-decoration-color: var(--ink); }
+
+.link-block {
+  display: block;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-decoration: none;
+  margin: 1.5rem 0;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.link-block:hover {
+  border-color: var(--ink-muted);
+  background: var(--surface);
+}
+
+.link-block .label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 0.25rem;
+  transition: color 0.3s ease;
+}
+
+.link-block .url {
+  font-size: 0.875rem;
+  word-break: break-all;
+  transition: color 0.3s ease;
+}
+
+/* ---------- Section headings ---------- */
+h2, h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ---------- Tags ---------- */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  transition: border-color 0.3s ease;
+}
+
+.tag {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+.tag:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  header { padding: 2.5rem 0 1.5rem; }
+  .controls { top: 1rem; right: 1rem; }
+  .theme-toggle { width: 36px; height: 36px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
+  .lang-switch button { padding: 0.5em 0.7em; font-size: 0.68rem; }
+}
+</style>
+<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="technology, AI, digital infohub">
+<link rel="canonical" href="https://digitalinfohub.net/post/nano-banana-3-precision-image-editing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="Nano Banana 3: AI image editing gets more precise">
+<meta property="og:description" content="Google's Nano Banana 3 introduces more precise AI image editing, object-level changes, layered visuals and transparent backgrounds. Here's what it means for creators.">
+<meta property="og:url" content="https://digitalinfohub.net/post/nano-banana-3-precision-image-editing">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nano Banana 3: AI image editing gets more precise">
+<meta name="twitter:description" content="Google's Nano Banana 3 introduces more precise AI image editing, object-level changes, layered visuals and transparent backgrounds. Here's what it means for creators.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta name="twitter:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/search?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/post/nano-banana-3-precision-image-editing#webpage","url":"https://digitalinfohub.net/post/nano-banana-3-precision-image-editing","name":"Nano Banana 3: Precise AI Image Editing Explained | Digital Infohub","description":"Google's Nano Banana 3 introduces more precise AI image editing, object-level changes, layered visuals and transparent backgrounds. Here's what it means for creators.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","width":1200,"height":630}},{"@type":"BlogPosting","@id":"https://digitalinfohub.net/post/nano-banana-3-precision-image-editing#article","headline":"Nano Banana 3: AI image editing gets more precise","description":"Google's Nano Banana 3 introduces more precise AI image editing, object-level changes, layered visuals and transparent backgrounds. Here's what it means for creators.","datePublished":"2026-12-09","dateModified":"2026-12-09","mainEntityOfPage":{"@id":"https://digitalinfohub.net/post/nano-banana-3-precision-image-editing#webpage"},"image":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","author":{"@type":"Organization","name":"Digital Infohub editorial team","url":"https://digitalinfohub.net/about"},"publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://digitalinfohub.net/blog"},{"@type":"ListItem","position":3,"name":"Nano Banana 3: Precise AI Image Editing Explained","item":"https://digitalinfohub.net/post/nano-banana-3-precision-image-editing"}]}]}</script>
+<!-- /DIH:HEAD -->
+</head>
+<body>
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1600&amp;h=900&amp;fit=crop&amp;auto=format&amp;q=45')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<a class="dih-skip" href="#dihMain">Skip to main content</a>
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+      <a class="dih-link" href="/">Home</a>
+      <a class="dih-link" href="/software">Software</a>
+      <a class="dih-link" href="/techtopics">Guides</a>
+      <a class="dih-link" href="/blog">Blog</a>
+      <a class="dih-link" href="/techproducts">Tech Products</a>
+      <a class="dih-link" href="/games">Games</a>
+      <a class="dih-link" href="/vr">VR</a>
+      <a class="dih-link" href="/news">News</a>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-trigger" type="button" data-dih-search aria-label="Search Digital Infohub" title="Search (press /)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>
+      <a class="dih-tools" href="/software" title="Free browser tools" aria-label="Free browser tools">⚡<span>Tools</span></a>
+      <button class="dih-icon" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">☀</button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-grid">
+      <a class="dih-drawer-link" href="/">Home</a>
+      <a class="dih-drawer-link" href="/software">Software</a>
+      <a class="dih-drawer-link" href="/techtopics">Guides</a>
+      <a class="dih-drawer-link" href="/blog">Blog</a>
+      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
+      <a class="dih-drawer-link" href="/games">Games</a>
+      <a class="dih-drawer-link" href="/vr">VR</a>
+      <a class="dih-drawer-link" href="/news">News</a>
+    </div>
+    <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/coincompass">Markets</a>
+      <a class="dih-drawer-link" href="/quiz">Tech Quiz</a>
+      <a class="dih-drawer-link" href="/community">Community</a>
+      <a class="dih-drawer-link" href="/search">Search</a>
+      <a class="dih-drawer-link" href="/about">About</a>
+      <a class="dih-drawer-link" href="/services">Services</a>
+      <a class="dih-drawer-link" href="/advertise">Advertise</a>
+      <a class="dih-drawer-link" href="/contact">Contact</a>
+      <button class="dih-drawer-link" type="button" data-dih-digi>💬 Ask Digi</button>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+
+<div class="controls">
+  <div class="lang-switch" role="group" aria-label="Language selection">
+    <button type="button" data-lang-btn="en" class="active">EN</button>
+    <button type="button" data-lang-btn="ja">日本語</button>
+    <button type="button" data-lang-btn="zh">中文</button>
+  </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+    <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+  </button>
+</div>
+
+<main class="container" id="dihMain">
+
+  <!-- ================= ENGLISH ================= -->
+  <div class="lang-content active" data-lang="en" lang="en">
+    <header>
+      <p class="meta">AI & Creative Tools &bull; 9 December 2026 &bull; 6 min read &bull; Digital Infohub editorial</p>
+      <h1>Nano Banana 3: Why AI Image Editing Is Becoming More Precise</h1>
+      <p class="subtitle">Google's new image model shifts the focus from generating a picture to changing one element at a time. That could change how designers, marketers and small teams produce visual content.</p>
+    </header>
+
+    <article>
+      <p>Google announced Nano Banana 3 on 8 December 2026, introducing an approach to AI-generated image editing that gives creators more control over individual parts of a picture. The important change is not simply that the model can produce a striking image. It is that the image can become a working file that a person can revise.</p>
+
+      <p>Instead of generating a picture and starting again whenever something needs to change, the new model focuses on editing individual elements while preserving the surrounding composition. That sounds technical, but it changes the practical workflow. A marketer can keep a layout and change a product colour. A designer can keep a scene and revise its headline. A small team can adapt one visual for several channels without rebuilding every version from zero.</p>
+
+      <h2>From a single prompt to an iterative edit</h2>
+
+      <p>Most early image generators treated every request as a fresh roll of the dice. The user described the whole image, waited for a result and repeated the process when a detail was wrong. The result could be impressive, but the process was often wasteful. A small change could alter the background, the pose, the lighting or the typography.</p>
+
+      <p>Nano Banana 3 is presented as a more iterative tool. The creator can make a change, inspect the result and make another change. The aim is to preserve what already works while adjusting what does not. For creative work, that is a more natural way to build a final asset than repeatedly starting from a blank prompt.</p>
+
+            <details class="dih-details">
+        <summary>What does this mean for everyday creators?</summary>
+        <p>You may not need every new feature. The useful question is whether the tool can preserve an approved layout while you change one element. If it can, the time saved comes from fewer full regenerations, not from a more impressive first image. Check text, product details and usage rights before publishing.</p>
+      </details>
+
+<h2>What the new editing capabilities include</h2>
+
+      <ul>
+        <li><strong>Object-level editing.</strong> Select an object and change it without rebuilding the whole scene.</li>
+        <li><strong>Editable layers.</strong> Separate parts of an image so they can be adjusted independently.</li>
+        <li><strong>Transparent backgrounds.</strong> Produce an asset that can sit on a website, slide or product mock-up without a baked-in backdrop.</li>
+        <li><strong>Consistency between edits.</strong> Make a series of changes while keeping the overall visual language stable.</li>
+        <li><strong>Colour and typography changes.</strong> Refine specific visual details rather than regenerating the complete design.</li>
+        <li><strong>Repeated refinement.</strong> Give further instructions to improve an existing image.</li>
+      </ul>
+
+      <p>These abilities matter most when the image is part of a larger job. A social post has a headline, a brand colour and a call to action. A product page has a specific object, angle and background. A presentation has a layout that must stay consistent across slides. In those cases, the useful question is not whether AI can make a beautiful picture. It is whether AI can make a picture that fits the task.</p>
+
+      <h2>A practical example</h2>
+
+      <p>Imagine a small business preparing a promotional graphic. The first version has a product, a headline and a background. The owner then wants a different product colour, a shorter headline and a version without the background for the website.</p>
+
+      <p>In an old workflow, those three changes might mean three new generations. Each generation could introduce a new pose, a different shadow or an inconsistent typeface. In a layered workflow, the team can keep the approved parts and adjust only the parts that need work. The final set looks related because it comes from the same source, not from three unrelated prompts.</p>
+
+      <p>That is the real promise: less time spent repairing accidental changes, and more time spent deciding what the image should communicate.</p>
+
+      <h2>Availability and limits</h2>
+
+      <p>The availability of individual features varies depending on the Google product or API being used. A capability shown in one interface may not be present in another, and access can depend on account type, region or rollout stage. Creators should check the current documentation before building a production workflow around a specific feature.</p>
+
+      <p>AI image editing also raises questions about originality, accuracy and provenance. A polished result can still contain the wrong number of objects, an inaccurate label or a misleading scene. The person publishing the image remains responsible for checking it.</p>
+
+      <p>Google says Nano Banana 3 images include SynthID watermarking and C2PA Content Credentials to help identify AI-generated or edited content. These signals are useful, but they do not replace human review, permission checks or clear disclosure where disclosure is required.</p>
+
+      <h2>What this means for you</h2>
+
+      <p>For independent creators, the biggest benefit is likely to be speed without a complete loss of control. Keep the source file, the approved composition and a record of the changes. Do not treat the first attractive output as the final asset. Test the text, the product details and the intended use.</p>
+
+      <p>For teams, the workflow matters more than the model name. Agree on who approves an image, how brand colours and typefaces are checked, and where the final file is stored. An AI tool can produce a useful draft, but a reliable process is what makes the draft safe to publish.</p>
+
+      <p>The broader shift is clear. AI image generation is becoming an iterative creative workflow, not just a one-shot demonstration. That should make visual production more accessible, provided creators keep their judgement switched on.</p>
+
+      <h2>Further reading</h2>
+
+      <ul>
+        <li><a href='/artificialintelligence'>Artificial intelligence: a plain-language guide</a></li>
+        <li><a href='/techtopics'>All Digital Infohub technology guides</a></li>
+        <li><a href='/software'>Free browser tools for creative and practical work</a></li>
+        <li><a href='/blog'>More technology analysis on the Digital Infohub blog</a></li>
+        <li><a href='/post/ai-agents-moving-into-everyday-work'>AI agents are moving into everyday work</a></li>
+        <li><a href='/news'>Live technology news from Digital Infohub</a></li>
+      </ul>
+
+      <h2>Source</h2>
+
+      <p><a href='https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/' target='_blank' rel='noopener noreferrer'>Google: Introducing Nano Banana 3</a></p>
+
+      <p><em>Published 9 December 2026 by Digital Infohub editorial. Product features and availability can change; check the official documentation before use.</em></p>
+      <div class="tags">
+        <a class="tag" href="/search?q=AI">#AI</a>
+        <a class="tag" href="/search?q=ImageEditing">#ImageEditing</a>
+        <a class="tag" href="/search?q=CreativeTools">#CreativeTools</a>
+        <a class="tag" href="/search?q=NanoBanana">#NanoBanana</a>
+        <a class="tag" href="/search?q=Design">#Design</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= 日本語 ================= -->
+  <div class="lang-content" data-lang="ja" lang="ja">
+    <header>
+      <p class="meta">AI・クリエイティブツール &bull; 2026年12月9日 &bull; 約6分 &bull; Digital Infohub 編集部</p>
+      <h1>Nano Banana 3：AI画像編集はなぜ精密になっているのか</h1>
+      <p class="subtitle">Googleの新しい画像モデルは、画像を一から生成するだけでなく、要素を一つずつ編集することに重点を置いています。デザイナーやマーケター、小規模チームの制作方法を変える可能性があります。</p>
+    </header>
+
+    <article>
+      <p>Googleは2026年12月8日、Nano Banana 3を発表しました。これは、AIで生成した画像の一部分をより細かく編集するための新しい考え方です。重要なのは、印象的な画像を一発で作れることだけではありません。人が手を加えられる「作業中のファイル」として画像を扱えるようになることです。</p>
+
+      <p>従来は、画像を生成してから修正点が見つかるたびに最初から作り直すことが多くありました。新しいモデルは、周囲の構図を保ちながら個々の要素を編集することに重点を置きます。マーケターがレイアウトを保ったまま商品の色を変えたり、デザイナーが場面を保ったまま見出しを直したりできます。小規模なチームなら、一つのビジュアルを複数の媒体向けに展開しやすくなります。</p>
+
+      <h2>一つのプロンプトから反復編集へ</h2>
+
+      <p>初期の画像生成ツールでは、一つの指示が一回の結果に対応していました。細部を直したいときは、全体を説明し直す必要がありました。そのため、背景やポーズ、光、書体まで意図せず変わってしまうことがありました。</p>
+
+      <p>Nano Banana 3は、変更を加え、結果を確認し、さらに変更するという反復作業に向いています。うまくいっている部分を残し、直したい部分だけを調整する。クリエイティブな制作では、白紙のプロンプトから毎回やり直すより自然な進め方です。</p>
+
+            <details class="dih-details">
+        <summary>日常の制作にどう役立つか</summary>
+        <p>すべての新機能が必要とは限りません。大切なのは、承認済みの構図を保ったまま一つの要素だけを変えられるかどうかです。それができれば、最初の一枚を豪華にすることより、作り直しの回数を減らすことで時間を節約できます。公開前には文字、商品の細部、利用権を確認してください。</p>
+      </details>
+
+<h2>新しい編集機能の例</h2>
+
+      <ul>
+        <li><strong>オブジェクト単位の編集。</strong> 場面全体を作り直さず、選んだ対象を変更します。</li>
+        <li><strong>編集可能なレイヤー。</strong> 画像の部分を分けて、個別に調整できるようにします。</li>
+        <li><strong>透明な背景。</strong> Webサイトやスライド、商品モックアップに置ける素材を作れます。</li>
+        <li><strong>編集間の一貫性。</strong> 全体の見た目を保ちながら複数の変更を行います。</li>
+        <li><strong>色と書体の調整。</strong> デザイン全体を作り直さず、細部を整えます。</li>
+        <li><strong>繰り返しの改善。</strong> 既存の画像に追加の指示を出して仕上げます。</li>
+      </ul>
+
+      <p>これらの機能は、画像が大きな仕事の一部である場合に特に役立ちます。SNS投稿には見出し、ブランドカラー、行動を促す文言があります。商品ページには特定の対象、角度、背景があります。プレゼンにはスライド全体で保つべきレイアウトがあります。大切なのは、AIが美しい画像を作れるかどうかだけではなく、仕事の条件に合う画像を作れるかどうかです。</p>
+
+      <h2>実務での例</h2>
+
+      <p>小さな店舗が販売促進用の画像を準備するとします。最初の版には商品、見出し、背景があります。その後、商品の色を変え、見出しを短くし、Webサイト用に背景なしの版も必要になります。</p>
+
+      <p>以前の方法では、三つの変更に三つの新しい生成が必要かもしれません。それぞれでポーズや影、書体が変わる可能性があります。レイヤーを扱える方法なら、承認済みの部分を残し、必要な部分だけを変えられます。同じ元画像から作るため、完成した複数の版にまとまりが生まれます。</p>
+
+      <p>本当の利点は、意図しない変化を直す時間が減り、画像で何を伝えるかを考える時間が増えることです。</p>
+
+      <h2>利用条件と注意点</h2>
+
+      <p>個々の機能が使えるかどうかは、利用するGoogle製品やAPIによって異なります。ある画面で見られる機能が別の画面にはない場合があり、アカウントの種類、地域、公開段階によっても変わります。業務で使う前に、現在の公式ドキュメントを確認してください。</p>
+
+      <p>また、AIによる画像編集には、独自性、正確さ、出所の説明といった課題があります。見た目が整っていても、物体の数、ラベル、場面の意味が間違っていることがあります。公開する人が内容を確認する責任を負います。</p>
+
+      <p>Googleによると、Nano Banana 3の画像にはSynthIDの透かしとC2PA Content Credentialsが含まれ、AIによる生成や編集を識別しやすくします。ただし、これらは人の確認、権利確認、必要な開示の代わりにはなりません。</p>
+
+      <h2>あなたにとっての意味</h2>
+
+      <p>個人のクリエイターにとっては、完全に制御を失わずに速度を上げられることが大きな利点です。元ファイル、承認した構図、変更内容を残してください。最初の魅力的な出力をそのまま最終版にせず、文章、商品情報、用途を確認します。</p>
+
+      <p>チームでは、モデル名より制作の流れが重要です。誰が画像を承認するのか、ブランドカラーや書体をどう確認するのか、最終ファイルをどこに保存するのかを決めます。AIは下書きを作れますが、安心して公開できるかどうかは手順で決まります。</p>
+
+      <p>大きな流れは明らかです。AI画像生成は、一度きりのデモから、反復して作り上げる制作工程へと変わっています。判断を続けるかぎり、視覚コンテンツの制作はより身近になるでしょう。</p>
+
+      <h2>関連コンテンツ</h2>
+
+      <ul>
+        <li><a href='/artificialintelligence'>人工知能の基礎ガイド</a></li>
+        <li><a href='/techtopics'>Digital Infohubのテクノロジーガイド一覧</a></li>
+        <li><a href='/software'>無料のブラウザツール</a></li>
+        <li><a href='/blog'>Digital Infohubのブログ</a></li>
+        <li><a href='/post/ai-agents-moving-into-everyday-work'>日常業務に入るAIエージェント</a></li>
+      </ul>
+
+      <h2>情報源</h2>
+
+      <p><a href='https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/' target='_blank' rel='noopener noreferrer'>Google：Nano Banana 3の発表</a></p>
+
+      <p><em>2026年12月9日公開。Digital Infohub編集部。製品の機能と提供状況は変わる可能性があるため、利用前に公式情報を確認してください。</em></p>
+      <div class="tags">
+        <a class="tag" href="/search?q=AI">#AI</a>
+        <a class="tag" href="/search?q=ImageEditing">#ImageEditing</a>
+        <a class="tag" href="/search?q=CreativeTools">#CreativeTools</a>
+        <a class="tag" href="/search?q=NanoBanana">#NanoBanana</a>
+        <a class="tag" href="/search?q=Design">#Design</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= 中文 ================= -->
+  <div class="lang-content" data-lang="zh" lang="zh-Hans">
+    <header>
+      <p class="meta">AI 与创意工具 &bull; 2026年12月9日 &bull; 约6分钟阅读 &bull; Digital Infohub 编辑部</p>
+      <h1>Nano Banana 3：为什么 AI 图像编辑正变得更加精准</h1>
+      <p class="subtitle">Google 的新图像模型不再只关注生成整张图片，而是强调逐个元素进行修改。这可能改变设计师、营销人员和小型团队的视觉内容制作方式。</p>
+    </header>
+
+    <article>
+      <p>Google 于 2026 年 12 月 8 日发布 Nano Banana 3，带来一种更精细的 AI 生成图像编辑方式。关键变化不只是模型能一次生成漂亮的图片，而是图片能成为可继续修改的工作文件。</p>
+
+      <p>过去，用户往往在每次需要修改时从头生成整张图片。新模型强调在保留周围构图的同时编辑单个元素。营销人员可以保留版式，只改产品颜色；设计师可以保留场景，只改标题；小团队也能把一个视觉素材调整成多个渠道使用的版本。</p>
+
+      <h2>从单次提示到反复编辑</h2>
+
+      <p>早期图像生成工具通常把每次请求当成一次全新的尝试。用户描述整张图，等待结果，发现细节不对后再重新描述。结果可能很惊艳，但流程很浪费：一个小改动可能改变背景、姿态、光线甚至字体。</p>
+
+      <p>Nano Banana 3 更强调反复修改：先做一处改变，检查结果，再做下一处。目标是保留已经满意的部分，只调整不合适的地方。对创意工作来说，这比每次都从空白提示开始更接近真实的制作流程。</p>
+
+            <details class="dih-details">
+        <summary>这对日常创作者意味着什么？</summary>
+        <p>你不一定需要每一项新功能。真正有用的问题是：工具能否在保留已确认版式的同时，只修改一个元素。如果可以，节省的时间来自更少的整图重做，而不是第一张图更惊艳。发布前仍要检查文字、产品细节和使用权限。</p>
+      </details>
+
+<h2>新增的编辑能力</h2>
+
+      <ul>
+        <li><strong>对象级编辑。</strong> 选中一个对象并修改，不必重建整个场景。</li>
+        <li><strong>可编辑图层。</strong> 把图片的不同部分分开，便于独立调整。</li>
+        <li><strong>透明背景。</strong> 生成可放在网站、幻灯片或产品效果图中的素材。</li>
+        <li><strong>多次编辑的一致性。</strong> 在连续修改中保持整体视觉语言稳定。</li>
+        <li><strong>颜色与字体调整。</strong> 在不重做整个设计的情况下修整细节。</li>
+        <li><strong>持续优化。</strong> 对已有图片继续给出指令，让它逐步接近目标。</li>
+      </ul>
+
+      <p>当图片是一项更大工作的一部分时，这些功能最有价值。社交媒体帖子有标题、品牌色和行动按钮；产品页有特定对象、角度和背景；演示文稿有需要贯穿多页的版式。真正重要的问题不是 AI 能否生成漂亮的图像，而是它能否生成符合任务要求的图像。</p>
+
+      <h2>一个实际例子</h2>
+
+      <p>设想一家小企业准备一张促销图。第一版包含产品、标题和背景。店主随后想要换产品颜色、缩短标题，并制作一张无背景的网站版本。</p>
+
+      <p>旧流程可能需要三次重新生成，每次都可能改变姿态、阴影或字体。图层式流程可以保留已经确认的部分，只改动需要修改的地方。多张成品来自同一个源文件，因此看起来属于同一组设计，而不是三次互不相关的尝试。</p>
+
+      <p>真正的价值在于：减少修复意外变化的时间，把更多时间用于判断图片应该传达什么。</p>
+
+      <h2>可用性与限制</h2>
+
+      <p>不同 Google 产品或 API 提供的具体功能可能不同。某个界面展示的能力不一定出现在另一个界面中，访问权限也可能取决于账户类型、地区或发布阶段。把某项功能用于正式工作前，应查看当前的官方文档。</p>
+
+      <p>AI 图像编辑还涉及原创性、准确性和内容来源问题。画面漂亮并不代表内容正确：物体数量、标签或场景含义都可能出错。发布图片的人仍要负责检查。</p>
+
+      <p>Google 表示，Nano Banana 3 的图像带有 SynthID 水印和 C2PA Content Credentials，可帮助识别 AI 生成或编辑的内容。这些信号有用，但不能替代人工审核、授权检查和必要的披露。</p>
+
+      <h2>这对你意味着什么</h2>
+
+      <p>对独立创作者来说，最大的好处可能是在不失去全部控制的情况下提高速度。保留源文件、已批准的构图和修改记录。不要因为第一版好看就直接发布，要检查文字、产品细节和实际用途。</p>
+
+      <p>对团队来说，流程比模型名称更重要。明确谁批准图片、如何检查品牌色和字体、最终文件保存在哪里。AI 可以生成有用的草稿，但可靠的流程才能让草稿安全发布。</p>
+
+      <p>更大的趋势很清楚：AI 图像生成正在从一次性演示，变成反复迭代的创作流程。只要创作者保持判断力，视觉内容制作会变得更容易参与。</p>
+
+      <h2>延伸阅读</h2>
+
+      <ul>
+        <li><a href='/artificialintelligence'>人工智能入门指南</a></li>
+        <li><a href='/techtopics'>Digital Infohub 科技指南目录</a></li>
+        <li><a href='/software'>免费浏览器工具</a></li>
+        <li><a href='/blog'>Digital Infohub 博客</a></li>
+        <li><a href='/post/ai-agents-moving-into-everyday-work'>进入日常工作的人工智能代理</a></li>
+      </ul>
+
+      <h2>来源</h2>
+
+      <p><a href='https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/' target='_blank' rel='noopener noreferrer'>Google：发布 Nano Banana 3</a></p>
+
+      <p><em>2026 年 12 月 9 日发布，Digital Infohub 编辑部。产品功能和可用性可能变化，使用前请查看官方文档。</em></p>
+      <div class="tags">
+        <a class="tag" href="/search?q=AI">#AI</a>
+        <a class="tag" href="/search?q=ImageEditing">#ImageEditing</a>
+        <a class="tag" href="/search?q=CreativeTools">#CreativeTools</a>
+        <a class="tag" href="/search?q=NanoBanana">#NanoBanana</a>
+        <a class="tag" href="/search?q=Design">#Design</a>
+      </div>
+    </article>
+  </div>
+
+</main>
+
+<script>
+(function() {
+  var html = document.documentElement;
+
+  /* ---------- Theme ---------- */
+  var toggle = document.getElementById('themeToggle');
+  var storedTheme = localStorage.getItem('theme');
+
+  if (storedTheme) {
+    html.setAttribute('data-theme', storedTheme);
+  } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    html.setAttribute('data-theme', 'dark');
+  }
+
+  toggle.addEventListener('click', function() {
+    var current = html.getAttribute('data-theme');
+    var next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+
+  /* ---------- Language ---------- */
+  var titles = {
+    en: "Nano Banana 3: Why AI Image Editing Is Becoming More Precise",
+    ja: "Nano Banana 3：AI画像編集はなぜ精密になっているのか",
+    zh: "Nano Banana 3：为什么 AI 图像编辑正变得更加精准"
+  };
+
+  var htmlLang = { en: 'en', ja: 'ja', zh: 'zh-Hans' };
+
+  function detectLang() {
+    var nav = (navigator.language || 'en').toLowerCase();
+    if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('zh') === 0) return 'zh';
+    return 'en';
+  }
+
+  function setLang(lang) {
+    document.querySelectorAll('.lang-content').forEach(function(block) {
+      block.classList.toggle('active', block.getAttribute('data-lang') === lang);
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function(btn) {
+      var isActive = btn.getAttribute('data-lang-btn') === lang;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive);
+    });
+    html.setAttribute('lang', htmlLang[lang]);
+    document.title = titles[lang];
+    localStorage.setItem('lang', lang);
+  }
+
+  document.querySelectorAll('[data-lang-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      setLang(btn.getAttribute('data-lang-btn'));
+    });
+  });
+
+  setLang(localStorage.getItem('lang') || detectLang());
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Related guides, tools and analysis from the hub.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/blog">
+        <span class="dih-explore-icon" aria-hidden="true">📝</span>
+        <strong>Blog &amp; analysis</strong>
+        <span>Deep dives on AI, hardware, markets and digital culture.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Plain-language guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities, many of which run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/subscribe">
+        <span class="dih-explore-icon" aria-hidden="true">✉️</span>
+        <strong>Subscribe</strong>
+        <span>Weekly tech intelligence in your inbox, free.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+  <aside class="dih-partner" aria-label="Sponsored partner: RMDeluxe">
+  <div class="dih-partner-mark dih-partner-mark--jewellery" aria-hidden="true"><span>◈</span><span>◇</span><span>◈</span></div>
+  <div class="dih-partner-body">
+    <span class="dih-partner-label">Sponsored partner</span>
+    <strong>Discover RMDeluxe</strong>
+    <p>Explore handmade jewellery created by a UK-based creative duo. Browse distinctive earrings and vintage-inspired bracelets, with pieces that make thoughtful gifts or add something different to your everyday style.</p>
+  </div>
+  <a class="dih-partner-link" href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">Explore RMDeluxe →</a>
+</aside>
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p>Digital Infohub — Technology, tools and ideas for everyone. Independent guides, working browser tools, free games and a clear view of what comes next.</p>
+      <span class="dih-pill"><span class="dih-dot"></span> Updated daily</span>
+      <div class="dih-social" aria-label="Follow Digital Infohub">
+<a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.7.3-1 1-1z"></path></svg><span class="dih-sr">Facebook</span></a>
+<a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"></path></svg><span class="dih-sr">Instagram</span></a>
+<a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h4c.2 2.1 1.5 3.5 3.5 3.7v4c-1.5 0-2.8-.4-3.9-1.2v5.9a5.9 5.9 0 1 1-5.1-5.8v4a2.3 2.3 0 1 0 1.5 2.2V3Z"></path></svg><span class="dih-sr">TikTok</span></a>
+<a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3A1.5 1.5 0 1 0 4.5 6a1.5 1.5 0 0 0 0-3ZM3 8h3v13H3V8Zm5 0h2.9v1.8h.1c.4-.7 1.5-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21h-3v-6.8c0-1.6-.1-3.7-2.2-3.7-2 0-2.3 1.6-2.3 3.6V21H8V8Z"></path></svg><span class="dih-sr">LinkedIn</span></a>
+<a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path></svg><span class="dih-sr">YouTube</span></a>
+<a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2C10.8 7.8 7.4 4.5 4.7 3.2c-.8-.4-1.2 0-1.2.8v5.3c0 .7.5 1.5 1.1 1.8 1.6.8 5.7 1.4 7.4 1.4-1.7 0-5.8.6-7.4 1.4-.6.3-1.1 1.1-1.1 1.8V21c0 .8.4 1.2 1.2.8 2.7-1.3 6.1-4.6 7.3-7 1.2 2.4 4.6 5.7 7.3 7 .8.4 1.2 0 1.2-.8v-5.3c0-.7-.5-1.5-1.1-1.8-1.6-.8-5.7-1.4-7.4-1.4 1.7 0 5.8-.6 7.4-1.4.6-.3 1.1-1.1 1.1-1.8V4c0-.8-.4-1.2-1.2-.8-2.7 1.3-6.1 4.6-7.3 7Z"></path></svg><span class="dih-sr">Bluesky</span></a>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Guides</a>
+      <a href="/blog">Blog</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR Hub</a>
+      <a href="/news">News</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community">Community</a>
+      <a href="/subscribe">Subscribe</a>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/advertise">Advertise</a>
+      <a href="/quiz">Tech quiz</a>
+      <a href="/search">Search</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Our partners</h3>
+      <a href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">RMDeluxe</a>
+      <a href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">SaveGrow Lab</a>
+      <h3 class="dih-footer-subhead">Information</h3>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/cookie-policy">Cookie Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/affiliate-disclosure">Affiliate Disclosure</a>
+    </div>
+    <div class="dih-footer-col dih-footer-cta">
+      <h3>Stay ahead</h3>
+      <p>One email a week: the technology stories, tools and ideas that actually matter.</p>
+      <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free</a>
+      <p class="dih-footer-small">Free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Technology, tools and ideas for everyone.</span>
+    <nav aria-label="Footer links">
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<div class="dih-ad-slot dih-adsense" aria-label="Sponsored">
+  <span class="dih-ad-label">Sponsored</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+<aside class="dih-ad-slot" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisement</span>
+  <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</aside>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-dih>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FocusFlow — Free Focus Timer, Tasks and Stats | Digital Infohub</title>
+<meta name="description" content="FocusFlow is a free local-first focus timer with custom sessions, breaks, tasks, history and simple statistics. No account required.">
+<style>
+  :root {
+    --ff-max: 1120px;
+    --ff-gap: 18px;
+    --ff-ring: 264px;
+    --ff-soft: color-mix(in srgb, var(--dih-accent) 12%, transparent);
+    --ff-soft-2: color-mix(in srgb, var(--dih-accent-2) 12%, transparent);
+  }
+  .ff-shell {
+    width: min(100%, var(--ff-max));
+    margin: 0 auto;
+    padding: 34px 22px 88px;
+  }
+  .ff-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+    align-items: end;
+    gap: 28px;
+    padding: 18px 0 30px;
+  }
+  .ff-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 13px;
+    color: var(--dih-accent);
+    font-family: var(--dih-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .ff-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--dih-green);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--dih-green) 70%, transparent);
+  }
+  .ff-hero h1 {
+    margin: 0 0 14px;
+    font-size: clamp(32px, 5.5vw, 58px);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    font-weight: 900;
+  }
+  .ff-hero h1 span {
+    background: linear-gradient(100deg, var(--dih-accent), var(--dih-accent-2) 55%, var(--dih-accent-3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ff-lede {
+    max-width: 640px;
+    margin: 0;
+    color: var(--dih-text-sub);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .ff-lede b { color: var(--dih-text); }
+  .ff-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 19px;
+  }
+  .ff-trust span {
+    padding: 6px 10px;
+    border: 1px solid var(--dih-border);
+    border-radius: 999px;
+    background: var(--dih-surface);
+    color: var(--dih-text-muted);
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+  .ff-day {
+    padding: 18px;
+    border: 1px solid var(--dih-border);
+    border-radius: var(--dih-radius);
+    background: linear-gradient(145deg, var(--dih-surface-2), var(--dih-surface));
+    position: relative;
+    overflow: hidden;
+  }
+  .ff-day::before {
+    content: "";
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    right: -55px;
+    top: -75px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--dih-accent-glow), transparent 70%);
+    pointer-events: none;
+  }
+  .ff-day-label {
+    color: var(--dih-text-muted);
+    font-family: var(--dih-mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .ff-day strong {
+    display: block;
+    margin: 5px 0 3px;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+  .ff-day span {
+    color: var(--dih-text-sub);
+    font-size: 11.5px;
+  }
+  .ff-day-line {
+    height: 6px;
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--dih-surface-3);
+  }
+  .ff-day-line i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--dih-accent), var(--dih-accent-2));
+    transition: width .4s var(--dih-ease);
+  }
+  .ff-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+    gap: var(--ff-gap);
+    align-items: start;
+  }
+  .ff-panel {
+    border: 1px solid var(--dih-border);
+    border-radius: 22px;
+    background: linear-gradient(160deg, var(--dih-surface-2), var(--dih-surface));
+    box-shadow: 0 18px 60px rgba(0,0,0,.16);
+  }
+  .ff-timer-panel { padding: 20px; }
+  .ff-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+  .ff-panel-head h2 {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: -.02em;
+  }
+  .ff-panel-head p {
+    margin: 4px 0 0;
+    color: var(--dih-text-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .ff-chip {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border: 1px solid var(--dih-border);
+    border-radius: 999px;
+    background: var(--dih-surface-3);
+    color: var(--dih-text-muted);
+    font-family: var(--dih-mono);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .ff-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding: 5px;
+    border: 1px solid var(--dih-border);
+    border-radius: 13px;
+    background: var(--dih-bg-2);
+  }
+  .ff-tab {
+    min-height: 38px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--dih-text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .ff-tab:hover { color: var(--dih-text); background: var(--dih-surface-2); }
+  .ff-tab.is-active {
+    border-color: var(--dih-border-strong);
+    background: var(--dih-surface-3);
+    color: var(--dih-text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .ff-timer-stage {
+    display: flex;
+    justify-content: center;
+    padding: 22px 0 16px;
+  }
+  .ff-ring-wrap {
+    position: relative;
+    width: var(--ff-ring);
+    height: var(--ff-ring);
+    display: grid;
+    place-items: center;
+  }
+  .ff-ring {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+  .ff-ring circle {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .ff-ring .ff-track { stroke: var(--dih-surface-3); }
+  .ff-ring .ff-progress {
+    stroke: url(#ffGradient);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--dih-accent) 40%, transparent));
+    transition: stroke-dashoffset .35s linear;
+  }
+  .ff-timer-copy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+  }
+  .ff-mode-label {
+    margin-bottom: 5px;
+    color: var(--dih-text-muted);
+    font-family: var(--dih-mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .ff-time {
+    font-family: var(--dih-mono);
+    font-size: clamp(42px, 7vw, 63px);
+    line-height: 1;
+    letter-spacing: -.07em;
+    font-variant-numeric: tabular-nums;
+    color: var(--dih-text);
+  }
+  .ff-session-line {
+    max-width: 190px;
+    margin-top: 10px;
+    color: var(--dih-text-sub);
+    font-size: 11px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ff-session-line b { color: var(--dih-accent); font-weight: 650; }
+  .ff-progress-note {
+    margin-top: 4px;
+    color: var(--dih-text-muted);
+    font-family: var(--dih-mono);
+    font-size: 9px;
+  }
+  .ff-controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .ff-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 17px;
+    border: 1px solid var(--dih-border);
+    border-radius: 999px;
+    background: var(--dih-surface-2);
+    color: var(--dih-text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s var(--dih-ease), border-color .2s, background .2s;
+  }
+  .ff-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--dih-border-strong);
+    background: var(--dih-surface-3);
+  }
+  .ff-btn:active { transform: translateY(0) scale(.98); }
+  .ff-btn-primary {
+    min-width: 116px;
+    border-color: transparent;
+    background: linear-gradient(120deg, var(--dih-accent), var(--dih-accent-2));
+    color: #fff;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--dih-accent) 30%, transparent);
+  }
+  .ff-btn-primary:hover { background: linear-gradient(120deg, #5c99ff, #9a70ff); }
+  .ff-btn-quiet { background: transparent; color: var(--dih-text-sub); }
+  .ff-btn-quiet:hover { color: var(--dih-text); }
+  .ff-shortcuts {
+    margin-top: 14px;
+    color: var(--dih-text-muted);
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .ff-shortcuts kbd {
+    padding: 2px 5px;
+    border: 1px solid var(--dih-border);
+    border-radius: 4px;
+    background: var(--dih-surface-3);
+    font-family: var(--dih-mono);
+    font-size: 9px;
+  }
+  .ff-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .ff-stat {
+    min-width: 0;
+    padding: 12px 11px;
+    border: 1px solid var(--dih-border);
+    border-radius: 12px;
+    background: var(--dih-surface);
+  }
+  .ff-stat b {
+    display: block;
+    color: var(--dih-text);
+    font-family: var(--dih-mono);
+    font-size: 18px;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ff-stat span {
+    display: block;
+    margin-top: 3px;
+    color: var(--dih-text-muted);
+    font-size: 9.5px;
+    line-height: 1.3;
+  }
+  .ff-side { display: grid; gap: var(--ff-gap); }
+  .ff-task-panel, .ff-history-panel, .ff-settings-panel { padding: 19px; }
+  .ff-task-form {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .ff-task-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 43px;
+    padding: 9px 12px;
+    border: 1px solid var(--dih-border);
+    border-radius: 11px;
+    outline: none;
+    background: var(--dih-surface);
+    color: var(--dih-text);
+    font: inherit;
+    font-size: 12.5px;
+  }
+  .ff-task-input:focus { border-color: var(--dih-accent); box-shadow: 0 0 0 3px var(--dih-accent-soft); }
+  .ff-task-add {
+    min-width: 43px;
+    min-height: 43px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--dih-accent);
+    color: #fff;
+    font-size: 19px;
+    cursor: pointer;
+  }
+  .ff-task-add:hover { background: color-mix(in srgb, var(--dih-accent) 86%, white); }
+  .ff-task-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: var(--dih-text-muted);
+    font-size: 10px;
+  }
+  .ff-task-filters { display: flex; gap: 5px; }
+  .ff-filter {
+    min-height: 27px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--dih-text-muted);
+    font: inherit;
+    font-size: 9.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ff-filter:hover { color: var(--dih-text); background: var(--dih-surface-3); }
+  .ff-filter.is-active { border-color: var(--dih-border); background: var(--dih-surface-3); color: var(--dih-text); }
+  .ff-task-list {
+    display: grid;
+    gap: 6px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+  }
+  .ff-empty {
+    padding: 18px 10px;
+    border: 1px dashed var(--dih-border);
+    border-radius: 11px;
+    color: var(--dih-text-muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .ff-task {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 8px;
+    border: 1px solid var(--dih-border);
+    border-radius: 10px;
+    background: var(--dih-surface);
+    transition: border-color .2s, background .2s;
+  }
+  .ff-task:hover { border-color: var(--dih-border-strong); }
+  .ff-task.is-active { border-color: color-mix(in srgb, var(--dih-accent) 55%, var(--dih-border)); background: var(--dih-accent-soft); }
+  .ff-task.is-done .ff-task-title { color: var(--dih-text-muted); text-decoration: line-through; }
+  .ff-check {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--dih-border-strong);
+    border-radius: 6px;
+    background: var(--dih-surface-2);
+    color: transparent;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 1px;
+  }
+  .ff-check:hover { border-color: var(--dih-accent); }
+  .ff-task.is-done .ff-check { border-color: var(--dih-green); background: var(--dih-green); color: #05130e; }
+  .ff-task-body { flex: 1; min-width: 0; }
+  .ff-task-title {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--dih-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .ff-task-sub {
+    display: block;
+    margin-top: 3px;
+    color: var(--dih-text-muted);
+    font-size: 9px;
+  }
+  .ff-task-actions {
+    display: flex;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+  .ff-icon-btn {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--dih-text-muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .ff-icon-btn:hover { color: var(--dih-text); background: var(--dih-surface-3); }
+  .ff-icon-btn.ff-focus-task:hover { color: var(--dih-accent); }
+  .ff-task-progress {
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid var(--dih-border);
+    display: flex;
+    justify-content: space-between;
+    color: var(--dih-text-muted);
+    font-size: 9.5px;
+  }
+  .ff-history-list {
+    display: grid;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .ff-history-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 9px;
+    border: 1px solid var(--dih-border);
+    border-radius: 9px;
+    background: var(--dih-surface);
+    font-size: 10.5px;
+  }
+  .ff-history-item span { color: var(--dih-text-muted); }
+  .ff-history-item b { color: var(--dih-text); font-family: var(--dih-mono); font-size: 10px; font-weight: 650; }
+  .ff-history-clear {
+    margin-top: 9px;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: var(--dih-text-muted);
+    font: inherit;
+    font-size: 9.5px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ff-history-clear:hover { color: var(--dih-red); }
+  .ff-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ff-field { display: grid; gap: 4px; }
+  .ff-field label {
+    color: var(--dih-text-muted);
+    font-size: 9.5px;
+    font-weight: 650;
+  }
+  .ff-field input[type="number"] {
+    width: 100%;
+    min-height: 37px;
+    padding: 7px 9px;
+    border: 1px solid var(--dih-border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--dih-surface);
+    color: var(--dih-text);
+    font-family: var(--dih-mono);
+    font-size: 12px;
+  }
+  .ff-field input:focus { border-color: var(--dih-accent); box-shadow: 0 0 0 3px var(--dih-accent-soft); }
+  .ff-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--dih-border);
+  }
+  .ff-toggle-row label { color: var(--dih-text-sub); font-size: 10.5px; }
+  .ff-switch {
+    position: relative;
+    display: inline-flex;
+    width: 38px;
+    height: 22px;
+    flex: 0 0 auto;
+  }
+  .ff-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .ff-switch span {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--dih-border-strong);
+    border-radius: 999px;
+    background: var(--dih-surface-3);
+    pointer-events: none;
+    transition: background .2s, border-color .2s;
+  }
+  .ff-switch span::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background: var(--dih-text-muted);
+    transition: transform .2s, background .2s;
+  }
+  .ff-switch input:checked + span { border-color: var(--dih-accent); background: var(--dih-accent-soft); }
+  .ff-switch input:checked + span::after { transform: translateX(16px); background: var(--dih-accent); }
+  .ff-switch input:focus-visible + span { outline: 2px solid var(--dih-accent); outline-offset: 2px; }
+  .ff-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 1400;
+    transform: translate(-50%, 14px);
+    max-width: min(420px, calc(100vw - 28px));
+    padding: 10px 16px;
+    border: 1px solid var(--dih-border-strong);
+    border-radius: 999px;
+    background: var(--dih-surface-3);
+    color: var(--dih-text);
+    box-shadow: 0 12px 30px rgba(0,0,0,.28);
+    font-size: 11.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s, transform .22s;
+    text-align: center;
+  }
+  .ff-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+  .ff-privacy {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    margin-top: var(--ff-gap);
+    padding: 14px 16px;
+    border: 1px solid var(--dih-border);
+    border-radius: 14px;
+    background: var(--dih-surface);
+  }
+  .ff-privacy-icon {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--dih-accent-soft);
+    color: var(--dih-accent);
+    font-size: 14px;
+  }
+  .ff-privacy p { margin: 0; color: var(--dih-text-muted); font-size: 10.5px; line-height: 1.6; }
+  .ff-privacy strong { color: var(--dih-text-sub); }
+  @media (max-width: 900px) {
+    .ff-hero { grid-template-columns: 1fr; gap: 16px; }
+    .ff-day { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    .ff-day-line { grid-column: 1 / -1; margin-top: 10px; }
+    .ff-dashboard { grid-template-columns: 1fr; }
+    .ff-side { grid-template-columns: 1fr 1fr; align-items: start; }
+    .ff-settings-panel { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .ff-shell { padding: 20px 14px 62px; }
+    .ff-hero { padding-top: 8px; }
+    .ff-hero h1 { font-size: clamp(31px, 10vw, 43px); }
+    .ff-lede { font-size: 13.5px; }
+    .ff-timer-panel { padding: 14px; }
+    .ff-panel-head { margin-bottom: 12px; }
+    .ff-ring-wrap { --ff-ring: 232px; }
+    .ff-timer-stage { padding: 17px 0 12px; }
+    .ff-controls { gap: 6px; }
+    .ff-btn { padding: 9px 14px; font-size: 11.5px; }
+    .ff-stats { gap: 6px; margin-top: 14px; }
+    .ff-stat { padding: 10px 8px; }
+    .ff-stat b { font-size: 16px; }
+    .ff-stat span { font-size: 8.5px; }
+    .ff-side { grid-template-columns: 1fr; }
+    .ff-task-panel, .ff-history-panel, .ff-settings-panel { padding: 15px; }
+    .ff-settings-grid { gap: 6px; }
+    .ff-privacy { padding: 12px; }
+  }
+  @media (max-width: 360px) {
+    .ff-timer-panel { padding: 11px; }
+    .ff-ring-wrap { --ff-ring: 206px; }
+    .ff-time { font-size: 39px; }
+    .ff-btn { padding: 8px 11px; font-size: 10.5px; }
+    .ff-stats { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ff-btn, .ff-tab, .ff-switch span, .ff-switch span::after, .ff-toast, .ff-day-line i { transition: none !important; }
+    .ff-ring .ff-progress { transition: none !important; }
+  }
+</style>
+<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="Make space for deep work., free online tool, browser tool, digital infohub">
+<link rel="canonical" href="https://digitalinfohub.net/software/focusflow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="FocusFlow — Free Focus Timer, Tasks and Stats | Digital Infohub">
+<meta property="og:description" content="FocusFlow is a free local-first focus timer with custom sessions, breaks, tasks, history and simple statistics. No account required.">
+<meta property="og:url" content="https://digitalinfohub.net/software/focusflow">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FocusFlow — Free Focus Timer, Tasks and Stats | Digital Infohub">
+<meta name="twitter:description" content="FocusFlow is a free local-first focus timer with custom sessions, breaks, tasks, history and simple statistics. No account required.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta name="twitter:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/search?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/software/focusflow#webpage","url":"https://digitalinfohub.net/software/focusflow","name":"FocusFlow — Free Focus Timer, Tasks and Stats | Digital Infohub","description":"FocusFlow is a free local-first focus timer with custom sessions, breaks, tasks, history and simple statistics. No account required.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","width":1200,"height":630}},{"@type":"SoftwareApplication","@id":"https://digitalinfohub.net/software/focusflow#app","name":"FocusFlow","description":"FocusFlow is a free local-first focus timer with custom sessions, breaks, tasks, history and simple statistics. No account required.","url":"https://digitalinfohub.net/software/focusflow","applicationCategory":"WebApplication","operatingSystem":"Any modern browser with JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Software","item":"https://digitalinfohub.net/software"},{"@type":"ListItem","position":3,"name":"FocusFlow — Free Focus Timer, Tasks and Stats","item":"https://digitalinfohub.net/software/focusflow"}]}]}</script>
+<!-- /DIH:HEAD -->
+</head>
+<body>
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1600&amp;h=900&amp;fit=crop&amp;auto=format&amp;q=45')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<a class="dih-skip" href="#dihMain">Skip to main content</a>
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+      <a class="dih-link" href="/">Home</a>
+      <a class="dih-link" href="/software">Software</a>
+      <a class="dih-link" href="/techtopics">Guides</a>
+      <a class="dih-link" href="/blog">Blog</a>
+      <a class="dih-link" href="/techproducts">Tech Products</a>
+      <a class="dih-link" href="/games">Games</a>
+      <a class="dih-link" href="/vr">VR</a>
+      <a class="dih-link" href="/news">News</a>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-trigger" type="button" data-dih-search aria-label="Search Digital Infohub" title="Search (press /)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>
+      <a class="dih-tools" href="/software" title="Free browser tools" aria-label="Free browser tools">⚡<span>Tools</span></a>
+      <button class="dih-icon" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">☀</button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-grid">
+      <a class="dih-drawer-link" href="/">Home</a>
+      <a class="dih-drawer-link" href="/software">Software</a>
+      <a class="dih-drawer-link" href="/techtopics">Guides</a>
+      <a class="dih-drawer-link" href="/blog">Blog</a>
+      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
+      <a class="dih-drawer-link" href="/games">Games</a>
+      <a class="dih-drawer-link" href="/vr">VR</a>
+      <a class="dih-drawer-link" href="/news">News</a>
+    </div>
+    <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/coincompass">Markets</a>
+      <a class="dih-drawer-link" href="/quiz">Tech Quiz</a>
+      <a class="dih-drawer-link" href="/community">Community</a>
+      <a class="dih-drawer-link" href="/search">Search</a>
+      <a class="dih-drawer-link" href="/about">About</a>
+      <a class="dih-drawer-link" href="/services">Services</a>
+      <a class="dih-drawer-link" href="/advertise">Advertise</a>
+      <a class="dih-drawer-link" href="/contact">Contact</a>
+      <button class="dih-drawer-link" type="button" data-dih-digi>💬 Ask Digi</button>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+
+<main class="ff-shell">
+  <section class="ff-hero" aria-labelledby="focusflowTitle">
+    <div>
+      <span class="ff-eyebrow"><span class="ff-live" aria-hidden="true"></span> FocusFlow · local-first focus</span>
+      <h1 id="focusflowTitle">Make space for <span>deep work.</span></h1>
+      <p class="ff-lede">A calm focus timer, a daily task list and a simple record of the work you finish. <b>No signup, no tracking and no cloud upload.</b> Every session stays in your browser.</p>
+      <div class="ff-trust" aria-label="FocusFlow features">
+        <span>Custom sessions</span>
+        <span>Task list</span>
+        <span>Session history</span>
+        <span>Private by default</span>
+      </div>
+    </div>
+    <aside class="ff-day" aria-label="Today's focus progress">
+      <div class="ff-day-label">Today's focus</div>
+      <strong id="ffDayMinutes">0 min</strong>
+      <span id="ffDaySessions">No sessions yet</span>
+      <div class="ff-day-line" aria-hidden="true"><i id="ffDayBar"></i></div>
+    </aside>
+  </section>
+
+  <div class="ff-dashboard">
+    <section class="ff-panel ff-timer-panel" aria-labelledby="ffTimerHeading">
+      <div class="ff-panel-head">
+        <div>
+          <h2 id="ffTimerHeading">Focus session</h2>
+          <p id="ffTimerSub">Choose a mode and begin when you are ready.</p>
+        </div>
+        <span class="ff-chip" id="ffSessionChip">Idle</span>
+      </div>
+
+      <div class="ff-tabs" role="tablist" aria-label="Timer mode">
+        <button class="ff-tab is-active" type="button" role="tab" aria-selected="true" data-mode="focus">Focus</button>
+        <button class="ff-tab" type="button" role="tab" aria-selected="false" data-mode="short">Short break</button>
+        <button class="ff-tab" type="button" role="tab" aria-selected="false" data-mode="long">Long break</button>
+      </div>
+
+      <div class="ff-timer-stage">
+        <div class="ff-ring-wrap">
+          <svg class="ff-ring" viewBox="0 0 280 280" aria-hidden="true">
+            <defs>
+              <linearGradient id="ffGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="var(--dih-accent)"></stop>
+                <stop offset="1" stop-color="var(--dih-accent-2)"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="ff-track" cx="140" cy="140" r="126"></circle>
+            <circle class="ff-progress" id="ffProgress" cx="140" cy="140" r="126"></circle>
+          </svg>
+          <div class="ff-timer-copy">
+            <span class="ff-mode-label" id="ffModeLabel">Focus</span>
+            <div class="ff-time" id="ffTime" role="timer" aria-live="off" aria-label="25 minutes remaining">25:00</div>
+            <span class="ff-session-line" id="ffSessionLine">Ready to focus</span>
+            <span class="ff-progress-note" id="ffProgressNote">Session 1</span>
+            <span class="ff-session-line" id="ffActiveTask" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ff-controls" aria-label="Timer controls">
+        <button class="ff-btn ff-btn-primary" id="ffStartPause" type="button">Start focus</button>
+        <button class="ff-btn" id="ffReset" type="button">Reset</button>
+        <button class="ff-btn ff-btn-quiet" id="ffSkip" type="button">Skip</button>
+      </div>
+      <p class="ff-shortcuts"><kbd>Space</kbd> start or pause &nbsp; · &nbsp; <kbd>R</kbd> reset &nbsp; · &nbsp; <kbd>S</kbd> skip</p>
+
+      <div class="ff-stats" aria-label="Focus statistics">
+        <div class="ff-stat"><b id="ffStatSessions">0</b><span>Focus sessions</span></div>
+        <div class="ff-stat"><b id="ffStatMinutes">0</b><span>Focus minutes</span></div>
+        <div class="ff-stat"><b id="ffStatTasks">0</b><span>Tasks done</span></div>
+        <div class="ff-stat"><b id="ffStatStreak">—</b><span>Day streak</span></div>
+      </div>
+      <div class="ff-toast" id="ffToast" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="ff-side">
+      <section class="ff-panel ff-task-panel" aria-labelledby="ffTasksHeading">
+        <div class="ff-panel-head">
+          <div>
+            <h2 id="ffTasksHeading">Today's tasks</h2>
+            <p>Pick one task. Give it a focused session.</p>
+          </div>
+          <span class="ff-chip" id="ffTaskCount">0 open</span>
+        </div>
+        <form class="ff-task-form" id="ffTaskForm">
+          <label for="ffTaskInput" class="ff-visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">New task</label>
+          <input class="ff-task-input" id="ffTaskInput" type="text" maxlength="120" placeholder="What needs a focus session?" autocomplete="off">
+          <button class="ff-task-add" type="submit" aria-label="Add task">+</button>
+        </form>
+        <div class="ff-task-meta">
+          <span id="ffTaskMeta">No tasks yet</span>
+          <div class="ff-task-filters" role="group" aria-label="Filter tasks">
+            <button class="ff-filter is-active" type="button" data-filter="all">All</button>
+            <button class="ff-filter" type="button" data-filter="open">Open</button>
+            <button class="ff-filter" type="button" data-filter="done">Done</button>
+          </div>
+        </div>
+        <div class="ff-task-list" id="ffTaskList" aria-live="polite"></div>
+        <div class="ff-task-progress">
+          <span id="ffTaskProgressLabel">0 of 0 complete</span>
+          <span id="ffTaskPercent">0%</span>
+        </div>
+      </section>
+
+      <section class="ff-panel ff-history-panel" aria-labelledby="ffHistoryHeading">
+        <div class="ff-panel-head">
+          <div>
+            <h2 id="ffHistoryHeading">Recent sessions</h2>
+            <p>Your focus record lives on this device.</p>
+          </div>
+          <span class="ff-chip">Local</span>
+        </div>
+        <div class="ff-history-list" id="ffHistoryList"></div>
+        <button class="ff-history-clear" id="ffHistoryClear" type="button">Clear session history</button>
+      </section>
+
+      <section class="ff-panel ff-settings-panel" aria-labelledby="ffSettingsHeading">
+        <div class="ff-panel-head">
+          <div>
+            <h2 id="ffSettingsHeading">Session settings</h2>
+            <p>Set the rhythm that fits your work.</p>
+          </div>
+        </div>
+        <div class="ff-settings-grid">
+          <div class="ff-field"><label for="ffFocusInput">Focus (min)</label><input id="ffFocusInput" type="number" min="1" max="120" step="1" inputmode="numeric" value="25"></div>
+          <div class="ff-field"><label for="ffShortInput">Short break</label><input id="ffShortInput" type="number" min="1" max="60" step="1" inputmode="numeric" value="5"></div>
+          <div class="ff-field"><label for="ffLongInput">Long break</label><input id="ffLongInput" type="number" min="1" max="90" step="1" inputmode="numeric" value="15"></div>
+          <div class="ff-field"><label for="ffLongEveryInput">Long every</label><input id="ffLongEveryInput" type="number" min="2" max="12" step="1" inputmode="numeric" value="4"></div>
+        </div>
+        <div class="ff-toggle-row">
+          <label for="ffSoundToggle">Sound at session end</label>
+          <span class="ff-switch"><input id="ffSoundToggle" type="checkbox" checked><span aria-hidden="true"></span></span>
+        </div>
+        <div class="ff-toggle-row">
+          <label for="ffAutoToggle">Auto-start next session</label>
+          <span class="ff-switch"><input id="ffAutoToggle" type="checkbox"><span aria-hidden="true"></span></span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="ff-privacy">
+    <span class="ff-privacy-icon" aria-hidden="true">🔒</span>
+    <p><strong>Private by design.</strong> FocusFlow stores your timer settings, tasks and session history in <code>localStorage</code> on this device. Nothing is uploaded. Clearing your browser data clears the app.</p>
+  </div>
+  <noscript><p class="ff-empty" style="margin-top:18px">FocusFlow needs JavaScript for the timer, task list and local storage. Your browser has JavaScript disabled.</p></noscript>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'dih_focusflow_v1';
+  var MODES = {
+    focus: { label: 'Focus', setting: 'focus', chip: 'Focus' },
+    short: { label: 'Short break', setting: 'short', chip: 'Short break' },
+    long: { label: 'Long break', setting: 'long', chip: 'Long break' }
+  };
+  var DEFAULT_STATE = {
+    settings: { focus: 25, short: 5, long: 15, longEvery: 4, sound: true, autoStart: false },
+    mode: 'focus',
+    remaining: 25 * 60,
+    running: false,
+    endAt: null,
+    sessionStartedAt: null,
+    focusSinceLong: 0,
+    tasks: [],
+    history: [],
+    activeTaskId: null,
+    filter: 'all'
+  };
+
+  var el = {};
+  var state;
+  var ticker = null;
+  var toastTimer = null;
+  var audioCtx = null;
+
+  function $(id) { return document.getElementById(id); }
+  function clampInt(value, min, max, fallback) {
+    var n = parseInt(value, 10);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+  function uid() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function localDateKey(ts) {
+    var d = new Date(ts);
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  function todayKey() { return localDateKey(Date.now()); }
+  function formatClock(seconds) {
+    var safe = Math.max(0, Math.ceil(seconds));
+    var mins = Math.floor(safe / 60);
+    var secs = safe % 60;
+    return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  }
+  function activeTask() {
+    if (!state.activeTaskId) return null;
+    return state.tasks.find(function (task) { return task.id === state.activeTaskId; }) || null;
+  }
+  function durationFor(mode) { return state.settings[MODES[mode].setting] * 60; }
+
+  function sanitise(raw) {
+    var next = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    if (!raw || typeof raw !== 'object') return next;
+    if (raw.settings && typeof raw.settings === 'object') {
+      next.settings.focus = clampInt(raw.settings.focus, 1, 120, 25);
+      next.settings.short = clampInt(raw.settings.short, 1, 60, 5);
+      next.settings.long = clampInt(raw.settings.long, 1, 90, 15);
+      next.settings.longEvery = clampInt(raw.settings.longEvery, 2, 12, 4);
+      next.settings.sound = raw.settings.sound !== false;
+      next.settings.autoStart = raw.settings.autoStart === true;
+    }
+    next.mode = MODES[raw.mode] ? raw.mode : 'focus';
+    next.remaining = clampInt(raw.remaining, 0, 120 * 60, next.settings[next.mode] * 60);
+    next.focusSinceLong = clampInt(raw.focusSinceLong, 0, 1000, 0);
+    next.tasks = Array.isArray(raw.tasks) ? raw.tasks.filter(function (task) {
+      return task && typeof task.title === 'string' && task.title.trim();
+    }).slice(0, 80).map(function (task) {
+      return {
+        id: String(task.id || uid()),
+        title: String(task.title).slice(0, 120),
+        done: !!task.done,
+        createdAt: Number(task.createdAt) || Date.now()
+      };
+    }) : [];
+    next.history = Array.isArray(raw.history) ? raw.history.filter(function (entry) {
+      return entry && Number(entry.ts) > 0;
+    }).slice(0, 120).map(function (entry) {
+      return {
+        ts: Number(entry.ts),
+        minutes: clampInt(entry.minutes, 1, 240, 25),
+        task: String(entry.task || '').slice(0, 120),
+        planned: clampInt(entry.planned, 1, 240, 25)
+      };
+    }) : [];
+    next.activeTaskId = next.tasks.some(function (task) { return task.id === raw.activeTaskId; }) ? raw.activeTaskId : null;
+    next.filter = ['all', 'open', 'done'].indexOf(raw.filter) !== -1 ? raw.filter : 'all';
+    next.running = false;
+    next.endAt = null;
+    next.sessionStartedAt = null;
+    return next;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? sanitise(JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      toast('Your browser could not save FocusFlow. Storage may be full or blocked.');
+    }
+  }
+
+  function todayHistory() {
+    var key = todayKey();
+    return state.history.filter(function (entry) { return localDateKey(entry.ts) === key; });
+  }
+  function streak() {
+    if (!state.history.length) return 0;
+    var days = {};
+    state.history.forEach(function (entry) { days[localDateKey(entry.ts)] = true; });
+    var cursor = new Date();
+    var cursorKey = localDateKey(cursor.getTime());
+    if (!days[cursorKey]) {
+      cursor.setDate(cursor.getDate() - 1);
+      cursorKey = localDateKey(cursor.getTime());
+      if (!days[cursorKey]) return 0;
+    }
+    var count = 0;
+    while (days[cursorKey]) {
+      count += 1;
+      cursor.setDate(cursor.getDate() - 1);
+      cursorKey = localDateKey(cursor.getTime());
+    }
+    return count;
+  }
+
+  function renderStats() {
+    var today = todayHistory();
+    var todayMinutes = today.reduce(function (sum, entry) { return sum + entry.minutes; }, 0);
+    var done = state.tasks.filter(function (task) { return task.done; }).length;
+    $('ffStatSessions').textContent = today.length;
+    $('ffStatMinutes').textContent = todayMinutes;
+    $('ffStatTasks').textContent = done;
+    $('ffStatStreak').textContent = streak() || '—';
+    $('ffDayMinutes').textContent = todayMinutes + ' min';
+    $('ffDaySessions').textContent = today.length ? today.length + (today.length === 1 ? ' session today' : ' sessions today') : 'No sessions yet';
+    var goal = Math.max(1, state.settings.focus * 4);
+    var pct = Math.min(100, Math.round((todayMinutes / goal) * 100));
+    $('ffDayBar').style.width = pct + '%';
+  }
+
+  function renderTaskCounts() {
+    var open = state.tasks.filter(function (task) { return !task.done; }).length;
+    var done = state.tasks.filter(function (task) { return task.done; }).length;
+    $('ffTaskCount').textContent = open + ' open';
+    $('ffTaskMeta').textContent = state.tasks.length ? (done + ' done · ' + open + ' open') : 'No tasks yet';
+    $('ffTaskProgressLabel').textContent = done + ' of ' + state.tasks.length + ' complete';
+    $('ffTaskPercent').textContent = state.tasks.length ? Math.round((done / state.tasks.length) * 100) + '%' : '0%';
+  }
+
+  function renderTasks() {
+    var list = $('ffTaskList');
+    var tasks = state.tasks.slice().sort(function (a, b) {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return b.createdAt - a.createdAt;
+    });
+    if (state.filter === 'open') tasks = tasks.filter(function (task) { return !task.done; });
+    if (state.filter === 'done') tasks = tasks.filter(function (task) { return task.done; });
+
+    if (!tasks.length) {
+      list.innerHTML = '<div class="ff-empty">' + (state.tasks.length ? 'No tasks in this filter.' : 'Add one task for your next focus session. Keep it small and specific.') + '</div>';
+    } else {
+      list.innerHTML = tasks.map(function (task) {
+        var isActive = task.id === state.activeTaskId;
+        return '<div class="ff-task' + (task.done ? ' is-done' : '') + (isActive ? ' is-active' : '') + '" data-task-id="' + escapeHtml(task.id) + '">' +
+          '<button class="ff-check" type="button" data-task-toggle="' + escapeHtml(task.id) + '" aria-label="' + (task.done ? 'Mark task open' : 'Mark task complete') + '" aria-pressed="' + (task.done ? 'true' : 'false') + '">' + (task.done ? '✓' : '') + '</button>' +
+          '<div class="ff-task-body"><span class="ff-task-title">' + escapeHtml(task.title) + '</span>' +
+          (isActive ? '<span class="ff-task-sub">Selected for focus</span>' : '<span class="ff-task-sub">' + (task.done ? 'Completed' : 'Ready when you are') + '</span>') + '</div>' +
+          '<div class="ff-task-actions">' +
+          (!task.done ? '<button class="ff-icon-btn ff-focus-task" type="button" data-task-focus="' + escapeHtml(task.id) + '" aria-label="Focus on ' + escapeHtml(task.title) + '" title="Focus on this task">◎</button>' : '') +
+          '<button class="ff-icon-btn" type="button" data-task-delete="' + escapeHtml(task.id) + '" aria-label="Delete ' + escapeHtml(task.title) + '" title="Delete task">✕</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    renderTaskCounts();
+    renderActiveTask();
+  }
+
+  function renderActiveTask() {
+    var task = activeTask();
+    var node = $('ffActiveTask');
+    if (!task || task.done) {
+      if (state.activeTaskId && !task) state.activeTaskId = null;
+      node.textContent = task ? 'Task complete — choose another' : '';
+      return;
+    }
+    node.innerHTML = 'Focusing on <b>' + escapeHtml(task.title) + '</b>';
+  }
+
+  function renderHistory() {
+    var box = $('ffHistoryList');
+    if (!state.history.length) {
+      box.innerHTML = '<div class="ff-empty">Finish a focus session and it will appear here.</div>';
+      $('ffHistoryClear').hidden = true;
+      return;
+    }
+    $('ffHistoryClear').hidden = false;
+    box.innerHTML = state.history.slice(0, 8).map(function (entry) {
+      var date = new Date(entry.ts);
+      var when = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      var time = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      return '<div class="ff-history-item"><span>' + escapeHtml(when) + ' · ' + escapeHtml(time) + (entry.task ? ' · ' + escapeHtml(entry.task) : '') + '</span><b>' + entry.minutes + 'm</b></div>';
+    }).join('');
+  }
+
+  function renderTimer() {
+    var total = durationFor(state.mode);
+    var remaining = state.running && state.endAt ? Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000)) : state.remaining;
+    if (state.running) state.remaining = remaining;
+    var progress = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
+    var circumference = 2 * Math.PI * 126;
+    $('ffProgress').style.strokeDasharray = circumference.toFixed(2);
+    $('ffProgress').style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
+    $('ffTime').textContent = formatClock(remaining);
+    $('ffTime').setAttribute('aria-label', formatClock(remaining) + ' remaining');
+    $('ffModeLabel').textContent = MODES[state.mode].label;
+    $('ffTimerSub').textContent = state.running ? (state.mode === 'focus' ? 'Stay with one thing. The timer will tell you when to pause.' : 'Step away from the screen. Rest is part of the work.') : 'Choose a mode and begin when you are ready.';
+    $('ffSessionChip').textContent = state.running ? 'Running' : (state.remaining < total ? 'Paused' : 'Ready');
+    $('ffSessionChip').style.color = state.running ? 'var(--dih-green)' : '';
+    $('ffStartPause').textContent = state.running ? 'Pause' : (state.remaining < total ? 'Resume' : (state.mode === 'focus' ? 'Start focus' : 'Start break'));
+    $('ffStartPause').classList.toggle('ff-btn-primary', !state.running);
+    var currentNumber = (state.focusSinceLong % state.settings.longEvery) + 1;
+    $('ffProgressNote').textContent = state.mode === 'focus' ? 'Session ' + currentNumber + ' of ' + state.settings.longEvery : 'Break time';
+    $('ffSessionLine').textContent = state.mode === 'focus' ? 'One task. One timer.' : 'Breathe, stretch, look away.';
+    var task = activeTask();
+    $('ffActiveTask').textContent = task && !task.done ? 'Task: ' + task.title : '';
+    document.title = (state.running ? formatClock(remaining) + ' · ' : '') + 'FocusFlow — Digital Infohub';
+  }
+
+  function renderSettings() {
+    $('ffFocusInput').value = state.settings.focus;
+    $('ffShortInput').value = state.settings.short;
+    $('ffLongInput').value = state.settings.long;
+    $('ffLongEveryInput').value = state.settings.longEvery;
+    $('ffSoundToggle').checked = state.settings.sound;
+    $('ffAutoToggle').checked = state.settings.autoStart;
+  }
+
+  function renderTabs() {
+    document.querySelectorAll('.ff-tab').forEach(function (tab) {
+      var active = tab.getAttribute('data-mode') === state.mode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    });
+  }
+
+  function renderAll() {
+    renderTimer();
+    renderTabs();
+    renderStats();
+    renderTasks();
+    renderHistory();
+    renderSettings();
+  }
+
+  function startTicker() {
+    if (ticker) clearInterval(ticker);
+    ticker = setInterval(function () {
+      if (!state.running) return;
+      var left = Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
+      state.remaining = left;
+      if (left <= 0) {
+        completeSession();
+      } else {
+        renderTimer();
+      }
+    }, 250);
+  }
+  function stopTicker() {
+    if (ticker) { clearInterval(ticker); ticker = null; }
+  }
+
+  function start() {
+    if (state.running) return;
+    if (state.remaining <= 0) state.remaining = durationFor(state.mode);
+    state.running = true;
+    state.endAt = Date.now() + state.remaining * 1000;
+    state.sessionStartedAt = Date.now();
+    stopTicker();
+    startTicker();
+    save();
+    renderAll();
+    chime();
+  }
+  function pause() {
+    if (!state.running) return;
+    state.remaining = state.endAt ? Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000)) : state.remaining;
+    state.running = false;
+    state.endAt = null;
+    state.sessionStartedAt = null;
+    stopTicker();
+    save();
+    renderAll();
+  }
+  function reset() {
+    stopTicker();
+    state.running = false;
+    state.endAt = null;
+    state.sessionStartedAt = null;
+    state.remaining = durationFor(state.mode);
+    save();
+    renderAll();
+    toast('Timer reset.');
+  }
+  function switchMode(mode) {
+    if (!MODES[mode] || state.mode === mode) return;
+    if (state.running) pause();
+    state.mode = mode;
+    state.remaining = durationFor(mode);
+    state.sessionStartedAt = null;
+    save();
+    renderAll();
+  }
+  function nextMode(completedFocus) {
+    if (state.mode === 'focus') {
+      if (!completedFocus) return 'short';
+      state.focusSinceLong += 1;
+      return state.focusSinceLong % state.settings.longEvery === 0 ? 'long' : 'short';
+    }
+    return 'focus';
+  }
+  function skip() {
+    if (state.running) pause();
+    var mode = nextMode(false);
+    state.mode = mode;
+    state.remaining = durationFor(mode);
+    state.sessionStartedAt = null;
+    save();
+    renderAll();
+    toast('Skipped to ' + MODES[mode].label.toLowerCase() + '.');
+  }
+  function completeSession() {
+    var finishedMode = state.mode;
+    stopTicker();
+    if (finishedMode === 'focus') {
+      var task = activeTask();
+      state.history.unshift({
+        ts: Date.now(),
+        minutes: state.settings.focus,
+        planned: state.settings.focus,
+        task: task && !task.done ? task.title : ''
+      });
+      state.history = state.history.slice(0, 120);
+    }
+    var mode = nextMode(finishedMode === 'focus');
+    state.running = false;
+    state.endAt = null;
+    state.sessionStartedAt = null;
+    state.mode = mode;
+    state.remaining = durationFor(mode);
+    save();
+    renderAll();
+    playChime();
+    toast(finishedMode === 'focus' ? 'Focus session complete. Take a break.' : 'Break complete. Ready for the next session?');
+    if (state.settings.autoStart) {
+      setTimeout(function () { if (state.mode === mode && !state.running) start(); }, 250);
+    }
+  }
+
+  function toast(message) {
+    var node = $('ffToast');
+    node.textContent = message;
+    node.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { node.classList.remove('is-visible'); }, 3600);
+  }
+  function playChime() {
+    if (!state.settings.sound) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var now = audioCtx.currentTime;
+      [[620, 0, .09], [880, .1, .15], [1040, .24, .22]].forEach(function (note) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(note[0], now + note[1]);
+        gain.gain.setValueAtTime(.0001, now + note[1]);
+        gain.gain.exponentialRampToValueAtTime(.055, now + note[1] + .015);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + note[1] + note[2]);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + note[1]);
+        osc.stop(now + note[1] + note[2] + .02);
+      });
+    } catch (e) {}
+  }
+  function chime() {
+    if (!state.settings.sound) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, now);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.025, now + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + .08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + .1);
+    } catch (e) {}
+  }
+
+  function addTask(title) {
+    var text = String(title || '').trim().replace(/\s+/g, ' ');
+    if (!text) return;
+    state.tasks.unshift({ id: uid(), title: text.slice(0, 120), done: false, createdAt: Date.now() });
+    save();
+    renderTasks();
+    renderStats();
+    toast('Task added.');
+  }
+  function toggleTask(id) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task) return;
+    task.done = !task.done;
+    if (task.done && state.activeTaskId === id) state.activeTaskId = null;
+    save();
+    renderTasks();
+    renderStats();
+  }
+  function deleteTask(id) {
+    state.tasks = state.tasks.filter(function (task) { return task.id !== id; });
+    if (state.activeTaskId === id) state.activeTaskId = null;
+    save();
+    renderTasks();
+    renderStats();
+  }
+  function focusTask(id) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task || task.done) return;
+    state.activeTaskId = id;
+    save();
+    renderTasks();
+    if (state.mode !== 'focus') switchMode('focus');
+    toast('Ready to focus on: ' + task.title);
+  }
+
+  function updateSetting(input, key, min, max) {
+    var value = clampInt(input.value, min, max, state.settings[key]);
+    input.value = value;
+    state.settings[key] = value;
+    if (!state.running && state.mode === ({ focus: 'focus', short: 'short', long: 'long' }[key] || '')) {
+      state.remaining = durationFor(state.mode);
+    }
+    save();
+    renderAll();
+  }
+
+  function initEvents() {
+    $('ffStartPause').addEventListener('click', function () { state.running ? pause() : start(); });
+    $('ffReset').addEventListener('click', reset);
+    $('ffSkip').addEventListener('click', skip);
+    document.querySelectorAll('.ff-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () { switchMode(tab.getAttribute('data-mode')); });
+      tab.addEventListener('keydown', function (event) {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.ff-tab'));
+        var i = tabs.indexOf(tab);
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          var next = tabs[(i + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          next.focus();
+          switchMode(next.getAttribute('data-mode'));
+        }
+      });
+    });
+    $('ffTaskForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var input = $('ffTaskInput');
+      addTask(input.value);
+      input.value = '';
+      input.focus();
+    });
+    $('ffTaskList').addEventListener('click', function (event) {
+      var toggle = event.target.closest('[data-task-toggle]');
+      if (toggle) { toggleTask(toggle.getAttribute('data-task-toggle')); return; }
+      var del = event.target.closest('[data-task-delete]');
+      if (del) { deleteTask(del.getAttribute('data-task-delete')); return; }
+      var focus = event.target.closest('[data-task-focus]');
+      if (focus) { focusTask(focus.getAttribute('data-task-focus')); }
+    });
+    document.querySelectorAll('.ff-filter').forEach(function (button) {
+      button.addEventListener('click', function () {
+        state.filter = button.getAttribute('data-filter');
+        document.querySelectorAll('.ff-filter').forEach(function (item) {
+          item.classList.toggle('is-active', item === button);
+        });
+        save();
+        renderTasks();
+      });
+    });
+    $('ffHistoryClear').addEventListener('click', function () {
+      if (!state.history.length) return;
+      if (window.confirm('Clear all focus session history on this device?')) {
+        state.history = [];
+        save();
+        renderStats();
+        renderHistory();
+      }
+    });
+    $('ffFocusInput').addEventListener('change', function () { updateSetting(this, 'focus', 1, 120); });
+    $('ffShortInput').addEventListener('change', function () { updateSetting(this, 'short', 1, 60); });
+    $('ffLongInput').addEventListener('change', function () { updateSetting(this, 'long', 1, 90); });
+    $('ffLongEveryInput').addEventListener('change', function () {
+      state.settings.longEvery = clampInt(this.value, 2, 12, 4);
+      this.value = state.settings.longEvery;
+      save();
+      renderAll();
+    });
+    $('ffSoundToggle').addEventListener('change', function () {
+      state.settings.sound = this.checked;
+      save();
+      if (this.checked) chime();
+    });
+    $('ffAutoToggle').addEventListener('change', function () {
+      state.settings.autoStart = this.checked;
+      save();
+    });
+    document.addEventListener('keydown', function (event) {
+      var tag = (event.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || event.target.isContentEditable) return;
+      if (event.key === ' ' && !event.target.closest('button')) { event.preventDefault(); state.running ? pause() : start(); }
+      if (event.key.toLowerCase() === 'r' && !event.metaKey && !event.ctrlKey) reset();
+      if (event.key.toLowerCase() === 's' && !event.metaKey && !event.ctrlKey) skip();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.running) renderTimer();
+    });
+    window.addEventListener('beforeunload', function () {
+      if (state.running) {
+        state.remaining = state.endAt ? Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000)) : state.remaining;
+        state.running = false;
+        state.endAt = null;
+        save();
+      }
+    });
+  }
+
+  function cacheEls() {
+    ['ffTime','ffProgress','ffModeLabel','ffSessionChip','ffTimerSub','ffStartPause','ffProgressNote','ffSessionLine','ffActiveTask',
+     'ffStatSessions','ffStatMinutes','ffStatTasks','ffStatStreak','ffDayMinutes','ffDaySessions','ffDayBar',
+     'ffTaskList','ffTaskCount','ffTaskMeta','ffTaskProgressLabel','ffTaskPercent','ffTaskInput',
+     'ffHistoryList','ffHistoryClear','ffToast','ffFocusInput','ffShortInput','ffLongInput','ffLongEveryInput',
+     'ffSoundToggle','ffAutoToggle'].forEach(function (id) { el[id] = $(id); });
+  }
+
+  function init() {
+    state = load();
+    state.running = false;
+    state.endAt = null;
+    if (!state.remaining) state.remaining = durationFor(state.mode);
+    cacheEls();
+    initEvents();
+    renderAll();
+    save();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Every tool in the suite is free and runs in your browser.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities, many of which run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/blog">
+        <span class="dih-explore-icon" aria-hidden="true">📝</span>
+        <strong>Blog &amp; analysis</strong>
+        <span>Deep dives on AI, hardware, markets and digital culture.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Plain-language guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/games">
+        <span class="dih-explore-icon" aria-hidden="true">🎮</span>
+        <strong>Pixel Palace</strong>
+        <span>Free arcade games, playable on desktop and mobile.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+  <aside class="dih-partner" aria-label="Sponsored partner: SaveGrow Lab">
+  <div class="dih-partner-mark dih-partner-mark--finance" aria-hidden="true"><span>＋</span><span>＝</span><span>↗</span></div>
+  <div class="dih-partner-body">
+    <span class="dih-partner-label">Sponsored partner</span>
+    <strong>Make smarter money decisions with SaveGrow Lab</strong>
+    <p>Explore practical savings calculators, simple budgeting tools, travel planning and straightforward financial education. Build better money habits with accessible tools designed for everyday decisions.</p>
+  </div>
+  <a class="dih-partner-link" href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">Explore SaveGrow Lab →</a>
+</aside>
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p>Digital Infohub — Technology, tools and ideas for everyone. Independent guides, working browser tools, free games and a clear view of what comes next.</p>
+      <span class="dih-pill"><span class="dih-dot"></span> Updated daily</span>
+      <div class="dih-social" aria-label="Follow Digital Infohub">
+<a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.7.3-1 1-1z"></path></svg><span class="dih-sr">Facebook</span></a>
+<a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"></path></svg><span class="dih-sr">Instagram</span></a>
+<a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h4c.2 2.1 1.5 3.5 3.5 3.7v4c-1.5 0-2.8-.4-3.9-1.2v5.9a5.9 5.9 0 1 1-5.1-5.8v4a2.3 2.3 0 1 0 1.5 2.2V3Z"></path></svg><span class="dih-sr">TikTok</span></a>
+<a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3A1.5 1.5 0 1 0 4.5 6a1.5 1.5 0 0 0 0-3ZM3 8h3v13H3V8Zm5 0h2.9v1.8h.1c.4-.7 1.5-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21h-3v-6.8c0-1.6-.1-3.7-2.2-3.7-2 0-2.3 1.6-2.3 3.6V21H8V8Z"></path></svg><span class="dih-sr">LinkedIn</span></a>
+<a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path></svg><span class="dih-sr">YouTube</span></a>
+<a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2C10.8 7.8 7.4 4.5 4.7 3.2c-.8-.4-1.2 0-1.2.8v5.3c0 .7.5 1.5 1.1 1.8 1.6.8 5.7 1.4 7.4 1.4-1.7 0-5.8.6-7.4 1.4-.6.3-1.1 1.1-1.1 1.8V21c0 .8.4 1.2 1.2.8 2.7-1.3 6.1-4.6 7.3-7 1.2 2.4 4.6 5.7 7.3 7 .8.4 1.2 0 1.2-.8v-5.3c0-.7-.5-1.5-1.1-1.8-1.6-.8-5.7-1.4-7.4-1.4 1.7 0 5.8-.6 7.4-1.4.6-.3 1.1-1.1 1.1-1.8V4c0-.8-.4-1.2-1.2-.8-2.7 1.3-6.1 4.6-7.3 7Z"></path></svg><span class="dih-sr">Bluesky</span></a>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Guides</a>
+      <a href="/blog">Blog</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR Hub</a>
+      <a href="/news">News</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community">Community</a>
+      <a href="/subscribe">Subscribe</a>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/advertise">Advertise</a>
+      <a href="/quiz">Tech quiz</a>
+      <a href="/search">Search</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Our partners</h3>
+      <a href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">RMDeluxe</a>
+      <a href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">SaveGrow Lab</a>
+      <h3 class="dih-footer-subhead">Information</h3>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/cookie-policy">Cookie Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/affiliate-disclosure">Affiliate Disclosure</a>
+    </div>
+    <div class="dih-footer-col dih-footer-cta">
+      <h3>Stay ahead</h3>
+      <p>One email a week: the technology stories, tools and ideas that actually matter.</p>
+      <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free</a>
+      <p class="dih-footer-small">Free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Technology, tools and ideas for everyone.</span>
+    <nav aria-label="Footer links">
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<div class="dih-ad-slot dih-adsense" aria-label="Sponsored">
+  <span class="dih-ad-label">Sponsored</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+<aside class="dih-ad-slot" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisement</span>
+  <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</aside>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

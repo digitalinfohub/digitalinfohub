@@ -39,7 +39,26 @@
     return clip(text, 72);
   }
 
+  function pageMeta() {
+    var desc = document.querySelector('meta[name="description"]');
+    var section = document.querySelector('meta[property="article:section"]');
+    return {
+      title: pageHeading(),
+      description: desc ? clip(desc.getAttribute('content') || '', 170) : '',
+      section: section ? clip(section.getAttribute('content') || '', 40) : '',
+      url: location.pathname + location.search
+    };
+  }
+
   function pageContext() {
+    var ctx = buildPageContext();
+    var meta = pageMeta();
+    ctx.context = meta.title + (meta.section ? ' · ' + meta.section : '') + (meta.description ? ' · ' + meta.description : '') + ' · ' + meta.url;
+    ctx.meta = meta;
+    return ctx;
+  }
+
+  function buildPageContext() {
     var heading = pageHeading();
     var base = [
       A('Browse 30 guides', '/techtopics'),
@@ -49,8 +68,8 @@
 
     if (path === '/') {
       return {
-        intro: "Hi, I'm Digi — your guide to Digital Infohub. There are 30 plain-language guides, 12 free browser tools and a live tech-news desk. What would you like to explore?",
-        fact: 'Did you know? Digital Infohub has 30 guides, 12 free tools, six graded quizzes and a live TechCrunch desk — all without a paywall.',
+        intro: "Hi, I'm Digi — your guide to Digital Infohub. There are 30 plain-language guides, 15 free browser tools, 10 browser games and a live tech-news desk. What would you like to explore?",
+        fact: 'Did you know? Digital Infohub has 30 guides, 15 free tools, 10 browser games, six graded quizzes and a live TechCrunch desk — all without a paywall.',
         actions: [A('Find a guide', '/techtopics'), A('Take a quiz', '/quiz'), A('Live tech news', '/news')]
       };
     }
@@ -77,23 +96,37 @@
     }
     if (path === '/software') {
       return {
-        intro: 'This is the toolbox: 12 free browser tools, including AI chat, JSON, passwords, markdown and market data.',
-        fact: 'Did you know? All 12 tools run in your browser — no signup, no paywall.',
-        actions: [A('Open InfohubGPT', '/software/infohubgpt'), A('All 12 tools', '/software'), A('Try a quiz', '/quiz')]
+        intro: 'This is the toolbox: 15 free browser tools, including FocusFlow, Local FileKit, DailyDesk, AI chat, JSON, passwords and market data.',
+        fact: 'Did you know? All 15 tools run in your browser — no signup, no paywall.',
+        actions: [A('Open FocusFlow', '/software/focusflow'), A('All 15 tools', '/software'), A('Try a quiz', '/quiz')]
       };
     }
     if (path.indexOf('/software/') === 0) {
       return {
         intro: "You're in a free AI tool. I can point you to the AI guide, the quiz or the rest of the toolbox.",
-        fact: 'Did you know? The AI chat is one of 12 free browser tools on the site.',
+        fact: 'Did you know? This tool is one of 15 free browser tools on the site.',
         actions: [A('AI guide', '/artificialintelligence'), A('All tools', '/software'), A('Try the AI quiz', '/quiz')]
       };
     }
     if (path === '/games') {
       return {
-        intro: "You're in the arcade. Eight browser games, no download, no signup.",
-        fact: 'Did you know? The arcade has eight browser games and works on a phone.',
-        actions: [A('Open the arcade', '/games'), A('Take a quiz', '/quiz'), A('Live tech news', '/news')]
+        intro: "You're in the arcade. Ten browser games, no download, no signup. Signal Shift is the newest puzzle.",
+        fact: 'Did you know? The arcade has ten browser games and works on a phone.',
+        actions: [A('Play Signal Shift', '/signal-shift'), A('Take a quiz', '/quiz'), A('Live tech news', '/news')]
+      };
+    }
+    if (path === '/signal-shift') {
+      return {
+        intro: "You're in Signal Shift: rotate network tiles, reconnect every target and clear five levels. Mouse, touch and keyboard all work.",
+        fact: 'Did you know? Signal Shift saves your completed levels on this device, so you can continue later.',
+        actions: [A('Back to the arcade', '/games'), A('Try FocusFlow', '/software/focusflow'), A('Take a quiz', '/quiz')]
+      };
+    }
+    if (path === '/vr') {
+      return {
+        intro: "You're in the VR Hub. Check WebXR support, read the honest compatibility notes and open the browser experiences that work without a headset.",
+        fact: 'Did you know? The VR Hub separates verified browser behaviour from features that depend on a specific headset.',
+        actions: [A('Check WebXR support', '/vr'), A('Virtual reality guide', '/virtualreality'), A('Open the arcade', '/games')]
       };
     }
     if (path === '/coincompass' || path.indexOf('marketlens') !== -1) {
@@ -189,12 +222,12 @@
     },
     {
       keys: ['tool', 'tools', 'json', 'password generator', 'markdown', 'converter', 'calculator', 'utility'],
-      text: 'The toolbox has 12 free browser utilities, including InfohubGPT, JSON, passwords, markdown and unit conversion.',
+      text: 'The toolbox has 15 free browser utilities, including FocusFlow, Local FileKit, DailyDesk, JSON, passwords and unit conversion.',
       actions: [A('Open the toolbox', '/software'), A('Open InfohubGPT', '/software/infohubgpt'), A('Try a quiz', '/quiz')]
     },
     {
       keys: ['game', 'games', 'arcade', 'snake', '2048', 'pong', 'break'],
-      text: 'The arcade has eight browser games, including Snake, 2048, Pong and Memory. No download needed.',
+      text: 'The arcade has ten browser games, including Signal Shift, Snake, 2048, Pong and Memory. No download needed.',
       actions: [A('Enter the arcade', '/games'), A('Take a quiz', '/quiz'), A('Live tech news', '/news')]
     },
     {
@@ -288,6 +321,8 @@
   var snoozeTimer = null;
   var avatar, bubble, bubbleSpeech, bubbleActions, overlay, modal, modalSpeech, modalActions;
   var modalArt, modalClose, modalInput, modalForm, modalSnooze;
+  var bubbleContext, modalContext, historyBox;
+  var history = [];
 
   function markInteraction() { userInteracted = true; }
   document.addEventListener('pointerdown', markInteraction, { passive: true, once: true });
@@ -459,7 +494,8 @@
     }
     var ctx = pageContext();
     var text = Math.random() < 0.55 ? ctx.fact : ctx.intro;
-    speak(text, ctx.actions);
+    if (bubbleContext) bubbleContext.textContent = ctx.context;
+    speak(text, withPageAction(ctx.actions));
     playChime();
   }
 
@@ -473,8 +509,10 @@
     overlay.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('digi-modal-open');
     document.body.classList.add('digi-modal-open');
+    if (modalContext) modalContext.textContent = ctx.context;
+    renderHistory();
     typeInto(modalSpeech, ctx.intro + ' ' + ctx.fact);
-    renderActions(modalActions, ctx.actions);
+    renderActions(modalActions, withPageAction(ctx.actions));
     playChime();
     setTimeout(function () { if (overlayOpen) modalClose.focus(); }, 70);
   }
@@ -490,11 +528,44 @@
     if (restoreFocus !== false && avatar) avatar.focus();
   }
 
+  function withPageAction(actions) {
+    return [P('Ask about this page', 'What is this page about?')].concat(actions || []);
+  }
+
+  function renderHistory() {
+    if (!historyBox) return;
+    historyBox.innerHTML = '';
+    history.slice(-5).forEach(function (turn) {
+      var wrap = document.createElement('div');
+      wrap.className = 'digi-turn';
+      var q = document.createElement('span');
+      q.className = 'digi-turn-q';
+      q.textContent = 'You: ' + turn.q;
+      var a = document.createElement('p');
+      a.className = 'digi-turn-a';
+      a.textContent = turn.a;
+      wrap.appendChild(q);
+      wrap.appendChild(a);
+      historyBox.appendChild(wrap);
+    });
+    historyBox.hidden = !history.length;
+    historyBox.scrollTop = historyBox.scrollHeight;
+  }
+
+  function answer(text, actions, question) {
+    speak(text, actions);
+    if (question) {
+      history.push({ q: clip(question, 80), a: text });
+      if (history.length > 5) history.shift();
+      renderHistory();
+    }
+  }
+
   function ask(input) {
     var ctx = pageContext();
     var q = String(input || '').toLowerCase().replace(/\s+/g, ' ').trim();
     if (!q) {
-      speak(ctx.intro, ctx.actions);
+      answer(ctx.intro, withPageAction(ctx.actions), '');
       return;
     }
     if (/(^|\b)(snooze|quiet|hide)(\b|$)/.test(q)) {
@@ -506,40 +577,40 @@
       return;
     }
     if (/(^|\b)(hello|hi|hey|yo)(\b|$)/.test(q)) {
-      speak("Hi — I'm Digi. I can route you to a guide, the quiz, the live news desk or a free tool. What do you need?", ctx.actions);
+      answer("Hi — I'm Digi. I can route you to a guide, the quiz, the live news desk or a free tool. What do you need?", withPageAction(ctx.actions), q);
       return;
     }
     if (/(did you know|surprise me|something new|^fact$)/.test(q)) {
-      speak(ctx.fact, ctx.actions);
+      answer(ctx.fact, withPageAction(ctx.actions), q);
       return;
     }
-    if (/(where am i|this page|what is this)/.test(q)) {
-      speak(ctx.intro, ctx.actions);
+    if (/(where am i|this page|what is this|about this page)/.test(q)) {
+      answer(ctx.intro + (ctx.meta && ctx.meta.description ? ' Page context: ' + ctx.meta.description : ''), withPageAction(ctx.actions), q);
       return;
     }
     if (/(who are you|your name|what are you)/.test(q)) {
-      speak("I'm Digi, Digital Infohub's rule-based site guide. I don't browse the web — I route you around the hub.", [A('Browse the guides', '/techtopics'), A('Take a quiz', '/quiz')]);
+      answer("I'm Digi, Digital Infohub's rule-based site guide. I don't browse the web or send your question to an AI provider — I route you around the hub.", [A('Browse the guides', '/techtopics'), A('Take a quiz', '/quiz')], q);
       return;
     }
     if (/(help|what can you do|how do you work)/.test(q)) {
-      speak('I know 30 guides, 12 free tools, six quizzes, eight games and the live news desk. Ask about a topic, or tap one of these.', ctx.actions);
+      answer('I know 30 guides, 15 free tools, six quizzes, 10 games and the live news desk. Ask about a topic, or tap one of these.', withPageAction(ctx.actions), q);
       return;
     }
     if (/(thank|thanks|cheers)/.test(q)) {
-      speak('Any time. The guide index is always a good next stop.', [A('Browse guides', '/techtopics'), A('Live tech news', '/news')]);
+      answer('Any time. The guide index is always a good next stop.', [A('Browse guides', '/techtopics'), A('Live tech news', '/news')], q);
       return;
     }
 
     var rule = detect(q);
     if (rule) {
-      speak(rule.text, rule.actions);
+      answer(rule.text, rule.actions, q);
       return;
     }
-    speak("I don't have a rule for that one yet. I know this site's topics best: AI, security, cloud, chips, robotics, quantum, markets, news, tools, games and the quiz.", [
+    answer("I don't have a rule for that one yet. I know this site's topics best: AI, security, cloud, chips, robotics, quantum, markets, news, tools, games and the quiz.", [
       A('Browse all 30 guides', '/techtopics'),
       A('Try a quiz', '/quiz'),
       A('Live tech news', '/news')
-    ]);
+    ], q);
   }
 
   function buildUI() {
@@ -557,6 +628,7 @@
             '<button type="button" class="digi-tool" id="digiClose" aria-label="Close Digi message" title="Close">✕</button>' +
           '</div>' +
         '</div>' +
+        '<p class="digi-context" id="digiBubbleContext"></p>' +
         '<p class="digi-speech" id="digiSpeech" aria-live="polite"></p>' +
         '<div class="digi-actions" id="digiActions"></div>' +
         '<form class="digi-form" id="digiForm">' +
@@ -585,6 +657,8 @@
         '<div class="digi-modal-body">' +
           '<span class="digi-kicker"><span class="digi-pip" aria-hidden="true"></span>YOUR DIGITAL INFOHUB COMPANION</span>' +
           '<h2 id="digiModalTitle">Meet Digi</h2>' +
+          '<p class="digi-context" id="digiModalContext"></p>' +
+          '<div class="digi-thread" id="digiThread" aria-label="Conversation history during this session" hidden></div>' +
           '<p class="digi-modal-speech" id="digiModalSpeech" aria-live="polite"></p>' +
           '<div class="digi-actions" id="digiModalActions"></div>' +
           '<form class="digi-form" id="digiModalForm">' +
@@ -612,6 +686,9 @@
     modalInput = document.getElementById('digiModalInput');
     modalForm = document.getElementById('digiModalForm');
     modalSnooze = document.getElementById('digiModalSnooze');
+    bubbleContext = document.getElementById('digiBubbleContext');
+    modalContext = document.getElementById('digiModalContext');
+    historyBox = document.getElementById('digiThread');
 
     bubbleSpeech.addEventListener('click', finishTyping);
     modalSpeech.addEventListener('click', finishTyping);
@@ -673,22 +750,8 @@
     var ctx = pageContext();
     if (!ctx || !bubble) return;
 
-    setTimeout(function () {
-      if (overlayOpen || isSnoozed() || bubbleDismissed || document.hidden) return;
-      var current = pageContext();
-      speak(Math.random() < 0.55 ? current.fact : current.intro, current.actions);
-      playChime();
-    }, 6500);
-
-    var seen = false;
-    try { seen = window.sessionStorage.getItem(CENTER_KEY) === '1'; } catch (e) {}
-    if (!seen) {
-      setTimeout(function () {
-        if (overlayOpen || isSnoozed() || document.hidden || userInteracted) return;
-        try { window.sessionStorage.setItem(CENTER_KEY, '1'); } catch (e) {}
-        openCenter();
-      }, 18000);
-    }
+    // Digi stays a compact launcher until the visitor chooses to open it.
+    // No automatic bubble or modal: the first screen must stay readable.
     if (/[?&]digi=center/.test(location.search)) setTimeout(openCenter, 700);
 
     window.Digi = {

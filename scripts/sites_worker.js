@@ -1,9 +1,12 @@
 /* Digital Infohub — Freebuff Sites Worker.
- * Serves the static site and a small cached TechCrunch RSS endpoint at /api/news.
- * No Node APIs: this runs in the Workers runtime.
+ * Serves the static site, a cached TechCrunch RSS endpoint at /api/news, and
+ * same-origin market proxies at /api/quotes and /api/candles.
+ * Set FINNHUB_KEY as a Worker secret to enable stock quotes. No Node APIs:
+ * this runs in the Workers runtime.
  */
 
 const FEED_URL = 'https://techcrunch.com/feed/';
+const FINNHUB_BASE = 'https://finnhub.io/api/v1';
 const CACHE_KEY = 'https://digitalinfohub.internal/api/news';
 const MAX_ITEMS = 12;
 
@@ -30,6 +33,81 @@ function decode(value) {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>');
+}
+
+function quoteError(status, error) {
+  return json({ ok: false, error, quotes: [] }, status);
+}
+
+function safeSymbols(url) {
+  return String(url.searchParams.get('symbols') || '')
+    .toUpperCase()
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^[A-Z][A-Z0-9.-]{0,9}$/.test(s))
+    .slice(0, 8);
+}
+
+async function quotes(url, env) {
+  const key = env && env.FINNHUB_KEY;
+  if (!key) return quoteError(503, 'quotes-not-configured');
+  const symbols = safeSymbols(url);
+  if (!symbols.length) return quoteError(400, 'symbols-required');
+
+  const rows = await Promise.allSettled(symbols.map(async (symbol) => {
+    const target = new URL(FINNHUB_BASE + '/quote');
+    target.searchParams.set('symbol', symbol);
+    target.searchParams.set('token', key);
+    const response = await fetch(target.toString(), {
+      headers: { accept: 'application/json', 'user-agent': 'DigitalInfohub/1.0' },
+      cf: { cacheTtl: 60, cacheEverything: true }
+    });
+    if (!response.ok) throw new Error('provider-' + response.status);
+    const data = await response.json();
+    if (!data || data.c == null) throw new Error('no-quote');
+    return {
+      symbol,
+      price: Number(data.c),
+      change: Number(data.d || 0),
+      changePercent: Number(data.dp || 0),
+      high: Number(data.h || 0),
+      low: Number(data.l || 0),
+      open: Number(data.o || 0),
+      previousClose: Number(data.pc || 0)
+    };
+  }));
+
+  const ok = rows.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+  if (!ok.length) return quoteError(502, 'quotes-unavailable');
+  return json({ ok: true, updated: new Date().toISOString(), quotes: ok }, 200);
+}
+
+async function candles(url, env) {
+  const key = env && env.FINNHUB_KEY;
+  if (!key) return json({ ok: false, error: 'quotes-not-configured', candles: null }, 503);
+  const symbol = String(url.searchParams.get('symbol') || '').toUpperCase();
+  if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) return json({ ok: false, error: 'symbol-invalid', candles: null }, 400);
+  const resolution = String(url.searchParams.get('resolution') || '60');
+  if (!/^(1|5|15|30|60|D)$/.test(resolution)) return json({ ok: false, error: 'resolution-invalid', candles: null }, 400);
+  const now = Math.floor(Date.now() / 1000);
+  const to = Math.min(Number(url.searchParams.get('to')) || now, now);
+  const from = Math.max(Number(url.searchParams.get('from')) || to - 604800, to - 604800);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to) return json({ ok: false, error: 'range-invalid', candles: null }, 400);
+
+  const target = new URL(FINNHUB_BASE + '/stock/candle');
+  target.searchParams.set('symbol', symbol);
+  target.searchParams.set('resolution', resolution);
+  target.searchParams.set('from', String(Math.floor(from)));
+  target.searchParams.set('to', String(Math.floor(to)));
+  target.searchParams.set('token', key);
+  const response = await fetch(target.toString(), {
+    headers: { accept: 'application/json', 'user-agent': 'DigitalInfohub/1.0' },
+    cf: { cacheTtl: 300, cacheEverything: true }
+  });
+  if (!response.ok) return json({ ok: false, error: 'provider-' + response.status, candles: null }, 502);
+  const data = await response.json();
+  if (!data || data.s !== 'ok' || !Array.isArray(data.c)) return json({ ok: false, error: 'candles-unavailable', candles: null }, 502);
+  return json({ ok: true, symbol, candles: data }, 200);
 }
 
 function strip(value) {
@@ -135,6 +213,16 @@ export default {
         return json({ ok: false, error: 'method-not-allowed' }, 405);
       }
       return news(ctx);
+    }
+
+    if (url.pathname === '/api/quotes') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json({ ok: false, error: 'method-not-allowed' }, 405);
+      return quotes(url, env);
+    }
+
+    if (url.pathname === '/api/candles') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json({ ok: false, error: 'method-not-allowed' }, 405);
+      return candles(url, env);
     }
 
     let response = await env.ASSETS.fetch(request);

@@ -690,8 +690,6 @@ def render_topic(t):
             body.append("    </ul>")
         if s.get("callout"):
             body.append(f'    <div class="callout">{esc(s["callout"])}</div>')
-        if i == 1:
-            body.append("    " + ad_block().replace("\n", "\n    "))
     body_html = "\n".join(body)
 
     facts = "\n".join(f'      <div class="fact">{esc(f)}</div>' for f in t["facts"])
@@ -745,8 +743,6 @@ def render_topic(t):
       </div>
     </header>
 
-    {ad_block()}
-
     <div class="toc">
       <h2>In this guide</h2>
       <ol>
@@ -790,10 +786,7 @@ def render_topic(t):
       </div>
     </section>
 
-    {ad_block()}
   </article>
-
-{footer_html()}
 </div>
 
 <script>{THEME_JS}</script>
@@ -889,13 +882,7 @@ def render_index():
     </div>
   </header>
 
-  {ad_block()}
-
 {chr(10).join(groups)}
-
-  {ad_block("Sponsored", inline=False)}
-
-{footer_html()}
 </div>
 
 <script>{THEME_JS}</script>
@@ -931,7 +918,7 @@ def build_sitemap():
         add(slug, "0.8", "monthly", UPDATED)
     add("techtopics", "0.9", "weekly", UPDATED)
     add("", "1.0", "daily")
-    for hub in ["blog", "software", "techtopics", "games", "subscribe", "about", "advertise", "services", "techproducts", "coincompass", "expense-tracker", "pomodoro", "privacy-policy", "news", "quiz"]:
+    for hub in ["blog", "software", "games", "vr", "community", "contact", "search", "terms", "cookie-policy", "affiliate-disclosure", "signal-shift", "subscribe", "about", "advertise", "services", "techproducts", "coincompass", "expense-tracker", "pomodoro", "privacy-policy", "news", "quiz"]:
         if (ROOT / f"{hub}.html").exists():
             add(hub, "0.7", "weekly")
     for sub in ["software", "post"]:

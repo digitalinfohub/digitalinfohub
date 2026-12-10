@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-dih>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Signal Shift — Free Network Puzzle Game | Digital Infohub</title>
+<meta name="description" content="Rotate network tiles, route the signal and clear five increasingly difficult levels. Free, no download and works with touch or keyboard.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ss-bg: #06050d;
+  --ss-bg-2: #0b0a1b;
+  --ss-panel: #111027;
+  --ss-panel-2: #171538;
+  --ss-line: #2e2860;
+  --ss-line-soft: rgba(122, 111, 218, 0.25);
+  --ss-text: #efeaff;
+  --ss-sub: #b8b1dd;
+  --ss-dim: #8e86bd;
+  --ss-cyan: #45f0df;
+  --ss-yellow: #ffd23f;
+  --ss-pink: #ff4d8d;
+  --ss-lime: #a6ff4d;
+  --ss-violet: #8b5cf6;
+  --ss-danger: #ff6b6b;
+  --ss-radius: 16px;
+  --ss-radius-sm: 10px;
+  --ss-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ss-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ss-display: 'Space Grotesk', 'Inter', sans-serif;
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --ss-bg: #f3f5fb;
+  --ss-bg-2: #e9edfa;
+  --ss-panel: #ffffff;
+  --ss-panel-2: #eef1fb;
+  --ss-line: #c8c4e9;
+  --ss-line-soft: rgba(60, 50, 120, 0.14);
+  --ss-text: #17142d;
+  --ss-sub: #514c78;
+  --ss-dim: #716c99;
+  --ss-cyan: #087f91;
+  --ss-yellow: #8d6300;
+  --ss-pink: #b42556;
+  --ss-lime: #3a7500;
+  --ss-violet: #6840d6;
+  --ss-danger: #b42323;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ss-text);
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(69, 240, 223, 0.12), transparent 66%),
+    radial-gradient(800px 560px at 100% 20%, rgba(255, 77, 141, 0.1), transparent 68%),
+    linear-gradient(160deg, var(--ss-bg), var(--ss-bg-2) 58%, var(--ss-bg));
+  font-family: var(--ss-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(122, 111, 218, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 111, 218, 0.13) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+}
+
+button, a, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { border: 0; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible {
+  outline: 3px dashed var(--ss-yellow);
+  outline-offset: 3px;
+}
+::selection { background: rgba(69, 240, 223, 0.3); color: #fff; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.ss-page {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: 34px 22px 72px;
+}
+
+.ss-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding: 10px 0 4px;
+}
+
+.ss-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  color: var(--ss-cyan);
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ss-kicker::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ss-cyan);
+  box-shadow: 0 0 14px var(--ss-cyan);
+  animation: ssPulse 2s ease-in-out infinite;
+}
+
+@keyframes ssPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.ss-hero h1 {
+  margin: 0;
+  font-family: var(--ss-display);
+  font-size: clamp(42px, 9vw, 84px);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.ss-hero h1 span:first-child {
+  color: var(--ss-cyan);
+  text-shadow: 0 0 28px rgba(69, 240, 223, 0.28);
+}
+
+.ss-hero h1 span:last-child {
+  color: var(--ss-yellow);
+  text-shadow: 0 0 28px rgba(255, 210, 63, 0.24);
+}
+
+.ss-hero p {
+  max-width: 630px;
+  margin: 14px 0 0;
+  color: var(--ss-sub);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.ss-back {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 1px solid var(--ss-line);
+  border-radius: 999px;
+  background: var(--ss-panel);
+  color: var(--ss-sub);
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: 0.2s ease;
+}
+
+.ss-back:hover {
+  color: var(--ss-cyan);
+  border-color: var(--ss-cyan);
+  transform: translateY(-2px);
+}
+
+.ss-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: start;
+}
+
+.ss-panel {
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius);
+  background: linear-gradient(160deg, rgba(23, 21, 56, 0.96), rgba(10, 9, 26, 0.97));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="light"] .ss-panel {
+  background: linear-gradient(160deg, #ffffff, #f7f8ff);
+  box-shadow: 0 24px 60px rgba(36, 31, 80, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.ss-game { padding: 16px; }
+
+.ss-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, auto);
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 2px 2px 10px;
+  border-bottom: 1px solid var(--ss-line-soft);
+}
+
+.ss-level-title {
+  min-width: 0;
+}
+
+.ss-level-title strong {
+  display: block;
+  font-family: var(--ss-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ss-level-title span {
+  display: block;
+  color: var(--ss-dim);
+  font-family: var(--ss-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ss-stat {
+  min-width: 54px;
+  text-align: center;
+}
+
+.ss-stat span {
+  display: block;
+  color: var(--ss-dim);
+  font-family: var(--ss-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ss-stat b {
+  display: block;
+  margin-top: 1px;
+  color: var(--ss-text);
+  font-family: var(--ss-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-stat b.is-warning { color: var(--ss-yellow); }
+
+.ss-board-wrap {
+  display: grid;
+  place-items: center;
+  padding: 4px 0 6px;
+}
+
+.ss-board {
+  --ss-cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--ss-cols), minmax(0, 1fr));
+  gap: clamp(5px, 1.1vw, 8px);
+  width: min(100%, 620px);
+  padding: clamp(8px, 1.6vw, 14px);
+  border: 1px solid rgba(69, 240, 223, 0.2);
+  border-radius: 18px;
+  background:
+    radial-gradient(380px 300px at 50% 20%, rgba(69, 240, 223, 0.08), transparent 73%),
+    #09081a;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.42);
+}
+
+.ss-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ss-line);
+  border-radius: clamp(8px, 1.2vw, 12px);
+  background:
+    linear-gradient(145deg, rgba(34, 29, 76, 0.98), rgba(15, 13, 38, 0.98));
+  color: var(--ss-sub);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ss-tile:hover {
+  border-color: var(--ss-cyan);
+  transform: translateY(-2px);
+}
+
+.ss-tile:active { transform: translateY(0) scale(0.97); }
+.ss-tile[disabled] { cursor: default; opacity: 0.72; }
+
+.ss-tile.is-powered {
+  border-color: rgba(69, 240, 223, 0.7);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(69, 240, 223, 0.16), transparent 66%),
+    linear-gradient(145deg, rgba(28, 48, 77, 0.98), rgba(12, 23, 44, 0.98));
+  box-shadow: inset 0 0 28px rgba(69, 240, 223, 0.08), 0 0 20px rgba(69, 240, 223, 0.08);
+}
+
+.ss-tile.is-target.is-powered {
+  border-color: rgba(166, 255, 77, 0.8);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(166, 255, 77, 0.18), transparent 62%),
+    linear-gradient(145deg, rgba(35, 66, 31, 0.98), rgba(14, 34, 17, 0.98));
+  box-shadow: inset 0 0 28px rgba(166, 255, 77, 0.08), 0 0 22px rgba(166, 255, 77, 0.12);
+}
+
+.ss-tile.is-source { border-color: rgba(255, 210, 63, 0.34); }
+
+.ss-wire-art {
+  position: absolute;
+  inset: 7%;
+  display: block;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ss-wire-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ss-wire {
+  fill: none;
+  stroke: #756cb2;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke 0.2s ease, filter 0.2s ease;
+}
+
+.ss-wire-node {
+  fill: #756cb2;
+  stroke: none;
+  transition: fill 0.2s ease, filter 0.2s ease;
+}
+
+.ss-tile.is-powered .ss-wire {
+  stroke: var(--ss-cyan);
+  filter: drop-shadow(0 0 5px rgba(69, 240, 223, 0.75));
+}
+
+.ss-tile.is-powered .ss-wire-node {
+  fill: var(--ss-yellow);
+  filter: drop-shadow(0 0 6px rgba(255, 210, 63, 0.75));
+}
+
+.ss-tile.is-target.is-powered .ss-wire {
+  stroke: var(--ss-lime);
+  filter: drop-shadow(0 0 7px rgba(166, 255, 77, 0.75));
+}
+
+.ss-tile.is-target.is-powered .ss-wire-node {
+  fill: var(--ss-lime);
+  filter: drop-shadow(0 0 8px rgba(166, 255, 77, 0.75));
+}
+
+.ss-core {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--ss-dim);
+  font-family: var(--ss-mono);
+  font-size: clamp(9px, 1.6vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ss-source .ss-core {
+  color: var(--ss-yellow);
+}
+
+.ss-source.is-powered .ss-core {
+  color: var(--ss-cyan);
+  text-shadow: 0 0 12px rgba(69, 240, 223, 0.8);
+}
+
+.ss-target .ss-core {
+  width: 38%;
+  height: 38%;
+  margin: auto;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--ss-pink);
+  font-size: 0;
+  box-shadow: 0 0 0 3px rgba(255, 77, 141, 0.08);
+}
+
+.ss-target .ss-core::after {
+  content: '';
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.ss-target.is-powered .ss-core {
+  color: var(--ss-lime);
+  border-color: var(--ss-lime);
+  box-shadow: 0 0 0 4px rgba(166, 255, 77, 0.08), 0 0 18px rgba(166, 255, 77, 0.32);
+}
+
+.ss-wall {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px dashed rgba(117, 108, 178, 0.18);
+  border-radius: clamp(8px, 1.2vw, 12px);
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 8px, rgba(117, 108, 178, 0.06) 8px 9px),
+    rgba(10, 9, 26, 0.44);
+  opacity: 0.8;
+}
+
+.ss-wall::after {
+  content: '·';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(117, 108, 178, 0.42);
+  font-family: var(--ss-mono);
+  font-size: 16px;
+}
+
+.ss-hintline {
+  min-height: 22px;
+  margin: 8px 2px 0;
+  color: var(--ss-sub);
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.ss-hintline strong { color: var(--ss-cyan); font-weight: 700; }
+
+.ss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 11px;
+}
+
+.ss-btn {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: 1px solid var(--ss-line);
+  border-radius: 999px;
+  background: var(--ss-panel-2);
+  color: var(--ss-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ss-btn:hover { border-color: var(--ss-cyan); color: var(--ss-cyan); transform: translateY(-1px); }
+.ss-btn:active { transform: translateY(0) scale(0.97); }
+.ss-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+.ss-btn.primary {
+  border-color: var(--ss-cyan);
+  background: var(--ss-cyan);
+  color: #071018;
+}
+.ss-btn.primary:hover { color: #071018; box-shadow: 0 0 24px rgba(69, 240, 223, 0.25); }
+.ss-btn.ghost { background: transparent; }
+.ss-btn.sound { margin-left: auto; width: 42px; padding: 0; border-radius: 50%; }
+
+.ss-live {
+  min-height: 16px;
+  margin: 6px 2px 0;
+  color: var(--ss-cyan);
+  font-size: 11px;
+}
+
+.ss-side {
+  display: grid;
+  gap: 14px;
+}
+
+.ss-side .ss-panel { padding: 17px; }
+
+.ss-side h2 {
+  margin: 0 0 9px;
+  font-family: var(--ss-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ss-side p {
+  margin: 0;
+  color: var(--ss-sub);
+  font-size: 12.5px;
+  line-height: 1.68;
+}
+
+.ss-side p + p { margin-top: 9px; }
+.ss-side strong { color: var(--ss-text); }
+
+.ss-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ss-step;
+}
+
+.ss-steps li {
+  position: relative;
+  padding-left: 31px;
+  color: var(--ss-sub);
+  font-size: 12.5px;
+  line-height: 1.55;
+  counter-increment: ss-step;
+}
+
+.ss-steps li::before {
+  content: counter(ss-step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  color: var(--ss-cyan);
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ss-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ss-level-btn {
+  min-width: 0;
+  min-height: 50px;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border: 1px solid var(--ss-line);
+  border-radius: 10px;
+  background: var(--ss-panel-2);
+  color: var(--ss-sub);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ss-level-btn strong {
+  font-family: var(--ss-mono);
+  font-size: 11px;
+}
+
+.ss-level-btn small {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ss-dim);
+  font-family: var(--ss-mono);
+  font-size: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ss-level-btn:hover:not(:disabled) { border-color: var(--ss-cyan); color: var(--ss-cyan); }
+.ss-level-btn[aria-pressed="true"] {
+  border-color: var(--ss-yellow);
+  background: rgba(255, 210, 63, 0.12);
+  color: var(--ss-yellow);
+}
+.ss-level-btn.is-cleared { border-color: rgba(166, 255, 77, 0.35); }
+.ss-level-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+.ss-progress {
+  margin-top: 11px;
+  color: var(--ss-dim);
+  font-family: var(--ss-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ss-legend {
+  display: grid;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.ss-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ss-sub);
+  font-size: 11.5px;
+}
+
+.ss-legend-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.ss-legend-dot.source { color: var(--ss-yellow); }
+.ss-legend-dot.target { color: var(--ss-lime); }
+.ss-legend-dot.wire { color: var(--ss-cyan); }
+.ss-legend-dot.dim { color: var(--ss-dim); }
+
+.ss-footnote {
+  margin-top: 13px;
+  color: var(--ss-dim);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.ss-btn[hidden],
+.ss-win[hidden] { display: none !important; }
+
+.ss-win {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(3, 2, 12, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.ss-win-card {
+  position: relative;
+  width: min(100%, 470px);
+  overflow: hidden;
+  padding: 28px;
+  border: 1px solid rgba(166, 255, 77, 0.4);
+  border-radius: 20px;
+  background:
+    radial-gradient(390px 250px at 50% 0%, rgba(166, 255, 77, 0.13), transparent 70%),
+    linear-gradient(160deg, #171538, #090817);
+  box-shadow: 0 28px 100px rgba(0, 0, 0, 0.55), 0 0 60px rgba(166, 255, 77, 0.08);
+  text-align: center;
+  animation: ssWinIn 0.32s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+@keyframes ssWinIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.ss-win-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ss-cyan), var(--ss-lime), var(--ss-yellow), var(--ss-pink));
+}
+
+.ss-win-kicker {
+  margin: 0 0 7px;
+  color: var(--ss-lime);
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ss-win-card h2 {
+  margin: 0;
+  font-family: var(--ss-display);
+  font-size: clamp(28px, 7vw, 42px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.ss-win-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 22px 0 18px;
+}
+
+.ss-win-stat {
+  padding: 10px 7px;
+  border: 1px solid rgba(166, 255, 77, 0.18);
+  border-radius: 10px;
+  background: rgba(166, 255, 77, 0.05);
+}
+.ss-win-stat span {
+  display: block;
+  color: var(--ss-dim);
+  font-family: var(--ss-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ss-win-stat b {
+  display: block;
+  margin-top: 3px;
+  color: var(--ss-text);
+  font-family: var(--ss-mono);
+  font-size: 14px;
+}
+
+.ss-win-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ss-win-actions .ss-btn { min-width: 120px; }
+
+.ss-win-link {
+  display: inline-block;
+  margin-top: 15px;
+  color: var(--ss-dim);
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ss-win-link:hover { color: var(--ss-cyan); }
+
+@media (max-width: 900px) {
+  .ss-layout { grid-template-columns: 1fr; }
+  .ss-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .ss-page { padding: 22px 12px 54px; }
+  .ss-hero { grid-template-columns: 1fr; gap: 14px; }
+  .ss-hero h1 { font-size: clamp(38px, 14vw, 62px); }
+  .ss-hero p { font-size: 13.5px; }
+  .ss-back { justify-self: start; order: -1; }
+  .ss-game { padding: 11px; }
+  .ss-hud {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding-bottom: 9px;
+  }
+  .ss-level-title { grid-column: 1 / -1; }
+  .ss-stat { min-width: 0; }
+  .ss-stat b { font-size: 12px; }
+  .ss-board { padding: 7px; gap: 5px; border-radius: 13px; }
+  .ss-side { grid-template-columns: 1fr; }
+  .ss-actions .ss-btn { flex: 1; }
+  .ss-actions .sound { flex: 0 0 42px; }
+  .ss-win-card { padding: 23px 17px; }
+}
+
+@media (max-width: 380px) {
+  .ss-hud { grid-template-columns: repeat(2, 1fr); }
+  .ss-level-title { grid-column: 1 / -1; }
+  .ss-win-stats { grid-template-columns: 1fr 1fr 1fr; }
+  .ss-win-stat b { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="signal shift, free browser game, network puzzle, logic game, online puzzle">
+<link rel="canonical" href="https://digitalinfohub.net/signal-shift">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="Signal Shift: route the network">
+<meta property="og:description" content="A free neon logic puzzle with five levels, touch controls and keyboard support.">
+<meta property="og:url" content="https://digitalinfohub.net/signal-shift">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Signal Shift: route the network">
+<meta name="twitter:description" content="A free neon logic puzzle with five levels, touch controls and keyboard support.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta name="twitter:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/search?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/signal-shift#webpage","url":"https://digitalinfohub.net/signal-shift","name":"Signal Shift — Free Network Puzzle Game | Digital Infohub","description":"Rotate network tiles, route the signal and clear five increasingly difficult levels. Free, no download and works with touch or keyboard.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","width":1200,"height":630}},{"@type":"VideoGame","@id":"https://digitalinfohub.net/signal-shift#game","name":"Signal Shift","description":"A free five-level browser puzzle game. Rotate network tiles to reconnect every target to the source.","url":"https://digitalinfohub.net/signal-shift","gamePlatform":"Web browser","applicationCategory":"PuzzleGame","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://digitalinfohub.net/games"},{"@type":"ListItem","position":3,"name":"Signal Shift — Free Network Puzzle Game","item":"https://digitalinfohub.net/signal-shift"}]}]}</script>
+<!-- /DIH:HEAD -->
+</head>
+<body data-page="games">
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1600&amp;h=900&amp;fit=crop&amp;auto=format&amp;q=45')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<a class="dih-skip" href="#dihMain">Skip to main content</a>
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+      <a class="dih-link" href="/">Home</a>
+      <a class="dih-link" href="/software">Software</a>
+      <a class="dih-link" href="/techtopics">Guides</a>
+      <a class="dih-link" href="/blog">Blog</a>
+      <a class="dih-link" href="/techproducts">Tech Products</a>
+      <a class="dih-link" href="/games">Games</a>
+      <a class="dih-link" href="/vr">VR</a>
+      <a class="dih-link" href="/news">News</a>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-trigger" type="button" data-dih-search aria-label="Search Digital Infohub" title="Search (press /)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>
+      <a class="dih-tools" href="/software" title="Free browser tools" aria-label="Free browser tools">⚡<span>Tools</span></a>
+      <button class="dih-icon" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">☀</button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-grid">
+      <a class="dih-drawer-link" href="/">Home</a>
+      <a class="dih-drawer-link" href="/software">Software</a>
+      <a class="dih-drawer-link" href="/techtopics">Guides</a>
+      <a class="dih-drawer-link" href="/blog">Blog</a>
+      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
+      <a class="dih-drawer-link" href="/games">Games</a>
+      <a class="dih-drawer-link" href="/vr">VR</a>
+      <a class="dih-drawer-link" href="/news">News</a>
+    </div>
+    <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/coincompass">Markets</a>
+      <a class="dih-drawer-link" href="/quiz">Tech Quiz</a>
+      <a class="dih-drawer-link" href="/community">Community</a>
+      <a class="dih-drawer-link" href="/search">Search</a>
+      <a class="dih-drawer-link" href="/about">About</a>
+      <a class="dih-drawer-link" href="/services">Services</a>
+      <a class="dih-drawer-link" href="/advertise">Advertise</a>
+      <a class="dih-drawer-link" href="/contact">Contact</a>
+      <button class="dih-drawer-link" type="button" data-dih-digi>💬 Ask Digi</button>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+<main class="ss-page" id="ssMain">
+  <header class="ss-hero">
+    <div>
+      <p class="ss-kicker">Pixel Palace · Network Division</p>
+      <h1><span>SIGNAL</span> <span>SHIFT</span></h1>
+      <p>Rotate the grid and reconnect every target to the source. Five compact networks, one clean signal.</p>
+    </div>
+    <a class="ss-back" href="/games">← Back to arcade</a>
+  </header>
+
+  <div class="ss-layout">
+    <section class="ss-panel ss-game" aria-labelledby="ssGameTitle">
+      <h2 class="sr-only" id="ssGameTitle">Signal Shift puzzle board</h2>
+
+      <div class="ss-hud" aria-label="Game status">
+        <div class="ss-level-title">
+          <strong id="ssLevelName">First Contact</strong>
+          <span id="ssLevelLabel">Level 1 of 5</span>
+        </div>
+        <div class="ss-stat"><span>Time</span><b id="ssTime">00:00</b></div>
+        <div class="ss-stat"><span>Moves</span><b id="ssMoves">0</b></div>
+        <div class="ss-stat"><span>Hints</span><b id="ssHints">3</b></div>
+        <div class="ss-stat"><span>Score</span><b id="ssScore">0</b></div>
+      </div>
+
+      <div class="ss-board-wrap">
+        <div class="ss-board" id="ssBoard" role="group" aria-label="Rotatable network grid" aria-describedby="ssBoardHelp"></div>
+      </div>
+
+      <p class="ss-hintline" id="ssBoardHelp">Tap a tile, or focus it and press <strong>Enter</strong> or <strong>Space</strong>. Every join needs a port on both sides.</p>
+      <p class="ss-live" id="ssLive" aria-live="polite"></p>
+
+      <div class="ss-actions">
+        <button class="ss-btn primary" id="ssHint" type="button">💡 Use hint</button>
+        <button class="ss-btn" id="ssReset" type="button">↺ Reset level</button>
+        <button class="ss-btn ghost sound" id="ssSound" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound on">🔊</button>
+      </div>
+    </section>
+
+    <aside class="ss-side" aria-label="How to play and level progress">
+      <section class="ss-panel">
+        <h2>Restore the link</h2>
+        <ol class="ss-steps">
+          <li>Find the <strong>gold source</strong>. Power travels along every joined wire.</li>
+          <li>Tap a tile to rotate it. A wire only connects when both touching edges have a port.</li>
+          <li>Light up every <strong>ring target</strong> to clear the level.</li>
+          <li>Use a hint to lock one tile into its correct orientation.</li>
+        </ol>
+        <p class="ss-footnote">Keyboard: Tab to a tile, then Enter or Space to rotate. Use the arrow keys to move around the board.</p>
+      </section>
+
+      <section class="ss-panel">
+        <h2>Levels</h2>
+        <div class="ss-levels" id="ssLevels" role="group" aria-label="Select a level"></div>
+        <p class="ss-progress" id="ssProgress">0 of 5 cleared · Best times saved on this device</p>
+      </section>
+
+      <section class="ss-panel">
+        <h2>Signal key</h2>
+        <div class="ss-legend" aria-label="Signal key">
+          <div class="ss-legend-row"><span class="ss-legend-dot source"></span><span>Source — start here</span></div>
+          <div class="ss-legend-row"><span class="ss-legend-dot wire"></span><span>Powered wire</span></div>
+          <div class="ss-legend-row"><span class="ss-legend-dot target"></span><span>Target — link every one</span></div>
+          <div class="ss-legend-row"><span class="ss-legend-dot dim"></span><span>Unpowered or blocked</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="ss-win" id="ssWin" hidden>
+  <div class="ss-win-card" role="dialog" aria-modal="true" aria-labelledby="ssWinTitle" aria-describedby="ssWinSummary">
+    <p class="ss-win-kicker">Network online</p>
+    <h2 id="ssWinTitle">SIGNAL RESTORED</h2>
+    <p class="ss-hintline" id="ssWinSummary" style="margin: 9px 0 0; color: var(--ss-sub);"></p>
+    <div class="ss-win-stats">
+      <div class="ss-win-stat"><span>Time</span><b id="ssWinTime">00:00</b></div>
+      <div class="ss-win-stat"><span>Moves</span><b id="ssWinMoves">0</b></div>
+      <div class="ss-win-stat"><span>Score</span><b id="ssWinScore">0</b></div>
+    </div>
+    <div class="ss-win-actions">
+      <button class="ss-btn primary" id="ssWinNext" type="button">Next level →</button>
+      <button class="ss-btn" id="ssWinReplay" type="button">Play again</button>
+      <button class="ss-btn ghost" id="ssWinView" type="button">View board</button>
+    </div>
+    <a class="ss-win-link" href="/games">Return to Pixel Palace</a>
+  </div>
+</div>
+
+<noscript>
+  <p style="max-width: 680px; margin: 20px auto; padding: 16px; border: 1px solid #ffd23f; color: #ffd23f;">Signal Shift needs JavaScript to run. Enable it in your browser and reload this page.</p>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var DIRS = ['N', 'E', 'S', 'W'];
+  var OPPOSITE = { N: 'S', E: 'W', S: 'N', W: 'E' };
+  var VECTORS = { N: { r: -1, c: 0 }, E: { r: 0, c: 1 }, S: { r: 1, c: 0 }, W: { r: 0, c: -1 } };
+  var DIR_LABEL = { N: 'north', E: 'east', S: 'south', W: 'west' };
+  var STORAGE_KEY = 'dih_signal_shift_v1';
+  var MUTE_KEY = 'dih_signal_shift_muted';
+
+  var LEVELS = [
+    {
+      name: 'First Contact',
+      brief: 'A single relay. Learn the rhythm.',
+      hints: 3,
+      rows: [
+        [{ t: 'source', p: ['E'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'wire', p: ['W', 'S'] }],
+        [{ t: 'wall' }, { t: 'wall' }, { t: 'wire', p: ['N', 'S'] }],
+        [{ t: 'wall' }, { t: 'wall' }, { t: 'target', p: ['N'] }]
+      ]
+    },
+    {
+      name: 'Split Signal',
+      brief: 'One source. Two destinations.',
+      hints: 3,
+      rows: [
+        [{ t: 'source', p: ['E', 'S'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'target', p: ['W'] }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wall' }, { t: 'wall' }],
+        [{ t: 'wire', p: ['N', 'E'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'target', p: ['W'] }]
+      ]
+    },
+    {
+      name: 'Three-Way Relay',
+      brief: 'Follow the branches, not the noise.',
+      hints: 2,
+      rows: [
+        [{ t: 'source', p: ['E', 'S'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'tee', p: ['W', 'E', 'S'] }, { t: 'target', p: ['W'] }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wire', p: ['N', 'S'] }, { t: 'wall' }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wire', p: ['N', 'S'] }, { t: 'wall' }],
+        [{ t: 'target', p: ['N'] }, { t: 'wall' }, { t: 'wire', p: ['N', 'E'] }, { t: 'target', p: ['W'] }]
+      ]
+    },
+    {
+      name: 'Cross Traffic',
+      brief: 'A wider board with a hidden hand-off.',
+      hints: 2,
+      rows: [
+        [{ t: 'source', p: ['E', 'S'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'tee', p: ['W', 'E', 'S'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'target', p: ['W'] }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wall' }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'target', p: ['E'] }, { t: 'wire', p: ['N', 'W'] }, { t: 'wall' }, { t: 'wall' }],
+        [{ t: 'wire', p: ['N', 'E'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'target', p: ['W'] }]
+      ]
+    },
+    {
+      name: 'Full Mesh',
+      brief: 'Every wire counts. Bring the whole grid online.',
+      hints: 2,
+      rows: [
+        [{ t: 'source', p: ['E', 'S'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'tee', p: ['W', 'E', 'S'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'target', p: ['W'] }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wall' }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'tee', p: ['N', 'S', 'E'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'target', p: ['W'] }],
+        [{ t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wire', p: ['N', 'S'] }, { t: 'wall' }, { t: 'wall' }],
+        [{ t: 'wire', p: ['N', 'E'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'tee', p: ['W', 'E', 'N'] }, { t: 'wire', p: ['E', 'W'] }, { t: 'target', p: ['W'] }]
+      ]
+    }
+  ];
+
+  var boardEl = document.getElementById('ssBoard');
+  var levelsEl = document.getElementById('ssLevels');
+  var liveEl = document.getElementById('ssLive');
+  var levelNameEl = document.getElementById('ssLevelName');
+  var levelLabelEl = document.getElementById('ssLevelLabel');
+  var timeEl = document.getElementById('ssTime');
+  var movesEl = document.getElementById('ssMoves');
+  var hintsEl = document.getElementById('ssHints');
+  var scoreEl = document.getElementById('ssScore');
+  var progressEl = document.getElementById('ssProgress');
+  var hintBtn = document.getElementById('ssHint');
+  var resetBtn = document.getElementById('ssReset');
+  var soundBtn = document.getElementById('ssSound');
+  var winEl = document.getElementById('ssWin');
+  var winSummary = document.getElementById('ssWinSummary');
+  var winTime = document.getElementById('ssWinTime');
+  var winMoves = document.getElementById('ssWinMoves');
+  var winScore = document.getElementById('ssWinScore');
+  var winNext = document.getElementById('ssWinNext');
+  var winReplay = document.getElementById('ssWinReplay');
+  var winView = document.getElementById('ssWinView');
+  var mainEl = document.getElementById('ssMain');
+
+  var state = {
+    levelIndex: 0,
+    cells: [],
+    cols: 3,
+    rows: 3,
+    powered: new Set(),
+    moves: 0,
+    hintsLeft: 3,
+    hintsUsed: 0,
+    elapsed: 0,
+    running: false,
+    startedAt: 0,
+    won: false,
+    timer: null,
+    winTimer: null
+  };
+
+  var audioCtx = null;
+  var muted = false;
+
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+  function readProgress() {
+    try {
+      var parsed = JSON.parse(storageGet(STORAGE_KEY) || 'null');
+      if (parsed && typeof parsed === 'object') {
+        var unlocked = Number(parsed.unlocked);
+        return {
+          unlocked: Math.max(1, Math.min(LEVELS.length, isFinite(unlocked) ? unlocked : 1)),
+          best: parsed.best && typeof parsed.best === 'object' ? parsed.best : {}
+        };
+      }
+    } catch (e) {}
+    return { unlocked: 1, best: {} };
+  }
+  var progress = readProgress();
+
+  function cellList(level) {
+    var cells = [];
+    var cols = 0;
+    level.rows.forEach(function (row, r) {
+      cols = Math.max(cols, row.length);
+      row.forEach(function (data, c) {
+        cells.push({
+          idx: cells.length,
+          row: r,
+          col: c,
+          t: data.t,
+          p: data.p ? data.p.slice() : [],
+          rot: 0,
+          el: null,
+          art: null
+        });
+      });
+    });
+    return { cells: cells, cols: cols, rows: level.rows.length };
+  }
+
+  function rotatedPorts(cell) {
+    return (cell.p || []).map(function (dir) {
+      return DIRS[(DIRS.indexOf(dir) + cell.rot) % 4];
+    });
+  }
+
+  function computePowered(cells) {
+    var byPos = {};
+    var source = null;
+    cells.forEach(function (cell) {
+      byPos[cell.row + ':' + cell.col] = cell;
+      if (cell.t === 'source') source = cell;
+    });
+    if (!source) return new Set();
+    var visited = new Set([source.idx]);
+    var queue = [source];
+    while (queue.length) {
+      var cell = queue.shift();
+      rotatedPorts(cell).forEach(function (dir) {
+        var v = VECTORS[dir];
+        if (!v) return;
+        var next = byPos[(cell.row + v.r) + ':' + (cell.col + v.c)];
+        if (!next || visited.has(next.idx)) return;
+        if (rotatedPorts(next).indexOf(OPPOSITE[dir]) !== -1) {
+          visited.add(next.idx);
+          queue.push(next);
+        }
+      });
+    }
+    return visited;
+  }
+
+  function targetsLinked(powered) {
+    var targets = state.cells.filter(function (c) { return c.t === 'target'; });
+    return targets.length > 0 && targets.every(function (c) { return powered.has(c.idx); });
+  }
+
+  function typeLabel(cell) {
+    if (cell.t === 'source') return 'Source';
+    if (cell.t === 'target') return 'Target';
+    if (cell.t === 'tee') return 'Junction';
+    return 'Wire';
+  }
+
+  function portLabel(cell) {
+    var ports = rotatedPorts(cell);
+    if (!ports.length) return 'no ports';
+    return ports.map(function (d) { return DIR_LABEL[d]; }).join(' and ');
+  }
+
+  function wireMarkup(cell) {
+    var points = (cell.p || []).map(function (dir) {
+      var ends = { N: [50, 5], E: [95, 50], S: [50, 95], W: [5, 50] };
+      var p = ends[dir] || [50, 50];
+      return '<line class="ss-wire" x1="50" y1="50" x2="' + p[0] + '" y2="' + p[1] + '"></line>';
+    }).join('');
+    return '<span class="ss-wire-art" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">' +
+      points +
+      '<circle class="ss-wire-node" cx="50" cy="50" r="6"></circle>' +
+      '</svg></span>' +
+      '<span class="ss-core" aria-hidden="true">' + (cell.t === 'source' ? 'S' : cell.t === 'target' ? '' : '•') + '</span>';
+  }
+
+  function renderBoard() {
+    boardEl.innerHTML = '';
+    boardEl.style.setProperty('--ss-cols', String(state.cols));
+    state.cells.forEach(function (cell) {
+      if (cell.t === 'wall') {
+        var wall = document.createElement('div');
+        wall.className = 'ss-wall';
+        wall.setAttribute('aria-hidden', 'true');
+        boardEl.appendChild(wall);
+        cell.el = wall;
+        return;
+      }
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ss-tile ss-' + cell.t;
+      button.dataset.i = String(cell.idx);
+      button.setAttribute('aria-roledescription', 'rotatable network tile');
+      button.innerHTML = wireMarkup(cell);
+      button.addEventListener('click', function () { rotateCell(cell.idx); });
+      boardEl.appendChild(button);
+      cell.el = button;
+      cell.art = button.querySelector('.ss-wire-art');
+    });
+    paint();
+  }
+
+  function paint() {
+    state.cells.forEach(function (cell) {
+      if (cell.t === 'wall' || !cell.el) return;
+      var powered = state.powered.has(cell.idx);
+      cell.el.classList.toggle('is-powered', powered);
+      cell.el.classList.toggle('is-target', cell.t === 'target');
+      if (cell.art) cell.art.style.transform = 'rotate(' + (cell.rot * 90) + 'deg)';
+      cell.el.setAttribute('aria-label',
+        typeLabel(cell) + ' at row ' + (cell.row + 1) + ', column ' + (cell.col + 1) +
+        '. Ports face ' + portLabel(cell) + '. ' + (powered ? 'Powered.' : 'Not powered.') +
+        ' Activate to rotate 90 degrees.'
+      );
+    });
+  }
+
+  function updateHud() {
+    levelNameEl.textContent = LEVELS[state.levelIndex].name;
+    levelLabelEl.textContent = 'Level ' + (state.levelIndex + 1) + ' of ' + LEVELS.length;
+    timeEl.textContent = formatTime(state.elapsed);
+    movesEl.textContent = String(state.moves);
+    hintsEl.textContent = String(state.hintsLeft);
+    hintsEl.classList.toggle('is-warning', state.hintsLeft === 0);
+    scoreEl.textContent = scoreFor().toLocaleString('en-GB');
+    progressEl.textContent = Object.keys(progress.best).length + ' of ' + LEVELS.length +
+      ' cleared · Best times saved on this device';
+    hintBtn.disabled = state.won || state.hintsLeft <= 0;
+    resetBtn.disabled = false;
+  }
+
+  function formatTime(total) {
+    var seconds = Math.max(0, Math.floor(total || 0));
+    var mins = Math.floor(seconds / 60);
+    var secs = seconds % 60;
+    return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  }
+
+  function scoreFor() {
+    var base = 700 + state.levelIndex * 150;
+    var timeBonus = Math.max(0, 240 - state.elapsed * 2);
+    var penalty = state.moves * 8 + state.hintsUsed * 90;
+    return Math.max(50, Math.round(base + timeBonus - penalty));
+  }
+
+  function announce(message) {
+    liveEl.textContent = '';
+    window.setTimeout(function () { liveEl.textContent = message; }, 20);
+  }
+
+  function startClock() {
+    if (state.running || state.won) return;
+    state.running = true;
+    state.startedAt = Date.now() - state.elapsed * 1000;
+    clearInterval(state.timer);
+    state.timer = window.setInterval(function () {
+      if (!state.running) return;
+      state.elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+      updateHud();
+    }, 1000);
+  }
+
+  function stopClock() {
+    state.running = false;
+    clearInterval(state.timer);
+    state.timer = null;
+  }
+
+  function rotateCell(index) {
+    if (state.won) return;
+    var cell = state.cells[index];
+    if (!cell || cell.t === 'wall') return;
+    startClock();
+    cell.rot = (cell.rot + 1) % 4;
+    state.moves += 1;
+    tone(520 + state.moves % 3 * 40, 0.035, 'triangle', 0.022);
+    state.powered = computePowered(state.cells);
+    paint();
+    updateHud();
+    announce(typeLabel(cell) + ' rotated. Ports now face ' + portLabel(cell) + '.' +
+      (state.powered.has(cell.idx) ? ' This tile is powered.' : ' This tile is not powered.'));
+    if (targetsLinked(state.powered)) winLevel();
+  }
+
+  function useHint() {
+    if (state.won || state.hintsLeft <= 0) return;
+    var candidates = state.cells.filter(function (cell) {
+      return cell.t !== 'wall' && cell.rot !== 0;
+    });
+    if (!candidates.length) {
+      announce('All tiles are already in their starting orientation.');
+      return;
+    }
+    startClock();
+    var pick = candidates[Math.floor(Math.random() * candidates.length)];
+    pick.rot = 0;
+    state.hintsLeft -= 1;
+    state.hintsUsed += 1;
+    state.powered = computePowered(state.cells);
+    paint();
+    updateHud();
+    tone(940, 0.08, 'sine', 0.03);
+    announce('Hint used. ' + typeLabel(pick) + ' at row ' + (pick.row + 1) + ', column ' +
+      (pick.col + 1) + ' locked into its correct orientation. ' + state.hintsLeft + ' hints left.');
+    if (targetsLinked(state.powered)) winLevel();
+  }
+
+  function winLevel() {
+    if (state.won) return;
+    state.won = true;
+    stopClock();
+    state.elapsed = Math.max(state.elapsed, Math.floor((Date.now() - state.startedAt) / 1000) || 0);
+    var score = scoreFor();
+    var key = String(state.levelIndex + 1);
+    var old = progress.best[key] || {};
+    progress.best[key] = {
+      time: Math.min(typeof old.time === 'number' ? old.time : Number.MAX_SAFE_INTEGER, state.elapsed),
+      score: Math.max(typeof old.score === 'number' ? old.score : 0, score),
+      moves: state.moves
+    };
+    progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, state.levelIndex + 2));
+    storageSet(STORAGE_KEY, JSON.stringify(progress));
+    updateHud();
+    renderLevelButtons();
+    tone(660, 0.09, 'triangle', 0.035);
+    window.setTimeout(function () { tone(880, 0.12, 'triangle', 0.03); }, 110);
+    clearTimeout(state.winTimer);
+    state.winTimer = window.setTimeout(showWin, 260);
+  }
+
+  function showWin() {
+    if (!state.won) return;
+    var score = scoreFor();
+    winSummary.textContent = 'Level ' + (state.levelIndex + 1) + ' complete. ' +
+      (state.levelIndex < LEVELS.length - 1 ? 'The next network is unlocked.' : 'Every network is online.');
+    winTime.textContent = formatTime(state.elapsed);
+    winMoves.textContent = String(state.moves);
+    winScore.textContent = score.toLocaleString('en-GB');
+    winNext.hidden = state.levelIndex >= LEVELS.length - 1;
+    winNext.textContent = state.levelIndex >= LEVELS.length - 1 ? 'All levels cleared' : 'Next level →';
+    winEl.hidden = false;
+    if (mainEl) mainEl.setAttribute('inert', '');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(function () {
+      if (state.levelIndex < LEVELS.length - 1) winNext.focus();
+      else winReplay.focus();
+    }, 40);
+  }
+
+  function closeWin() {
+    winEl.hidden = true;
+    if (mainEl) mainEl.removeAttribute('inert');
+    document.body.style.overflow = '';
+    var first = boardEl.querySelector('button');
+    if (first) first.focus();
+  }
+
+  function renderLevelButtons() {
+    levelsEl.innerHTML = '';
+    LEVELS.forEach(function (level, index) {
+      var key = String(index + 1);
+      var best = progress.best[key];
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ss-level-btn' + (best ? ' is-cleared' : '');
+      button.setAttribute('aria-pressed', index === state.levelIndex ? 'true' : 'false');
+      button.disabled = index + 1 > progress.unlocked;
+      var name = document.createElement('strong');
+      name.textContent = 'L' + (index + 1);
+      var sub = document.createElement('small');
+      sub.textContent = best ? formatTime(best.time) : (index + 1 > progress.unlocked ? 'Locked' : 'Ready');
+      button.appendChild(name);
+      button.appendChild(sub);
+      button.setAttribute('aria-label', 'Level ' + (index + 1) + ': ' + level.name +
+        (best ? '. Best time ' + formatTime(best.time) : '') +
+        (index + 1 > progress.unlocked ? '. Locked.' : '.'));
+      button.addEventListener('click', function () {
+        if (index + 1 <= progress.unlocked && index !== state.levelIndex) loadLevel(index);
+      });
+      levelsEl.appendChild(button);
+    });
+  }
+
+  function scramble(cells) {
+    cells.forEach(function (cell) {
+      if (cell.t === 'wall') return;
+      cell.rot = 1 + Math.floor(Math.random() * 3);
+    });
+    // Rotating a symmetric straight by 180° can look correct. The source and
+    // target have one port each, so this also guarantees the board starts
+    // visibly unsolved.
+    state.cells = cells;
+    var attempts = 0;
+    while (targetsLinked(computePowered(cells)) && attempts < 12) {
+      cells.forEach(function (cell) {
+        if (cell.t !== 'wall') cell.rot = 1 + Math.floor(Math.random() * 3);
+      });
+      attempts += 1;
+    }
+  }
+
+  function loadLevel(index) {
+    index = Math.max(0, Math.min(LEVELS.length - 1, index));
+    if (index + 1 > progress.unlocked) return;
+    stopClock();
+    clearTimeout(state.winTimer);
+    winEl.hidden = true;
+    if (mainEl) mainEl.removeAttribute('inert');
+    document.body.style.overflow = '';
+    var level = LEVELS[index];
+    var built = cellList(level);
+    state.levelIndex = index;
+    state.cols = built.cols;
+    state.rows = built.rows;
+    state.moves = 0;
+    state.hintsLeft = level.hints;
+    state.hintsUsed = 0;
+    state.elapsed = 0;
+    state.won = false;
+    state.powered = new Set();
+    state.cells = built.cells;
+    scramble(state.cells);
+    renderBoard();
+    state.powered = computePowered(state.cells);
+    paint();
+    updateHud();
+    renderLevelButtons();
+    announce('Level ' + (index + 1) + ': ' + level.name + '. ' + built.cells.filter(function (c) {
+      return c.t === 'target';
+    }).length + ' targets online required. Rotate a tile to begin.');
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set('level', String(index + 1));
+      window.history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  }
+
+  function tone(freq, duration, type, gain) {
+    if (muted) return;
+    try {
+      if (!audioCtx) {
+        var Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        audioCtx = new Audio();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var osc = audioCtx.createOscillator();
+      var vol = audioCtx.createGain();
+      var now = audioCtx.currentTime;
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      vol.gain.setValueAtTime(0.0001, now);
+      vol.gain.exponentialRampToValueAtTime(gain || 0.025, now + 0.008);
+      vol.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.06));
+      osc.connect(vol);
+      vol.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + (duration || 0.06) + 0.03);
+    } catch (e) {}
+  }
+
+  function updateSoundButton() {
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Mute sound');
+    soundBtn.title = muted ? 'Sound off' : 'Sound on';
+  }
+
+  function focusDirection(index, dr, dc) {
+    var cell = state.cells[index];
+    if (!cell) return;
+    var r = cell.row + dr;
+    var c = cell.col + dc;
+    while (r >= 0 && r < state.rows && c >= 0 && c < state.cols) {
+      var next = state.cells.filter(function (x) { return x.row === r && x.col === c; })[0];
+      if (next && next.el && next.el.tagName === 'BUTTON') {
+        next.el.focus();
+        return;
+      }
+      r += dr;
+      c += dc;
+    }
+  }
+
+  boardEl.addEventListener('keydown', function (event) {
+    var button = event.target.closest('button[data-i]');
+    if (!button) return;
+    var index = Number(button.dataset.i);
+    var moves = {
+      ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]
+    };
+    if (moves[event.key]) {
+      event.preventDefault();
+      focusDirection(index, moves[event.key][0], moves[event.key][1]);
+    }
+  });
+
+  winEl.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeWin();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var focusables = Array.prototype.slice.call(
+      winEl.querySelectorAll('button:not([hidden]), a[href]')
+    ).filter(function (el) { return !el.disabled; });
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  hintBtn.addEventListener('click', useHint);
+  resetBtn.addEventListener('click', function () { loadLevel(state.levelIndex); });
+  soundBtn.addEventListener('click', function () {
+    muted = !muted;
+    storageSet(MUTE_KEY, muted ? '1' : '0');
+    updateSoundButton();
+    if (!muted) tone(660, 0.06, 'sine', 0.025);
+  });
+  winNext.addEventListener('click', function () {
+    if (state.levelIndex < LEVELS.length - 1) loadLevel(state.levelIndex + 1);
+    else closeWin();
+  });
+  winReplay.addEventListener('click', function () { loadLevel(state.levelIndex); });
+  winView.addEventListener('click', closeWin);
+
+  window.addEventListener('pagehide', stopClock);
+
+  // A level is valid only when its solved orientation connects every target.
+  // This runs silently in normal play and catches level-data mistakes early.
+  LEVELS.forEach(function (level, index) {
+    var built = cellList(level);
+    var solved = computePowered(built.cells);
+    var targets = built.cells.filter(function (c) { return c.t === 'target'; });
+    var source = built.cells.filter(function (c) { return c.t === 'source'; })[0];
+    if (!source || !targets.length || !targets.every(function (c) { return solved.has(c.idx); })) {
+      console.warn('Signal Shift: level ' + (index + 1) + ' is not solvable at its base orientation.');
+    }
+  });
+
+  muted = storageGet(MUTE_KEY) === '1';
+  updateSoundButton();
+
+  var requested = 1;
+  try {
+    requested = Number(new URL(window.location.href).searchParams.get('level') || 1);
+    if (!isFinite(requested)) requested = 1;
+  } catch (e) {}
+  requested = Math.max(1, Math.min(progress.unlocked, requested));
+
+  loadLevel(requested - 1);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Guides, tools and another five-minute break.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities, many of which run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/games">
+        <span class="dih-explore-icon" aria-hidden="true">🎮</span>
+        <strong>Pixel Palace</strong>
+        <span>Free arcade games, playable on desktop and mobile.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/vr">
+        <span class="dih-explore-icon" aria-hidden="true">🥽</span>
+        <strong>VR Hub</strong>
+        <span>VR guides, browser experiences and honest compatibility checks.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Plain-language guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+  
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p>Digital Infohub — Technology, tools and ideas for everyone. Independent guides, working browser tools, free games and a clear view of what comes next.</p>
+      <span class="dih-pill"><span class="dih-dot"></span> Updated daily</span>
+      <div class="dih-social" aria-label="Follow Digital Infohub">
+<a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.7.3-1 1-1z"></path></svg><span class="dih-sr">Facebook</span></a>
+<a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"></path></svg><span class="dih-sr">Instagram</span></a>
+<a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h4c.2 2.1 1.5 3.5 3.5 3.7v4c-1.5 0-2.8-.4-3.9-1.2v5.9a5.9 5.9 0 1 1-5.1-5.8v4a2.3 2.3 0 1 0 1.5 2.2V3Z"></path></svg><span class="dih-sr">TikTok</span></a>
+<a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3A1.5 1.5 0 1 0 4.5 6a1.5 1.5 0 0 0 0-3ZM3 8h3v13H3V8Zm5 0h2.9v1.8h.1c.4-.7 1.5-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21h-3v-6.8c0-1.6-.1-3.7-2.2-3.7-2 0-2.3 1.6-2.3 3.6V21H8V8Z"></path></svg><span class="dih-sr">LinkedIn</span></a>
+<a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path></svg><span class="dih-sr">YouTube</span></a>
+<a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2C10.8 7.8 7.4 4.5 4.7 3.2c-.8-.4-1.2 0-1.2.8v5.3c0 .7.5 1.5 1.1 1.8 1.6.8 5.7 1.4 7.4 1.4-1.7 0-5.8.6-7.4 1.4-.6.3-1.1 1.1-1.1 1.8V21c0 .8.4 1.2 1.2.8 2.7-1.3 6.1-4.6 7.3-7 1.2 2.4 4.6 5.7 7.3 7 .8.4 1.2 0 1.2-.8v-5.3c0-.7-.5-1.5-1.1-1.8-1.6-.8-5.7-1.4-7.4-1.4 1.7 0 5.8-.6 7.4-1.4.6-.3 1.1-1.1 1.1-1.8V4c0-.8-.4-1.2-1.2-.8-2.7 1.3-6.1 4.6-7.3 7Z"></path></svg><span class="dih-sr">Bluesky</span></a>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Guides</a>
+      <a href="/blog">Blog</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR Hub</a>
+      <a href="/news">News</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community">Community</a>
+      <a href="/subscribe">Subscribe</a>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/advertise">Advertise</a>
+      <a href="/quiz">Tech quiz</a>
+      <a href="/search">Search</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Our partners</h3>
+      <a href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">RMDeluxe</a>
+      <a href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">SaveGrow Lab</a>
+      <h3 class="dih-footer-subhead">Information</h3>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/cookie-policy">Cookie Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/affiliate-disclosure">Affiliate Disclosure</a>
+    </div>
+    <div class="dih-footer-col dih-footer-cta">
+      <h3>Stay ahead</h3>
+      <p>One email a week: the technology stories, tools and ideas that actually matter.</p>
+      <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free</a>
+      <p class="dih-footer-small">Free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Technology, tools and ideas for everyone.</span>
+    <nav aria-label="Footer links">
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<div class="dih-ad-slot dih-adsense" aria-label="Sponsored">
+  <span class="dih-ad-label">Sponsored</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+<aside class="dih-ad-slot" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisement</span>
+  <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</aside>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

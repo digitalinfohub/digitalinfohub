@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-dih>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Search Digital Infohub — Tools, Guides, Articles and Games</title>
+<meta name="description" content="Search every Digital Infohub tool, technology guide, article and game in one place.">
+<style>
+  .search-page-form { display: flex; gap: 8px; margin: 20px 0 26px; }
+  .search-page-form input { flex: 1; min-width: 0; min-height: 50px; padding: 12px 16px; border: 1px solid var(--dih-border-strong); border-radius: 12px; background: var(--dih-surface); color: var(--dih-text); font: inherit; }
+  .search-page-form input:focus { outline: 2px solid var(--dih-accent); outline-offset: 2px; }
+  .search-results { display: grid; gap: 10px; }
+  .search-result-card { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--dih-border); border-radius: 12px; background: var(--dih-surface); color: var(--dih-text); text-decoration: none; }
+  .search-result-card:hover { border-color: var(--dih-accent); transform: translateY(-2px); }
+  .search-result-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: var(--dih-surface-3); flex-shrink: 0; }
+  .search-result-card strong { display: block; font-size: 14px; }
+  .search-result-card span span { display: block; color: var(--dih-text-muted); font-size: 12px; line-height: 1.5; margin-top: 3px; }
+  .search-status { color: var(--dih-text-muted); font-size: 13px; margin: 6px 0 16px; }
+</style>
+<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="search digital infohub, tech tools, technology guides, tech articles, browser games">
+<link rel="canonical" href="https://digitalinfohub.net/search">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="Search Digital Infohub — Tools, Guides, Articles and Games">
+<meta property="og:description" content="Search every Digital Infohub tool, technology guide, article and game in one place.">
+<meta property="og:url" content="https://digitalinfohub.net/search">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Search Digital Infohub — Tools, Guides, Articles and Games">
+<meta name="twitter:description" content="Search every Digital Infohub tool, technology guide, article and game in one place.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta name="twitter:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/search?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/search#webpage","url":"https://digitalinfohub.net/search","name":"Search Digital Infohub — Tools, Guides, Articles and Games","description":"Search every Digital Infohub tool, technology guide, article and game in one place.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Search Digital Infohub — Tools, Guides, Articles and Games","item":"https://digitalinfohub.net/search"}]}]}</script>
+<!-- /DIH:HEAD -->
+</head>
+<body>
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1600&amp;h=900&amp;fit=crop&amp;auto=format&amp;q=45')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<a class="dih-skip" href="#dihMain">Skip to main content</a>
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+      <a class="dih-link" href="/">Home</a>
+      <a class="dih-link" href="/software">Software</a>
+      <a class="dih-link" href="/techtopics">Guides</a>
+      <a class="dih-link" href="/blog">Blog</a>
+      <a class="dih-link" href="/techproducts">Tech Products</a>
+      <a class="dih-link" href="/games">Games</a>
+      <a class="dih-link" href="/vr">VR</a>
+      <a class="dih-link" href="/news">News</a>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-trigger" type="button" data-dih-search aria-label="Search Digital Infohub" title="Search (press /)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>
+      <a class="dih-tools" href="/software" title="Free browser tools" aria-label="Free browser tools">⚡<span>Tools</span></a>
+      <button class="dih-icon" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">☀</button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-grid">
+      <a class="dih-drawer-link" href="/">Home</a>
+      <a class="dih-drawer-link" href="/software">Software</a>
+      <a class="dih-drawer-link" href="/techtopics">Guides</a>
+      <a class="dih-drawer-link" href="/blog">Blog</a>
+      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
+      <a class="dih-drawer-link" href="/games">Games</a>
+      <a class="dih-drawer-link" href="/vr">VR</a>
+      <a class="dih-drawer-link" href="/news">News</a>
+    </div>
+    <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/coincompass">Markets</a>
+      <a class="dih-drawer-link" href="/quiz">Tech Quiz</a>
+      <a class="dih-drawer-link" href="/community">Community</a>
+      <a class="dih-drawer-link" href="/search">Search</a>
+      <a class="dih-drawer-link" href="/about">About</a>
+      <a class="dih-drawer-link" href="/services">Services</a>
+      <a class="dih-drawer-link" href="/advertise">Advertise</a>
+      <a class="dih-drawer-link" href="/contact">Contact</a>
+      <button class="dih-drawer-link" type="button" data-dih-digi>💬 Ask Digi</button>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+<main class="dih-page-shell" id="dihMain">
+  <header class="dih-page-hero">
+    <span class="dih-pill"><span class="dih-dot"></span> Search the hub</span>
+    <h1>Find the right page.</h1>
+    <p>Search free tools, plain-language guides, articles, games and VR experiences. You can also press <b>/</b> on any page to open the quick search panel.</p>
+  </header>
+
+  <form class="search-page-form" id="searchPageForm" role="search">
+    <label class="dih-sr" for="searchPageInput">Search Digital Infohub</label>
+    <input id="searchPageInput" type="search" name="q" placeholder="Try “AI”, “password”, “VR” or “games”…" autocomplete="off">
+    <button class="dih-btn dih-btn-primary" type="submit">Search</button>
+  </form>
+  <p class="search-status" id="searchStatus" role="status">Enter a search, or browse the suggested pages below.</p>
+  <div class="search-results" id="searchResults" aria-live="polite"></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var input = document.getElementById('searchPageInput');
+  var form = document.getElementById('searchPageForm');
+  var results = document.getElementById('searchResults');
+  var status = document.getElementById('searchStatus');
+  var records = [];
+  var loaded = false;
+  var params = new URLSearchParams(location.search);
+  if (params.get('q')) input.value = params.get('q');
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function icon(section) {
+    section = String(section || '').toLowerCase();
+    if (section.indexOf('software') !== -1 || section.indexOf('tool') !== -1) return '⚡';
+    if (section.indexOf('game') !== -1) return '🎮';
+    if (section.indexOf('vr') !== -1) return '🥽';
+    if (section.indexOf('guide') !== -1) return '📚';
+    if (section.indexOf('blog') !== -1 || section.indexOf('post') !== -1) return '📝';
+    return '✦';
+  }
+  function render(items, query) {
+    results.innerHTML = '';
+    if (!items.length) {
+      status.textContent = query ? 'No matching pages. Try a broader word.' : 'No pages found.';
+      return;
+    }
+    status.textContent = query ? items.length + ' matching page' + (items.length === 1 ? '' : 's') + '.' : 'Suggested pages';
+    items.forEach(function (item) {
+      var a = document.createElement('a');
+      a.className = 'search-result-card';
+      a.href = item.url;
+      a.innerHTML = '<span class="search-result-icon" aria-hidden="true">' + icon(item.section) + '</span><span><strong>' + esc(item.title) + '</strong><span>' + esc(item.description || item.section || '') + '</span></span>';
+      results.appendChild(a);
+    });
+  }
+  function search() {
+    var q = input.value.toLowerCase().trim();
+    if (!q) { render(records.slice(0, 8), ''); return; }
+    var words = q.split(/\s+/);
+    var items = records.filter(function (item) {
+      var hay = [item.title, item.description, item.section, item.keywords].join(' ').toLowerCase();
+      return words.every(function (word) { return hay.indexOf(word) !== -1; });
+    }).slice(0, 40);
+    render(items, q);
+    var url = new URL(location.href);
+    if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  }
+  fetch('/assets/search-index.json', { credentials: 'same-origin' })
+    .then(function (r) { if (!r.ok) throw new Error('unavailable'); return r.json(); })
+    .then(function (data) {
+      records = Array.isArray(data) ? data : [];
+      loaded = true;
+      search();
+    })
+    .catch(function () {
+      status.textContent = 'Search is unavailable right now. Browse the guides, software or games pages instead.';
+      results.innerHTML = '<a class="search-result-card" href="/techtopics"><span class="search-result-icon">📚</span><span><strong>Browse the guides</strong><span>Plain-language technology explainers.</span></span></a><a class="search-result-card" href="/software"><span class="search-result-icon">⚡</span><span><strong>Browse the tools</strong><span>Free browser utilities and AI assistants.</span></span></a>';
+    });
+  form.addEventListener('submit', function (e) { e.preventDefault(); search(); });
+  input.addEventListener('input', function () { if (loaded) search(); });
+  document.querySelectorAll('[data-search-suggest]').forEach(function (b) {
+    b.addEventListener('click', function () { input.value = b.getAttribute('data-search-suggest'); search(); input.focus(); });
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Browse the most useful places in the hub.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Plain-language guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities, many of which run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/blog">
+        <span class="dih-explore-icon" aria-hidden="true">📝</span>
+        <strong>Blog &amp; analysis</strong>
+        <span>Deep dives on AI, hardware, markets and digital culture.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/games">
+        <span class="dih-explore-icon" aria-hidden="true">🎮</span>
+        <strong>Pixel Palace</strong>
+        <span>Free arcade games, playable on desktop and mobile.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+  
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p>Digital Infohub — Technology, tools and ideas for everyone. Independent guides, working browser tools, free games and a clear view of what comes next.</p>
+      <span class="dih-pill"><span class="dih-dot"></span> Updated daily</span>
+      <div class="dih-social" aria-label="Follow Digital Infohub">
+<a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.7.3-1 1-1z"></path></svg><span class="dih-sr">Facebook</span></a>
+<a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"></path></svg><span class="dih-sr">Instagram</span></a>
+<a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h4c.2 2.1 1.5 3.5 3.5 3.7v4c-1.5 0-2.8-.4-3.9-1.2v5.9a5.9 5.9 0 1 1-5.1-5.8v4a2.3 2.3 0 1 0 1.5 2.2V3Z"></path></svg><span class="dih-sr">TikTok</span></a>
+<a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3A1.5 1.5 0 1 0 4.5 6a1.5 1.5 0 0 0 0-3ZM3 8h3v13H3V8Zm5 0h2.9v1.8h.1c.4-.7 1.5-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21h-3v-6.8c0-1.6-.1-3.7-2.2-3.7-2 0-2.3 1.6-2.3 3.6V21H8V8Z"></path></svg><span class="dih-sr">LinkedIn</span></a>
+<a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path></svg><span class="dih-sr">YouTube</span></a>
+<a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2C10.8 7.8 7.4 4.5 4.7 3.2c-.8-.4-1.2 0-1.2.8v5.3c0 .7.5 1.5 1.1 1.8 1.6.8 5.7 1.4 7.4 1.4-1.7 0-5.8.6-7.4 1.4-.6.3-1.1 1.1-1.1 1.8V21c0 .8.4 1.2 1.2.8 2.7-1.3 6.1-4.6 7.3-7 1.2 2.4 4.6 5.7 7.3 7 .8.4 1.2 0 1.2-.8v-5.3c0-.7-.5-1.5-1.1-1.8-1.6-.8-5.7-1.4-7.4-1.4 1.7 0 5.8-.6 7.4-1.4.6-.3 1.1-1.1 1.1-1.8V4c0-.8-.4-1.2-1.2-.8-2.7 1.3-6.1 4.6-7.3 7Z"></path></svg><span class="dih-sr">Bluesky</span></a>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Guides</a>
+      <a href="/blog">Blog</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR Hub</a>
+      <a href="/news">News</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community">Community</a>
+      <a href="/subscribe">Subscribe</a>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/advertise">Advertise</a>
+      <a href="/quiz">Tech quiz</a>
+      <a href="/search">Search</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Our partners</h3>
+      <a href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">RMDeluxe</a>
+      <a href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">SaveGrow Lab</a>
+      <h3 class="dih-footer-subhead">Information</h3>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/cookie-policy">Cookie Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/affiliate-disclosure">Affiliate Disclosure</a>
+    </div>
+    <div class="dih-footer-col dih-footer-cta">
+      <h3>Stay ahead</h3>
+      <p>One email a week: the technology stories, tools and ideas that actually matter.</p>
+      <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free</a>
+      <p class="dih-footer-small">Free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Technology, tools and ideas for everyone.</span>
+    <nav aria-label="Footer links">
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<div class="dih-ad-slot dih-adsense" aria-label="Sponsored">
+  <span class="dih-ad-label">Sponsored</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+<aside class="dih-ad-slot" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisement</span>
+  <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</aside>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

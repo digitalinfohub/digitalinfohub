@@ -2,7 +2,9 @@
 (function () {
   'use strict';
 
-  var FINNHUB_KEY = 'd9t07ohr01qqd5j2v6rgd9t07ohr01qqd5j2v6s0';
+  /* Quotes come from our same-origin worker. The provider key stays server-side
+     as the FINNHUB_KEY secret and is never shipped to the browser. */
+  var QUOTE_ENDPOINT = '/api/quotes';
   var STOCKS = [
     { sym: 'AAPL', name: 'Apple' },
     { sym: 'NVDA', name: 'NVIDIA' },
@@ -47,16 +49,19 @@
 
   /* ------------------------------------------------------------- market data */
   function getStocks(list) {
-    return Promise.allSettled((list || STOCKS).map(function (s) {
-      return fetchTimeout('https://finnhub.io/api/v1/quote?symbol=' + s.sym + '&token=' + FINNHUB_KEY)
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (!d || d.c == null) throw new Error('no data');
-          return { sym: s.sym, name: s.name, price: Number(d.c), pct: Number(d.dp || 0) };
-        });
-    })).then(function (res) {
-      return res.filter(function (r) { return r.status === 'fulfilled'; }).map(function (r) { return r.value; });
-    });
+    var wanted = list || STOCKS;
+    var bySymbol = {};
+    wanted.forEach(function (s) { bySymbol[s.sym] = s.name; });
+    var symbols = wanted.map(function (s) { return s.sym; }).join(',');
+    return fetchTimeout(QUOTE_ENDPOINT + '?symbols=' + encodeURIComponent(symbols))
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        return (d && Array.isArray(d.quotes) ? d.quotes : []).map(function (q) {
+          if (!q || q.price == null) return null;
+          return { sym: q.symbol, name: bySymbol[q.symbol] || q.symbol, price: Number(q.price), pct: Number(q.changePercent || 0) };
+        }).filter(Boolean);
+      })
+      .catch(function () { return []; });
   }
 
   function getCrypto(list) {
@@ -123,7 +128,7 @@
         '<div class="pulse-right"><div class="pulse-price">' + esc(fmtPrice(it)) + '</div>' +
         '<div class="pulse-chg ' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(it.pct).toFixed(2) + '%</div></div></a>';
     });
-    cards.push('<a class="pulse-card pulse-card--wide" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">DEEP DIVES</div><div class="pulse-name">24 plain-language guides</div></div><div class="pulse-right"><div class="pulse-price">AI →</div><div class="pulse-chg up">Explore</div></div></a>');
+    cards.push('<a class="pulse-card pulse-card--wide" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">DEEP DIVES</div><div class="pulse-name">30 plain-language guides</div></div><div class="pulse-right"><div class="pulse-price">AI →</div><div class="pulse-chg up">Explore</div></div></a>');
     grid.innerHTML = cards.join('');
   }
 
@@ -144,7 +149,7 @@
           grid.innerHTML =
             '<a class="pulse-card" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">MARKETS</div><div class="pulse-name">Live quotes in CoinCompass</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
             '<a class="pulse-card" href="/post/tech-market-sell-off-october-2026"><div class="pulse-left"><div class="pulse-sym">ANALYSIS</div><div class="pulse-name">What the sell-off means</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
-            '<a class="pulse-card pulse-card--wide" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">DEEP DIVES</div><div class="pulse-name">24 plain-language guides</div></div><div class="pulse-right"><div class="pulse-price">AI →</div></div></a>';
+            '<a class="pulse-card pulse-card--wide" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">DEEP DIVES</div><div class="pulse-name">30 plain-language guides</div></div><div class="pulse-right"><div class="pulse-price">AI →</div></div></a>';
         }
         return;
       }

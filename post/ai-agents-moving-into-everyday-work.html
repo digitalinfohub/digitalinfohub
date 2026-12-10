@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-dih="">
+<head>
+  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agents at Work: Google's Gemini Expansion | Digital Infohub</title>
+<meta name="description" content="Google is expanding its Gemini business agent globally, bringing multi-step AI automation into everyday workplace software. Here's why it matters.">
+
+<style>
+:root, [data-theme="light"] {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --ink: #1c1917;
+  --ink-muted: #78716c;
+  --accent: #292524;
+  --border: #e7e5e4;
+  --toggle-icon: #1c1917;
+}
+
+[data-theme="dark"] {
+  --bg: #0c0a09;
+  --surface: #1c1917;
+  --ink: #e7e5e4;
+  --ink-muted: #a8a29e;
+  --accent: #d6d3d1;
+  --border: #292524;
+  --toggle-icon: #e7e5e4;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 100;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.lang-switch {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.lang-switch button {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  padding: 0.55em 0.95em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lang-switch button:hover { color: var(--ink); }
+
+.lang-switch button.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover { border-color: var(--ink-muted); }
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--toggle-icon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.3s ease;
+}
+
+.theme-toggle .icon-moon { display: block; }
+.theme-toggle .icon-sun { display: none; }
+
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+/* ---------- Language content ---------- */
+.lang-content { display: none; }
+.lang-content.active { display: block; }
+
+/* ---------- Header ---------- */
+header {
+  padding: 4rem 0 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+  transition: border-color 0.3s ease;
+}
+
+.meta {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 1rem;
+  transition: color 0.3s ease;
+}
+
+h1 {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  transition: color 0.3s ease;
+}
+
+.subtitle {
+  font-size: 1.125rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+  transition: color 0.3s ease;
+}
+
+/* CJK typography */
+html[lang="ja"] body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Inter", sans-serif; }
+html[lang="ja"] h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif; line-height: 1.4; }
+html[lang="ja"] article p, html[lang="ja"] .subtitle { line-height: 1.95; }
+
+html[lang="zh-Hans"] body { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Inter", sans-serif; }
+html[lang="zh-Hans"] h1 { font-family: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif; line-height: 1.4; }
+html[lang="zh-Hans"] article p, html[lang="zh-Hans"] .subtitle { line-height: 1.95; }
+
+/* ---------- Content ---------- */
+article p {
+  margin-bottom: 1.5rem;
+  transition: color 0.3s ease;
+}
+
+article strong { font-weight: 600; }
+
+figure { margin: 2.5rem 0; }
+
+figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 2px;
+}
+
+figcaption {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 0.75rem;
+  letter-spacing: 0.02em;
+  transition: color 0.3s ease;
+}
+
+/* ---------- Links ---------- */
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border);
+  transition: text-decoration-color 0.2s, color 0.3s ease;
+}
+
+a:hover { text-decoration-color: var(--ink); }
+
+.link-block {
+  display: block;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-decoration: none;
+  margin: 1.5rem 0;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.link-block:hover {
+  border-color: var(--ink-muted);
+  background: var(--surface);
+}
+
+.link-block .label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 0.25rem;
+  transition: color 0.3s ease;
+}
+
+.link-block .url {
+  font-size: 0.875rem;
+  word-break: break-all;
+  transition: color 0.3s ease;
+}
+
+/* ---------- Section headings ---------- */
+h2, h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ---------- Tags ---------- */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  transition: border-color 0.3s ease;
+}
+
+.tag {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+.tag:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  header { padding: 2.5rem 0 1.5rem; }
+  .controls { top: 1rem; right: 1rem; }
+  .theme-toggle { width: 36px; height: 36px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
+  .lang-switch button { padding: 0.5em 0.7em; font-size: 0.68rem; }
+}
+</style>
+<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="technology, AI, digital infohub">
+<link rel="canonical" href="https://digitalinfohub.net/post/ai-agents-moving-into-everyday-work">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="AI agents are moving into everyday work">
+<meta property="og:description" content="Google is expanding its Gemini business agent globally, bringing multi-step AI automation into everyday workplace software. Here's why it matters.">
+<meta property="og:url" content="https://digitalinfohub.net/post/ai-agents-moving-into-everyday-work">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI agents are moving into everyday work">
+<meta name="twitter:description" content="Google is expanding its Gemini business agent globally, bringing multi-step AI automation into everyday workplace software. Here's why it matters.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta name="twitter:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/search?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/post/ai-agents-moving-into-everyday-work#webpage","url":"https://digitalinfohub.net/post/ai-agents-moving-into-everyday-work","name":"AI Agents at Work: Google's Gemini Expansion | Digital Infohub","description":"Google is expanding its Gemini business agent globally, bringing multi-step AI automation into everyday workplace software. Here's why it matters.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","width":1200,"height":630}},{"@type":"BlogPosting","@id":"https://digitalinfohub.net/post/ai-agents-moving-into-everyday-work#article","headline":"AI agents are moving into everyday work","description":"Google is expanding its Gemini business agent globally, bringing multi-step AI automation into everyday workplace software. Here's why it matters.","datePublished":"2026-12-09","dateModified":"2026-12-09","mainEntityOfPage":{"@id":"https://digitalinfohub.net/post/ai-agents-moving-into-everyday-work#webpage"},"image":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","author":{"@type":"Organization","name":"Digital Infohub editorial team","url":"https://digitalinfohub.net/about"},"publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://digitalinfohub.net/blog"},{"@type":"ListItem","position":3,"name":"AI Agents at Work: Google's Gemini Expansion","item":"https://digitalinfohub.net/post/ai-agents-moving-into-everyday-work"}]}]}</script>
+<!-- /DIH:HEAD -->
+</head>
+<body>
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1600&amp;h=900&amp;fit=crop&amp;auto=format&amp;q=45')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<a class="dih-skip" href="#dihMain">Skip to main content</a>
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+      <a class="dih-link" href="/">Home</a>
+      <a class="dih-link" href="/software">Software</a>
+      <a class="dih-link" href="/techtopics">Guides</a>
+      <a class="dih-link" href="/blog">Blog</a>
+      <a class="dih-link" href="/techproducts">Tech Products</a>
+      <a class="dih-link" href="/games">Games</a>
+      <a class="dih-link" href="/vr">VR</a>
+      <a class="dih-link" href="/news">News</a>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-trigger" type="button" data-dih-search aria-label="Search Digital Infohub" title="Search (press /)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>
+      <a class="dih-tools" href="/software" title="Free browser tools" aria-label="Free browser tools">⚡<span>Tools</span></a>
+      <button class="dih-icon" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">☀</button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-grid">
+      <a class="dih-drawer-link" href="/">Home</a>
+      <a class="dih-drawer-link" href="/software">Software</a>
+      <a class="dih-drawer-link" href="/techtopics">Guides</a>
+      <a class="dih-drawer-link" href="/blog">Blog</a>
+      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
+      <a class="dih-drawer-link" href="/games">Games</a>
+      <a class="dih-drawer-link" href="/vr">VR</a>
+      <a class="dih-drawer-link" href="/news">News</a>
+    </div>
+    <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/coincompass">Markets</a>
+      <a class="dih-drawer-link" href="/quiz">Tech Quiz</a>
+      <a class="dih-drawer-link" href="/community">Community</a>
+      <a class="dih-drawer-link" href="/search">Search</a>
+      <a class="dih-drawer-link" href="/about">About</a>
+      <a class="dih-drawer-link" href="/services">Services</a>
+      <a class="dih-drawer-link" href="/advertise">Advertise</a>
+      <a class="dih-drawer-link" href="/contact">Contact</a>
+      <button class="dih-drawer-link" type="button" data-dih-digi>💬 Ask Digi</button>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+
+<div class="controls">
+  <div class="lang-switch" role="group" aria-label="Language selection">
+    <button type="button" data-lang-btn="en" class="active">EN</button>
+    <button type="button" data-lang-btn="ja">日本語</button>
+    <button type="button" data-lang-btn="zh">中文</button>
+  </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+    <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+  </button>
+</div>
+
+<main class="container" id="dihMain">
+
+  <!-- ================= ENGLISH ================= -->
+  <div class="lang-content active" data-lang="en" lang="en">
+    <header>
+      <p class="meta">AI & Work &bull; 9 December 2026 &bull; 6 min read &bull; Digital Infohub editorial</p>
+      <h1>AI Agents Are Moving Into Everyday Work: What Google's Latest Gemini Expansion Means</h1>
+      <p class="subtitle">Google is expanding its Gemini business agent globally, taking multi-step AI automation beyond chat and into the tools people already use at work.</p>
+    </header>
+
+    <article>
+      <p>Artificial intelligence is increasingly moving beyond answering questions and generating text. The next stage is helping people complete actual tasks.</p>
+
+      <p>On 9 December 2026, Google announced a global expansion of its Gemini business agent, bringing its capabilities to more businesses through web, mobile and Google Workspace. The details matter less than the direction: AI is being designed as a working assistant rather than only a conversational interface.</p>
+
+      <h2>From answers to connected actions</h2>
+
+      <p>A chat model can explain a process. An agent is supposed to carry part of that process out. Instead of switching between applications and manually completing every step, a user can increasingly delegate connected tasks to an AI agent.</p>
+
+      <p>Google describes integrations with tools including Gmail, Microsoft 365, Jira, Salesforce, ServiceNow and Slack. The system can help with multi-step activities such as drafting communications, gathering company information, working with spreadsheets and coordinating everyday business processes.</p>
+
+      <p>That list is important because most real work does not happen in one application. A request may involve an email thread, a document, a project tracker and a customer record. An agent becomes more useful when it can work across those systems rather than producing a paragraph that a person must copy elsewhere.</p>
+
+      <h2>Specialised assistants and recurring workflows</h2>
+
+      <p>Google has also introduced specialised assistants called minis, designed to handle recurring workflows such as onboarding, reporting and launch preparation. The idea is to turn a repeated sequence into a reusable helper rather than asking an employee to explain the same process whenever it is needed.</p>
+
+      <p>For a small business, that could be valuable. Consider a weekly report. Traditionally, someone collects information from several applications, organises it, prepares a spreadsheet and writes a summary. An AI agent could potentially coordinate much of that workflow, reducing repetitive work and leaving the human to check the result.</p>
+
+      <p>But the same example shows why oversight matters. The agent needs access to the right information. It also needs to know which figures are final, which are provisional and which decisions require a person.</p>
+
+      <h2>Why this is more than a chatbot upgrade</h2>
+
+      <p>The most useful way to read the expansion is to look at the unit of work. A chatbot answers a message. An agent tries to complete a sequence. That shift changes the design questions.</p>
+
+      <ul>
+        <li><strong>Permissions:</strong> which systems can the agent read, and which can it change?</li>
+        <li><strong>Approval:</strong> which actions happen automatically, and which wait for a human?</li>
+        <li><strong>Traceability:</strong> can a person see what the agent did and where the information came from?</li>
+        <li><strong>Recovery:</strong> what happens when a step fails halfway through a process?</li>
+      </ul>
+
+      <p>These are not minor implementation details. They decide whether an agent saves time or creates a new kind of cleanup work.</p>
+
+      <h2>Availability is still uneven</h2>
+
+      <p>Some of these capabilities are still in preview, so their availability depends on the product and customer configuration. A feature shown in an announcement may reach different regions, plans or integrations at different times. Businesses should test the specific workflow they need rather than assuming that every capability is immediately available.</p>
+
+      <p>It is also sensible to start with a low-risk task. Drafting an internal summary, preparing a first-pass report or organising information for review is easier to reverse than sending external messages or changing records without approval.</p>
+
+            <details class="dih-details">
+        <summary>What should a business check before delegating a task?</summary>
+        <p>Start with access. Which accounts can the agent read? Which can it change? Where is human approval required, and how do you undo a wrong action? Then test one repetitive workflow with a clear owner. A successful demo is not the same as a safe process.</p>
+      </details>
+
+<h2>What this means for you</h2>
+
+      <p>If you use workplace software, expect AI features to appear inside the tools you already open rather than only in a separate chat window. The useful question will become less about which model is best and more about which tasks are safe to delegate.</p>
+
+      <p>Start by mapping one repetitive process. Write down its inputs, outputs, approvals and failure points. Then test whether an agent can handle a narrow part of it with a human check at the end. Keep a record of what changed. Do not give broad access to company information simply because a demo looked smooth.</p>
+
+      <p>For individuals, the practical skill is becoming better at describing a process clearly: what success looks like, what information is allowed, what must never happen and who approves the final result. For organisations, the harder work is governance: permissions, audit trails and clear limits.</p>
+
+      <p>The wider trend is clear. AI is increasingly being developed as a working assistant rather than simply a conversational interface. The most interesting question is no longer just what AI knows, but which useful tasks it can reliably complete.</p>
+
+      <h2>Further reading</h2>
+
+      <ul>
+        <li><a href='/artificialintelligence'>Artificial intelligence: the plain-language guide</a></li>
+        <li><a href='/software'>Free software and browser tools for productive work</a></li>
+        <li><a href='/techtopics'>More technology guides from Digital Infohub</a></li>
+        <li><a href='/news'>Live technology news</a></li>
+        <li><a href='/post/nano-banana-3-precision-image-editing'>Nano Banana 3 and the move to more precise AI editing</a></li>
+        <li><a href='/blog'>More Digital Infohub analysis</a></li>
+      </ul>
+
+      <h2>Source</h2>
+
+      <p><a href='https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/' target='_blank' rel='noopener noreferrer'>Google: Gemini business agent expansion</a></p>
+
+      <p><em>Published 9 December 2026 by Digital Infohub editorial. Features described as previews may change before general release.</em></p>
+      <div class="tags">
+        <a class="tag" href="/search?q=AI">#AI</a>
+        <a class="tag" href="/search?q=AIAgents">#AIAgents</a>
+        <a class="tag" href="/search?q=Gemini">#Gemini</a>
+        <a class="tag" href="/search?q=Productivity">#Productivity</a>
+        <a class="tag" href="/search?q=FutureOfWork">#FutureOfWork</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= 日本語 ================= -->
+  <div class="lang-content" data-lang="ja" lang="ja">
+    <header>
+      <p class="meta">AIと働き方 &bull; 2026年12月9日 &bull; 約6分 &bull; Digital Infohub 編集部</p>
+      <h1>AIエージェントが日常業務へ：GoogleのGemini拡大が意味すること</h1>
+      <p class="subtitle">GoogleはGeminiの業務エージェントを世界へ拡大し、チャットの枠を超えて、仕事で使う既存ツールの中へ多段階のAI自動化を広げようとしています。</p>
+    </header>
+
+    <article>
+      <p>人工知能は、質問に答えて文章を作る段階から、実際の作業を手伝う段階へ進みつつあります。</p>
+
+      <p>2026年12月9日、GoogleはGeminiの業務エージェントを世界規模で拡大し、Web、モバイル、Google Workspaceを通じてより多くの企業が利用できるようにすると発表しました。細部よりも重要なのは方向性です。AIは会話型の画面だけでなく、仕事を進める助手として設計され始めています。</p>
+
+      <h2>回答から、つながった行動へ</h2>
+
+      <p>チャットモデルは手順を説明できます。エージェントは、その手順の一部を実行することが期待されます。複数のアプリを行き来してすべてを手作業で行う代わりに、利用者は関連する作業をAIエージェントに任せられるようになります。</p>
+
+      <p>Googleは、Gmail、Microsoft 365、Jira、Salesforce、ServiceNow、Slackなどのツールとの連携を挙げています。コミュニケーションの下書き、社内情報の収集、表計算の操作、日常的な業務調整など、複数の手順を含む活動を支援できます。</p>
+
+      <p>この一覧が重要なのは、実際の仕事の多くが一つのアプリの中で完結しないからです。依頼にはメールのやり取り、文書、プロジェクト管理、顧客情報が関係します。エージェントは文章を作るだけでなく、それらのシステムをまたいで動けるときに役立ちます。</p>
+
+      <h2>専門アシスタントと繰り返し業務</h2>
+
+      <p>Googleは、オンボーディング、報告、製品立ち上げの準備など、繰り返し発生する業務を扱う「ミニ」と呼ばれる専門アシスタントも導入しました。同じ手順を毎回説明するのではなく、再利用できる補助役にする考え方です。</p>
+
+      <p>小さな企業にとっては価値があるかもしれません。週次報告を例にします。従来は、担当者が複数のアプリから情報を集め、整理し、表計算を準備し、要約を書いていました。AIエージェントがこの流れの多くを調整し、人は結果を確認する役割に移れる可能性があります。</p>
+
+      <p>ただし、この例は監督の重要性も示します。エージェントには適切な情報へのアクセスが必要です。どの数字が確定で、どれが暫定で、どの判断に人が必要かを理解する必要もあります。</p>
+
+      <h2>単なるチャットボットの改良ではない理由</h2>
+
+      <p>今回の拡大を理解するには、仕事の単位に注目すると分かりやすくなります。チャットボットはメッセージに答えます。エージェントは一連の作業を完了しようとします。この変化は、設計上の問いを変えます。</p>
+
+      <ul>
+        <li><strong>権限：</strong> どのシステムを読み取り、どこを変更できるのか。</li>
+        <li><strong>承認：</strong> どの操作を自動化し、どれを人の承認待ちにするのか。</li>
+        <li><strong>追跡可能性：</strong> エージェントが何をしたか、情報の出所を人が確認できるか。</li>
+        <li><strong>復旧：</strong> 途中で処理が失敗したとき、どう戻すのか。</li>
+      </ul>
+
+      <p>これらは小さな実装上の問題ではありません。エージェントが時間を節約するか、新しい後片付けを生むかを決める要素です。</p>
+
+      <h2>利用できる範囲はまだ均一ではない</h2>
+
+      <p>これらの機能の一部はまだプレビュー段階であり、利用可否は製品と顧客の設定によって変わります。発表で示された機能が、地域、料金プラン、連携ごとに異なる時期に届くことがあります。すべての機能がすぐ使えると決めつけず、必要な業務の流れを実際に試すべきです。</p>
+
+      <p>低リスクの作業から始めるのも賢明です。社内要約の下書き、初回版の報告書作成、確認用の情報整理は、外部への送信や承認なしの記録変更より取り消しやすい作業です。</p>
+
+            <details class="dih-details">
+        <summary>業務を任せる前に確認すべきことは？</summary>
+        <p>まず権限です。エージェントはどのアカウントを読み取れるのか、どこを変更できるのか、どの操作に人の承認が必要なのか、誤った操作をどう取り消すのかを確認します。そのうえで、担当者を決めて反復作業を一つだけ試してください。デモの成功と安全な運用は同じではありません。</p>
+      </details>
+
+<h2>あなたにとっての意味</h2>
+
+      <p>仕事用ソフトを使っているなら、AI機能は別のチャット画面だけでなく、普段開いているツールの中に現れるようになります。大切な問いは、どのモデルが優れているかから、どの作業を任せても安全かへ移ります。</p>
+
+      <p>まず一つの繰り返し業務を整理してください。入力、出力、承認、失敗しやすい箇所を書き出します。その上で、エージェントが限られた部分だけを担当し、最後に人が確認する形を試します。何が変わったかを記録し、デモが滑らかだったという理由だけで社内情報への広いアクセスを与えないでください。</p>
+
+      <p>個人に必要なのは、作業を明確に説明する力です。成功の状態、使ってよい情報、決してしてはいけないこと、最終結果を誰が承認するかを伝えます。組織には、権限、監査記録、明確な限界を整える仕事があります。</p>
+
+      <p>大きな流れは明らかです。AIは単なる会話画面ではなく、仕事を進める助手として開発されています。これから重要なのは、AIが何を知っているかだけでなく、どの役立つ作業を確実に完了できるかです。</p>
+
+      <h2>関連コンテンツ</h2>
+
+      <ul>
+        <li><a href='/artificialintelligence'>人工知能の基礎ガイド</a></li>
+        <li><a href='/software'>仕事に使える無料ソフトとブラウザツール</a></li>
+        <li><a href='/techtopics'>Digital Infohubのテクノロジーガイド</a></li>
+        <li><a href='/news'>最新のテクノロジーニュース</a></li>
+        <li><a href='/post/nano-banana-3-precision-image-editing'>Nano Banana 3とAI画像編集の精密化</a></li>
+      </ul>
+
+      <h2>情報源</h2>
+
+      <p><a href='https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/' target='_blank' rel='noopener noreferrer'>Google：Gemini業務エージェントの拡大</a></p>
+
+      <p><em>2026年12月9日公開。Digital Infohub編集部。プレビューとして説明された機能は、正式提供までに変わる可能性があります。</em></p>
+      <div class="tags">
+        <a class="tag" href="/search?q=AI">#AI</a>
+        <a class="tag" href="/search?q=AIAgents">#AIAgents</a>
+        <a class="tag" href="/search?q=Gemini">#Gemini</a>
+        <a class="tag" href="/search?q=Productivity">#Productivity</a>
+        <a class="tag" href="/search?q=FutureOfWork">#FutureOfWork</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= 中文 ================= -->
+  <div class="lang-content" data-lang="zh" lang="zh-Hans">
+    <header>
+      <p class="meta">AI 与工作 &bull; 2026年12月9日 &bull; 约6分钟阅读 &bull; Digital Infohub 编辑部</p>
+      <h1>AI 智能体进入日常工作：Google 最新 Gemini 扩展意味着什么</h1>
+      <p class="subtitle">Google 正在全球扩展 Gemini 业务智能体，让多步骤 AI 自动化不再局限于聊天，而进入人们日常使用的办公工具。</p>
+    </header>
+
+    <article>
+      <p>人工智能正在从回答问题、生成文字，逐步走向帮助人们完成实际任务。</p>
+
+      <p>2026 年 12 月 9 日，Google 宣布在全球扩展 Gemini 业务智能体，通过网页、移动端和 Google Workspace 让更多企业使用。具体细节不如方向重要：AI 正被设计成工作助手，而不只是聊天界面。</p>
+
+      <h2>从回答到连贯行动</h2>
+
+      <p>聊天模型可以解释一个流程，智能体则应承担流程中的一部分。用户不必在多个应用之间切换、手动完成每一步，而可以把相互关联的任务交给 AI 智能体处理。</p>
+
+      <p>Google 提到与 Gmail、Microsoft 365、Jira、Salesforce、ServiceNow 和 Slack 等工具的集成。系统可以协助起草沟通内容、收集公司信息、处理电子表格以及协调日常业务流程等多步骤活动。</p>
+
+      <p>这份名单很重要，因为真实工作通常不局限于一个应用。一个请求可能涉及邮件、文档、项目跟踪和客户记录。智能体只有在这些系统之间行动，而不是只生成一段需要人工复制到别处的文字时，才更有价值。</p>
+
+      <h2>专业助手与重复流程</h2>
+
+      <p>Google 还推出了名为 minis 的专业助手，用于处理入职、报告和产品发布准备等重复流程。其思路是把反复出现的步骤变成可重复使用的助手，而不是每次都需要员工重新解释同一套流程。</p>
+
+      <p>对小型企业来说，这可能很有价值。以每周报告为例：过去，员工要从多个应用收集信息，整理内容，准备表格并撰写摘要。AI 智能体可能协调其中大部分流程，减少重复劳动，让人负责检查结果。</p>
+
+      <p>但这个例子也说明了监督的重要性。智能体需要访问正确的信息，也要知道哪些数字是最终值、哪些仍是暂定值，以及哪些决定必须由人做出。</p>
+
+      <h2>为什么这不只是聊天机器人升级</h2>
+
+      <p>理解这次扩展的好方法，是看工作的单位。聊天机器人回答一条消息，智能体尝试完成一串任务。这个变化改变了设计问题。</p>
+
+      <ul>
+        <li><strong>权限：</strong> 智能体可以读取哪些系统，又可以修改哪些内容？</li>
+        <li><strong>批准：</strong> 哪些操作自动执行，哪些等待人工确认？</li>
+        <li><strong>可追溯性：</strong> 人能否看到智能体做了什么、信息来自哪里？</li>
+        <li><strong>恢复：</strong> 如果流程中途失败，如何回退和修复？</li>
+      </ul>
+
+      <p>这些都不是细小的实现问题。它们决定智能体是节省时间，还是制造一种新的收尾工作。</p>
+
+      <h2>可用范围仍不均衡</h2>
+
+      <p>其中一些能力仍处于预览阶段，能否使用取决于产品和客户配置。公告中展示的功能可能在不同地区、套餐或集成中分批推出。企业应测试自己真正需要的工作流程，不要假设每项能力都立即可用。</p>
+
+      <p>从低风险任务开始也很合理。起草内部摘要、制作报告初稿或整理待审核信息，比未经批准就发送外部消息或修改记录更容易撤回。</p>
+
+            <details class="dih-details">
+        <summary>把任务交给代理前，企业应检查什么？</summary>
+        <p>先看权限：代理能读取哪些账户、能修改什么、哪些操作需要人工批准，以及错误操作如何撤销。然后选择一个重复流程，明确负责人并小范围测试。演示成功不等于流程安全。</p>
+      </details>
+
+<h2>这对你意味着什么</h2>
+
+      <p>如果你使用办公软件，AI 功能将越来越多地出现在你原本就打开的工具里，而不只是单独的聊天窗口。真正有用的问法会从哪个模型最好，变成哪些任务可以安全委托。</p>
+
+      <p>先梳理一个重复流程。写下输入、输出、批准环节和容易失败的地方。然后测试智能体是否只处理其中一个有限部分，并由人在最后检查。记录改变了什么。不要因为演示看起来很顺畅，就给予访问公司信息的广泛权限。</p>
+
+      <p>对个人来说，实用技能是更清楚地描述流程：成功是什么样，允许使用哪些信息，哪些事情绝不能发生，最终结果由谁批准。对组织来说，更难的工作是治理：权限、审计记录和明确边界。</p>
+
+      <p>更大的趋势很清楚：AI 正被开发成工作助手，而不只是对话界面。现在最有意思的问题不再只是 AI 知道什么，而是它能可靠完成哪些有用的任务。</p>
+
+      <h2>延伸阅读</h2>
+
+      <ul>
+        <li><a href='/artificialintelligence'>人工智能入门指南</a></li>
+        <li><a href='/software'>用于高效工作的免费软件与浏览器工具</a></li>
+        <li><a href='/techtopics'>Digital Infohub 科技指南</a></li>
+        <li><a href='/news'>实时科技新闻</a></li>
+        <li><a href='/post/nano-banana-3-precision-image-editing'>Nano Banana 3 与更精准的 AI 图像编辑</a></li>
+      </ul>
+
+      <h2>来源</h2>
+
+      <p><a href='https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/' target='_blank' rel='noopener noreferrer'>Google：Gemini 业务智能体扩展</a></p>
+
+      <p><em>2026 年 12 月 9 日发布，Digital Infohub 编辑部。文中描述为预览的功能可能在正式发布前变化。</em></p>
+      <div class="tags">
+        <a class="tag" href="/search?q=AI">#AI</a>
+        <a class="tag" href="/search?q=AIAgents">#AIAgents</a>
+        <a class="tag" href="/search?q=Gemini">#Gemini</a>
+        <a class="tag" href="/search?q=Productivity">#Productivity</a>
+        <a class="tag" href="/search?q=FutureOfWork">#FutureOfWork</a>
+      </div>
+    </article>
+  </div>
+
+</main>
+
+<script>
+(function() {
+  var html = document.documentElement;
+
+  /* ---------- Theme ---------- */
+  var toggle = document.getElementById('themeToggle');
+  var storedTheme = localStorage.getItem('theme');
+
+  if (storedTheme) {
+    html.setAttribute('data-theme', storedTheme);
+  } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    html.setAttribute('data-theme', 'dark');
+  }
+
+  toggle.addEventListener('click', function() {
+    var current = html.getAttribute('data-theme');
+    var next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+
+  /* ---------- Language ---------- */
+  var titles = {
+    en: "AI Agents Are Moving Into Everyday Work: What Google's Latest Gemini Expansion Means",
+    ja: "AIエージェントが日常業務へ：GoogleのGemini拡大が意味すること",
+    zh: "AI 智能体进入日常工作：Google 最新 Gemini 扩展意味着什么"
+  };
+
+  var htmlLang = { en: 'en', ja: 'ja', zh: 'zh-Hans' };
+
+  function detectLang() {
+    var nav = (navigator.language || 'en').toLowerCase();
+    if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('zh') === 0) return 'zh';
+    return 'en';
+  }
+
+  function setLang(lang) {
+    document.querySelectorAll('.lang-content').forEach(function(block) {
+      block.classList.toggle('active', block.getAttribute('data-lang') === lang);
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function(btn) {
+      var isActive = btn.getAttribute('data-lang-btn') === lang;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive);
+    });
+    html.setAttribute('lang', htmlLang[lang]);
+    document.title = titles[lang];
+    localStorage.setItem('lang', lang);
+  }
+
+  document.querySelectorAll('[data-lang-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      setLang(btn.getAttribute('data-lang-btn'));
+    });
+  });
+
+  setLang(localStorage.getItem('lang') || detectLang());
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Related guides, tools and analysis from the hub.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/blog">
+        <span class="dih-explore-icon" aria-hidden="true">📝</span>
+        <strong>Blog &amp; analysis</strong>
+        <span>Deep dives on AI, hardware, markets and digital culture.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Plain-language guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities, many of which run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/subscribe">
+        <span class="dih-explore-icon" aria-hidden="true">✉️</span>
+        <strong>Subscribe</strong>
+        <span>Weekly tech intelligence in your inbox, free.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+  <aside class="dih-partner" aria-label="Sponsored partner: RMDeluxe">
+  <div class="dih-partner-mark dih-partner-mark--jewellery" aria-hidden="true"><span>◈</span><span>◇</span><span>◈</span></div>
+  <div class="dih-partner-body">
+    <span class="dih-partner-label">Sponsored partner</span>
+    <strong>Discover RMDeluxe</strong>
+    <p>Explore handmade jewellery created by a UK-based creative duo. Browse distinctive earrings and vintage-inspired bracelets, with pieces that make thoughtful gifts or add something different to your everyday style.</p>
+  </div>
+  <a class="dih-partner-link" href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">Explore RMDeluxe →</a>
+</aside>
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p>Digital Infohub — Technology, tools and ideas for everyone. Independent guides, working browser tools, free games and a clear view of what comes next.</p>
+      <span class="dih-pill"><span class="dih-dot"></span> Updated daily</span>
+      <div class="dih-social" aria-label="Follow Digital Infohub">
+<a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.7.3-1 1-1z"></path></svg><span class="dih-sr">Facebook</span></a>
+<a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"></path></svg><span class="dih-sr">Instagram</span></a>
+<a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h4c.2 2.1 1.5 3.5 3.5 3.7v4c-1.5 0-2.8-.4-3.9-1.2v5.9a5.9 5.9 0 1 1-5.1-5.8v4a2.3 2.3 0 1 0 1.5 2.2V3Z"></path></svg><span class="dih-sr">TikTok</span></a>
+<a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3A1.5 1.5 0 1 0 4.5 6a1.5 1.5 0 0 0 0-3ZM3 8h3v13H3V8Zm5 0h2.9v1.8h.1c.4-.7 1.5-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21h-3v-6.8c0-1.6-.1-3.7-2.2-3.7-2 0-2.3 1.6-2.3 3.6V21H8V8Z"></path></svg><span class="dih-sr">LinkedIn</span></a>
+<a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path></svg><span class="dih-sr">YouTube</span></a>
+<a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2C10.8 7.8 7.4 4.5 4.7 3.2c-.8-.4-1.2 0-1.2.8v5.3c0 .7.5 1.5 1.1 1.8 1.6.8 5.7 1.4 7.4 1.4-1.7 0-5.8.6-7.4 1.4-.6.3-1.1 1.1-1.1 1.8V21c0 .8.4 1.2 1.2.8 2.7-1.3 6.1-4.6 7.3-7 1.2 2.4 4.6 5.7 7.3 7 .8.4 1.2 0 1.2-.8v-5.3c0-.7-.5-1.5-1.1-1.8-1.6-.8-5.7-1.4-7.4-1.4 1.7 0 5.8-.6 7.4-1.4.6-.3 1.1-1.1 1.1-1.8V4c0-.8-.4-1.2-1.2-.8-2.7 1.3-6.1 4.6-7.3 7Z"></path></svg><span class="dih-sr">Bluesky</span></a>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Guides</a>
+      <a href="/blog">Blog</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR Hub</a>
+      <a href="/news">News</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community">Community</a>
+      <a href="/subscribe">Subscribe</a>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/advertise">Advertise</a>
+      <a href="/quiz">Tech quiz</a>
+      <a href="/search">Search</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Our partners</h3>
+      <a href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">RMDeluxe</a>
+      <a href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">SaveGrow Lab</a>
+      <h3 class="dih-footer-subhead">Information</h3>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/cookie-policy">Cookie Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/affiliate-disclosure">Affiliate Disclosure</a>
+    </div>
+    <div class="dih-footer-col dih-footer-cta">
+      <h3>Stay ahead</h3>
+      <p>One email a week: the technology stories, tools and ideas that actually matter.</p>
+      <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free</a>
+      <p class="dih-footer-small">Free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Technology, tools and ideas for everyone.</span>
+    <nav aria-label="Footer links">
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<div class="dih-ad-slot dih-adsense" aria-label="Sponsored">
+  <span class="dih-ad-label">Sponsored</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+<aside class="dih-ad-slot" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisement</span>
+  <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</aside>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

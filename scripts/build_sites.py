@@ -16,7 +16,7 @@ OUT = ROOT / "freebuff-sites-build"
 PUBLIC = OUT / "assets"
 
 PUBLIC_ROOT_FILES = [
-    "ads.txt", "favicon.ico", "robots.txt", "site.webmanifest", "sitemap.xml",
+    "ads.txt", "favicon.ico", "llms.txt", "robots.txt", "site.webmanifest", "sitemap.xml",
 ]
 SKIP_PARTS = {"__pycache__", ".git", ".wrangler", "node_modules", "scripts", "_posts"}
 
@@ -78,8 +78,9 @@ def main():
     print(f"built {OUT.relative_to(ROOT)}: {len(files)} public files, {size / 1024 / 1024:.2f} MiB")
 
     required = ["index.html", "news.html", "quiz.html", "techtopics.html", "software.html",
-                "assets/site.css", "assets/site.js", "assets/digi.js", "assets/digi.png",
-                "assets/news.js", "assets/quiz.js", "assets/chat-markdown.js",
+                "assets/site.css", "assets/experience.css", "assets/site.js", "assets/digi.js", "assets/digi.png",
+                "assets/news.js", "assets/quiz.js", "assets/chat-markdown.js", "assets/search-index.json",
+                "vr.html", "signal-shift.html", "privacy-policy.html", "cookie-policy.html", "affiliate-disclosure.html", "llms.txt",
                 "api/news does not need a file"]
     missing = [name for name in required if not name.startswith("api/") and not (PUBLIC / name).exists()]
     if missing:

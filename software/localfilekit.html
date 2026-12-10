@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-dih>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Local FileKit — Private Image Resizer and Converter | Digital Infohub</title>
+<meta name="description" content="Resize, convert and compress images in your browser. Local FileKit keeps files on your device: no uploads and no accounts.">
+<meta name="color-scheme" content="dark light">
+<style>
+  .lfk {
+    --lfk-line: var(--dih-border, rgba(255, 255, 255, .08));
+    --lfk-line-strong: var(--dih-border-strong, rgba(255, 255, 255, .16));
+    --lfk-panel: var(--dih-surface, #101019);
+    --lfk-panel-2: var(--dih-surface-2, #15151f);
+    --lfk-panel-3: var(--dih-surface-3, #1c1c29);
+    --lfk-text: var(--dih-text, #f4f6fb);
+    --lfk-sub: var(--dih-text-sub, #a8aebe);
+    --lfk-muted: var(--dih-text-muted, #6d7387);
+    --lfk-accent: var(--dih-accent, #4c8dff);
+    --lfk-accent-2: var(--dih-accent-2, #8b5cf6);
+    --lfk-green: var(--dih-green, #34d399);
+    --lfk-red: var(--dih-red, #fb7185);
+    --lfk-orange: var(--dih-orange, #fbbf24);
+    --lfk-radius: 18px;
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    padding: 34px 22px 76px;
+    color: var(--lfk-text);
+  }
+
+  .lfk *,
+  .lfk *::before,
+  .lfk *::after { box-sizing: border-box; }
+
+  .lfk-hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 18px;
+    padding: clamp(24px, 5vw, 44px);
+    border: 1px solid var(--lfk-line);
+    border-radius: 24px;
+    background:
+      radial-gradient(520px 260px at 8% 0%, rgba(76, 141, 255, .2), transparent 70%),
+      radial-gradient(420px 260px at 96% 10%, rgba(139, 92, 246, .14), transparent 72%),
+      var(--lfk-panel);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .22);
+  }
+  .lfk-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(120deg, rgba(255, 255, 255, .05), transparent 35%, rgba(76, 141, 255, .04));
+    mask-image: linear-gradient(#000, transparent 65%);
+  }
+  .lfk-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    color: var(--lfk-accent);
+    font-family: var(--dih-mono, monospace);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .lfk-kicker::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lfk-green);
+    box-shadow: 0 0 12px rgba(52, 211, 153, .8);
+  }
+  .lfk h1 {
+    max-width: 850px;
+    margin: 0;
+    font-size: clamp(32px, 5.5vw, 58px);
+    line-height: 1.04;
+    letter-spacing: -.045em;
+    font-weight: 850;
+  }
+  .lfk h1 span {
+    display: block;
+    color: var(--lfk-accent);
+    background: linear-gradient(100deg, var(--lfk-accent), var(--lfk-accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lfk-lede {
+    max-width: 710px;
+    margin: 0;
+    color: var(--lfk-sub);
+    font-size: clamp(14px, 1.7vw, 16px);
+    line-height: 1.7;
+  }
+  .lfk-privacy {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 760px;
+    margin-top: 4px;
+    padding: 13px 15px;
+    border: 1px solid rgba(52, 211, 153, .24);
+    border-radius: 13px;
+    background: rgba(52, 211, 153, .06);
+    color: var(--lfk-sub);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .lfk-privacy svg { flex: 0 0 auto; margin-top: 1px; color: var(--lfk-green); }
+  .lfk-privacy strong { color: var(--lfk-text); }
+  .lfk-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lfk-fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border: 1px solid var(--lfk-line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .025);
+    color: var(--lfk-muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .lfk-fact b { color: var(--lfk-sub); font-weight: 700; }
+
+  .lfk-workspace {
+    display: grid;
+    gap: 18px;
+    margin-top: 24px;
+  }
+  .lfk-drop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    gap: 10px;
+    min-height: 220px;
+    padding: 28px 22px;
+    border: 1.5px dashed var(--lfk-line-strong);
+    border-radius: var(--lfk-radius);
+    background:
+      radial-gradient(380px 160px at 50% 0%, rgba(76, 141, 255, .1), transparent 78%),
+      var(--lfk-panel);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, transform .2s;
+  }
+  .lfk-drop:hover,
+  .lfk-drop:focus-visible,
+  .lfk-drop.is-over {
+    border-color: var(--lfk-accent);
+    background:
+      radial-gradient(420px 180px at 50% 0%, rgba(76, 141, 255, .18), transparent 78%),
+      var(--lfk-panel-2);
+  }
+  .lfk-drop.is-over { transform: translateY(-2px); }
+  .lfk-drop-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border: 1px solid rgba(76, 141, 255, .35);
+    border-radius: 16px;
+    background: rgba(76, 141, 255, .12);
+    color: var(--lfk-accent);
+    font-size: 24px;
+  }
+  .lfk-drop h2 { margin: 2px 0 0; font-size: 17px; letter-spacing: -.02em; }
+  .lfk-drop p { margin: 0; max-width: 540px; color: var(--lfk-muted); font-size: 12.5px; line-height: 1.55; }
+  .lfk-choose {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    min-height: 40px;
+    padding: 9px 17px;
+    border: 1px solid rgba(76, 141, 255, .38);
+    border-radius: 999px;
+    background: var(--lfk-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(76, 141, 255, .22);
+  }
+  .lfk-choose:hover { filter: brightness(1.08); }
+  .lfk-choose:active { transform: scale(.98); }
+  .lfk-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .lfk-settings {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, 1.4fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--lfk-line);
+    border-radius: var(--lfk-radius);
+    background: var(--lfk-panel);
+  }
+  .lfk-field { display: grid; gap: 6px; min-width: 0; }
+  .lfk-field label,
+  .lfk-field legend {
+    color: var(--lfk-muted);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .lfk-field select,
+  .lfk-field input[type="number"] {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--lfk-line-strong);
+    border-radius: 10px;
+    background: var(--lfk-panel-2);
+    color: var(--lfk-text);
+    font: inherit;
+    font-size: 13px;
+  }
+  .lfk-field select:focus,
+  .lfk-field input:focus { outline: 2px solid var(--lfk-accent); outline-offset: 2px; }
+  .lfk-size-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+  .lfk-size-row span { color: var(--lfk-muted); font-family: var(--dih-mono, monospace); font-size: 12px; }
+  .lfk-quality { display: grid; gap: 7px; }
+  .lfk-quality-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .lfk-quality-head output { color: var(--lfk-accent); font-family: var(--dih-mono, monospace); font-size: 11px; font-weight: 700; }
+  .lfk-quality input { width: 100%; accent-color: var(--lfk-accent); }
+  .lfk-quality small { color: var(--lfk-muted); font-size: 10px; line-height: 1.35; }
+  .lfk-quality[data-disabled="true"] { opacity: .55; }
+  .lfk-actions { display: flex; align-items: center; gap: 8px; }
+  .lfk-btn {
+    min-height: 42px;
+    padding: 9px 15px;
+    border: 1px solid var(--lfk-line-strong);
+    border-radius: 10px;
+    background: var(--lfk-panel-2);
+    color: var(--lfk-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .lfk-btn:hover { border-color: var(--lfk-accent); background: var(--lfk-panel-3); }
+  .lfk-btn:active { transform: scale(.98); }
+  .lfk-btn.primary {
+    border-color: var(--lfk-accent);
+    background: linear-gradient(120deg, var(--lfk-accent), var(--lfk-accent-2));
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(76, 141, 255, .2);
+  }
+  .lfk-btn.ghost { background: transparent; color: var(--lfk-sub); }
+  .lfk-btn:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+
+  .lfk-status {
+    min-height: 20px;
+    margin: 0;
+    padding: 0 2px;
+    color: var(--lfk-muted);
+    font-family: var(--dih-mono, monospace);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .lfk-status[data-tone="error"] { color: var(--lfk-red); }
+  .lfk-status[data-tone="success"] { color: var(--lfk-green); }
+
+  .lfk-results {
+    border: 1px solid var(--lfk-line);
+    border-radius: var(--lfk-radius);
+    background: var(--lfk-panel);
+    overflow: hidden;
+  }
+  .lfk-results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--lfk-line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent);
+  }
+  .lfk-results-title { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .lfk-results-head h2 { margin: 0; font-size: 15px; letter-spacing: -.015em; }
+  .lfk-count {
+    color: var(--lfk-muted);
+    font-family: var(--dih-mono, monospace);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+  .lfk-result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lfk-queue { display: grid; gap: 0; }
+  .lfk-empty {
+    padding: 34px 20px;
+    color: var(--lfk-muted);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .lfk-empty strong { display: block; margin-bottom: 4px; color: var(--lfk-sub); }
+  .lfk-item {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--lfk-line);
+  }
+  .lfk-item:last-child { border-bottom: 0; }
+  .lfk-thumb {
+    width: 72px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--lfk-line);
+    border-radius: 9px;
+    background: var(--lfk-panel-2);
+    color: var(--lfk-muted);
+    font-size: 10px;
+  }
+  .lfk-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lfk-info { min-width: 0; display: grid; gap: 4px; }
+  .lfk-name {
+    margin: 0;
+    overflow: hidden;
+    color: var(--lfk-text);
+    font-size: 13px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lfk-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    color: var(--lfk-muted);
+    font-family: var(--dih-mono, monospace);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .lfk-meta .good { color: var(--lfk-green); }
+  .lfk-meta .bad { color: var(--lfk-orange); }
+  .lfk-error { margin: 2px 0 0; color: var(--lfk-red); font-size: 11px; line-height: 1.45; }
+  .lfk-item-side { display: flex; align-items: center; gap: 7px; justify-content: flex-end; }
+  .lfk-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border: 1px solid var(--lfk-line);
+    border-radius: 999px;
+    color: var(--lfk-muted);
+    font-family: var(--dih-mono, monospace);
+    font-size: 9px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .lfk-state::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .lfk-state[data-state="ready"] { color: var(--lfk-accent); }
+  .lfk-state[data-state="processing"] { color: var(--lfk-orange); }
+  .lfk-state[data-state="done"] { color: var(--lfk-green); }
+  .lfk-state[data-state="error"] { color: var(--lfk-red); }
+  .lfk-mini {
+    min-height: 32px;
+    padding: 5px 8px;
+    border: 1px solid var(--lfk-line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--lfk-sub);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .lfk-mini:hover { border-color: var(--lfk-accent); color: var(--lfk-text); }
+  .lfk-mini.danger:hover { border-color: var(--lfk-red); color: var(--lfk-red); }
+  .lfk-mini:disabled { opacity: .35; cursor: not-allowed; }
+
+  .lfk-help {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .lfk-help-card {
+    padding: 17px;
+    border: 1px solid var(--lfk-line);
+    border-radius: 14px;
+    background: var(--lfk-panel);
+  }
+  .lfk-help-card h2 { margin: 0 0 5px; font-size: 13px; letter-spacing: -.01em; }
+  .lfk-help-card p { margin: 0; color: var(--lfk-muted); font-size: 11.5px; line-height: 1.6; }
+  .lfk-help-card strong { color: var(--lfk-sub); }
+  .lfk-help-icon { display: block; margin-bottom: 9px; color: var(--lfk-accent); font-size: 17px; }
+
+  @media (max-width: 980px) {
+    .lfk-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lfk-actions { grid-column: 1 / -1; justify-content: flex-end; }
+    .lfk-help { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 660px) {
+    .lfk { padding: 20px 14px 56px; }
+    .lfk-hero { padding: 22px 18px; border-radius: 18px; }
+    .lfk-settings { grid-template-columns: 1fr; padding: 14px; }
+    .lfk-actions { justify-content: stretch; }
+    .lfk-actions .lfk-btn { flex: 1; }
+    .lfk-item { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 12px 14px; }
+    .lfk-thumb { width: 54px; height: 48px; }
+    .lfk-item-side { grid-column: 1 / -1; justify-content: flex-start; padding-left: 64px; }
+    .lfk-help { grid-template-columns: 1fr; }
+    .lfk-results-head { align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lfk *, .lfk *::before, .lfk *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+<!-- DIH:HEAD -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="Resize, convert and compress images without uploading them., free online tool, browser tool, digital infohub">
+<link rel="canonical" href="https://digitalinfohub.net/software/localfilekit">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="Local FileKit — Private Image Resizer and Converter | Digital Infohub">
+<meta property="og:description" content="Resize, convert and compress images in your browser. Local FileKit keeps files on your device: no uploads and no accounts.">
+<meta property="og:url" content="https://digitalinfohub.net/software/localfilekit">
+<meta property="og:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Local FileKit — Private Image Resizer and Converter | Digital Infohub">
+<meta name="twitter:description" content="Resize, convert and compress images in your browser. Local FileKit keeps files on your device: no uploads and no accounts.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=630&amp;fit=crop&amp;auto=format&amp;q=80&amp;fm=jpg">
+<meta name="twitter:image:alt" content="Glowing blue network lines and nodes forming a digital mesh">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/experience.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology hub with free browser tools, practical guides, games and clear technology news for everyone.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/search?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/software/localfilekit#webpage","url":"https://digitalinfohub.net/software/localfilekit","name":"Local FileKit — Private Image Resizer and Converter | Digital Infohub","description":"Resize, convert and compress images in your browser. Local FileKit keeps files on your device: no uploads and no accounts.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&h=630&fit=crop&auto=format&q=80&fm=jpg","width":1200,"height":630}},{"@type":"SoftwareApplication","@id":"https://digitalinfohub.net/software/localfilekit#app","name":"Local FileKit","description":"Resize, convert and compress images in your browser. Local FileKit keeps files on your device: no uploads and no accounts.","url":"https://digitalinfohub.net/software/localfilekit","applicationCategory":"WebApplication","operatingSystem":"Any modern browser with JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Software","item":"https://digitalinfohub.net/software"},{"@type":"ListItem","position":3,"name":"Local FileKit — Private Image Resizer and Converter","item":"https://digitalinfohub.net/software/localfilekit"}]}]}</script>
+<!-- /DIH:HEAD -->
+</head>
+<body>
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1600&amp;h=900&amp;fit=crop&amp;auto=format&amp;q=45')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<a class="dih-skip" href="#dihMain">Skip to main content</a>
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+      <a class="dih-link" href="/">Home</a>
+      <a class="dih-link" href="/software">Software</a>
+      <a class="dih-link" href="/techtopics">Guides</a>
+      <a class="dih-link" href="/blog">Blog</a>
+      <a class="dih-link" href="/techproducts">Tech Products</a>
+      <a class="dih-link" href="/games">Games</a>
+      <a class="dih-link" href="/vr">VR</a>
+      <a class="dih-link" href="/news">News</a>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-trigger" type="button" data-dih-search aria-label="Search Digital Infohub" title="Search (press /)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>
+      <a class="dih-tools" href="/software" title="Free browser tools" aria-label="Free browser tools">⚡<span>Tools</span></a>
+      <button class="dih-icon" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">☀</button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-grid">
+      <a class="dih-drawer-link" href="/">Home</a>
+      <a class="dih-drawer-link" href="/software">Software</a>
+      <a class="dih-drawer-link" href="/techtopics">Guides</a>
+      <a class="dih-drawer-link" href="/blog">Blog</a>
+      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
+      <a class="dih-drawer-link" href="/games">Games</a>
+      <a class="dih-drawer-link" href="/vr">VR</a>
+      <a class="dih-drawer-link" href="/news">News</a>
+    </div>
+    <div class="dih-drawer-sub">
+      <a class="dih-drawer-link" href="/coincompass">Markets</a>
+      <a class="dih-drawer-link" href="/quiz">Tech Quiz</a>
+      <a class="dih-drawer-link" href="/community">Community</a>
+      <a class="dih-drawer-link" href="/search">Search</a>
+      <a class="dih-drawer-link" href="/about">About</a>
+      <a class="dih-drawer-link" href="/services">Services</a>
+      <a class="dih-drawer-link" href="/advertise">Advertise</a>
+      <a class="dih-drawer-link" href="/contact">Contact</a>
+      <button class="dih-drawer-link" type="button" data-dih-digi>💬 Ask Digi</button>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+<main class="lfk" id="lfkMain">
+  <header class="lfk-hero">
+    <span class="lfk-kicker">Local-first image toolkit</span>
+    <h1>Resize, convert and compress images <span>without uploading them.</span></h1>
+    <p class="lfk-lede">A private image utility that runs in your browser. Drop a batch, set a maximum size and output format, then download the results. Your files never leave your device.</p>
+    <div class="lfk-privacy">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div><strong>Private by design.</strong> Images are read, resized and encoded by this page on your device. Nothing is uploaded to Digital Infohub or any third party.</div>
+    </div>
+    <div class="lfk-facts" aria-label="Image limits">
+      <span class="lfk-fact"><b>Batch</b> processing</span>
+      <span class="lfk-fact"><b>50 MB</b> per file</span>
+      <span class="lfk-fact"><b>JPEG · WebP · PNG</b></span>
+      <span class="lfk-fact"><b>No signup</b></span>
+    </div>
+  </header>
+
+  <div class="lfk-workspace">
+    <section class="lfk-drop" id="lfkDropZone" role="button" tabindex="0" aria-label="Drop images here, or press Enter to choose files" aria-describedby="lfkDropHelp">
+      <span class="lfk-drop-icon" aria-hidden="true">⇩</span>
+      <h2>Drop images here</h2>
+      <p id="lfkDropHelp">Drop several JPG, PNG or WebP files at once, or choose them from your device. The original files stay untouched.</p>
+      <span class="lfk-choose" id="lfkChooseButton" aria-hidden="true">Choose images</span>
+      <input class="lfk-file" id="lfkFileInput" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+    </section>
+
+    <section class="lfk-settings" aria-labelledby="lfkSettingsTitle">
+      <h2 id="lfkSettingsTitle" class="lfk-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Output settings</h2>
+      <div class="lfk-field">
+        <label for="lfkFormat">Output format</label>
+        <select id="lfkFormat">
+          <option value="image/webp">WebP — smaller files</option>
+          <option value="image/jpeg">JPEG — universal</option>
+          <option value="image/png">PNG — lossless</option>
+        </select>
+      </div>
+      <div class="lfk-field">
+        <label for="lfkMaxWidth">Maximum width</label>
+        <input id="lfkMaxWidth" type="number" min="1" max="12000" step="1" value="1920" inputmode="numeric" aria-describedby="lfkResizeHelp">
+      </div>
+      <div class="lfk-field">
+        <label for="lfkMaxHeight">Maximum height</label>
+        <input id="lfkMaxHeight" type="number" min="1" max="12000" step="1" value="1920" inputmode="numeric" aria-describedby="lfkResizeHelp">
+      </div>
+      <div class="lfk-quality" id="lfkQualityWrap">
+        <div class="lfk-quality-head">
+          <label for="lfkQuality">Quality</label>
+          <output id="lfkQualityValue" for="lfkQuality">82%</output>
+        </div>
+        <input id="lfkQuality" type="range" min="40" max="100" step="1" value="82">
+        <small id="lfkQualityHint">Lower quality makes smaller files. PNG is always lossless.</small>
+      </div>
+      <div class="lfk-actions">
+        <button class="lfk-btn primary" id="lfkProcessButton" type="button" disabled>Process images</button>
+        <button class="lfk-btn ghost" id="lfkClearButton" type="button">Clear all</button>
+      </div>
+      <p class="lfk-sr" id="lfkResizeHelp" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Images are scaled down to fit within these dimensions. Small images are not enlarged.</p>
+    </section>
+
+    <p class="lfk-status" id="lfkStatus" role="status" aria-live="polite">Choose or drop images to begin. Nothing is uploaded.</p>
+
+    <section class="lfk-results" aria-labelledby="lfkResultsTitle">
+      <div class="lfk-results-head">
+        <div class="lfk-results-title">
+          <h2 id="lfkResultsTitle">Your queue</h2>
+          <span class="lfk-count" id="lfkCount">0 images</span>
+        </div>
+        <div class="lfk-result-actions">
+          <button class="lfk-btn" id="lfkDownloadAllButton" type="button" disabled>Download finished</button>
+          <button class="lfk-btn ghost" id="lfkRemoveAllButton" type="button" disabled>Clear queue</button>
+        </div>
+      </div>
+      <div class="lfk-queue" id="lfkQueue">
+        <div class="lfk-empty" id="lfkEmpty">
+          <strong>Your queue is empty.</strong>
+          Add images above. File details and results will appear here.
+        </div>
+      </div>
+    </section>
+
+    <p class="lfk-status" id="lfkDownloadStatus" role="status" aria-live="polite"></p>
+  </div>
+
+  <aside class="lfk-help" aria-label="How Local FileKit works">
+    <div class="lfk-help-card">
+      <span class="lfk-help-icon" aria-hidden="true">◈</span>
+      <h2>Private processing</h2>
+      <p>Your browser decodes and redraws each image. <strong>No upload</strong> happens. Closing this page discards the queue.</p>
+    </div>
+    <div class="lfk-help-card">
+      <span class="lfk-help-icon" aria-hidden="true">↔</span>
+      <h2>Resize without stretching</h2>
+      <p>Aspect ratio is preserved. Images smaller than the limits are left at their original dimensions, so pixels are not invented.</p>
+    </div>
+    <div class="lfk-help-card">
+      <span class="lfk-help-icon" aria-hidden="true">⌁</span>
+      <h2>Metadata and formats</h2>
+      <p>Canvas exports create fresh image data, so embedded metadata such as camera details is not carried into the output. WebP usually gives the smallest result.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var MAX_FILE_BYTES = 50 * 1024 * 1024;
+  var MAX_PIXELS = 60000000;
+  var state = {
+    items: [],
+    nextId: 1,
+    busy: false
+  };
+
+  var dropZone = document.getElementById('lfkDropZone');
+  var fileInput = document.getElementById('lfkFileInput');
+  var formatSelect = document.getElementById('lfkFormat');
+  var maxWidthInput = document.getElementById('lfkMaxWidth');
+  var maxHeightInput = document.getElementById('lfkMaxHeight');
+  var qualityInput = document.getElementById('lfkQuality');
+  var qualityValue = document.getElementById('lfkQualityValue');
+  var qualityWrap = document.getElementById('lfkQualityWrap');
+  var qualityHint = document.getElementById('lfkQualityHint');
+  var processButton = document.getElementById('lfkProcessButton');
+  var clearButton = document.getElementById('lfkClearButton');
+  var downloadAllButton = document.getElementById('lfkDownloadAllButton');
+  var removeAllButton = document.getElementById('lfkRemoveAllButton');
+  var statusNode = document.getElementById('lfkStatus');
+  var downloadStatus = document.getElementById('lfkDownloadStatus');
+  var queueNode = document.getElementById('lfkQueue');
+  var emptyNode = document.getElementById('lfkEmpty');
+  var countNode = document.getElementById('lfkCount');
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+    });
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return '—';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(bytes < 10485760 ? 1 : 0) + ' MB';
+  }
+
+  function formatLabel(type) {
+    if (!type) return 'Image';
+    var clean = type.replace('image/', '').toUpperCase();
+    return clean === 'JPEG' ? 'JPG' : clean;
+  }
+
+  function setStatus(message, tone) {
+    statusNode.textContent = message;
+    statusNode.setAttribute('data-tone', tone || '');
+  }
+
+  function setDownloadStatus(message, tone) {
+    downloadStatus.textContent = message;
+    downloadStatus.setAttribute('data-tone', tone || '');
+  }
+
+  function clamp(value, min, max) {
+    value = Number(value);
+    if (!isFinite(value)) return min;
+    return Math.min(max, Math.max(min, Math.round(value)));
+  }
+
+  function outputType() {
+    return formatSelect.value;
+  }
+
+  function outputExtension(type) {
+    return type === 'image/jpeg' ? 'jpg' : type === 'image/png' ? 'png' : 'webp';
+  }
+
+  function outputName(item) {
+    var base = item.file.name.replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim() || 'image';
+    var type = (item.outputBlob && item.outputBlob.type) || outputType();
+    return base + '-localfilekit.' + outputExtension(type);
+  }
+
+  function hasOutput(item) {
+    return item.status === 'done' && item.outputBlob && item.outputUrl;
+  }
+
+  function queueHasActionable() {
+    return state.items.some(function (item) {
+      return item.status === 'ready' || item.status === 'done' || item.status === 'error';
+    });
+  }
+
+  function updateControls() {
+    var ready = state.items.some(function (item) { return item.status === 'ready'; });
+    var done = state.items.some(hasOutput);
+    processButton.disabled = state.busy || !queueHasActionable();
+    clearButton.disabled = state.busy || !state.items.length;
+    removeAllButton.disabled = state.busy || !state.items.length;
+    downloadAllButton.disabled = state.busy || !done;
+    dropZone.setAttribute('aria-disabled', state.busy ? 'true' : 'false');
+    formatSelect.disabled = state.busy;
+    maxWidthInput.disabled = state.busy;
+    maxHeightInput.disabled = state.busy;
+    if (!ready && state.items.length && !state.busy) {
+      if (state.items.every(function (item) { return item.status === 'done'; })) {
+        processButton.textContent = 'Process again';
+      } else {
+        processButton.textContent = 'Process images';
+      }
+    } else {
+      processButton.textContent = state.busy ? 'Processing…' : 'Process images';
+    }
+  }
+
+  function updateQualityState() {
+    var isPng = outputType() === 'image/png';
+    qualityInput.disabled = isPng || state.busy;
+    qualityWrap.setAttribute('data-disabled', isPng ? 'true' : 'false');
+    qualityValue.textContent = qualityInput.value + '%';
+    qualityHint.textContent = isPng ? 'PNG is lossless. The quality slider does not apply.' : 'Lower quality makes smaller files. WebP usually saves the most.';
+  }
+
+  function updateCount() {
+    var finished = state.items.filter(hasOutput).length;
+    countNode.textContent = state.items.length + (state.items.length === 1 ? ' image' : ' images') + (finished ? ' · ' + finished + ' finished' : '');
+    emptyNode.style.display = state.items.length ? 'none' : 'block';
+  }
+
+  function render() {
+    updateCount();
+    updateControls();
+    if (!state.items.length) {
+      queueNode.querySelectorAll('.lfk-item').forEach(function (node) { node.remove(); });
+      emptyNode.style.display = 'block';
+      return;
+    }
+    emptyNode.style.display = 'none';
+    var existing = {};
+    queueNode.querySelectorAll('.lfk-item').forEach(function (node) { existing[node.dataset.id] = node; });
+
+    state.items.forEach(function (item, index) {
+      var node = existing[item.id];
+      if (!node) {
+        node = document.createElement('article');
+        node.className = 'lfk-item';
+        node.dataset.id = item.id;
+        queueNode.appendChild(node);
+      }
+      node.setAttribute('aria-label', item.file.name);
+      node.innerHTML = itemMarkup(item);
+    });
+
+    Array.prototype.slice.call(queueNode.querySelectorAll('.lfk-item')).forEach(function (node) {
+      var item = state.items.filter(function (entry) { return String(entry.id) === node.dataset.id; })[0];
+      if (!item) node.remove();
+    });
+  }
+
+  function itemMarkup(item) {
+    var originalMeta = [];
+    if (item.width && item.height) originalMeta.push(item.width + ' × ' + item.height + ' px');
+    originalMeta.push(formatBytes(item.file.size));
+    originalMeta.push(formatLabel(item.file.type));
+
+    var outputMeta = '';
+    if (item.status === 'done' && item.outputBlob) {
+      outputMeta = '<span class="good">' + escapeHtml(item.outputWidth + ' × ' + item.outputHeight + ' px') + '</span>' +
+        '<span>Output ' + escapeHtml(formatBytes(item.outputBlob.size)) + ' · ' + escapeHtml(formatLabel(item.outputBlob.type)) + '</span>' +
+        '<span class="good">' + (item.savedPercent >= 0 ? '−' + item.savedPercent + '%' : '+' + Math.abs(item.savedPercent) + '%') + ' size</span>';
+    }
+
+    var stateLabel = item.status === 'loading' ? 'Reading' : item.status === 'ready' ? 'Ready' : item.status === 'processing' ? 'Processing' : item.status === 'done' ? 'Done' : 'Issue';
+    var previewUrl = hasOutput(item) ? item.outputUrl : item.originalUrl;
+    var previewAlt = hasOutput(item) ? 'Processed preview of ' + item.file.name : 'Original preview of ' + item.file.name;
+    var thumb = previewUrl
+      ? '<img src="' + escapeHtml(previewUrl) + '" alt="' + escapeHtml(previewAlt) + '">'
+      : escapeHtml(formatLabel(item.file.type));
+
+    return '<div class="lfk-thumb">' + thumb + '</div>' +
+      '<div class="lfk-info">' +
+        '<p class="lfk-name" title="' + escapeHtml(item.file.name) + '">' + escapeHtml(item.file.name) + '</p>' +
+        '<div class="lfk-meta">' + originalMeta.map(function (part) { return '<span>' + escapeHtml(part) + '</span>'; }).join('') + outputMeta + '</div>' +
+        (item.error ? '<p class="lfk-error">' + escapeHtml(item.error) + '</p>' : '') +
+      '</div>' +
+      '<div class="lfk-item-side">' +
+        '<span class="lfk-state" data-state="' + item.status + '">' + stateLabel + '</span>' +
+        '<button class="lfk-mini" type="button" data-action="download" data-id="' + item.id + '"' + (hasOutput(item) ? '' : ' disabled') + '>Download</button>' +
+        '<button class="lfk-mini danger" type="button" data-action="remove" data-id="' + item.id + '"' + (state.busy ? ' disabled' : '') + ' aria-label="Remove ' + escapeHtml(item.file.name) + '">Remove</button>' +
+      '</div>';
+  }
+
+  function addFiles(fileList) {
+    if (state.busy) {
+      setStatus('Please wait for the current batch to finish before adding more images.', 'error');
+      return;
+    }
+    var files = Array.prototype.slice.call(fileList || []);
+    var accepted = [];
+    var rejected = [];
+    files.forEach(function (file) {
+      var looksLikeImage = file.type.indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name);
+      if (!looksLikeImage) {
+        rejected.push(file.name + ' is not an image');
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        rejected.push(file.name + ' is larger than 50 MB');
+        return;
+      }
+      accepted.push(file);
+    });
+
+    if (!accepted.length) {
+      setStatus(rejected.length ? rejected.slice(0, 3).join(' · ') + (rejected.length > 3 ? ' · and ' + (rejected.length - 3) + ' more.' : '.') : 'No images were found in that selection. Choose JPG, PNG or WebP files.', 'error');
+      fileInput.value = '';
+      render();
+      return;
+    }
+
+    accepted.forEach(function (file) {
+      var item = {
+        id: state.nextId++,
+        file: file,
+        status: 'loading',
+        error: '',
+        width: 0,
+        height: 0,
+        originalUrl: '',
+        outputBlob: null,
+        outputUrl: '',
+        outputWidth: 0,
+        outputHeight: 0,
+        savedPercent: 0
+      };
+      state.items.push(item);
+      loadMetadata(item);
+    });
+
+    var warning = rejected.length ? ' ' + rejected.slice(0, 2).join(' · ') + (rejected.length > 2 ? ' · and ' + (rejected.length - 2) + ' more.' : '.') : '';
+    setStatus(accepted.length + (accepted.length === 1 ? ' image added. ' : ' images added. ') + 'Set your output options, then process.' + warning, rejected.length ? 'error' : '');
+    fileInput.value = '';
+    render();
+  }
+
+  function loadImage(url) {
+    return new Promise(function (resolve, reject) {
+      var image = new Image();
+      image.onload = function () { resolve(image); };
+      image.onerror = function () { reject(new Error('The browser could not decode this image.')); };
+      image.src = url;
+    });
+  }
+
+  function loadMetadata(item) {
+    item.originalUrl = URL.createObjectURL(item.file);
+    loadImage(item.originalUrl).then(function (image) {
+      if (!state.items.includes(item)) {
+        URL.revokeObjectURL(item.originalUrl);
+        return;
+      }
+      if (image.naturalWidth * image.naturalHeight > MAX_PIXELS) {
+        throw new Error('This image is too large to process safely (over 60 megapixels).');
+      }
+      item.width = image.naturalWidth;
+      item.height = image.naturalHeight;
+      item.status = 'ready';
+      item.error = '';
+      render();
+      setStatus('Ready to process ' + item.file.name + '.', '');
+    }).catch(function (error) {
+      item.status = 'error';
+      item.error = error.message || 'This image could not be read.';
+      render();
+      setStatus('Could not read ' + item.file.name + '.', 'error');
+    });
+  }
+
+  function targetDimensions(width, height) {
+    var maxWidth = maxWidthInput.value === '' ? width : clamp(maxWidthInput.value, 1, 12000);
+    var maxHeight = maxHeightInput.value === '' ? height : clamp(maxHeightInput.value, 1, 12000);
+    var scale = Math.min(1, maxWidth / width, maxHeight / height);
+    return {
+      width: Math.max(1, Math.round(width * scale)),
+      height: Math.max(1, Math.round(height * scale))
+    };
+  }
+
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise(function (resolve, reject) {
+      function finish(blob) {
+        if (blob) resolve(blob);
+        else reject(new Error('The browser could not encode the output image. Try another format.'));
+      }
+      if (canvas.toBlob) {
+        canvas.toBlob(finish, type, quality);
+      } else {
+        reject(new Error('This browser does not support local image export.'));
+      }
+    });
+  }
+
+  function processItem(item) {
+    return loadImage(item.originalUrl).then(function (image) {
+      var size = targetDimensions(item.width || image.naturalWidth, item.height || image.naturalHeight);
+      var canvas = document.createElement('canvas');
+      canvas.width = size.width;
+      canvas.height = size.height;
+      var context = canvas.getContext('2d');
+      if (!context) throw new Error('The browser could not create a drawing canvas.');
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+      if (outputType() === 'image/jpeg') {
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      var quality = outputType() === 'image/png' ? undefined : Number(qualityInput.value) / 100;
+      return canvasToBlob(canvas, outputType(), quality).then(function (blob) {
+        if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+        item.outputBlob = blob;
+        item.outputUrl = URL.createObjectURL(blob);
+        item.outputWidth = canvas.width;
+        item.outputHeight = canvas.height;
+        item.savedPercent = item.file.size ? Math.round((1 - blob.size / item.file.size) * 100) : 0;
+        item.status = 'done';
+        item.error = '';
+      });
+    });
+  }
+
+  function processAll() {
+    if (state.busy) return;
+    var candidates = state.items.filter(function (item) {
+      return item.originalUrl && item.status !== 'loading';
+    });
+    if (!candidates.length) {
+      setStatus('Add at least one image before processing.', 'error');
+      return;
+    }
+    state.busy = true;
+    updateQualityState();
+    updateControls();
+    setStatus('Processing ' + candidates.length + (candidates.length === 1 ? ' image' : ' images') + ' locally in your browser. Please keep this tab open.', '');
+    setDownloadStatus('');
+
+    var sequence = Promise.resolve();
+    candidates.forEach(function (item) {
+      sequence = sequence.then(function () {
+        item.status = 'processing';
+        item.error = '';
+        render();
+        return processItem(item).then(function () {
+          render();
+        }).catch(function (error) {
+          item.status = 'error';
+          item.error = error.message || 'The image could not be processed.';
+          render();
+        });
+      });
+    });
+
+    sequence.then(function () {
+      state.busy = false;
+      updateQualityState();
+      updateControls();
+      var complete = state.items.filter(hasOutput).length;
+      var failed = state.items.filter(function (item) { return item.status === 'error'; }).length;
+      setStatus(complete + (complete === 1 ? ' image finished' : ' images finished') + (failed ? ' · ' + failed + ' failed. Check the messages above.' : ' · download each result or use Download finished.'), failed ? 'error' : 'success');
+      render();
+    });
+  }
+
+  function removeItem(id) {
+    var item = state.items.filter(function (entry) { return entry.id === id; })[0];
+    if (!item || state.busy) return;
+    if (item.originalUrl) URL.revokeObjectURL(item.originalUrl);
+    if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+    state.items = state.items.filter(function (entry) { return entry.id !== id; });
+    render();
+    setStatus(state.items.length ? 'Image removed.' : 'Queue cleared. Nothing is uploaded.', '');
+  }
+
+  function clearQueue() {
+    if (state.busy) return;
+    state.items.forEach(function (item) {
+      if (item.originalUrl) URL.revokeObjectURL(item.originalUrl);
+      if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+    });
+    state.items = [];
+    fileInput.value = '';
+    setDownloadStatus('');
+    setStatus('Queue cleared. No files were uploaded and no copies were kept.', '');
+    render();
+  }
+
+  function downloadItem(item) {
+    if (!hasOutput(item)) return;
+    var filename = outputName(item);
+    var anchor = document.createElement('a');
+    anchor.href = item.outputUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setDownloadStatus('Download started for ' + filename + '.', 'success');
+  }
+
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function downloadFinished() {
+    var done = state.items.filter(hasOutput);
+    if (!done.length) return;
+    setDownloadStatus('Starting ' + done.length + ' downloads. If your browser asks, allow multiple downloads for digitalinfohub.net.', '');
+    var sequence = Promise.resolve();
+    done.forEach(function (item) {
+      sequence = sequence.then(function () {
+        downloadItem(item);
+        return sleep(420);
+      });
+    });
+    sequence.then(function () {
+      setDownloadStatus(done.length + (done.length === 1 ? ' download started.' : ' downloads started. Check your browser downloads list.'), 'success');
+    });
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    dropZone.classList.remove('is-over');
+    if (state.busy) return;
+    if (event.dataTransfer && event.dataTransfer.files) addFiles(event.dataTransfer.files);
+  }
+
+  dropZone.addEventListener('click', function () {
+    if (!state.busy) fileInput.click();
+  });
+
+  dropZone.addEventListener('keydown', function (event) {
+    if (state.busy) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      fileInput.click();
+    }
+  });
+
+  dropZone.addEventListener('dragenter', function (event) {
+    event.preventDefault();
+    if (!state.busy) dropZone.classList.add('is-over');
+  });
+  dropZone.addEventListener('dragover', function (event) {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    if (!state.busy) dropZone.classList.add('is-over');
+  });
+  dropZone.addEventListener('dragleave', function (event) {
+    if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove('is-over');
+  });
+  dropZone.addEventListener('drop', handleDrop);
+  document.addEventListener('dragover', function (event) { event.preventDefault(); });
+  document.addEventListener('drop', function (event) { if (!dropZone.contains(event.target)) event.preventDefault(); });
+
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files && fileInput.files.length) addFiles(fileInput.files);
+  });
+
+  formatSelect.addEventListener('change', function () {
+    updateQualityState();
+    if (state.items.some(hasOutput)) setStatus('Output format changed. Process the images again to apply it.', '');
+  });
+
+  qualityInput.addEventListener('input', function () {
+    qualityValue.textContent = qualityInput.value + '%';
+  });
+
+  [maxWidthInput, maxHeightInput].forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (state.items.some(hasOutput)) setStatus('Output size changed. Process the images again to apply it.', '');
+    });
+  });
+
+  processButton.addEventListener('click', processAll);
+  clearButton.addEventListener('click', clearQueue);
+  removeAllButton.addEventListener('click', clearQueue);
+  downloadAllButton.addEventListener('click', downloadFinished);
+
+  queueNode.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-action]');
+    if (!button) return;
+    var id = Number(button.dataset.id);
+    var item = state.items.filter(function (entry) { return entry.id === id; })[0];
+    if (!item) return;
+    if (button.dataset.action === 'download') downloadItem(item);
+    if (button.dataset.action === 'remove') removeItem(id);
+  });
+
+  window.addEventListener('beforeunload', function () {
+    state.items.forEach(function (item) {
+      if (item.originalUrl) URL.revokeObjectURL(item.originalUrl);
+      if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+    });
+  });
+
+  updateQualityState();
+  render();
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Every tool in the suite is free and runs in your browser.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities, many of which run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/blog">
+        <span class="dih-explore-icon" aria-hidden="true">📝</span>
+        <strong>Blog &amp; analysis</strong>
+        <span>Deep dives on AI, hardware, markets and digital culture.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Plain-language guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/games">
+        <span class="dih-explore-icon" aria-hidden="true">🎮</span>
+        <strong>Pixel Palace</strong>
+        <span>Free arcade games, playable on desktop and mobile.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+  <aside class="dih-partner" aria-label="Sponsored partner: SaveGrow Lab">
+  <div class="dih-partner-mark dih-partner-mark--finance" aria-hidden="true"><span>＋</span><span>＝</span><span>↗</span></div>
+  <div class="dih-partner-body">
+    <span class="dih-partner-label">Sponsored partner</span>
+    <strong>Make smarter money decisions with SaveGrow Lab</strong>
+    <p>Explore practical savings calculators, simple budgeting tools, travel planning and straightforward financial education. Build better money habits with accessible tools designed for everyday decisions.</p>
+  </div>
+  <a class="dih-partner-link" href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">Explore SaveGrow Lab →</a>
+</aside>
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p>Digital Infohub — Technology, tools and ideas for everyone. Independent guides, working browser tools, free games and a clear view of what comes next.</p>
+      <span class="dih-pill"><span class="dih-dot"></span> Updated daily</span>
+      <div class="dih-social" aria-label="Follow Digital Infohub">
+<a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.7.3-1 1-1z"></path></svg><span class="dih-sr">Facebook</span></a>
+<a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"></path></svg><span class="dih-sr">Instagram</span></a>
+<a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h4c.2 2.1 1.5 3.5 3.5 3.7v4c-1.5 0-2.8-.4-3.9-1.2v5.9a5.9 5.9 0 1 1-5.1-5.8v4a2.3 2.3 0 1 0 1.5 2.2V3Z"></path></svg><span class="dih-sr">TikTok</span></a>
+<a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3A1.5 1.5 0 1 0 4.5 6a1.5 1.5 0 0 0 0-3ZM3 8h3v13H3V8Zm5 0h2.9v1.8h.1c.4-.7 1.5-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5V21h-3v-6.8c0-1.6-.1-3.7-2.2-3.7-2 0-2.3 1.6-2.3 3.6V21H8V8Z"></path></svg><span class="dih-sr">LinkedIn</span></a>
+<a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path></svg><span class="dih-sr">YouTube</span></a>
+<a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2C10.8 7.8 7.4 4.5 4.7 3.2c-.8-.4-1.2 0-1.2.8v5.3c0 .7.5 1.5 1.1 1.8 1.6.8 5.7 1.4 7.4 1.4-1.7 0-5.8.6-7.4 1.4-.6.3-1.1 1.1-1.1 1.8V21c0 .8.4 1.2 1.2.8 2.7-1.3 6.1-4.6 7.3-7 1.2 2.4 4.6 5.7 7.3 7 .8.4 1.2 0 1.2-.8v-5.3c0-.7-.5-1.5-1.1-1.8-1.6-.8-5.7-1.4-7.4-1.4 1.7 0 5.8-.6 7.4-1.4.6-.3 1.1-1.1 1.1-1.8V4c0-.8-.4-1.2-1.2-.8-2.7 1.3-6.1 4.6-7.3 7Z"></path></svg><span class="dih-sr">Bluesky</span></a>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Guides</a>
+      <a href="/blog">Blog</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR Hub</a>
+      <a href="/news">News</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community">Community</a>
+      <a href="/subscribe">Subscribe</a>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/advertise">Advertise</a>
+      <a href="/quiz">Tech quiz</a>
+      <a href="/search">Search</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Our partners</h3>
+      <a href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored noopener noreferrer">RMDeluxe</a>
+      <a href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored noopener noreferrer">SaveGrow Lab</a>
+      <h3 class="dih-footer-subhead">Information</h3>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/cookie-policy">Cookie Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/affiliate-disclosure">Affiliate Disclosure</a>
+    </div>
+    <div class="dih-footer-col dih-footer-cta">
+      <h3>Stay ahead</h3>
+      <p>One email a week: the technology stories, tools and ideas that actually matter.</p>
+      <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free</a>
+      <p class="dih-footer-small">Free. No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Technology, tools and ideas for everyone.</span>
+    <nav aria-label="Footer links">
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+<div class="dih-ad-slot dih-adsense" aria-label="Sponsored">
+  <span class="dih-ad-label">Sponsored</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+<aside class="dih-ad-slot" aria-label="Advertisement">
+  <span class="dih-ad-label">Advertisement</span>
+  <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</aside>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -59,6 +59,13 @@
 
     burger.addEventListener('click', function () { setOpen(!drawer.classList.contains('open')); haptic(); });
     drawer.addEventListener('click', function (e) {
+      var digi = e.target.closest('[data-dih-digi]');
+      if (digi) {
+        e.preventDefault();
+        setOpen(false);
+        if (window.Digi && typeof window.Digi.open === 'function') window.Digi.open();
+        return;
+      }
       if (e.target === drawer || e.target.closest('[data-dih-close]')) setOpen(false);
     });
     document.addEventListener('keydown', function (e) {
@@ -80,12 +87,200 @@
       scope.querySelectorAll('a[href]').forEach(function (a) {
         var href = (a.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '').replace(/\.html$/, '');
         if (!href || href.charAt(0) !== '/') return;
+        var active = false;
         if (href === '/') {
-          if (path === '/') a.classList.add('is-active');
+          active = path === '/';
         } else if (path === href || path.indexOf(href + '/') === 0) {
+          active = true;
+        }
+        if (active) {
           a.classList.add('is-active');
+          a.setAttribute('aria-current', 'page');
         }
       });
+    });
+  }
+
+  /* ---------------------------------------------------------- skip target */
+  function initSkipTarget() {
+    var main = document.querySelector('main');
+    if (!main) {
+      main = document.querySelector('.shell, .app, .wrap');
+      if (main) main.setAttribute('tabindex', '-1');
+    }
+    if (main && !main.id) main.id = 'dihMain';
+    var skip = document.querySelector('.dih-skip');
+    if (skip && main && main.id) skip.setAttribute('href', '#' + main.id);
+  }
+
+  /* --------------------------------------------------------------- search */
+  function initSearch() {
+    var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-dih-search]'));
+    var index = null;
+    var loading = false;
+    var lastFocus = null;
+    var overlay = null;
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function loadIndex() {
+      if (index || loading) return;
+      loading = true;
+      fetch('/assets/search-index.json', { credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error('search index unavailable'); return r.json(); })
+        .then(function (data) {
+          index = Array.isArray(data) ? data : [];
+          var input = overlay && overlay.querySelector('.dih-search-input');
+          render(input ? input.value : '');
+        })
+        .catch(function () {
+          index = [];
+          var input = overlay && overlay.querySelector('.dih-search-input');
+          render(input ? input.value : '');
+        })
+        .finally(function () { loading = false; });
+    }
+
+    function resultIcon(item) {
+      var section = String(item.section || '').toLowerCase();
+      if (section.indexOf('software') !== -1 || section.indexOf('tool') !== -1) return '⚡';
+      if (section.indexOf('game') !== -1 || section.indexOf('arcade') !== -1) return '🎮';
+      if (section.indexOf('guide') !== -1 || section.indexOf('tech') !== -1) return '📚';
+      if (section.indexOf('post') !== -1 || section.indexOf('blog') !== -1) return '📝';
+      if (section.indexOf('vr') !== -1) return '🥽';
+      return '✦';
+    }
+
+    function resultNode(item) {
+      var a = document.createElement('a');
+      a.className = 'dih-search-result';
+      a.href = item.url || '/';
+      var icon = document.createElement('span');
+      icon.className = 'dih-search-result-icon';
+      icon.textContent = resultIcon(item);
+      var body = document.createElement('span');
+      body.className = 'dih-search-result-body';
+      var title = document.createElement('strong');
+      title.textContent = item.title || 'Untitled';
+      var desc = document.createElement('small');
+      desc.textContent = item.description || item.section || '';
+      body.appendChild(title);
+      body.appendChild(desc);
+      a.appendChild(icon);
+      a.appendChild(body);
+      return a;
+    }
+
+    function render(query) {
+      var box = overlay && overlay.querySelector('.dih-search-results');
+      if (!box) return;
+      box.innerHTML = '';
+      var q = String(query || '').toLowerCase().trim();
+      var source = index || [];
+      if (!q) {
+        var hint = document.createElement('p');
+        hint.className = 'dih-search-empty';
+        hint.textContent = loading ? 'Loading the hub…' : 'Search tools, guides, articles and games.';
+        box.appendChild(hint);
+        var popular = source.filter(function (item) { return /^(\/software|\/techtopics|\/games|\/blog)/.test(item.url || ''); }).slice(0, 5);
+        if (popular.length) {
+          var group = document.createElement('div');
+          group.className = 'dih-search-group';
+          group.textContent = 'Popular places';
+          box.appendChild(group);
+          popular.forEach(function (item) { box.appendChild(resultNode(item)); });
+        }
+        return;
+      }
+      var words = q.split(/\s+/).filter(Boolean);
+      var matches = source.filter(function (item) {
+        var hay = [item.title, item.description, item.section, item.keywords].join(' ').toLowerCase();
+        return words.every(function (word) { return hay.indexOf(word) !== -1; });
+      }).slice(0, 14);
+      if (!matches.length) {
+        var empty = document.createElement('p');
+        empty.className = 'dih-search-empty';
+        empty.textContent = 'No matching pages yet. Try “AI”, “tools”, “VR” or “games”.';
+        box.appendChild(empty);
+        return;
+      }
+      var group = document.createElement('div');
+      group.className = 'dih-search-group';
+      group.textContent = matches.length + ' results';
+      box.appendChild(group);
+      matches.forEach(function (item) { box.appendChild(resultNode(item)); });
+    }
+
+    function close() {
+      if (!overlay) return;
+      overlay.classList.remove('open');
+      document.documentElement.classList.remove('dih-search-open');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+
+    function open(initialQuery) {
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'dih-search-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Search Digital Infohub');
+        overlay.innerHTML =
+          '<div class="dih-search-dialog">' +
+            '<div class="dih-search-head">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>' +
+              '<input class="dih-search-input" type="search" placeholder="Search the hub…" aria-label="Search Digital Infohub" autocomplete="off">' +
+              '<button class="dih-search-close" type="button" aria-label="Close search">✕</button>' +
+            '</div>' +
+            '<div class="dih-search-results" role="region" aria-live="polite"></div>' +
+            '<div class="dih-search-hint">Press <b>/</b> to search · <b>Esc</b> to close</div>' +
+          '</div>';
+        document.body.appendChild(overlay);
+        var input = overlay.querySelector('.dih-search-input');
+        input.addEventListener('input', function () { render(input.value); });
+        overlay.querySelector('.dih-search-close').addEventListener('click', close);
+        overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+        overlay.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') { e.preventDefault(); close(); }
+          if (e.key === 'Tab') {
+            var focusable = overlay.querySelectorAll('input, button, a[href]');
+            if (!focusable.length) return;
+            var first = focusable[0], last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        });
+      }
+      lastFocus = document.activeElement;
+      overlay.classList.add('open');
+      document.documentElement.classList.add('dih-search-open');
+      var input = overlay.querySelector('.dih-search-input');
+      input.value = initialQuery || '';
+      loadIndex();
+      render(input.value);
+      setTimeout(function () { input.focus(); }, 30);
+    }
+
+    triggers.forEach(function (button) {
+      button.addEventListener('click', function (e) { e.preventDefault(); open(''); });
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-dih-search-form]')).forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = form.querySelector('input');
+        open(input ? input.value : '');
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      var tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if ((e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select') || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        open('');
+      }
     });
   }
 
@@ -348,6 +543,8 @@
   initTheme();
   initDrawer();
   initActiveNav();
+  initSkipTarget();
+  initSearch();
   initReveal();
   initProgress();
   initTop();
