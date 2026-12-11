@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://text.pollinations.ai">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270201">
+<link rel="stylesheet" href="/assets/site.css?v=20270303">
 <link rel="stylesheet" href="/assets/imnav.css?v=20261221">
 <script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
 <script type="application/ld+json">
@@ -474,14 +474,17 @@ html[data-theme="light"] .dg-style.is-on{background:#fff}
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+/* Only an empty slot collapses. No rule here hides a served ad, and the
+   Google anchor, auto-link and overlay units are deliberately left visible. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
 .dih-ad-gap.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],#google-anno-sa,.google-anno-skip,.google-anno-sc{display:none!important}
-body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .dih-ad-gap,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad-gap,.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-gap{display:none!important}
-@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
+.dih-bottom-ad{max-width:1200px;margin:16px auto;padding:0 16px;text-align:center;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce{max-width:100%;margin:0 auto;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce:empty{display:none}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{max-width:100%}.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame ins{max-width:100%!important}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>
 </head>
 <body class="dg-page" data-imnav-inline>
@@ -547,14 +550,6 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
     <div class="dg-thread" id="dgThread" role="log" aria-live="polite" aria-relevant="additions"></div>
     <p class="dg-thread-hint">Digi can make mistakes. Check anything important.</p>
   </section>
-<!-- DIH:AD:display -->
-<aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
-  <span class="dih-ad-label">Advertisements</span>
-  <div class="dih-ad-frame">
-    <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>
-  </div>
-</aside>
-<!-- /DIH:AD:display -->
 </main>
 
 <div class="dg-composer-wrap">
@@ -1748,8 +1743,19 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
 })();
 </script>
 <!-- DIH:BOTTOM-AD -->
+<script src="/assets/chrome.js?v=20270303" defer></script>
+<!-- DIH:AD:display -->
+<aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
+  <span class="dih-ad-label">ADVERTISEMENT</span>
+  <div class="dih-ad-frame">
+    <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>
+  </div>
+</aside>
+<!-- /DIH:AD:display -->
+<div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
-<script src="/assets/ads-init.js?v=20261211" defer></script>
+</div>
+<script src="/assets/ads-init.js?v=20270303" defer></script>
 </body>
 </html>

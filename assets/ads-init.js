@@ -1,6 +1,8 @@
 /* Digital Infohub ad starter.
    Ads load by default. Requests are non-personalized, and every slot is
-   pushed once, including units that page scripts add after first paint. */
+   pushed once, including units that page scripts add after first paint.
+   Nothing here hides an ad: anchor, auto-link and overlay units from Google
+   are left alone, and a served unit is always visible. */
 (function () {
   'use strict';
   if (window.__dihAdsInit) return;
@@ -8,15 +10,7 @@
   window.adsbygoogle = window.adsbygoogle || [];
   window.adsbygoogle.requestNonPersonalizedAds = 1;
 
-  function hideAutoLinks() {
-    var nodes = document.querySelectorAll('.google-anno-skip,.google-anno-sc,ins.adsbygoogle[data-anchor-status],#google-anno-sa');
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].style.setProperty('display', 'none', 'important');
-    }
-  }
-
   function pushSlots() {
-    hideAutoLinks();
     window.adsbygoogle = window.adsbygoogle || [];
     window.adsbygoogle.requestNonPersonalizedAds = 1;
     var slots = document.querySelectorAll('ins.adsbygoogle');
@@ -33,6 +27,8 @@
     }
   }
 
+  /* An unfilled slot has no ad in it. Collapsing that empty frame keeps the
+     page tidy; a slot that receives a creative is never touched. */
   function tidyEmpty() {
     var boxes = document.querySelectorAll('.dih-ad-block');
     for (var i = 0; i < boxes.length; i++) {

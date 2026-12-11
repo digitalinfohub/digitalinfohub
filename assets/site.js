@@ -56,7 +56,7 @@
     drawer.dataset.dihDrawerReady = '1';
 
     function focusables() {
-      return Array.prototype.slice.call(drawer.querySelectorAll('a[href], button:not([disabled])'))
+      return Array.prototype.slice.call(drawer.querySelectorAll('a[href], button:not([disabled]), summary'))
         .filter(function (el) { return el.getClientRects().length > 0; });
     }
 
@@ -484,7 +484,10 @@
         '<span class="dih-ask-label">' + A.pill + '</span>' +
         '<span class="dih-ask-key" aria-hidden="true">' + A.key + '</span>' +
       '</button>';
-    document.body.appendChild(launch);
+    /* v3: the 52px corner launcher is the only way into Digi. The old
+       bottom-centre pill is not added at all, so the two controls can never
+       overlap each other or a page control. */
+    if (document.querySelector('.digi-corner')) return;
 
     var overlay = document.createElement('div');
     overlay.className = 'dih-ask-overlay';

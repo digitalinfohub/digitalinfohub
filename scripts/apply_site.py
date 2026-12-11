@@ -892,7 +892,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270214">
+<link rel="stylesheet" href="/assets/site.css?v=20270303">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 
@@ -956,6 +956,7 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     # before writing the new ones instead of stacking a second set.
     html = re.sub(r'<p class="dih-updated">.*?</p>\s*', "", html, flags=re.S)
     html = re.sub(r'<script src="/assets/site\.js(?:\?v=[0-9]+)?" defer></script>\s*', "", html)
+    html = re.sub(r'<script src="/assets/chrome\.js(?:\?v=[0-9]+)?" defer></script>\s*', "", html)
     html = re.sub(r'<script src="/assets/(?:consent|ads-init)\.js(?:\?v=[0-9]+)?" defer></script>\s*', "", html)
     html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
 
@@ -968,7 +969,7 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     if "/assets/site.js" not in html:
         tail += script_tag() + "\n"
     if "ads-init.js" not in tail:
-        tail += '<script src="/assets/ads-init.js?v=20261211" defer></script>\n'
+        tail += '<script src="/assets/ads-init.js?v=20270303" defer></script>\n'
     idx = html.rfind("</body>")
     if idx == -1:
         return html

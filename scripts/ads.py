@@ -29,10 +29,14 @@ LOADER = (
     f'?client={ADSENSE}" crossorigin="anonymous"></script>'
 )
 
+# One centred wrapper under the footer. The partner network appends its frame
+# inside the container, so a styled parent keeps it on the page grid without
+# horizontal overflow and without ever entering the main content column.
 BOTTOM = (
-    '<script async fetchpriority="high" data-cfasync="false" '
-    f'src="{BAUVAL_SRC}"></script>\n'
-    f'<div id="{BAUVAL_ID}"></div>'
+    '<div class="dih-bottom-ad" data-dih-bottom-ad>\n'
+    f'<script async fetchpriority="high" data-cfasync="false" src="{BAUVAL_SRC}"></script>\n'
+    f'<div id="{BAUVAL_ID}"></div>\n'
+    '</div>'
 )
 
 # name: (slot, ins attributes, reserved height)
@@ -71,7 +75,7 @@ FORMATS = {
 }
 
 # Utility screens carry no editorial content; offline also cannot load ads.
-NO_AD_PAGES = {"offline.html", "settings.html", "community/chat.html"}
+NO_AD_PAGES = {"offline.html"}
 
 AD_STYLE = """<style data-dih-ads>
 .dih-ad-block{width:100%;max-width:970px;margin:28px auto;padding:10px 10px 8px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center;clear:both;box-sizing:border-box;grid-column:1/-1;flex:0 0 100%}
@@ -83,14 +87,17 @@ AD_STYLE = """<style data-dih-ads>
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+/* Only an empty slot collapses. No rule here hides a served ad, and the
+   Google anchor, auto-link and overlay units are deliberately left visible. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
 .dih-ad-gap.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],#google-anno-sa,.google-anno-skip,.google-anno-sc{display:none!important}
-body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .dih-ad-gap,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad-gap,.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-gap{display:none!important}
-@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
+.dih-bottom-ad{max-width:1200px;margin:16px auto;padding:0 16px;text-align:center;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce{max-width:100%;margin:0 auto;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce:empty{display:none}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{max-width:100%}.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame ins{max-width:100%!important}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>"""
 
 
@@ -99,7 +106,7 @@ def unit(kind: str) -> str:
     return (
         f"<!-- DIH:AD:{kind} -->\n"
         f'<aside class="dih-ad-block" data-dih-ad="{kind}" aria-label="Advertisement">\n'
-        f'  <span class="dih-ad-label">Advertisements</span>\n'
+        f'  <span class="dih-ad-label">ADVERTISEMENT</span>\n'
         f'  <div class="dih-ad-frame">\n'
         f'    <ins class="adsbygoogle" {ins_attrs} data-ad-client="{ADSENSE}" '
         f'data-ad-slot="{slot}"></ins>\n'
@@ -181,15 +188,29 @@ def ensure_head(html: str) -> str:
     return head + html
 
 
+
+def _last_body(html: str) -> int | None:
+    """Index of the real closing body tag.
+
+    The first </body> in a tool page can sit inside a code-template string.
+    Using the last one keeps injected markup out of script blocks.
+    """
+    m = None
+    for m in re.finditer(r"</body>\s*(?:</html>)?\s*$", html):
+        pass
+    return m.start() if m else None
+
+
 def ensure_bottom(html: str, rel: Path) -> str:
     html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
-    # The partner unit must not sit over a game or a VR scene. Those pages keep
-    # their AdSense units but drop the bottom script completely.
-    if rel.parts and rel.parts[0] in {"games", "vrgames", "vrexperiences"}:
-        return html
-    if "</body>" in html:
-        return html.replace("</body>", BOTTOM + "\n</body>", 1)
+    html = re.sub(r'<div class="dih-bottom-ad"[^>]*>\s*</div>\n?', "", html)
+    # Every page, including games and VR scenes, keeps the partner unit below
+    # the footer. It sits in normal flow after </footer>, so it cannot cover a
+    # canvas or a chat composer.
+    end = _last_body(html)
+    if end is not None:
+        return html[:end] + BOTTOM + "\n" + html[end:]
     return html + "\n" + BOTTOM
 
 
@@ -201,9 +222,10 @@ def ensure_ads_init(html: str) -> str:
         html,
     )
     html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
-    init = '<script src="/assets/ads-init.js?v=20261211" defer></script>'
-    if "</body>" in html:
-        return html.replace("</body>", init + "\n</body>", 1)
+    init = '<script src="/assets/ads-init.js?v=20270303" defer></script>'
+    end = _last_body(html)
+    if end is not None:
+        return html[:end] + init + "\n" + html[end:]
     return html + "\n" + init
 
 
@@ -336,8 +358,24 @@ def inject(html: str, rel: Path) -> str:
         else:
             html = _insert(html, "in_feed", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))
     if "display" in kinds:
+        # Digi is a full-height chat. Its display unit goes after </main>, in
+        # normal page flow below the conversation, so it can never enter the
+        # message column or press on the composer.
+        if rel.name == "digi.html":
+            # The composer is a sibling after </main> on this page, so the unit
+            # goes after the whole chat stage and before the partner block.
+            marker = '<div class="dih-bottom-ad"'
+            if marker in html:
+                html = html.replace(marker, unit("display") + "\n" + marker, 1)
+            else:
+                html = html.replace("</body>", unit("display") + "\n</body>", 1)
+        # The lounge keeps its ad above the chat shell, inside the page flow,
+        # so it is visible without covering a message or the composer.
+        elif rel.as_posix() == "community/chat.html":
+            html = html.replace('<div class="chat-shell">',
+                                unit("display") + "\n<div class=\"chat-shell\">", 1)
         # Keep the display unit away from the in-feed unit when both are used.
-        if rel.parts and rel.parts[0] == "vrgames":
+        elif rel.parts and rel.parts[0] == "vrgames":
             html = _vr_placeholder(html, "display")
         elif rel.name == "artify-space.html":
             html = _insert(html, "display", ('<!-- DIH:ARTIFY-AD -->', "</main>"))

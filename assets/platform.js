@@ -93,7 +93,7 @@
       'body.dih-studio-full .shell{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;min-height:0!important}',
       /* Every tool gets the viewport, not a card inside site chrome. */
       'body.dih-tool-full{overflow:hidden!important;height:100dvh;padding-top:calc(52px + env(safe-area-inset-top));box-sizing:border-box;overscroll-behavior:none}',
-      'body.dih-tool-full .dih-header,body.dih-tool-full .dih-footer,body.dih-tool-full .dih-ambient,body.dih-tool-full .dih-drawer,body.dih-tool-full .dih-gallery,body.dih-tool-full .dih-explore,body.dih-tool-full #dih-lang-note,body.dih-tool-full .dih-ask-launch,body.dih-tool-full .dih-ask-overlay,body.dih-tool-full .dih-pulse,body.dih-tool-full .digi-overlay,body.dih-tool-full .dih-cookie,body.dih-tool-full .hub-ad,body.dih-tool-full .dih-ad-slot,body.dih-tool-full .dih-ad-reserve,body.dih-tool-full .dih-ad-block,body.dih-tool-full .adsbygoogle,body.dih-tool-full .google-auto-placed{display:none!important}',
+      'body.dih-tool-full .dih-header,body.dih-tool-full .dih-footer,body.dih-tool-full .dih-ambient,body.dih-tool-full .dih-drawer,body.dih-tool-full .dih-gallery,body.dih-tool-full .dih-explore,body.dih-tool-full #dih-lang-note,body.dih-tool-full .dih-ask-launch,body.dih-tool-full .dih-ask-overlay,body.dih-tool-full .dih-pulse,body.dih-tool-full .digi-overlay,body.dih-tool-full .dih-cookie{display:none!important}',
       'body.dih-tool-full .shell{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;min-height:0!important}',
       'body.dih-tool-full .shell>.topbar,body.dih-tool-full .shell>.nav-shell,body.dih-tool-full .shell>.page-head,body.dih-tool-full .shell>.tool-footer{display:none!important}',
       'body.dih-tool-full main{height:calc(100dvh - 52px)!important;overflow:auto!important;max-width:none!important;margin:0!important;padding:12px!important;box-sizing:border-box!important}',
@@ -108,14 +108,12 @@
       /* Monetisation prompts, vignettes and auto-placed units are added by
          Google after load. Keep the two reserved editorial slots, and keep
          every injected overlay from blocking a tool or a page. */
-      'html body .google-auto-placed,html body #google_vignette,html body #google-anno-sa,html body .fc-message-root,html body .fc-monetization-dialog-container{display:none!important}',
       '.dih-ad-reserve,.dih-ad-slot,.hub-ad{height:250px!important;min-height:250px!important;max-height:250px!important;overflow:hidden!important}',
-      '.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-reserve,.dih-no-ads .dih-ad-slot,.dih-no-ads .hub-ad,.dih-no-ads .adsbygoogle,.dih-no-ads [aria-label="Advertisement"]{display:none!important}',
       /* An unfilled Google slot should not leave a labelled 250px hole. */
       '.ad-box-inline:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-reserve:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.hub-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]),.comm-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]),.is-ad-empty{display:none!important}',
       '.dih-stage-bar{z-index:9600!important}',
       'body.dih-play .dih-imnav{display:none!important}',
-      'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full .hub-ad,body.dih-studio-full .dih-ad-reserve,body.dih-studio-full .dih-ad-slot,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad,body.dih-studio-full .ad-container,body.dih-studio-full .adsbygoogle,body.dih-studio-full .google-auto-placed,body.dih-studio-full [id^="google_ads_iframe"],body.dih-studio-full [id^="aswift"],body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie,body.dih-studio-full .fc-consent-root,body.dih-studio-full .fc-dialog-container,body.dih-studio-full .fc-choice-dialog,body.dih-studio-full [id^="google-consent"],body.dih-studio-full iframe[src*="fundingchoicesmessages"]{display:none!important}',
+      'body.dih-studio-full .dih-header,body.dih-studio-full .dih-footer,body.dih-studio-full .dih-ambient,body.dih-studio-full .dih-gallery,body.dih-studio-full .dih-explore,body.dih-studio-full .st-head,body.dih-studio-full .st-cross,body.dih-studio-full #dih-lang-note,body.dih-studio-full .dih-drawer,body.dih-studio-full .dih-top,body.dih-studio-full .dih-pulse,body.dih-studio-full .dih-ask-launch,body.dih-studio-full .dih-ask-overlay,body.dih-studio-full .digi-overlay,body.dih-studio-full .dih-cookie,body.dih-studio-full .fc-consent-root,body.dih-studio-full .fc-dialog-container,body.dih-studio-full .fc-choice-dialog,body.dih-studio-full [id^="google-consent"],body.dih-studio-full iframe[src*="fundingchoicesmessages"]{display:none!important}',
       'body.dih-studio-full main.st{max-width:none!important;width:100%!important;margin:0!important;padding:8px;height:calc(100dvh - env(safe-area-inset-top))!important;display:flex;flex-direction:column;gap:6px}',
       'body.dih-studio-full .st-panel{flex:1;min-height:0;margin:0;padding:8px;display:flex;flex-direction:column;overflow:auto}',
       'body.dih-studio-full .st-spectro{flex:1;min-height:0;display:flex;flex-direction:column}',
@@ -141,7 +139,6 @@
          bar the Arcade/Exit controls end up underneath it. */
       'body.dih-play--bare .dih-stage-bar{position:fixed;top:0;left:0;right:0;z-index:9500}',
       'body.dih-play--bare #game-canvas{position:absolute;inset:0;width:100%;height:100%}',
-      'body.dih-play .dih-ad-gap,body.dih-play [aria-label="Advertisement"],body.dih-play .dih-ad-slot,body.dih-play .dih-ad-reserve,body.dih-play .adsbygoogle,body.dih-play .ad-container,body.dih-play iframe[id^="aswift"],body.dih-play iframe[id^="google_ads_iframe"],body.dih-play [id^="google_ads_iframe"],body.dih-play #google-anno-sa,body.dih-play .google-auto-placed{display:none!important}',
       /* Stage controls: one clear way in, one clear way out. */
       '.dih-stage-toggle{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:9300;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(9,11,19,.9);color:#eef1ff;font:700 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:border-color .2s,transform .2s,background .2s}',
       '.dih-stage-toggle svg{width:16px;height:16px;flex:none}',
@@ -165,7 +162,7 @@
       /* Page-level notes and ad shells have already been moved into the How-to
          sheet; leftovers such as the trailing Related line stay out of the
          stage instead of floating under the game. */
-      'body.dih-play main.hub-app > .hub-note,body.dih-play main.hub-app > .dih-ad-slot,body.dih-play main.hub-app > .hub-ad,body.dih-play main.hub-app > .dih-ad-reserve{display:none!important}',
+      'body.dih-play main.hub-app > .hub-note{display:none!important}',
       'body.dih-tool-full main{padding:14px max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;box-sizing:border-box!important;overscroll-behavior:contain}',
       'body.dih-tool-full main>*{box-sizing:border-box}',
       'body.dih-tool-full main>*{max-width:1100px;margin-left:auto;margin-right:auto}',
@@ -1003,16 +1000,7 @@
 
   function boot() {
     injectStyle();
-    if (/\/(settings|terminal)(\/|$)/.test(location.pathname)) document.body.classList.add('dih-no-ads');
-    /* Google injects the offerwall/vignette after load; CSS alone can lose to
-       their later !important rules, so take the nodes out of the document. */
-    function clearMonetisationPrompts() {
-      document.querySelectorAll('.fc-message-root,.fc-monetization-dialog-container,#google_vignette').forEach(function (n) { n.remove(); });
-    }
-    clearMonetisationPrompts();
-    if (window.MutationObserver) new MutationObserver(clearMonetisationPrompts).observe(document.body, { childList: true, subtree: true });
-    setTimeout(clearMonetisationPrompts, 1200);
-    setTimeout(clearMonetisationPrompts, 4000);
+    /* v3: no page hides or removes Google ad units. */
     /* A blocked script never sets data-ad-status, so give real fills a few
        seconds and then collapse the labelled empty box. */
     setTimeout(function () {

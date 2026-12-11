@@ -42,9 +42,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270214">
+<link rel="stylesheet" href="/assets/site.css?v=20270303">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/quiz#webpage","url":"https://digitalinfohub.net/quiz","name":"Tech Quiz: Test Your AI, Security and Cloud Knowledge","description":"Take six quick technology quizzes on AI, cybersecurity, cloud, blockchain, quantum and IoT. Get a grade for every topic and see what to learn next.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/quiz.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Quiz","item":"https://digitalinfohub.net/quiz"},{"@type":"ListItem","position":3,"name":"Tech Quiz: Test Your AI, Security and Cloud Knowledge","item":"https://digitalinfohub.net/quiz"}]}]}</script>
 <!-- /DIH:HEAD -->
+<style data-v3-quiz>
+/* Instant progress: the counter stays, and a bar makes the remaining questions
+   obvious at a glance. Score badges on the tabs and the share row come from
+   quiz.js and the small controller below. */
+html[data-dih] .dih-quiz-bar{height:5px;border-radius:99px;background:var(--dih-surface-3);overflow:hidden;margin:10px 0 14px}
+html[data-dih] .dih-quiz-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--dih-accent),var(--dih-accent-3));transition:width .22s var(--dih-ease)}
+html[data-dih] .dih-quiz-share{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--dih-border)}
+html[data-dih] .dih-quiz-share > span{font-family:var(--dih-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dih-text-muted);margin-right:4px}
+html[data-dih] .dih-quiz-share a,
+html[data-dih] .dih-quiz-share button{
+  border:1px solid var(--dih-border-strong);border-radius:var(--dih-pill);
+  background:var(--dih-surface-2);color:var(--dih-text-sub);
+  font-family:inherit;font-size:11px;font-weight:650;padding:6px 11px;cursor:pointer;text-decoration:none;
+}
+html[data-dih] .dih-quiz-share a:hover,
+html[data-dih] .dih-quiz-share button:hover{color:var(--dih-accent);border-color:var(--dih-accent)}
+html[data-dih] .dih-quiz-share button.is-done{color:var(--dih-green);border-color:var(--dih-green)}
+</style>
 <script data-dih-ads-setup>window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <style data-dih-ads>
@@ -57,14 +75,17 @@
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+/* Only an empty slot collapses. No rule here hides a served ad, and the
+   Google anchor, auto-link and overlay units are deliberately left visible. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
 .dih-ad-gap.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],#google-anno-sa,.google-anno-skip,.google-anno-sc{display:none!important}
-body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .dih-ad-gap,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad-gap,.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-gap{display:none!important}
-@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
+.dih-bottom-ad{max-width:1200px;margin:16px auto;padding:0 16px;text-align:center;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce{max-width:100%;margin:0 auto;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce:empty{display:none}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{max-width:100%}.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame ins{max-width:100%!important}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>
 </head>
 <body data-page="quiz">
@@ -75,31 +96,31 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
 <header class="dih-header">
   <div class="dih-header-inner">
     <a class="dih-brand" href="/" aria-label="Digital Infohub home">
-      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="32" height="32">
       <span class="dih-brand-text">Digital <b>Infohub</b></span>
     </a>
     <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
-      <a class="dih-link" href="/">Home</a>
-      <a class="dih-link" href="/software">Software</a>
-      <a class="dih-link" href="/techtopics">Tech Topics</a>
-      <a class="dih-link" href="/blog">Blog</a>
-      <a class="dih-link" href="/techproducts">Tech Products</a>
-      <a class="dih-link" href="/games">Games</a>
-      <a class="dih-link" href="/vr">VR</a>
-      <a class="dih-link" href="/news">News</a>
-      <button class="dih-link dih-more" type="button" data-dih-more aria-haspopup="dialog" aria-controls="dihDrawer">More</button>
+        <a class="dih-link" href="/">Home</a>
+        <a class="dih-link" href="/software">Software</a>
+        <a class="dih-link" href="/techtopics">Tech Topics</a>
+        <a class="dih-link" href="/blog">Blog</a>
+        <a class="dih-link" href="/techproducts">Tech Products</a>
+        <a class="dih-link" href="/games">Games</a>
+        <a class="dih-link" href="/vr">VR</a>
+        <a class="dih-link" href="/news">News</a>
+      <button class="dih-link dih-more" type="button" data-dih-mega-toggle aria-haspopup="true" aria-expanded="false" aria-controls="dihMega">More <span class="dih-more-caret" aria-hidden="true">▾</span></button>
     </nav>
     <div class="dih-actions">
+      <button class="dih-icon dih-search-btn" type="button" aria-label="Search Digital Infohub (Command K)" title="Search the hub (⌘K)" data-dih-search-open>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <kbd class="dih-cmdk" aria-hidden="true">⌘K</kbd>
+      </button>
+      <button class="dih-icon dih-save-btn" type="button" aria-pressed="false" aria-label="Save this page" title="Save this page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 17l-5.6 3 1.3-6.1L3 9.6l6.3-.7L12 3Z"/></svg>
+      </button>
       <a class="dih-icon dih-term" href="/terminal" title="Terminal mode — browse like a shell" aria-label="Open terminal mode">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
       </a>
-      <button class="dih-icon dih-sound" type="button" data-dih-sound aria-label="Sound on — tap to mute" aria-pressed="true" title="Sound on — tap to mute (Shift+S)">
-        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
-      </button>
-      <button class="dih-icon dih-share" type="button" data-dih-share aria-label="Share this page" title="Share this page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/></svg>
-      </button>
       <button class="dih-icon dih-theme" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
@@ -108,33 +129,168 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <div class="dih-mega" id="dihMega" hidden>
+    <div class="dih-mega-panel" role="group" aria-label="All sections">
+      <div class="dih-mega-grid">
+        <div class="dih-mega-col">
+          <h3>Explore hub</h3>
+          <p>Read, learn, compare</p>
+          <a class="dih-mega-link" href="/software">
+            <span class="dih-mega-ico" aria-hidden="true">🛠️</span>
+            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>68 free browser tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techtopics">
+            <span class="dih-mega-ico" aria-hidden="true">🧠</span>
+            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>35 plain-language guides</em></span>
+          </a>
+          <a class="dih-mega-link" href="/blog">
+            <span class="dih-mega-ico" aria-hidden="true">📝</span>
+            <span class="dih-mega-copy"><strong>Blog &amp; Analysis</strong><em>Sharp takes on tech and markets</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techproducts">
+            <span class="dih-mega-ico" aria-hidden="true">📦</span>
+            <span class="dih-mega-copy"><strong>Tech Products</strong><em>Buying guides that respect money</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>AI &amp; interactive</h3>
+          <p>Ask, play, experiment</p>
+          <a class="dih-mega-link" href="/digi">
+            <span class="dih-mega-ico" aria-hidden="true">✨</span>
+            <span class="dih-mega-copy"><strong>Digi AI Assistant</strong><em>Answers with links back into the hub</em></span>
+          </a>
+          <a class="dih-mega-link" href="/games">
+            <span class="dih-mega-ico" aria-hidden="true">🎮</span>
+            <span class="dih-mega-copy"><strong>Pixel Palace Games</strong><em>12 quick arcade games</em></span>
+          </a>
+          <a class="dih-mega-link" href="/vr">
+            <span class="dih-mega-ico" aria-hidden="true">🥽</span>
+            <span class="dih-mega-copy"><strong>VR &amp; WebXR Spaces</strong><em>4 immersive spaces</em></span>
+          </a>
+          <a class="dih-mega-link" href="/quiz">
+            <span class="dih-mega-ico" aria-hidden="true">🎯</span>
+            <span class="dih-mega-copy"><strong>Tech Quizzes</strong><em>Test what you just read</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal">
+            <span class="dih-mega-ico" aria-hidden="true">⌨️</span>
+            <span class="dih-mega-copy"><strong>Terminal Mode</strong><em>Browse the hub like a shell</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Live &amp; community</h3>
+          <p>What is moving now</p>
+          <a class="dih-mega-link" href="/news">
+            <span class="dih-mega-ico" aria-hidden="true">📰</span>
+            <span class="dih-mega-copy"><strong>World &amp; Tech News</strong><em>Live headlines in two lanes</em></span>
+          </a>
+          <a class="dih-mega-link" href="/coincompass">
+            <span class="dih-mega-ico" aria-hidden="true">📈</span>
+            <span class="dih-mega-copy"><strong>CoinCompass Markets</strong><em>Live prices and context</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/post">
+            <span class="dih-mega-ico" aria-hidden="true">💬</span>
+            <span class="dih-mega-copy"><strong>Community Feed</strong><em>Post without an account</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/chat">
+            <span class="dih-mega-ico" aria-hidden="true">🔥</span>
+            <span class="dih-mega-copy"><strong>Hub Lounge Live Chat</strong><em>Five rooms, real people</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal#interest">
+            <span class="dih-mega-ico" aria-hidden="true">🏆</span>
+            <span class="dih-mega-copy"><strong>Most Opened Pages</strong><em>The hub&#x27;s own top board</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Business &amp; apps</h3>
+          <p>Work with the hub</p>
+          <a class="dih-mega-link" href="/advertise">
+            <span class="dih-mega-ico" aria-hidden="true">📣</span>
+            <span class="dih-mega-copy"><strong>Advertise With Us</strong><em>Homepage listings from £100/yr</em></span>
+          </a>
+          <a class="dih-mega-link" href="/services">
+            <span class="dih-mega-ico" aria-hidden="true">🧰</span>
+            <span class="dih-mega-copy"><strong>Digital Services</strong><em>Hosting, design and social</em></span>
+          </a>
+          <a class="dih-mega-link" href="/app">
+            <span class="dih-mega-ico" aria-hidden="true">📲</span>
+            <span class="dih-mega-copy"><strong>Install Home-Screen App</strong><em>Offline pages in one tap</em></span>
+          </a>
+          <a class="dih-mega-link" href="/extension">
+            <span class="dih-mega-ico" aria-hidden="true">🧩</span>
+            <span class="dih-mega-copy"><strong>Chrome Extension</strong><em>News, markets and tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/about">
+            <span class="dih-mega-ico" aria-hidden="true">👋</span>
+            <span class="dih-mega-copy"><strong>About</strong><em>Who builds this and why</em></span>
+          </a>
+          <a class="dih-mega-link" href="/contact">
+            <span class="dih-mega-ico" aria-hidden="true">✉️</span>
+            <span class="dih-mega-copy"><strong>Contact</strong><em>Questions and enquiries</em></span>
+          </a>
+        </div>
+      </div>
+      <div class="dih-mega-foot">
+        <span>68 free tools · 35 guides · 12 games · 4 WebXR spaces</span>
+        <a href="/services">Digital Services →</a>
+        <a href="/advertise">Advertise →</a>
+      </div>
+    </div>
+  </div>
 </header>
 <div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
   <div class="dih-drawer-panel">
-    <div class="dih-drawer-grid">
-      <a class="dih-drawer-link" href="/">Home</a>
-      <a class="dih-drawer-link" href="/software">Software &amp; tools</a>
-      <a class="dih-drawer-link" href="/techtopics">Tech Topics guides</a>
-      <a class="dih-drawer-link" href="/blog">Blog &amp; analysis</a>
-      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
-      <a class="dih-drawer-link" href="/games">Pixel Palace games</a>
-      <a class="dih-drawer-link" href="/vr">VR hub</a>
-      <a class="dih-drawer-link" href="/vrgames">VR games</a>
-      <a class="dih-drawer-link" href="/vrexperiences">VR experiences</a>
-      <a class="dih-drawer-link" href="/news">World &amp; tech news</a>
-      <a class="dih-drawer-link" href="/coincompass">Markets — CoinCompass</a>
-      <a class="dih-drawer-link" href="/digi">Digi AI guide</a>
-      <a class="dih-drawer-link" href="/community/chat">Community chat</a>
-      <a class="dih-drawer-link" href="/community/post">Share a post</a>
-      <a class="dih-drawer-link" href="/quiz">Tech quiz</a>
-      <a class="dih-drawer-link" href="/terminal">Terminal mode</a>
-      <a class="dih-drawer-link" href="/app">Install the app</a>
-      <a class="dih-drawer-link" href="/extension">Chrome extension</a>
-      <a class="dih-drawer-link" href="/subscribe">Subscribe</a>
-      <a class="dih-drawer-link" href="/about">About</a>
-      <a class="dih-drawer-link" href="/services">Services</a>
-      <a class="dih-drawer-link" href="/advertise">Advertise</a>
-      <a class="dih-drawer-link" href="/contact">Contact</a>
+    <div class="dih-drawer-top">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="28" height="28">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <button class="dih-drawer-x" type="button" data-dih-close aria-label="Close menu">✕</button>
+    </div>
+    <nav class="dih-drawer-acc" aria-label="All sections">
+        <details class="dih-acc" open>
+          <summary>Explore hub<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/software">🛠️ <span>Software &amp; Tools</span></a>
+            <a href="/techtopics">🧠 <span>Tech Topics Guides</span></a>
+            <a href="/blog">📝 <span>Blog &amp; Analysis</span></a>
+            <a href="/techproducts">📦 <span>Tech Products</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>AI &amp; interactive<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/digi">✨ <span>Digi AI Assistant</span></a>
+            <a href="/games">🎮 <span>Pixel Palace Games</span></a>
+            <a href="/vr">🥽 <span>VR &amp; WebXR Spaces</span></a>
+            <a href="/quiz">🎯 <span>Tech Quizzes</span></a>
+            <a href="/terminal">⌨️ <span>Terminal Mode</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Live &amp; community<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/news">📰 <span>World &amp; Tech News</span></a>
+            <a href="/coincompass">📈 <span>CoinCompass Markets</span></a>
+            <a href="/community/post">💬 <span>Community Feed</span></a>
+            <a href="/community/chat">🔥 <span>Hub Lounge Live Chat</span></a>
+            <a href="/terminal#interest">🏆 <span>Most Opened Pages</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Business &amp; apps<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/advertise">📣 <span>Advertise With Us</span></a>
+            <a href="/services">🧰 <span>Digital Services</span></a>
+            <a href="/app">📲 <span>Install Home-Screen App</span></a>
+            <a href="/extension">🧩 <span>Chrome Extension</span></a>
+            <a href="/about">👋 <span>About</span></a>
+            <a href="/contact">✉️ <span>Contact</span></a>
+          </div>
+        </details>
+    </nav>
+    <div class="dih-drawer-sub">
+      <button type="button" class="dih-drawer-link" data-dih-search-open>🔎 Search the hub</button>
+      <a class="dih-drawer-link" href="/settings">⚙️ Settings &amp; feed</a>
     </div>
     <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
     <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
@@ -165,6 +321,7 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         </div>
         <span class="dih-quiz-progress" id="quizProgress">0 / 5</span>
       </div>
+      <div class="dih-quiz-bar" aria-hidden="true"><span id="quizBarFill"></span></div>
 
       <form id="quizForm" novalidate></form>
 
@@ -192,10 +349,85 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
 </main>
 
 <script src="/assets/quiz.js" defer></script>
+<script data-v3-quiz-extras>
+/* Progress bar and shareable results. Reads the DOM that assets/quiz.js already
+   renders, so the quiz engine stays untouched. */
+(function () {
+  'use strict';
+  var bar = document.getElementById('quizBarFill');
+  var counter = document.getElementById('quizProgress');
+  var result = document.getElementById('quizResult');
+
+  function paintBar() {
+    if (!bar || !counter) return;
+    var parts = (counter.textContent || '').split('/');
+    var done = parseInt(parts[0], 10) || 0;
+    var total = parseInt(parts[1], 10) || 5;
+    bar.style.width = Math.max(0, Math.min(100, Math.round((done / total) * 100))) + '%';
+  }
+
+  function shareRow() {
+    if (!result || result.querySelector('.dih-quiz-share')) return;
+    if (!result.classList.contains('is-graded')) return;
+    var score = (result.querySelector('.dih-result-score b') || {}).textContent || '';
+    var topic = (document.getElementById('quizTopicTitle') || {}).textContent || 'tech';
+    var grade = 'Grade ' + ((result.querySelector('.dih-result-copy strong') || {}).textContent || '').replace(/^Grade\s*/i, '');
+    var guide = result.querySelector('.dih-result-links a[href^="/"]');
+    var url = guide ? location.origin + guide.getAttribute('href') : location.href;
+    var text = 'I scored ' + score.trim() + ' (' + grade + ') on the ' + topic.trim() + ' quiz at Digital Infohub. ' + url;
+
+    var row = document.createElement('div');
+    row.className = 'dih-quiz-share';
+    row.innerHTML = '<span>Share your result</span>' +
+      '<button type="button" data-quiz-share="copy">🔗 Copy result</button>' +
+      '<a data-quiz-share="x" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '">𝕏 Share on X</a>' +
+      '<a data-quiz-share="community" href="/community/post">💬 Share to Community</a>';
+
+    var copyBtn = row.querySelector('[data-quiz-share="copy"]');
+    copyBtn.addEventListener('click', function () {
+      function done() {
+        copyBtn.textContent = '✓ Copied';
+        copyBtn.classList.add('is-done');
+        setTimeout(function () { copyBtn.textContent = '🔗 Copy result'; copyBtn.classList.remove('is-done'); }, 2200);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { window.prompt('Copy your result:', text); });
+      } else {
+        window.prompt('Copy your result:', text);
+      }
+    });
+    var community = row.querySelector('[data-quiz-share="community"]');
+    community.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+    });
+    if (navigator.share) {
+      var native = document.createElement('button');
+      native.type = 'button';
+      native.textContent = '↗ Share';
+      native.addEventListener('click', function () {
+        navigator.share({ title: topic.trim() + ' quiz — Digital Infohub', text: text, url: url }).catch(function () {});
+      });
+      row.appendChild(native);
+    }
+    result.appendChild(row);
+  }
+
+  function start() {
+    paintBar();
+    if (counter) new MutationObserver(paintBar).observe(counter, { childList: true, characterData: true, subtree: true });
+    if (result) {
+      new MutationObserver(shareRow).observe(result, { childList: true, attributes: true, attributeFilter: ['class'] });
+      shareRow();
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
 
 <!-- DIH:AD:display -->
 <aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
-  <span class="dih-ad-label">Advertisements</span>
+  <span class="dih-ad-label">ADVERTISEMENT</span>
   <div class="dih-ad-frame">
     <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>
   </div>
@@ -302,12 +534,12 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
         <span class="dih-brand-text">Digital <b>Infohub</b></span>
       </a>
-      <p class="dih-footer-tagline">Digital Infohub — Technology, tools and ideas for everyone.</p>
-      <p>Free browser tools, plain-language guides, live markets, games and Digi, your AI guide. Independent, free and built to be useful.</p>
+      <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
+      <p>68 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
       <div class="dih-footer-subscribe">
-        <p class="dih-footer-sub-lead">Stay ahead of the digital world.</p>
+        <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
         <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
-        <small>Technology news, useful tools and practical guides. Free, and you can leave at any time.</small>
+        <small>1 weekly digest · top AI and tech shifts · zero spam. Leave at any time.</small>
       </div>
     </div>
     <div class="dih-footer-col">
@@ -323,26 +555,47 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
     </div>
     <div class="dih-footer-col">
       <h3>Community</h3>
-      <a href="/community/chat">Community chat</a>
-      <a href="/community/post">Share a post</a>
-      <a href="/quiz">Tech quiz</a>
-      <a href="/subscribe">Subscribe</a>
-      <a href="/contact">Contact</a>
-      <a href="/about">About</a>
+      <a href="/community/post">Community feed</a>
+      <a href="/community/chat">Hub Lounge chat</a>
+      <a href="/quiz">Tech quizzes</a>
       <a href="/digi">Digi AI guide</a>
+      <a href="/terminal">Terminal mode</a>
       <a href="/coincompass">Markets</a>
+      <a href="/subscribe">Subscribe</a>
     </div>
     <div class="dih-footer-col">
       <h3>Information</h3>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
       <a href="/privacy-policy">Privacy policy</a>
       <a href="/terms">Terms of use</a>
       <a href="/privacy-policy#cookies">Cookies and advertising</a>
       <a href="/privacy-policy#affiliates">Affiliate disclosure</a>
-      <a href="/advertise">Advertise</a>
-      <a href="/services">Services</a>
       <a href="/about#editorial">Editorial approach</a>
-      <a href="/contact">Contact</a>
       <a href="/sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+  <div class="dih-revenue-strip" aria-labelledby="dihRevenueTitle">
+    <div class="dih-revenue-copy">
+      <h3 id="dihRevenueTitle">Work with the hub</h3>
+      <p>Reach a tech audience that reads carefully, or get a fixed-price digital service delivered.</p>
+    </div>
+    <div class="dih-revenue-actions">
+      <a class="dih-revenue-card" href="/advertise">
+        <span aria-hidden="true">📣</span>
+        <strong>Advertise with us</strong>
+        <em>Homepage listing or banner from £100/year →</em>
+      </a>
+      <a class="dih-revenue-card" href="/services">
+        <span aria-hidden="true">🧰</span>
+        <strong>Digital services</strong>
+        <em>Hosting, design and social media, fixed price →</em>
+      </a>
+      <a class="dih-revenue-card" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">💛</span>
+        <strong>Support the hub</strong>
+        <em>Love the free tools? Tip via PayPal →</em>
+      </a>
     </div>
   </div>
   <div class="dih-footer-partners">
@@ -389,16 +642,19 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <a href="/software">Tools</a>
       <a href="/games">Games</a>
       <a href="/vr">VR</a>
-      <a href="/subscribe">Subscribe</a>
+      <a href="/about">About</a>
       <a href="/contact">Contact</a>
       <a href="/sitemap.xml">Sitemap</a>
     </nav>
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270213" defer></script>
+<script src="/assets/site.js?v=20270303" defer></script>
+<script src="/assets/chrome.js?v=20270303" defer></script>
+<div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
-<script src="/assets/ads-init.js?v=20261211" defer></script>
+</div>
+<script src="/assets/ads-init.js?v=20270303" defer></script>
 </body>
 </html>

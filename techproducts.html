@@ -130,9 +130,9 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 48px 32px;
-  margin-bottom: 32px;
-  box-shadow: var(--chat-glow);
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: none;
   position: relative;
   overflow: hidden;
   animation: heroAppear 0.5s var(--ease-out);
@@ -164,29 +164,29 @@ body {
   100% { background-position: 200% 200%, 0 0; }
 }
 
-.hero-content { position: relative; z-index: 2; text-align: center; }
+.hero-content { position: relative; z-index: 2; text-align: left; }
 
 .hero-title {
-  font-size: 32px;
-  font-weight: 700;
-  margin-bottom: 12px;
-  letter-spacing: -0.02em;
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 750;
+  margin-bottom: 6px;
+  letter-spacing: -0.03em;
   color: var(--text);
 }
 
 .hero-subtitle {
-  font-size: 18px;
+  font-size: 14px;
   color: var(--text-sub);
-  margin-bottom: 16px;
+  margin-bottom: 6px;
   font-weight: 500;
 }
 
 .hero-description {
-  font-size: 14px;
+  font-size: 12.5px;
   color: var(--text-muted);
-  max-width: 600px;
-  margin: 0 auto;
-  line-height: 1.6;
+  max-width: 72ch;
+  margin: 0;
+  line-height: 1.55;
 }
 
 /* ── CATEGORY FILTER ── */
@@ -506,6 +506,32 @@ body {
   .product-card { padding: 18px; }
   .product-image-wrap { min-height: 150px; padding: 16px; }
 }
+
+/* ── v3: compact buying page ── */
+.hero-eyebrow { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.hero-section::before { animation: none; opacity: .28; }
+.decide.quick-select { margin: 14px 0 12px; padding: 14px 16px; }
+.quick-select .decide-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.quick-select .decide-head h2 { font-size: 16px; margin: 0; }
+.quick-select .decide-head p { font-size: 12px; margin: 0; }
+.quick-select .decide-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.quick-select .decide-card { padding: 11px 12px; gap: 2px; }
+.quick-select .decide-card b { font-size: 12.5px; }
+.quick-select .decide-card span { font-size: 11.5px; line-height: 1.4; }
+.quick-kicker { font-style: normal; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.quick-cta { margin-top: 3px; font-size: 11px; font-style: normal; font-weight: 700; color: var(--accent); }
+.product-image-wrap { aspect-ratio: 16 / 10; min-height: 0; padding: 16px; }
+.product-image-wrap img { width: 100%; height: 100%; max-height: 100%; object-fit: contain; }
+.product-fit.fit-good, .product-fit.fit-trade { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; background: rgba(255,255,255,.02); }
+.product-fit.fit-good { border-left: 3px solid var(--dih-green, #34d399); }
+.product-fit.fit-trade { border-left: 3px solid var(--dih-orange, #fbbf24); }
+.product-fit b { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.product-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+@media (max-width: 760px) {
+  .quick-select .decide-grid { grid-template-columns: 1fr; }
+  .category-filter { justify-content: flex-start; }
+}
 </style>
 <script data-hub-accent-boot>/* saved favourite colour, applied before first paint */(function(){try{var c=localStorage.getItem('hub_accent_color');if(!c){var p=JSON.parse(localStorage.getItem('dih_hub_profile')||'null');c=p&&p.color||''}if(!c)return;var h=c.trim().replace('#','');if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h))return;if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}var L=.2126*f(r)+.7152*f(g)+.0722*f(b),ink=L>.42?'#111827':'#fff',t=L<.2?255:0,hr=Math.round(r+(t-r)*.16),hg=Math.round(g+(t-g)*.16),hb=Math.round(b+(t-b)*.16),s=document.documentElement.style;s.setProperty('--hub-accent','#'+h);s.setProperty('--hub-accent-hover','rgb('+hr+','+hg+','+hb+')');s.setProperty('--hub-accent-soft','rgba('+r+','+g+','+b+',.14)');s.setProperty('--hub-accent-line','rgba('+r+','+g+','+b+',.42)');s.setProperty('--hub-accent-contrast',ink);s.setProperty('--dih-accent','#'+h);s.setProperty('--dih-accent-soft','rgba('+r+','+g+','+b+',.13)');s.setProperty('--dih-accent-glow','rgba('+r+','+g+','+b+',.3)');document.documentElement.setAttribute('data-hub-color','#'+h)}catch(e){}})();</script>
 <!-- DIH:HEAD -->
@@ -544,9 +570,10 @@ body {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270214">
+<link rel="stylesheet" href="/assets/site.css?v=20270303">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/techproducts#webpage","url":"https://digitalinfohub.net/techproducts","name":"Best Tech Products & Gadget Guides | Digital Infohub","description":"Hands-on buying guidance for laptops, phones, audio and wearables — chosen for professionals and small teams, not spec-sheet bragging rights.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/techproducts.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Tech Products","item":"https://digitalinfohub.net/techproducts"},{"@type":"ListItem","position":3,"name":"Best Tech Products & Gadget Guides","item":"https://digitalinfohub.net/techproducts"}]}]}</script>
 <!-- /DIH:HEAD -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Tech product picks from Digital Infohub","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Product","name":"Apple Watch SE (GPS 40mm)","description":"A lower-cost Apple Watch for a first smartwatch: core health and safety features, without the always-on display of the Series models.","image":"https://digitalinfohub.net/assets/og-cover.png","brand":{"@type":"Brand","name":"Apple"},"url":"https://digitalinfohub.net/techproducts"}},{"@type":"ListItem","position":2,"item":{"@type":"Product","name":"AirPods (5th generation)","description":"Everyday wireless earbuds with tight iPhone integration and simple pairing; Android features are limited.","image":"https://digitalinfohub.net/assets/og-cover.png","brand":{"@type":"Brand","name":"Apple"},"url":"https://digitalinfohub.net/techproducts"}},{"@type":"ListItem","position":3,"item":{"@type":"Product","name":"ViewSonic VPC-A31-O1 mini PC","description":"A compact mini PC for a small office or a meeting room; the upgrade path is limited compared with a full desktop.","image":"https://digitalinfohub.net/assets/og-cover.png","brand":{"@type":"Brand","name":"ViewSonic"},"url":"https://digitalinfohub.net/techproducts"}}]}</script>
 <script data-dih-ads-setup>window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <style data-dih-ads>
@@ -559,14 +586,17 @@ body {
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+/* Only an empty slot collapses. No rule here hides a served ad, and the
+   Google anchor, auto-link and overlay units are deliberately left visible. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
 .dih-ad-gap.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],#google-anno-sa,.google-anno-skip,.google-anno-sc{display:none!important}
-body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .dih-ad-gap,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad-gap,.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-gap{display:none!important}
-@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
+.dih-bottom-ad{max-width:1200px;margin:16px auto;padding:0 16px;text-align:center;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce{max-width:100%;margin:0 auto;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce:empty{display:none}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{max-width:100%}.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame ins{max-width:100%!important}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>
 </head>
 <body>
@@ -577,31 +607,31 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
 <header class="dih-header">
   <div class="dih-header-inner">
     <a class="dih-brand" href="/" aria-label="Digital Infohub home">
-      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="32" height="32">
       <span class="dih-brand-text">Digital <b>Infohub</b></span>
     </a>
     <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
-      <a class="dih-link" href="/">Home</a>
-      <a class="dih-link" href="/software">Software</a>
-      <a class="dih-link" href="/techtopics">Tech Topics</a>
-      <a class="dih-link" href="/blog">Blog</a>
-      <a class="dih-link" href="/techproducts">Tech Products</a>
-      <a class="dih-link" href="/games">Games</a>
-      <a class="dih-link" href="/vr">VR</a>
-      <a class="dih-link" href="/news">News</a>
-      <button class="dih-link dih-more" type="button" data-dih-more aria-haspopup="dialog" aria-controls="dihDrawer">More</button>
+        <a class="dih-link" href="/">Home</a>
+        <a class="dih-link" href="/software">Software</a>
+        <a class="dih-link" href="/techtopics">Tech Topics</a>
+        <a class="dih-link" href="/blog">Blog</a>
+        <a class="dih-link" href="/techproducts">Tech Products</a>
+        <a class="dih-link" href="/games">Games</a>
+        <a class="dih-link" href="/vr">VR</a>
+        <a class="dih-link" href="/news">News</a>
+      <button class="dih-link dih-more" type="button" data-dih-mega-toggle aria-haspopup="true" aria-expanded="false" aria-controls="dihMega">More <span class="dih-more-caret" aria-hidden="true">▾</span></button>
     </nav>
     <div class="dih-actions">
+      <button class="dih-icon dih-search-btn" type="button" aria-label="Search Digital Infohub (Command K)" title="Search the hub (⌘K)" data-dih-search-open>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <kbd class="dih-cmdk" aria-hidden="true">⌘K</kbd>
+      </button>
+      <button class="dih-icon dih-save-btn" type="button" aria-pressed="false" aria-label="Save this page" title="Save this page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 17l-5.6 3 1.3-6.1L3 9.6l6.3-.7L12 3Z"/></svg>
+      </button>
       <a class="dih-icon dih-term" href="/terminal" title="Terminal mode — browse like a shell" aria-label="Open terminal mode">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
       </a>
-      <button class="dih-icon dih-sound" type="button" data-dih-sound aria-label="Sound on — tap to mute" aria-pressed="true" title="Sound on — tap to mute (Shift+S)">
-        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
-      </button>
-      <button class="dih-icon dih-share" type="button" data-dih-share aria-label="Share this page" title="Share this page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/></svg>
-      </button>
       <button class="dih-icon dih-theme" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
@@ -610,33 +640,168 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <div class="dih-mega" id="dihMega" hidden>
+    <div class="dih-mega-panel" role="group" aria-label="All sections">
+      <div class="dih-mega-grid">
+        <div class="dih-mega-col">
+          <h3>Explore hub</h3>
+          <p>Read, learn, compare</p>
+          <a class="dih-mega-link" href="/software">
+            <span class="dih-mega-ico" aria-hidden="true">🛠️</span>
+            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>68 free browser tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techtopics">
+            <span class="dih-mega-ico" aria-hidden="true">🧠</span>
+            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>35 plain-language guides</em></span>
+          </a>
+          <a class="dih-mega-link" href="/blog">
+            <span class="dih-mega-ico" aria-hidden="true">📝</span>
+            <span class="dih-mega-copy"><strong>Blog &amp; Analysis</strong><em>Sharp takes on tech and markets</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techproducts">
+            <span class="dih-mega-ico" aria-hidden="true">📦</span>
+            <span class="dih-mega-copy"><strong>Tech Products</strong><em>Buying guides that respect money</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>AI &amp; interactive</h3>
+          <p>Ask, play, experiment</p>
+          <a class="dih-mega-link" href="/digi">
+            <span class="dih-mega-ico" aria-hidden="true">✨</span>
+            <span class="dih-mega-copy"><strong>Digi AI Assistant</strong><em>Answers with links back into the hub</em></span>
+          </a>
+          <a class="dih-mega-link" href="/games">
+            <span class="dih-mega-ico" aria-hidden="true">🎮</span>
+            <span class="dih-mega-copy"><strong>Pixel Palace Games</strong><em>12 quick arcade games</em></span>
+          </a>
+          <a class="dih-mega-link" href="/vr">
+            <span class="dih-mega-ico" aria-hidden="true">🥽</span>
+            <span class="dih-mega-copy"><strong>VR &amp; WebXR Spaces</strong><em>4 immersive spaces</em></span>
+          </a>
+          <a class="dih-mega-link" href="/quiz">
+            <span class="dih-mega-ico" aria-hidden="true">🎯</span>
+            <span class="dih-mega-copy"><strong>Tech Quizzes</strong><em>Test what you just read</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal">
+            <span class="dih-mega-ico" aria-hidden="true">⌨️</span>
+            <span class="dih-mega-copy"><strong>Terminal Mode</strong><em>Browse the hub like a shell</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Live &amp; community</h3>
+          <p>What is moving now</p>
+          <a class="dih-mega-link" href="/news">
+            <span class="dih-mega-ico" aria-hidden="true">📰</span>
+            <span class="dih-mega-copy"><strong>World &amp; Tech News</strong><em>Live headlines in two lanes</em></span>
+          </a>
+          <a class="dih-mega-link" href="/coincompass">
+            <span class="dih-mega-ico" aria-hidden="true">📈</span>
+            <span class="dih-mega-copy"><strong>CoinCompass Markets</strong><em>Live prices and context</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/post">
+            <span class="dih-mega-ico" aria-hidden="true">💬</span>
+            <span class="dih-mega-copy"><strong>Community Feed</strong><em>Post without an account</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/chat">
+            <span class="dih-mega-ico" aria-hidden="true">🔥</span>
+            <span class="dih-mega-copy"><strong>Hub Lounge Live Chat</strong><em>Five rooms, real people</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal#interest">
+            <span class="dih-mega-ico" aria-hidden="true">🏆</span>
+            <span class="dih-mega-copy"><strong>Most Opened Pages</strong><em>The hub&#x27;s own top board</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Business &amp; apps</h3>
+          <p>Work with the hub</p>
+          <a class="dih-mega-link" href="/advertise">
+            <span class="dih-mega-ico" aria-hidden="true">📣</span>
+            <span class="dih-mega-copy"><strong>Advertise With Us</strong><em>Homepage listings from £100/yr</em></span>
+          </a>
+          <a class="dih-mega-link" href="/services">
+            <span class="dih-mega-ico" aria-hidden="true">🧰</span>
+            <span class="dih-mega-copy"><strong>Digital Services</strong><em>Hosting, design and social</em></span>
+          </a>
+          <a class="dih-mega-link" href="/app">
+            <span class="dih-mega-ico" aria-hidden="true">📲</span>
+            <span class="dih-mega-copy"><strong>Install Home-Screen App</strong><em>Offline pages in one tap</em></span>
+          </a>
+          <a class="dih-mega-link" href="/extension">
+            <span class="dih-mega-ico" aria-hidden="true">🧩</span>
+            <span class="dih-mega-copy"><strong>Chrome Extension</strong><em>News, markets and tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/about">
+            <span class="dih-mega-ico" aria-hidden="true">👋</span>
+            <span class="dih-mega-copy"><strong>About</strong><em>Who builds this and why</em></span>
+          </a>
+          <a class="dih-mega-link" href="/contact">
+            <span class="dih-mega-ico" aria-hidden="true">✉️</span>
+            <span class="dih-mega-copy"><strong>Contact</strong><em>Questions and enquiries</em></span>
+          </a>
+        </div>
+      </div>
+      <div class="dih-mega-foot">
+        <span>68 free tools · 35 guides · 12 games · 4 WebXR spaces</span>
+        <a href="/services">Digital Services →</a>
+        <a href="/advertise">Advertise →</a>
+      </div>
+    </div>
+  </div>
 </header>
 <div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
   <div class="dih-drawer-panel">
-    <div class="dih-drawer-grid">
-      <a class="dih-drawer-link" href="/">Home</a>
-      <a class="dih-drawer-link" href="/software">Software &amp; tools</a>
-      <a class="dih-drawer-link" href="/techtopics">Tech Topics guides</a>
-      <a class="dih-drawer-link" href="/blog">Blog &amp; analysis</a>
-      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
-      <a class="dih-drawer-link" href="/games">Pixel Palace games</a>
-      <a class="dih-drawer-link" href="/vr">VR hub</a>
-      <a class="dih-drawer-link" href="/vrgames">VR games</a>
-      <a class="dih-drawer-link" href="/vrexperiences">VR experiences</a>
-      <a class="dih-drawer-link" href="/news">World &amp; tech news</a>
-      <a class="dih-drawer-link" href="/coincompass">Markets — CoinCompass</a>
-      <a class="dih-drawer-link" href="/digi">Digi AI guide</a>
-      <a class="dih-drawer-link" href="/community/chat">Community chat</a>
-      <a class="dih-drawer-link" href="/community/post">Share a post</a>
-      <a class="dih-drawer-link" href="/quiz">Tech quiz</a>
-      <a class="dih-drawer-link" href="/terminal">Terminal mode</a>
-      <a class="dih-drawer-link" href="/app">Install the app</a>
-      <a class="dih-drawer-link" href="/extension">Chrome extension</a>
-      <a class="dih-drawer-link" href="/subscribe">Subscribe</a>
-      <a class="dih-drawer-link" href="/about">About</a>
-      <a class="dih-drawer-link" href="/services">Services</a>
-      <a class="dih-drawer-link" href="/advertise">Advertise</a>
-      <a class="dih-drawer-link" href="/contact">Contact</a>
+    <div class="dih-drawer-top">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="28" height="28">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <button class="dih-drawer-x" type="button" data-dih-close aria-label="Close menu">✕</button>
+    </div>
+    <nav class="dih-drawer-acc" aria-label="All sections">
+        <details class="dih-acc" open>
+          <summary>Explore hub<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/software">🛠️ <span>Software &amp; Tools</span></a>
+            <a href="/techtopics">🧠 <span>Tech Topics Guides</span></a>
+            <a href="/blog">📝 <span>Blog &amp; Analysis</span></a>
+            <a href="/techproducts">📦 <span>Tech Products</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>AI &amp; interactive<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/digi">✨ <span>Digi AI Assistant</span></a>
+            <a href="/games">🎮 <span>Pixel Palace Games</span></a>
+            <a href="/vr">🥽 <span>VR &amp; WebXR Spaces</span></a>
+            <a href="/quiz">🎯 <span>Tech Quizzes</span></a>
+            <a href="/terminal">⌨️ <span>Terminal Mode</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Live &amp; community<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/news">📰 <span>World &amp; Tech News</span></a>
+            <a href="/coincompass">📈 <span>CoinCompass Markets</span></a>
+            <a href="/community/post">💬 <span>Community Feed</span></a>
+            <a href="/community/chat">🔥 <span>Hub Lounge Live Chat</span></a>
+            <a href="/terminal#interest">🏆 <span>Most Opened Pages</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Business &amp; apps<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/advertise">📣 <span>Advertise With Us</span></a>
+            <a href="/services">🧰 <span>Digital Services</span></a>
+            <a href="/app">📲 <span>Install Home-Screen App</span></a>
+            <a href="/extension">🧩 <span>Chrome Extension</span></a>
+            <a href="/about">👋 <span>About</span></a>
+            <a href="/contact">✉️ <span>Contact</span></a>
+          </div>
+        </details>
+    </nav>
+    <div class="dih-drawer-sub">
+      <button type="button" class="dih-drawer-link" data-dih-search-open>🔎 Search the hub</button>
+      <a class="dih-drawer-link" href="/settings">⚙️ Settings &amp; feed</a>
     </div>
     <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
     <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
@@ -676,22 +841,27 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
   <!-- HERO SECTION -->
   <section class="hero-section">
     <div class="hero-content">
+      <span class="hero-eyebrow">Buying guides · checked for 2026</span>
       <h1 class="hero-title">Best Tech Products & Gadgets Worth Buying</h1>
       <p class="hero-subtitle">Useful technology across computing, mobile, productivity and everyday tech.</p>
-      <p class="hero-description">Digital Infohub highlights practical tech products we've selected for work, creativity, gaming and daily use. Browse by category below to find what suits your needs.</p>
+      <p class="hero-description">Practical picks for work, creativity and daily use, with the trade-off named on every card.</p>
+      <div class="hero-actions">
+        <a class="dih-btn dih-btn-primary" href="/digi?q=Help%20me%20choose%20a%20tech%20product%20for%20my%20job&page=/techproducts">✨ Ask Digi to compare</a>
+        <a class="dih-btn dih-btn-ghost" href="#productGrid">Jump to the picks</a>
+      </div>
     </div>
   </section>
 
   <!-- Buying framework: the job first, the product second. -->
-  <section class="decide" aria-labelledby="decideTitle">
+  <section class="decide quick-select" aria-labelledby="decideTitle">
     <div class="decide-head">
       <h2 id="decideTitle">Start with the job, not the spec sheet</h2>
-      <p>Three questions narrow almost every tech purchase. Answer them first, then check the details in the guides below.</p>
+      <p>Pick the job you need to get done.</p>
     </div>
     <div class="decide-grid">
-      <a class="decide-card" href="/post/newest-iphone-2026"><b>📱 A phone that lasts</b><span>Battery health, update years and repair costs matter more than the camera megapixel count.</span><em>Phone buying guide →</em></a>
-      <a class="decide-card" href="/post/newest-ipad-2026"><b>💻 A machine for work</b><span>Match the screen, ports and memory to the work you actually do, not the work you might do.</span><em>Tablet and laptop guide →</em></a>
-      <a class="decide-card" href="/post/newest-airpods-2026"><b>🎧 Audio you wear daily</b><span>Fit, battery and the ecosystem you already own decide more than the codec on the box.</span><em>Headphone guide →</em></a>
+      <a class="decide-card" href="/post/newest-iphone-2026"><em class="quick-kicker">📱 Best phone</em><b>A phone that lasts</b><span>Battery health, update years and repair costs.</span><em class="quick-cta">Phone guide →</em></a>
+      <a class="decide-card" href="/post/newest-ipad-2026"><em class="quick-kicker">💻 Best work machine</em><b>Screen, ports and memory</b><span>Matched to the work you actually do.</span><em class="quick-cta">Tablet and laptop guide →</em></a>
+      <a class="decide-card" href="/post/newest-airpods-2026"><em class="quick-kicker">🎧 Best daily audio</em><b>Fit, battery and ecosystem</b><span>These decide more than the codec on the box.</span><em class="quick-cta">Headphone guide →</em></a>
     </div>
   </section>
 
@@ -720,21 +890,22 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         <div class="product-image-wrap">
           <img src="https://media.stockinthechannel.com/pic/s1IrMYG9mE-1tESrGHwrbg.c-r.jpg" 
                alt="Viewsonic VPC-A31-O1 Mini PC" 
-               loading="lazy">
+               width="480" height="360" loading="lazy">
         </div>
         <div class="product-info">
           <span class="product-category">Computers / Workstations</span>
           <h3 class="product-name">Viewsonic VPC-A31-O1 Mini PC</h3>
           <p class="product-description">8 GB DDR4-SDRAM, 128 GB SSD Slot-in PC Mini PC. A compact workstation solution for space-conscious setups and basic computing tasks.</p>
           <p class="product-reason">Why consider it: Space-saving form factor ideal for digital signage, kiosks, or compact office desks.</p>
-          <p class="product-fit">Best for: digital signage, a kiosk or a tiny desk PC where space is the constraint. Trade-off: 8 GB of RAM and 128 GB of storage are tight for heavy multitasking, and you should check which OS licence is included.</p>
+          <p class="product-fit fit-good"><b>Best for</b> digital signage, a kiosk or a tiny desk PC where space is the constraint.</p>
+          <p class="product-fit fit-trade"><b>Trade-off</b> 8 GB of RAM and 128 GB of storage are tight for heavy multitasking, and you should check which OS licence is included.</p>
           <a class="digi-compare" href="/digi?q=the%20Viewsonic%20VPC-A31-O1%20mini%20PC%20and%20a%20similarly%20priced%20mini%20PC%20for%20a%20small%20office&page=/techproducts&title=the%20Viewsonic%20VPC-A31-O1%20mini%20PC">✨ Ask Digi to compare</a>
           <a href="https://tidd.ly/3Xd7UMF" 
              target="_blank" 
              rel="sponsored" 
              class="product-cta"
              onclick="trackAffiliateClick('viewsonic_mini_pc', 'Viewsonic', 'techproducts')">
-            Check Product →
+            Check Price &amp; Details →
           </a>
         </div>
       </article>
@@ -744,21 +915,22 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         <div class="product-image-wrap">
           <img src="https://media.stockinthechannel.com/pic/MxqIYTqfi0u90X5wIoCMyQ.c-r.jpg" 
                alt="Apple Watch SE GPS 40mm" 
-               loading="lazy">
+               width="480" height="360" loading="lazy">
         </div>
         <div class="product-info">
           <span class="product-category">Wearables / Smartwatches</span>
           <h3 class="product-name">Apple Watch SE GPS 40mm</h3>
           <p class="product-description">Silver Aluminium Case with Denim Sport Band - S/M. Essential health, safety, and fitness features in a sleek, affordable Apple Watch.</p>
           <p class="product-reason">Why consider it: A great entry point into the Apple ecosystem with core fitness and notification tracking.</p>
-          <p class="product-fit">Best for: a first smartwatch for an iPhone owner who wants fitness, sleep and safety features. Trade-off: no always-on display or the advanced sensors of the Series models, and it only pairs with an iPhone.</p>
+          <p class="product-fit fit-good"><b>Best for</b> a first smartwatch for an iPhone owner who wants fitness, sleep and safety features.</p>
+          <p class="product-fit fit-trade"><b>Trade-off</b> no always-on display or the advanced sensors of the Series models, and it only pairs with an iPhone.</p>
           <a class="digi-compare" href="/digi?q=the%20Apple%20Watch%20SE%20and%20the%20current%20Apple%20Watch%20Series%20models%20for%20a%20first%20smartwatch&page=/techproducts&title=the%20Apple%20Watch%20SE">✨ Ask Digi to compare</a>
           <a href="https://tidd.ly/4t0YWhm" 
              target="_blank" 
              rel="sponsored" 
              class="product-cta"
              onclick="trackAffiliateClick('apple_watch_se', 'Apple', 'techproducts')">
-            Check Product →
+            Check Price &amp; Details →
           </a>
         </div>
       </article>
@@ -768,27 +940,28 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         <div class="product-image-wrap">
           <img src="https://media.stockinthechannel.com/pic/0R_3m-nWGEqukJrJ_K9UZQ.c-r.jpg" 
                alt="Apple AirPods (5th generation)" 
-               loading="lazy">
+               width="480" height="360" loading="lazy">
         </div>
         <div class="product-info">
           <span class="product-category">Audio / Accessories</span>
           <h3 class="product-name">Apple AirPods (5th generation)</h3>
           <p class="product-description">The latest generation of Apple's iconic wireless earbuds, offering seamless integration with Apple devices and improved audio quality.</p>
           <p class="product-reason">Why consider it: Effortless pairing and reliable daily audio for anyone already in the Apple ecosystem.</p>
-          <p class="product-fit">Best for: iPhone and Mac owners who want earbuds that switch between devices without fuss. Trade-off: Android support is weaker, the battery is not user-replaceable, and the one-size fit does not suit every ear.</p>
+          <p class="product-fit fit-good"><b>Best for</b> iPhone and Mac owners who want earbuds that switch between devices without fuss.</p>
+          <p class="product-fit fit-trade"><b>Trade-off</b> Android support is weaker, the battery is not user-replaceable, and the one-size fit does not suit every ear.</p>
           <a class="digi-compare" href="/digi?q=the%20Apple%20AirPods%205%20and%20a%20comparable%20pair%20of%20earbuds%20for%20daily%20use%20on%20an%20iPhone&page=/techproducts&title=the%20Apple%20AirPods%205">✨ Ask Digi to compare</a>
           <a href="https://tidd.ly/4yBiM4c" 
              target="_blank" 
              rel="sponsored" 
              class="product-cta"
              onclick="trackAffiliateClick('apple_airpods_5', 'Apple', 'techproducts')">
-            Check Product →
+            Check Price &amp; Details →
           </a>
         </div>
       </article>
 <!-- DIH:AD:in_feed -->
 <aside class="dih-ad-block" data-dih-ad="in_feed" aria-label="Advertisement">
-  <span class="dih-ad-label">Advertisements</span>
+  <span class="dih-ad-label">ADVERTISEMENT</span>
   <div class="dih-ad-frame">
     <ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w" data-ad-client="ca-pub-5443646750699471" data-ad-slot="4566409587"></ins>
   </div>
@@ -1011,7 +1184,7 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
 <!-- /DIH:GALLERY -->
 <!-- DIH:AD:display -->
 <aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
-  <span class="dih-ad-label">Advertisements</span>
+  <span class="dih-ad-label">ADVERTISEMENT</span>
   <div class="dih-ad-frame">
     <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>
   </div>
@@ -1065,7 +1238,7 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
 <!-- /DIH:SPONSOR -->
 <!-- DIH:AD:banner -->
 <aside class="dih-ad-block" data-dih-ad="banner" aria-label="Advertisement">
-  <span class="dih-ad-label">Advertisements</span>
+  <span class="dih-ad-label">ADVERTISEMENT</span>
   <div class="dih-ad-frame">
     <ins class="adsbygoogle" style="display:inline-block;width:300px;height:90px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="5114952266"></ins>
   </div>
@@ -1079,12 +1252,12 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
         <span class="dih-brand-text">Digital <b>Infohub</b></span>
       </a>
-      <p class="dih-footer-tagline">Digital Infohub — Technology, tools and ideas for everyone.</p>
-      <p>Free browser tools, plain-language guides, live markets, games and Digi, your AI guide. Independent, free and built to be useful.</p>
+      <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
+      <p>68 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
       <div class="dih-footer-subscribe">
-        <p class="dih-footer-sub-lead">Stay ahead of the digital world.</p>
+        <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
         <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
-        <small>Technology news, useful tools and practical guides. Free, and you can leave at any time.</small>
+        <small>1 weekly digest · top AI and tech shifts · zero spam. Leave at any time.</small>
       </div>
     </div>
     <div class="dih-footer-col">
@@ -1100,26 +1273,47 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
     </div>
     <div class="dih-footer-col">
       <h3>Community</h3>
-      <a href="/community/chat">Community chat</a>
-      <a href="/community/post">Share a post</a>
-      <a href="/quiz">Tech quiz</a>
-      <a href="/subscribe">Subscribe</a>
-      <a href="/contact">Contact</a>
-      <a href="/about">About</a>
+      <a href="/community/post">Community feed</a>
+      <a href="/community/chat">Hub Lounge chat</a>
+      <a href="/quiz">Tech quizzes</a>
       <a href="/digi">Digi AI guide</a>
+      <a href="/terminal">Terminal mode</a>
       <a href="/coincompass">Markets</a>
+      <a href="/subscribe">Subscribe</a>
     </div>
     <div class="dih-footer-col">
       <h3>Information</h3>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
       <a href="/privacy-policy">Privacy policy</a>
       <a href="/terms">Terms of use</a>
       <a href="/privacy-policy#cookies">Cookies and advertising</a>
       <a href="/privacy-policy#affiliates">Affiliate disclosure</a>
-      <a href="/advertise">Advertise</a>
-      <a href="/services">Services</a>
       <a href="/about#editorial">Editorial approach</a>
-      <a href="/contact">Contact</a>
       <a href="/sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+  <div class="dih-revenue-strip" aria-labelledby="dihRevenueTitle">
+    <div class="dih-revenue-copy">
+      <h3 id="dihRevenueTitle">Work with the hub</h3>
+      <p>Reach a tech audience that reads carefully, or get a fixed-price digital service delivered.</p>
+    </div>
+    <div class="dih-revenue-actions">
+      <a class="dih-revenue-card" href="/advertise">
+        <span aria-hidden="true">📣</span>
+        <strong>Advertise with us</strong>
+        <em>Homepage listing or banner from £100/year →</em>
+      </a>
+      <a class="dih-revenue-card" href="/services">
+        <span aria-hidden="true">🧰</span>
+        <strong>Digital services</strong>
+        <em>Hosting, design and social media, fixed price →</em>
+      </a>
+      <a class="dih-revenue-card" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">💛</span>
+        <strong>Support the hub</strong>
+        <em>Love the free tools? Tip via PayPal →</em>
+      </a>
     </div>
   </div>
   <div class="dih-footer-partners">
@@ -1166,16 +1360,19 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <a href="/software">Tools</a>
       <a href="/games">Games</a>
       <a href="/vr">VR</a>
-      <a href="/subscribe">Subscribe</a>
+      <a href="/about">About</a>
       <a href="/contact">Contact</a>
       <a href="/sitemap.xml">Sitemap</a>
     </nav>
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270213" defer></script>
+<script src="/assets/site.js?v=20270303" defer></script>
+<script src="/assets/chrome.js?v=20270303" defer></script>
+<div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
-<script src="/assets/ads-init.js?v=20261211" defer></script>
+</div>
+<script src="/assets/ads-init.js?v=20270303" defer></script>
 </body>
 </html>

@@ -174,7 +174,13 @@
       items = interleave(DATA.items.slice().sort(function (a, b) { return a.title.localeCompare(b.title); }));
       return items.map(function (item) { return { item: item, why: { text: '', wildcard: false } }; });
     }
-    var filterCats = null;
+    var FILTER_CATS = {
+      tools: ['software'],
+      guides: ['guides'],
+      games: ['games', 'vr'],
+      news: ['markets', 'news', 'blog']
+    };
+    var filterCats = FILTER_CATS[state.filter] || null;
 
     var pool = filterCats ? DATA.items.filter(function (i) { return filterCats.indexOf(i.category) > -1; }) : DATA.items;
     var sorted = ranked(profile).filter(function (i) { return pool.indexOf(i) > -1; });
@@ -310,11 +316,15 @@
 
   function renderFilters(profile) {
     if (!els.filters) return;
+    /* Six tabs, one stream: the algorithmic mix, then the four content
+       families and the community. */
     var filters = [
       ['foryou', T('fForyou')],
-      ['hub', T('fAll')],
-      ['community', T('fCommunity')],
-      ['chat', T('fChat') + ' ↗']
+      ['tools', 'Free tools'],
+      ['guides', 'Tech guides'],
+      ['games', 'Games & VR'],
+      ['news', 'News & markets'],
+      ['community', T('fCommunity')]
     ];
     /* Keep the filter nodes stable. Replacing this bar on every profile change
        destroyed the button that opened the dialog, so focus fell back to the

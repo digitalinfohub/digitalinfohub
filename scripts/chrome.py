@@ -412,5 +412,255 @@ def footer_html() -> str:
 def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
     # behaviour alive after the script changed (assets/site.js).
-    return ('<script src="/assets/site.js?v=20270213" defer></script>\n'
-            '<script src="/assets/ads-init.js?v=20261211" defer></script>')
+    return ('<script src="/assets/site.js?v=20270303" defer></script>\n'
+            '<script src="/assets/ads-init.js?v=20270303" defer></script>')
+
+
+# ===========================================================================
+# Chrome v3 — one 64px glass header, a four-column mega menu, a categorised
+# mobile drawer and a footer with a revenue strip. These definitions sit last
+# in the module, so apply_site.py, build_topics.py and build_post.py pick them
+# up without a second import.
+# ===========================================================================
+
+MEGA_COLUMNS = [
+    ("Explore hub", "Read, learn, compare", [
+        ("/software", "Software & Tools", "68 free browser tools", "🛠️"),
+        ("/techtopics", "Tech Topics Guides", "35 plain-language guides", "🧠"),
+        ("/blog", "Blog & Analysis", "Sharp takes on tech and markets", "📝"),
+        ("/techproducts", "Tech Products", "Buying guides that respect money", "📦"),
+    ]),
+    ("AI & interactive", "Ask, play, experiment", [
+        ("/digi", "Digi AI Assistant", "Answers with links back into the hub", "✨"),
+        ("/games", "Pixel Palace Games", "12 quick arcade games", "🎮"),
+        ("/vr", "VR & WebXR Spaces", "4 immersive spaces", "🥽"),
+        ("/quiz", "Tech Quizzes", "Test what you just read", "🎯"),
+        ("/terminal", "Terminal Mode", "Browse the hub like a shell", "⌨️"),
+    ]),
+    ("Live & community", "What is moving now", [
+        ("/news", "World & Tech News", "Live headlines in two lanes", "📰"),
+        ("/coincompass", "CoinCompass Markets", "Live prices and context", "📈"),
+        ("/community/post", "Community Feed", "Post without an account", "💬"),
+        ("/community/chat", "Hub Lounge Live Chat", "Five rooms, real people", "🔥"),
+        ("/terminal#interest", "Most Opened Pages", "The hub's own top board", "🏆"),
+    ]),
+    ("Business & apps", "Work with the hub", [
+        ("/advertise", "Advertise With Us", "Homepage listings from £100/yr", "📣"),
+        ("/services", "Digital Services", "Hosting, design and social", "🧰"),
+        ("/app", "Install Home-Screen App", "Offline pages in one tap", "📲"),
+        ("/extension", "Chrome Extension", "News, markets and tools", "🧩"),
+        ("/about", "About", "Who builds this and why", "👋"),
+        ("/contact", "Contact", "Questions and enquiries", "✉️"),
+    ]),
+]
+
+
+def _mega_html() -> str:
+    cols = []
+    for title, sub, links in MEGA_COLUMNS:
+        items = "\n".join(
+            f'          <a class="dih-mega-link" href="{href}">\n'
+            f'            <span class="dih-mega-ico" aria-hidden="true">{icon}</span>\n'
+            f'            <span class="dih-mega-copy"><strong>{escape(label)}</strong><em>{escape(desc)}</em></span>\n'
+            f'          </a>'
+            for href, label, desc, icon in links
+        )
+        cols.append(
+            f'        <div class="dih-mega-col">\n'
+            f'          <h3>{escape(title)}</h3>\n'
+            f'          <p>{escape(sub)}</p>\n'
+            f'{items}\n'
+            f'        </div>'
+        )
+    return "\n".join(cols)
+
+
+def _drawer_groups() -> str:
+    groups = []
+    for i, (title, _sub, links) in enumerate(MEGA_COLUMNS):
+        items = "\n".join(
+            f'            <a href="{href}">{icon} <span>{escape(label)}</span></a>'
+            for href, label, _desc, icon in links
+        )
+        open_attr = " open" if i == 0 else ""
+        groups.append(
+            f'        <details class="dih-acc"{open_attr}>\n'
+            f'          <summary>{escape(title)}<span aria-hidden="true">▾</span></summary>\n'
+            f'          <div class="dih-acc-body">\n{items}\n          </div>\n'
+            f'        </details>'
+        )
+    return "\n".join(groups)
+
+
+def header_html(prefix: str = "") -> str:  # noqa: F811 — v3 replaces the drawer wall
+    """Shared sticky glass header with a mega menu and a categorised drawer."""
+    nav = "\n".join(
+        f'        <a class="dih-link" href="{href}">{escape(label)}</a>'
+        for href, label in NAV
+    )
+    return f"""<!-- DIH:HEADER -->
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="32" height="32">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+{nav}
+      <button class="dih-link dih-more" type="button" data-dih-mega-toggle aria-haspopup="true" aria-expanded="false" aria-controls="dihMega">More <span class="dih-more-caret" aria-hidden="true">▾</span></button>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-btn" type="button" aria-label="Search Digital Infohub (Command K)" title="Search the hub (⌘K)" data-dih-search-open>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <kbd class="dih-cmdk" aria-hidden="true">⌘K</kbd>
+      </button>
+      <button class="dih-icon dih-save-btn" type="button" aria-pressed="false" aria-label="Save this page" title="Save this page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 17l-5.6 3 1.3-6.1L3 9.6l6.3-.7L12 3Z"/></svg>
+      </button>
+      <a class="dih-icon dih-term" href="/terminal" title="Terminal mode — browse like a shell" aria-label="Open terminal mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
+      </a>
+      <button class="dih-icon dih-theme" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="dih-mega" id="dihMega" hidden>
+    <div class="dih-mega-panel" role="group" aria-label="All sections">
+      <div class="dih-mega-grid">
+{_mega_html()}
+      </div>
+      <div class="dih-mega-foot">
+        <span>68 free tools · 35 guides · 12 games · 4 WebXR spaces</span>
+        <a href="/services">Digital Services →</a>
+        <a href="/advertise">Advertise →</a>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-top">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="28" height="28">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <button class="dih-drawer-x" type="button" data-dih-close aria-label="Close menu">✕</button>
+    </div>
+    <nav class="dih-drawer-acc" aria-label="All sections">
+{_drawer_groups()}
+    </nav>
+    <div class="dih-drawer-sub">
+      <button type="button" class="dih-drawer-link" data-dih-search-open>🔎 Search the hub</button>
+      <a class="dih-drawer-link" href="/settings">⚙️ Settings &amp; feed</a>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->"""
+
+
+def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Contact link
+    return """<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
+      <p>68 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
+      <div class="dih-footer-subscribe">
+        <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
+        <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
+        <small>1 weekly digest · top AI and tech shifts · zero spam. Leave at any time.</small>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Tech Topics</a>
+      <a href="/blog">Blog</a>
+      <a href="/news">News</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community/post">Community feed</a>
+      <a href="/community/chat">Hub Lounge chat</a>
+      <a href="/quiz">Tech quizzes</a>
+      <a href="/digi">Digi AI guide</a>
+      <a href="/terminal">Terminal mode</a>
+      <a href="/coincompass">Markets</a>
+      <a href="/subscribe">Subscribe</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Information</h3>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy-policy">Privacy policy</a>
+      <a href="/terms">Terms of use</a>
+      <a href="/privacy-policy#cookies">Cookies and advertising</a>
+      <a href="/privacy-policy#affiliates">Affiliate disclosure</a>
+      <a href="/about#editorial">Editorial approach</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+  <div class="dih-revenue-strip" aria-labelledby="dihRevenueTitle">
+    <div class="dih-revenue-copy">
+      <h3 id="dihRevenueTitle">Work with the hub</h3>
+      <p>Reach a tech audience that reads carefully, or get a fixed-price digital service delivered.</p>
+    </div>
+    <div class="dih-revenue-actions">
+      <a class="dih-revenue-card" href="/advertise">
+        <span aria-hidden="true">📣</span>
+        <strong>Advertise with us</strong>
+        <em>Homepage listing or banner from £100/year →</em>
+      </a>
+      <a class="dih-revenue-card" href="/services">
+        <span aria-hidden="true">🧰</span>
+        <strong>Digital services</strong>
+        <em>Hosting, design and social media, fixed price →</em>
+      </a>
+      <a class="dih-revenue-card" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">💛</span>
+        <strong>Support the hub</strong>
+        <em>Love the free tools? Tip via PayPal →</em>
+      </a>
+    </div>
+  </div>
+  <div class="dih-footer-partners">
+""" + partners_html() + """
+  </div>
+  <div class="dih-footer-social-wrap">
+""" + social_html() + """
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Independent technology publication</span>
+    <nav aria-label="Footer links">
+      <a href="/blog">Blog</a>
+      <a href="/techtopics">Tech Topics</a>
+      <a href="/software">Tools</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+  </div>
+</footer>
+<!-- /DIH:FOOTER -->"""
+
+
+def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
+    return ('<script src="/assets/site.js?v=20270303" defer></script>\n'
+            '<script src="/assets/chrome.js?v=20270303" defer></script>\n'
+            '<script src="/assets/ads-init.js?v=20270303" defer></script>')

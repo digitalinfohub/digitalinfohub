@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Digital Infohub — free browser tools and plain guides</title>
-<meta name="description" content="71 free browser tools, 35 plain-language tech guides, world and tech news kept separate, 13 games, 4 WebXR spaces, live markets and a community — all in your browser. No account, no paywall.">
+<title>Digital Infohub: AI-assisted tech search, 68 free tools and 35 plain guides</title>
+<meta name="description" content="Digital Infohub: focused AI-assisted tech search, 68 free browser tools, 35 plain-language tech guides, indie browser and WebXR games, and curated tech and market intelligence — zero paywalls, zero clutter.">
 <meta name="color-scheme" content="dark light">
 
 <link rel="preload" as="image" href="/assets/logo.png">
@@ -53,7 +53,7 @@ var dl=ql||localStorage.getItem('dih_lang')||localStorage.getItem('dih_home_lang
 if(dl!=='ja'&&dl!=='zh'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
-<link rel="stylesheet" href="/assets/site.css?v=20270214">
+<link rel="stylesheet" href="/assets/site.css?v=20270303">
 <link rel="stylesheet" href="/assets/hub-feed.css?v=20270164">
 <link rel="stylesheet" href="/assets/home-stream.css?v=20270201">
 <style>
@@ -628,8 +628,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <link rel="alternate" hreflang="x-default" href="https://digitalinfohub.net/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Infohub">
-<meta property="og:title" content="Digital Infohub — free browser tools and plain guides">
-<meta property="og:description" content="71 free browser tools, 35 plain-language guides, 13 games, 4 WebXR spaces, live markets and a public community — all in the tab you already have. No downloads, no account, no paywall.">
+<meta property="og:title" content="Digital Infohub: 68 free tools, 35 plain guides, one search box">
+<meta property="og:description" content="Focused AI-assisted tech search with 68 free browser tools, 35 plain guides, browser and WebXR games, live markets and Digi AI. No account, no paywall.">
 <meta property="og:url" content="https://digitalinfohub.net/">
 <meta property="og:image" content="https://digitalinfohub.net/assets/og/home.jpg">
 <meta property="og:image:secure_url" content="https://digitalinfohub.net/assets/og/home.jpg">
@@ -639,8 +639,8 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <meta property="og:image:alt" content="Digital Infohub - free browser tools and plain guides — Digital Infohub">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Digital Infohub — free browser tools and plain guides">
-<meta name="twitter:description" content="71 free browser tools, 35 plain-language guides, 13 games, 4 WebXR spaces, live markets and a public community. No account, no paywall.">
+<meta name="twitter:title" content="Digital Infohub: 68 free tools, 35 plain guides, one search box">
+<meta name="twitter:description" content="Focused AI-assisted tech search: 68 free browser tools, 35 plain guides, games, WebXR spaces and live markets. No account, no paywall.">
 <meta name="twitter:image" content="https://digitalinfohub.net/assets/og/home.jpg">
 <meta name="twitter:image:alt" content="Digital Infohub - free browser tools and plain guides — Digital Infohub">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -668,14 +668,17 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+/* Only an empty slot collapses. No rule here hides a served ad, and the
+   Google anchor, auto-link and overlay units are deliberately left visible. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
 .dih-ad-gap.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],#google-anno-sa,.google-anno-skip,.google-anno-sc{display:none!important}
-body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .dih-ad-gap,body.dih-studio-full .dih-ad-block,body.dih-studio-full .dih-ad-gap,.dih-no-ads .dih-ad-block,.dih-no-ads .dih-ad-gap{display:none!important}
-@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{display:none}.dih-ad-block{margin:22px auto;padding:8px}}
+.dih-bottom-ad{max-width:1200px;margin:16px auto;padding:0 16px;text-align:center;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce{max-width:100%;margin:0 auto;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce:empty{display:none}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{max-width:100%}.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame ins{max-width:100%!important}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>
 </head>
 <body data-page="home" data-home="v2">
@@ -683,35 +686,34 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
 <div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1758073519996-6d3c63b4922c?w=1200&amp;h=675&amp;fit=crop&amp;auto=format&amp;q=40')"></div>
 <!-- /DIH:AMBIENT -->
 <!-- DIH:HEADER -->
-<!-- DIH:HEADER -->
 <header class="dih-header">
   <div class="dih-header-inner">
     <a class="dih-brand" href="/" aria-label="Digital Infohub home">
-      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="32" height="32">
       <span class="dih-brand-text">Digital <b>Infohub</b></span>
     </a>
     <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
-      <a class="dih-link" href="/">Home</a>
-      <a class="dih-link" href="/software">Software</a>
-      <a class="dih-link" href="/techtopics">Tech Topics</a>
-      <a class="dih-link" href="/blog">Blog</a>
-      <a class="dih-link" href="/techproducts">Tech Products</a>
-      <a class="dih-link" href="/games">Games</a>
-      <a class="dih-link" href="/vr">VR</a>
-      <a class="dih-link" href="/news">News</a>
-      <button class="dih-link dih-more" type="button" data-dih-more aria-haspopup="dialog" aria-controls="dihDrawer">More</button>
+        <a class="dih-link" href="/">Home</a>
+        <a class="dih-link" href="/software">Software</a>
+        <a class="dih-link" href="/techtopics">Tech Topics</a>
+        <a class="dih-link" href="/blog">Blog</a>
+        <a class="dih-link" href="/techproducts">Tech Products</a>
+        <a class="dih-link" href="/games">Games</a>
+        <a class="dih-link" href="/vr">VR</a>
+        <a class="dih-link" href="/news">News</a>
+      <button class="dih-link dih-more" type="button" data-dih-mega-toggle aria-haspopup="true" aria-expanded="false" aria-controls="dihMega">More <span class="dih-more-caret" aria-hidden="true">▾</span></button>
     </nav>
     <div class="dih-actions">
+      <button class="dih-icon dih-search-btn" type="button" aria-label="Search Digital Infohub (Command K)" title="Search the hub (⌘K)" data-dih-search-open>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <kbd class="dih-cmdk" aria-hidden="true">⌘K</kbd>
+      </button>
+      <button class="dih-icon dih-save-btn" type="button" aria-pressed="false" aria-label="Save this page" title="Save this page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 17l-5.6 3 1.3-6.1L3 9.6l6.3-.7L12 3Z"/></svg>
+      </button>
       <a class="dih-icon dih-term" href="/terminal" title="Terminal mode — browse like a shell" aria-label="Open terminal mode">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
       </a>
-      <button class="dih-icon dih-sound" type="button" data-dih-sound aria-label="Sound on — tap to mute" aria-pressed="true" title="Sound on — tap to mute (Shift+S)">
-        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
-      </button>
-      <button class="dih-icon dih-share" type="button" data-dih-share aria-label="Share this page" title="Share this page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/></svg>
-      </button>
       <button class="dih-icon dih-theme" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
@@ -720,40 +722,173 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <div class="dih-mega" id="dihMega" hidden>
+    <div class="dih-mega-panel" role="group" aria-label="All sections">
+      <div class="dih-mega-grid">
+        <div class="dih-mega-col">
+          <h3>Explore hub</h3>
+          <p>Read, learn, compare</p>
+          <a class="dih-mega-link" href="/software">
+            <span class="dih-mega-ico" aria-hidden="true">🛠️</span>
+            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>68 free browser tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techtopics">
+            <span class="dih-mega-ico" aria-hidden="true">🧠</span>
+            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>35 plain-language guides</em></span>
+          </a>
+          <a class="dih-mega-link" href="/blog">
+            <span class="dih-mega-ico" aria-hidden="true">📝</span>
+            <span class="dih-mega-copy"><strong>Blog &amp; Analysis</strong><em>Sharp takes on tech and markets</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techproducts">
+            <span class="dih-mega-ico" aria-hidden="true">📦</span>
+            <span class="dih-mega-copy"><strong>Tech Products</strong><em>Buying guides that respect money</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>AI &amp; interactive</h3>
+          <p>Ask, play, experiment</p>
+          <a class="dih-mega-link" href="/digi">
+            <span class="dih-mega-ico" aria-hidden="true">✨</span>
+            <span class="dih-mega-copy"><strong>Digi AI Assistant</strong><em>Answers with links back into the hub</em></span>
+          </a>
+          <a class="dih-mega-link" href="/games">
+            <span class="dih-mega-ico" aria-hidden="true">🎮</span>
+            <span class="dih-mega-copy"><strong>Pixel Palace Games</strong><em>12 quick arcade games</em></span>
+          </a>
+          <a class="dih-mega-link" href="/vr">
+            <span class="dih-mega-ico" aria-hidden="true">🥽</span>
+            <span class="dih-mega-copy"><strong>VR &amp; WebXR Spaces</strong><em>4 immersive spaces</em></span>
+          </a>
+          <a class="dih-mega-link" href="/quiz">
+            <span class="dih-mega-ico" aria-hidden="true">🎯</span>
+            <span class="dih-mega-copy"><strong>Tech Quizzes</strong><em>Test what you just read</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal">
+            <span class="dih-mega-ico" aria-hidden="true">⌨️</span>
+            <span class="dih-mega-copy"><strong>Terminal Mode</strong><em>Browse the hub like a shell</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Live &amp; community</h3>
+          <p>What is moving now</p>
+          <a class="dih-mega-link" href="/news">
+            <span class="dih-mega-ico" aria-hidden="true">📰</span>
+            <span class="dih-mega-copy"><strong>World &amp; Tech News</strong><em>Live headlines in two lanes</em></span>
+          </a>
+          <a class="dih-mega-link" href="/coincompass">
+            <span class="dih-mega-ico" aria-hidden="true">📈</span>
+            <span class="dih-mega-copy"><strong>CoinCompass Markets</strong><em>Live prices and context</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/post">
+            <span class="dih-mega-ico" aria-hidden="true">💬</span>
+            <span class="dih-mega-copy"><strong>Community Feed</strong><em>Post without an account</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/chat">
+            <span class="dih-mega-ico" aria-hidden="true">🔥</span>
+            <span class="dih-mega-copy"><strong>Hub Lounge Live Chat</strong><em>Five rooms, real people</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal#interest">
+            <span class="dih-mega-ico" aria-hidden="true">🏆</span>
+            <span class="dih-mega-copy"><strong>Most Opened Pages</strong><em>The hub&#x27;s own top board</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Business &amp; apps</h3>
+          <p>Work with the hub</p>
+          <a class="dih-mega-link" href="/advertise">
+            <span class="dih-mega-ico" aria-hidden="true">📣</span>
+            <span class="dih-mega-copy"><strong>Advertise With Us</strong><em>Homepage listings from £100/yr</em></span>
+          </a>
+          <a class="dih-mega-link" href="/services">
+            <span class="dih-mega-ico" aria-hidden="true">🧰</span>
+            <span class="dih-mega-copy"><strong>Digital Services</strong><em>Hosting, design and social</em></span>
+          </a>
+          <a class="dih-mega-link" href="/app">
+            <span class="dih-mega-ico" aria-hidden="true">📲</span>
+            <span class="dih-mega-copy"><strong>Install Home-Screen App</strong><em>Offline pages in one tap</em></span>
+          </a>
+          <a class="dih-mega-link" href="/extension">
+            <span class="dih-mega-ico" aria-hidden="true">🧩</span>
+            <span class="dih-mega-copy"><strong>Chrome Extension</strong><em>News, markets and tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/about">
+            <span class="dih-mega-ico" aria-hidden="true">👋</span>
+            <span class="dih-mega-copy"><strong>About</strong><em>Who builds this and why</em></span>
+          </a>
+          <a class="dih-mega-link" href="/contact">
+            <span class="dih-mega-ico" aria-hidden="true">✉️</span>
+            <span class="dih-mega-copy"><strong>Contact</strong><em>Questions and enquiries</em></span>
+          </a>
+        </div>
+      </div>
+      <div class="dih-mega-foot">
+        <span>68 free tools · 35 guides · 12 games · 4 WebXR spaces</span>
+        <a href="/services">Digital Services →</a>
+        <a href="/advertise">Advertise →</a>
+      </div>
+    </div>
+  </div>
 </header>
 <div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
   <div class="dih-drawer-panel">
-    <div class="dih-drawer-grid">
-      <a class="dih-drawer-link" href="/">Home</a>
-      <a class="dih-drawer-link" href="/software">Software &amp; tools</a>
-      <a class="dih-drawer-link" href="/techtopics">Tech Topics guides</a>
-      <a class="dih-drawer-link" href="/blog">Blog &amp; analysis</a>
-      <a class="dih-drawer-link" href="/techproducts">Tech Products</a>
-      <a class="dih-drawer-link" href="/games">Pixel Palace games</a>
-      <a class="dih-drawer-link" href="/vr">VR hub</a>
-      <a class="dih-drawer-link" href="/vrgames">VR games</a>
-      <a class="dih-drawer-link" href="/vrexperiences">VR experiences</a>
-      <a class="dih-drawer-link" href="/news">World &amp; tech news</a>
-      <a class="dih-drawer-link" href="/coincompass">Markets — CoinCompass</a>
-      <a class="dih-drawer-link" href="/digi">Digi AI guide</a>
-      <a class="dih-drawer-link" href="/community/chat">Community chat</a>
-      <a class="dih-drawer-link" href="/community/post">Share a post</a>
-      <a class="dih-drawer-link" href="/quiz">Tech quiz</a>
-      <a class="dih-drawer-link" href="/terminal">Terminal mode</a>
-      <a class="dih-drawer-link" href="/app">Install the app</a>
-      <a class="dih-drawer-link" href="/extension">Chrome extension</a>
-      <a class="dih-drawer-link" href="/subscribe">Subscribe</a>
-      <a class="dih-drawer-link" href="/about">About</a>
-      <a class="dih-drawer-link" href="/services">Services</a>
-      <a class="dih-drawer-link" href="/advertise">Advertise</a>
-      <a class="dih-drawer-link" href="/contact">Contact</a>
+    <div class="dih-drawer-top">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="28" height="28">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <button class="dih-drawer-x" type="button" data-dih-close aria-label="Close menu">✕</button>
+    </div>
+    <nav class="dih-drawer-acc" aria-label="All sections">
+        <details class="dih-acc" open>
+          <summary>Explore hub<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/software">🛠️ <span>Software &amp; Tools</span></a>
+            <a href="/techtopics">🧠 <span>Tech Topics Guides</span></a>
+            <a href="/blog">📝 <span>Blog &amp; Analysis</span></a>
+            <a href="/techproducts">📦 <span>Tech Products</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>AI &amp; interactive<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/digi">✨ <span>Digi AI Assistant</span></a>
+            <a href="/games">🎮 <span>Pixel Palace Games</span></a>
+            <a href="/vr">🥽 <span>VR &amp; WebXR Spaces</span></a>
+            <a href="/quiz">🎯 <span>Tech Quizzes</span></a>
+            <a href="/terminal">⌨️ <span>Terminal Mode</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Live &amp; community<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/news">📰 <span>World &amp; Tech News</span></a>
+            <a href="/coincompass">📈 <span>CoinCompass Markets</span></a>
+            <a href="/community/post">💬 <span>Community Feed</span></a>
+            <a href="/community/chat">🔥 <span>Hub Lounge Live Chat</span></a>
+            <a href="/terminal#interest">🏆 <span>Most Opened Pages</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Business &amp; apps<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/advertise">📣 <span>Advertise With Us</span></a>
+            <a href="/services">🧰 <span>Digital Services</span></a>
+            <a href="/app">📲 <span>Install Home-Screen App</span></a>
+            <a href="/extension">🧩 <span>Chrome Extension</span></a>
+            <a href="/about">👋 <span>About</span></a>
+            <a href="/contact">✉️ <span>Contact</span></a>
+          </div>
+        </details>
+    </nav>
+    <div class="dih-drawer-sub">
+      <button type="button" class="dih-drawer-link" data-dih-search-open>🔎 Search the hub</button>
+      <a class="dih-drawer-link" href="/settings">⚙️ Settings &amp; feed</a>
     </div>
     <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
     <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
   </div>
 </div>
-<!-- /DIH:HEADER -->
-<!-- /DIH:HEADER -->
 <!-- /DIH:HEADER -->
 
 <div class="dih-ticker" aria-label="Market and tech news ticker">
@@ -772,20 +907,30 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
     <!-- Hero -->
     <section class="hero" id="homeHero">
       <div class="hero-glow" aria-hidden="true"></div>
-      <span class="dih-pill"><span class="dih-dot"></span> <span id="dynamicBadge">Free · no account · no paywall</span></span>
       <h1 data-typed-headline>
         <span id="heroLine1">Technology, tools and ideas for everyone.</span>
       </h1>
-      <p class="hero-sub" id="heroSubText">Explore free browser tools, useful software, straightforward technology guides, interactive games and the latest developments in technology. Everything in one place.</p>
+      <p class="hero-sub" id="heroSubText">Search 68 free browser tools, 35 plain-language tech guides, live markets and Digi AI — one focused hub, zero paywalls.</p>
 
       <!-- Search first: the field is the main action on the page. The three
            paths sit below it for visitors who would rather browse. -->
       <div class="hero-search-block">
-        <p class="hero-search-kicker">Start here</p>
-        <h2 class="hero-search-title">What do you want to do?</h2>
-        <p class="hero-typewriter" aria-hidden="true"><span id="heroTypewriter"></span><span class="hero-caret"></span></p>
         <span class="dih-sr-only">Examples: edit a photo, check a market, make an invoice, learn about AI, play a quick game.</span>
         <div class="hub-ai" id="homeGuide" aria-label="Search Digital Infohub"></div>
+
+        <div class="hero-mode" role="group" aria-label="Search mode">
+          <button type="button" data-hero-mode="search" aria-pressed="true">🔎 Search the hub</button>
+          <button type="button" data-hero-mode="ask" aria-pressed="false">✨ Ask Digi AI</button>
+        </div>
+        <p class="hero-mode-note" id="heroModeNote">Instant results from every tool, guide, game and article.</p>
+
+        <div class="hero-trending" aria-label="Trending now">
+          <b>Trending</b>
+          <a href="/artificialintelligence">AI agents</a>
+          <a href="/software/pdf-toolbox">PDF toolbox</a>
+          <a href="/news">Tech headlines</a>
+          <a href="/coincompass">Bitcoin</a>
+        </div>
         <div class="hero-quick" aria-label="Popular tools">
           <span class="hero-quick-label">Popular right now</span>
           <a href="/software/invoice"><i aria-hidden="true">🧾</i>Invoice</a>
@@ -797,73 +942,8 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         </div>
       </div>
 
-      <div class="hero-comm" id="heroCommunity" aria-label="Community">
-        <div class="hero-comm-head">
-          <span class="hero-comm-lead">The hub is better with people</span>
-          <span class="hero-comm-tag">Community</span>
-        </div>
-        <div class="hero-comm-grid">
-          <a class="hero-comm-card" href="/community/post">
-            <span class="hero-comm-icon" aria-hidden="true">✍️</span>
-            <span class="hero-comm-copy"><strong>Community posts</strong><em>Share a tip, ask a question or show a project.</em></span>
-            <span class="hero-comm-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="hero-comm-card" href="/community/chat">
-            <span class="hero-comm-icon" aria-hidden="true">💬</span>
-            <span class="hero-comm-copy"><strong>Hub Lounge chat</strong><em>Drop into a room and talk with other readers.</em></span>
-            <span class="hero-comm-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="hero-paths">
-        <p class="hero-paths-label">Or start with a path</p>
-        <div class="dih-journeys" aria-label="Three ways to use Digital Infohub">
-          <a class="dih-journey" href="/software">
-            <span class="dih-journey-icon" aria-hidden="true">⚡</span>
-            <span class="dih-journey-kicker">Get something done</span>
-            <strong>Free tools that do the job</strong>
-            <span class="dih-journey-desc">Free software, AI assistants, calculators and productivity tools.</span>
-            <em>Open the toolbox →</em>
-          </a>
-          <a class="dih-journey" href="/techtopics">
-            <span class="dih-journey-icon" aria-hidden="true">🧠</span>
-            <span class="dih-journey-kicker">Learn something new</span>
-            <strong>Plain answers, no jargon</strong>
-            <span class="dih-journey-desc">Technology guides, tutorials, blog articles and news.</span>
-            <em>Read a guide →</em>
-          </a>
-          <a class="dih-journey" href="/games">
-            <span class="dih-journey-icon" aria-hidden="true">🎮</span>
-            <span class="dih-journey-kicker">Explore and play</span>
-            <strong>Take a five-minute break</strong>
-            <span class="dih-journey-desc">Browser games, VR experiences and interactive projects.</span>
-            <em>Enter Pixel Palace →</em>
-          </a>
-        </div>
-      </div>
-
       <!-- Posting and chat sit right under the search, so a visitor does not
            have to hunt through a long page to find the live community. -->
-      <!-- The algorithm is a top-level control, not a hidden setting. The
-           current mix is visible at a glance; the button opens a compact
-           dialog with the three mixes, topics and shelves. -->
-      <a class="hero-algo" id="heroAlgorithm" href="/settings" data-hub-open-algorithm aria-haspopup="dialog" aria-controls="hubAlgorithm">
-        <span class="hero-algo-badge" aria-hidden="true">⚙️</span>
-        <span class="hero-algo-copy">
-          <span class="hero-algo-label" id="heroAlgoLabel" data-hub-i18n="algoOpen">Algorithm settings</span>
-          <span class="hero-algo-state" data-hub-algo-state>Balanced mix</span>
-        </span>
-        <span class="hero-algo-open" data-hub-algo-action data-hub-i18n="algoAdjust">Tune</span>
-      </a>
-
-      <div class="hero-stats">
-        <div class="hero-stat"><b data-site-count="guides">35</b><span>Clear guides</span></div>
-        <div class="hero-stat"><b data-site-count="tools">71</b><span>Free tools</span></div>
-        <div class="hero-stat"><b data-site-count="games">13</b><span>Small games</span></div>
-        <div class="hero-stat"><b data-site-count="spaces">4</b><span>WebXR spaces</span></div>
-        
-      </div>
     </section>
 
     <!-- Markets and the technology desk lead the page; the world desk follows, then the community stream. -->
@@ -912,7 +992,7 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
          here, and world headlines never appear in the tech feed above. -->
     <!-- DIH:AD:display -->
 <aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
-  <span class="dih-ad-label">Advertisements</span>
+  <span class="dih-ad-label">ADVERTISEMENT</span>
   <div class="dih-ad-frame">
     <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>
   </div>
@@ -944,7 +1024,7 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <div class="dih-section-head">
         <div>
           <span class="dih-eyebrow">Live stream</span>
-          <h2 id="socialTitle">What the hub is <em>talking about</em></h2>
+          <h2 id="socialTitle">The live stream, <em>as it happens</em></h2>
           <p>Community posts, the live lounge and the newest stories in one vertical stream. React, reply, share, or jump into the conversation.</p>
         </div>
         <div class="home-comm-actions">
@@ -981,9 +1061,9 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <div class="feed-inner">
         <div class="feed-head">
           <div>
-            <span class="dih-eyebrow" data-hub-i18n="feedKicker">Your hub</span>
-            <h2 id="feedTitle" tabindex="-1">Built around you, <em>on your own terms</em></h2>
-            <p class="feed-sub" id="feedSub">Pick a few shelves and interests and this page becomes your own discovery feed. Everything is scored in your browser and saved on this device — no account, no tracking.</p>
+            <span class="dih-eyebrow" data-hub-i18n="feedKicker">Discovery stream</span>
+            <h2 id="feedTitle" tabindex="-1">One hub. <em>Every kind of answer.</em></h2>
+            <p class="feed-sub" id="feedSub">Tools, guides, games, markets and community in a single stream. Pick a tab, or open Algorithm settings to tune what leads.</p>
           </div>
           <div class="feed-head-actions">
             <button type="button" class="dih-btn dih-btn-primary" data-hub-open-algorithm data-hub-i18n="algoOpen" aria-haspopup="dialog" aria-controls="hubAlgorithm">Algorithm settings</button>
@@ -1002,116 +1082,40 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       </div>
     </section>
 
-    <!-- Everything, without the endless scroll -->
-    <section id="homeExplore" aria-labelledby="exploreTitle">
-      <div class="dih-section-head chapter-head">
-        <div class="chapter-copy">
-          <span class="dih-eyebrow">The whole hub</span>
-          <h2 id="exploreTitle">Seven rooms, <em>one page</em></h2>
-          <p>The whole hub without the endless scroll. Pick a room, look at four or five things, move on.</p>
-          <a class="dih-view-all" href="/software">Open the toolbox <span>→</span></a>
+    <section id="homeCommunity" class="home-community-preview" aria-labelledby="communityPreviewTitle">
+      <div class="dih-section-head">
+        <div>
+          <span class="dih-eyebrow">Community</span>
+          <h2 id="communityPreviewTitle">What the hub is <em>talking about</em></h2>
+          <p>Share a tip, ask a question, or drop into the lounge. No account needed.</p>
         </div>
-        <figure class="chapter-art">
-          <img src="/assets/blog/top-tech-headlines-sept-2026.jpg" alt="Circuit-board illustration of a human brain" width="900" height="506" loading="lazy" decoding="async">
-          <figcaption><b>Seven tabs, a handful of picks each.</b> Guides, tools, games, VR, markets, news, blog.</figcaption>
-        </figure>
-      </div>
-      <div class="hub-tabs" role="tablist" aria-label="Browse Digital Infohub">
-        <button type="button" class="hub-tab" role="tab" id="tab-games" aria-controls="panel-games" aria-selected="true">🎮 Games</button>
-        <button type="button" class="hub-tab" role="tab" id="tab-vr" aria-controls="panel-vr" aria-selected="false">🥽 VR &amp; 3D</button>
-        <button type="button" class="hub-tab" role="tab" id="tab-software" aria-controls="panel-software" aria-selected="false">🛠️ Software</button>
-        <button type="button" class="hub-tab" role="tab" id="tab-guides" aria-controls="panel-guides" aria-selected="false">🧠 Guides</button>
-        <button type="button" class="hub-tab" role="tab" id="tab-markets" aria-controls="panel-markets" aria-selected="false">📈 Markets</button>
-        <button type="button" class="hub-tab" role="tab" id="tab-news" aria-controls="panel-news" aria-selected="false">📰 News</button>
-        <button type="button" class="hub-tab" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false">📝 Blog</button>
-      </div>
-
-      <div class="hub-panel" id="panel-games" role="tabpanel" aria-labelledby="tab-games">
-        <div class="hub-mini-grid">
-          <a class="hub-mini" href="/games/block-defender"><span class="hub-mini-ico">🟦</span><strong>Block Defender <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#ff4d8d;border:1px solid rgba(255,77,141,.4);border-radius:3px;padding:1px 4px;vertical-align:middle">NEW</span></strong><span class="hub-mini-note">Neon blocks, glitch bugs, five sectors.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/neon-horizon"><span class="hub-mini-ico">🏎️</span><strong>Neon Horizon <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#ff4d8d;border:1px solid rgba(255,77,141,.4);border-radius:3px;padding:1px 4px;vertical-align:middle">NEW</span></strong><span class="hub-mini-note">Four lanes, endless night, one fuel gauge.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/perfect-pour"><span class="hub-mini-ico">☕</span><strong>Perfect Pour <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#ff4d8d;border:1px solid rgba(255,77,141,.4);border-radius:3px;padding:1px 4px;vertical-align:middle">NEW</span></strong><span class="hub-mini-note">Hold, pour, stop inside the green band.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/signal-shift"><span class="hub-mini-ico">🔀</span><strong>Signal Shift <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#ff4d8d;border:1px solid rgba(255,77,141,.4);border-radius:3px;padding:1px 4px;vertical-align:middle">NEW</span></strong><span class="hub-mini-note">Rotate the network tiles to reconnect.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/snake"><span class="hub-mini-ico">🐍</span><strong>Snake</strong><span class="hub-mini-note">Arrow keys or swipe. Classic.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/2048"><span class="hub-mini-ico">🔢</span><strong>2048</strong><span class="hub-mini-note">Merge tiles, chase the 2048.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/pong"><span class="hub-mini-ico">🏓</span><strong>Pong</strong><span class="hub-mini-note">First to seven. Mouse or keys.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/memory"><span class="hub-mini-ico">🧠</span><strong>Memory</strong><span class="hub-mini-note">Match eight pairs in fewest moves.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/mole"><span class="hub-mini-ico">🐹</span><strong>Whack-a-mole</strong><span class="hub-mini-note">Thirty seconds of reflex.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/reaction"><span class="hub-mini-ico">⚡</span><strong>Reaction test</strong><span class="hub-mini-note">Measure your best five.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/simon"><span class="hub-mini-ico">🎵</span><strong>Simon</strong><span class="hub-mini-note">Repeat the sequence, one longer each time.</span><em>Play →</em></a>
-          <a class="hub-mini" href="/games/tictactoe"><span class="hub-mini-ico">❌</span><strong>Tic-tac-toe</strong><span class="hub-mini-note">You against the hub. It does not lose.</span><em>Play →</em></a>
+        <div class="home-comm-actions">
+          <a class="dih-btn dih-btn-primary" href="/community/post">✍️ Share a post</a>
+          <a class="dih-btn dih-btn-ghost" href="/community/chat">💬 Join live chat</a>
         </div>
       </div>
-
-      <div class="hub-panel" id="panel-vr" role="tabpanel" aria-labelledby="tab-vr" hidden>
-        <div class="hub-mini-grid">
-          <a class="hub-mini" href="/vrgames/neon-breach"><span class="hub-mini-ico">🔫</span><strong>Neon Breach</strong><span class="hub-mini-note">Wave shooter. No walking, just aim and fire.</span><em>Play in VR or touch →</em></a>
-          <a class="hub-mini" href="/vrgames/poltergust-manor"><span class="hub-mini-ico">👻</span><strong>Poltergust Manor</strong><span class="hub-mini-note">Stun spirits, then vacuum them in.</span><em>Play in VR or touch →</em></a>
-          <a class="hub-mini" href="/vrgames/town-square-tycoon"><span class="hub-mini-ico">🏘️</span><strong>Town Square Tycoon</strong><span class="hub-mini-note">Build a high street from a coffee cart up.</span><em>Play in VR or touch →</em></a>
-          <a class="hub-mini" href="/vrexperiences/artify-space"><span class="hub-mini-ico">🖼️</span><strong>Artify Space</strong><span class="hub-mini-note">A walk-in museum of 14 artworks.</span><em>Enter →</em></a>
-          <a class="hub-mini" href="/vr"><span class="hub-mini-ico">🥽</span><strong>All VR in one place</strong><span class="hub-mini-note">Games and experiences, with a tab for each.</span><em>Open the hub →</em></a>
-          <a class="hub-mini" href="/vrgames"><span class="hub-mini-ico">🎯</span><strong>VR arcade</strong><span class="hub-mini-note">Controls, headset advice and the full list.</span><em>Open →</em></a>
+      <div class="hero-comm" id="homeCommunityCards" aria-label="Community">
+        <div class="hero-comm-head">
+          <span class="hero-comm-lead">The hub is better with people</span>
+          <span class="hero-comm-tag">Community</span>
         </div>
-      </div>
-
-      <div class="hub-panel" id="panel-software" role="tabpanel" aria-labelledby="tab-software" hidden>
-        <div class="hub-mini-grid">
-          <a class="hub-mini" href="/software/tedori"><span class="hub-mini-ico">🇯🇵</span><strong>手取り計算</strong><span class="hub-mini-note">給与の手取りを年収・扶養から概算。</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/furusato"><span class="hub-mini-ico">🎁</span><strong>ふるさと納税</strong><span class="hub-mini-note">寄付の限度額をその場で計算。</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/seikyusho"><span class="hub-mini-ico">🧾</span><strong>請求書メーカー</strong><span class="hub-mini-note">インボイス・消費税・源泉徴収に対応。</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/rirekisho"><span class="hub-mini-ico">📄</span><strong>履歴書メーカー</strong><span class="hub-mini-note">JIS様式で入力してそのまま印刷。</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/invoice"><span class="hub-mini-ico">💵</span><strong>Invoice generator</strong><span class="hub-mini-note">Tax, discounts and a clean PDF.</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/loan"><span class="hub-mini-ico">🏦</span><strong>Loan calculator</strong><span class="hub-mini-note">Monthly payment and full schedule.</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/timezone"><span class="hub-mini-ico">🌍</span><strong>Meeting planner</strong><span class="hub-mini-note">Find an hour that works everywhere.</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/seo-preview"><span class="hub-mini-ico">🔎</span><strong>SEO preview</strong><span class="hub-mini-note">See the Google and social card first.</span><em>Open →</em></a>
-        </div>
-      </div>
-
-      <div class="hub-panel" id="panel-guides" role="tabpanel" aria-labelledby="tab-guides" hidden>
-        <div class="hub-mini-grid">
-          <a class="hub-mini" href="/artificialintelligence"><span class="hub-mini-ico">🤖</span><strong>Artificial intelligence</strong><span class="hub-mini-note">What models learn, and where people still check.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/cybersecurity"><span class="hub-mini-ico">🛡️</span><strong>Cybersecurity</strong><span class="hub-mini-note">Identity, sessions and the real attack path.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/quantumcomputing"><span class="hub-mini-ico">⚛️</span><strong>Quantum computing</strong><span class="hub-mini-note">Qubits, error correction and honest timelines.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/cloudcomputing"><span class="hub-mini-ico">☁️</span><strong>Cloud computing</strong><span class="hub-mini-note">Rent compute, own the data, watch the bill.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/semiconductors"><span class="hub-mini-ico">🔌</span><strong>Semiconductors</strong><span class="hub-mini-note">Why capacity became a strategic asset.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/robotics"><span class="hub-mini-ico">🦾</span><strong>Robotics</strong><span class="hub-mini-note">Reliability, uptime and the dull jobs.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/digitalidentity"><span class="hub-mini-ico">🪪</span><strong>Digital identity</strong><span class="hub-mini-note">Proof without a password.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/techtopics"><span class="hub-mini-ico">🔬</span><strong>All 35 guides</strong><span class="hub-mini-note">Browse the full library.</span><em>Open →</em></a>
-        </div>
-      </div>
-
-      <div class="hub-panel" id="panel-markets" role="tabpanel" aria-labelledby="tab-markets" hidden>
-        <div class="hub-mini-grid">
-          <a class="hub-mini" href="/coincompass"><span class="hub-mini-ico">🧭</span><strong>CoinCompass</strong><span class="hub-mini-note">Prices, charts and context.</span><em>Open →</em></a>
-          <a class="hub-mini" href="/software/marketlens"><span class="hub-mini-ico">📈</span><strong>MarketLens</strong><span class="hub-mini-note">A calm daily market briefing.</span><em>Open →</em></a>
-          <a class="hub-mini" href="/post/tech-market-sell-off-october-2026"><span class="hub-mini-ico">📉</span><strong>AI capex fatigue</strong><span class="hub-mini-note">Why the sector repriced.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/post/investment-ideas-2026"><span class="hub-mini-ico">💡</span><strong>Investment ideas 2026</strong><span class="hub-mini-note">Themes, not tips.</span><em>Read →</em></a>
-        </div>
-      </div>
-
-      <div class="hub-panel" id="panel-news" role="tabpanel" aria-labelledby="tab-news" hidden>
-        <div class="hub-mini-grid">
-          <a class="hub-mini" href="/news"><span class="hub-mini-ico">📰</span><strong>Live news desk</strong><span class="hub-mini-note">Headlines refreshed through the day.</span><em>Open →</em></a>
-          <a class="hub-mini" href="/post/top-tech-headlines-sept-2026"><span class="hub-mini-ico">🗞️</span><strong>Top tech headlines</strong><span class="hub-mini-note">The month in one read.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/post/ai-wearables-2026"><span class="hub-mini-ico">👓</span><strong>AI wearables</strong><span class="hub-mini-note">The screen is disappearing.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/post/newest-iphone-2026"><span class="hub-mini-ico">📱</span><strong>iPhone 2026</strong><span class="hub-mini-note">What changed and who should upgrade.</span><em>Read →</em></a>
-        </div>
-      </div>
-
-      <div class="hub-panel" id="panel-blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
-        <div class="hub-mini-grid">
-          <a class="hub-mini" href="/blog"><span class="hub-mini-ico">📝</span><strong>All articles</strong><span class="hub-mini-note">Analysis, hardware, money and culture.</span><em>Open →</em></a>
-          <a class="hub-mini" href="/post/ai-hardware-race-sept-2026"><span class="hub-mini-ico">🧩</span><strong>The AI hardware race</strong><span class="hub-mini-note">Inference is moving onto devices.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/post/cybersecurity-ai-investment-2026"><span class="hub-mini-ico">🛡️</span><strong>Security spending</strong><span class="hub-mini-note">Where the money is going next.</span><em>Read →</em></a>
-          <a class="hub-mini" href="/quiz"><span class="hub-mini-ico">🎯</span><strong>Tech quiz</strong><span class="hub-mini-note">Six topics, five questions each.</span><em>Try it →</em></a>
+        <div class="hero-comm-grid">
+          <a class="hero-comm-card" href="/community/post">
+            <span class="hero-comm-icon" aria-hidden="true">✍️</span>
+            <span class="hero-comm-copy"><strong>Community posts</strong><em>Share a tip, ask a question or show a project.</em></span>
+            <span class="hero-comm-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="hero-comm-card" href="/community/chat">
+            <span class="hero-comm-icon" aria-hidden="true">💬</span>
+            <span class="hero-comm-copy"><strong>Hub Lounge chat</strong><em>Drop into a room and talk with other readers.</em></span>
+            <span class="hero-comm-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>
 
 
-    <div class="hub-ad" role="complementary" aria-label="Advertisement">
-            
-    </div>
+    <!-- Everything, without the endless scroll -->
 
     <!-- Short, quotable answers: written for readers and for answer engines. -->
     <section id="homeFaq" class="home-faq" aria-labelledby="faqTitle">
@@ -1188,15 +1192,30 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
     </section>
 
     <!-- App + newsletter, one band -->
+    <!-- DIH:AD:banner -->
+<aside class="dih-ad-block" data-dih-ad="banner" aria-label="Advertisement">
+  <span class="dih-ad-label">ADVERTISEMENT</span>
+  <div class="dih-ad-frame">
+    <ins class="adsbygoogle" style="display:inline-block;width:300px;height:90px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="5114952266"></ins>
+  </div>
+</aside>
+<!-- /DIH:AD:banner -->
     <section class="newsletter-band" id="homeApp" aria-labelledby="newsletterTitle">
       <div>
         <span class="dih-eyebrow">Stay close</span>
         <h2 id="newsletterTitle">One email a week. The hub in your pocket.</h2>
-        <p>Save it to your home screen for offline guides and tools, or get the weekly brief by email. Free either way.</p>
+        <p>1 weekly digest · top AI and tech shifts · zero spam. Save the hub to your home screen for offline guides and tools, free either way.</p>
+        <div class="newsletter-form">
+          <button class="dih-btn dih-btn-ghost" id="pwaInstall" type="button">Install the app</button>
+          <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
+        </div>
       </div>
-      <div class="newsletter-form">
-        <button class="dih-btn dih-btn-ghost" id="pwaInstall" type="button">Install the app</button>
-        <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
+      <div class="newsletter-qr" aria-label="QR code for digitalinfohub.net">
+        <div id="hubQr" data-qr-url="https://digitalinfohub.net/" role="img" aria-label="QR code that opens https://digitalinfohub.net/"></div>
+        <div>
+          <strong>Scan to open the hub</strong>
+          <small>Points at https://digitalinfohub.net/ — then use “Add to Home Screen”.</small>
+        </div>
       </div>
     </section>
 
@@ -1418,22 +1437,13 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
   <div id="toast-container"></div>
 
 
-<script src="/assets/news.js?v=20270140" defer></script>
-<script src="/assets/home-app.js?v=20270201" defer></script>
+<script src="/assets/news.js?v=20270303" defer></script>
+<script src="/assets/home-app.js?v=20270303" defer></script>
 
 
 <!-- DIH:EXPLORE -->
 
 <!-- /DIH:EXPLORE -->
-<!-- DIH:AD:banner -->
-<aside class="dih-ad-block" data-dih-ad="banner" aria-label="Advertisement">
-  <span class="dih-ad-label">Advertisements</span>
-  <div class="dih-ad-frame">
-    <ins class="adsbygoogle" style="display:inline-block;width:300px;height:90px" data-ad-client="ca-pub-5443646750699471" data-ad-slot="5114952266"></ins>
-  </div>
-</aside>
-<!-- /DIH:AD:banner -->
-<!-- DIH:FOOTER -->
 <!-- DIH:FOOTER -->
 <footer class="dih-footer">
   <div class="dih-footer-inner">
@@ -1442,12 +1452,12 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
         <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
         <span class="dih-brand-text">Digital <b>Infohub</b></span>
       </a>
-      <p class="dih-footer-tagline">Digital Infohub — Technology, tools and ideas for everyone.</p>
-      <p>Free browser tools, plain-language guides, live markets, games and Digi, your AI guide. Independent, free and built to be useful.</p>
+      <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
+      <p>68 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
       <div class="dih-footer-subscribe">
-        <p class="dih-footer-sub-lead">Stay ahead of the digital world.</p>
+        <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
         <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
-        <small>Technology news, useful tools and practical guides. Free, and you can leave at any time.</small>
+        <small>1 weekly digest · top AI and tech shifts · zero spam. Leave at any time.</small>
       </div>
     </div>
     <div class="dih-footer-col">
@@ -1463,26 +1473,47 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
     </div>
     <div class="dih-footer-col">
       <h3>Community</h3>
-      <a href="/community/chat">Community chat</a>
-      <a href="/community/post">Share a post</a>
-      <a href="/quiz">Tech quiz</a>
-      <a href="/subscribe">Subscribe</a>
-      <a href="/contact">Contact</a>
-      <a href="/about">About</a>
+      <a href="/community/post">Community feed</a>
+      <a href="/community/chat">Hub Lounge chat</a>
+      <a href="/quiz">Tech quizzes</a>
       <a href="/digi">Digi AI guide</a>
+      <a href="/terminal">Terminal mode</a>
       <a href="/coincompass">Markets</a>
+      <a href="/subscribe">Subscribe</a>
     </div>
     <div class="dih-footer-col">
       <h3>Information</h3>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
       <a href="/privacy-policy">Privacy policy</a>
       <a href="/terms">Terms of use</a>
       <a href="/privacy-policy#cookies">Cookies and advertising</a>
       <a href="/privacy-policy#affiliates">Affiliate disclosure</a>
-      <a href="/advertise">Advertise</a>
-      <a href="/services">Services</a>
       <a href="/about#editorial">Editorial approach</a>
-      <a href="/contact">Contact</a>
       <a href="/sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+  <div class="dih-revenue-strip" aria-labelledby="dihRevenueTitle">
+    <div class="dih-revenue-copy">
+      <h3 id="dihRevenueTitle">Work with the hub</h3>
+      <p>Reach a tech audience that reads carefully, or get a fixed-price digital service delivered.</p>
+    </div>
+    <div class="dih-revenue-actions">
+      <a class="dih-revenue-card" href="/advertise">
+        <span aria-hidden="true">📣</span>
+        <strong>Advertise with us</strong>
+        <em>Homepage listing or banner from £100/year →</em>
+      </a>
+      <a class="dih-revenue-card" href="/services">
+        <span aria-hidden="true">🧰</span>
+        <strong>Digital services</strong>
+        <em>Hosting, design and social media, fixed price →</em>
+      </a>
+      <a class="dih-revenue-card" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">💛</span>
+        <strong>Support the hub</strong>
+        <em>Love the free tools? Tip via PayPal →</em>
+      </a>
     </div>
   </div>
   <div class="dih-footer-partners">
@@ -1529,30 +1560,105 @@ body.dih-play .dih-ad-gap,body.dih-tool-full .dih-ad-block,body.dih-tool-full .d
       <a href="/software">Tools</a>
       <a href="/games">Games</a>
       <a href="/vr">VR</a>
-      <a href="/subscribe">Subscribe</a>
+      <a href="/about">About</a>
       <a href="/contact">Contact</a>
       <a href="/sitemap.xml">Sitemap</a>
     </nav>
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<!-- /DIH:FOOTER -->
-<!-- /DIH:FOOTER -->
+<script src="/assets/qrcode.min.js" defer></script>
 <script src="/assets/hub-lang.js?v=20270163" defer></script>
 <script src="/assets/hub-data.js?v=20261228" defer></script>
 <script src="/assets/hub-prefs.js?v=20270167" defer></script>
 <script src="/assets/community-config.js?v=20261230" defer></script>
 <script src="/assets/community.js?v=20270126" defer></script>
 <script src="/assets/dih-reactions.js?v=20270118" defer></script>
-<script src="/assets/hub-feed.js?v=20270161" defer></script>
+<script src="/assets/hub-feed.js?v=20270303" defer></script>
 <script src="/assets/home-lang.js?v=20270201" defer></script>
-<script src="/assets/site.js?v=20270213" defer></script>
+<script src="/assets/site.js?v=20270303" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 <script src="/assets/site-data.js?v=20270118" defer></script>
 <script src="/assets/home-feed-data.js?v=20270128" defer></script>
 <script src="/assets/home-stream.js?v=20270184" defer></script>
+<script src="/assets/chrome.js?v=20270303" defer></script>
+
+<script>
+(function () {
+  'use strict';
+  function draw() {
+    var host = document.getElementById('hubQr');
+    if (!host) return;
+    if (typeof window.QRCode === 'undefined') { setTimeout(draw, 220); return; }
+    host.innerHTML = '';
+    new window.QRCode(host, {
+      text: host.getAttribute('data-qr-url') || 'https://digitalinfohub.net/',
+      width: 192,
+      height: 192,
+      colorDark: '#07070c',
+      colorLight: '#ffffff',
+      correctLevel: window.QRCode.CorrectLevel.M
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw);
+  else draw();
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var mode = 'search';
+  var buttons = document.querySelectorAll('[data-hero-mode]');
+  var note = document.getElementById('heroModeNote');
+  function paint(next) {
+    mode = next;
+    buttons.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-hero-mode') === mode ? 'true' : 'false');
+    });
+    if (note) {
+      note.textContent = mode === 'ask'
+        ? 'Digi answers in plain English, with links back to the right page.'
+        : 'Instant results from every tool, guide, game and article.';
+    }
+    var bar = document.querySelector('.hero-search-trigger');
+    if (bar) {
+      var label = bar.querySelector('.hero-search-trigger-text');
+      if (label) {
+        label.textContent = mode === 'ask'
+          ? 'Ask Digi anything…'
+          : 'Search the hub — guides, tools, pages';
+      }
+      bar.setAttribute('aria-label', mode === 'ask' ? 'Ask Digi a question' : 'Search Digital Infohub');
+    }
+  }
+  /* In Ask mode the same bar hands the question to Digi instead of opening the
+     keyword palette. One bar, two modes, no second control. */
+  document.addEventListener('click', function (e) {
+    var bar = e.target.closest('.hero-search-trigger');
+    if (!bar || mode !== 'ask') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    location.href = '/digi';
+  }, true);
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { paint(b.getAttribute('data-hero-mode')); });
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target.closest('.hub-ai-form');
+    if (!form || mode !== 'ask') return;
+    var input = form.querySelector('.hub-ai-input');
+    var q = input ? input.value.trim() : '';
+    e.preventDefault();
+    e.stopPropagation();
+    location.href = q ? '/digi?q=' + encodeURIComponent(q.slice(0, 300)) : '/digi';
+  }, true);
+})();
+</script>
+
+<div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
-<script src="/assets/ads-init.js?v=20261211" defer></script>
+</div>
+<script src="/assets/ads-init.js?v=20270303" defer></script>
 </body>
 </html>
