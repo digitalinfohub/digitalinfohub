@@ -529,6 +529,7 @@ SOFTWARE_IMAGES = {
     "software/color-picker.html": "colors",
     "software/contrast-checker.html": "colors",
     "software/compound-interest.html": "piggy",
+    "software/barcode-generator.html": "qr",
     "software/font-maker.html": "typography",
     "software/graphic-design.html": "designbook",
     "software/html-coder.html": "code2",

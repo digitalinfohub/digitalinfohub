@@ -120,6 +120,12 @@ PAGE_META = {
         "desc": "See how savings grow with compound interest. Enter a starting amount, monthly contribution, rate and years to get a growth chart, year-by-year table, effective annual rate and CSV export. Free and client-side.",
         "keywords": "compound interest calculator, savings growth calculator, investment growth chart, monthly contribution calculator, APY calculator, future value",
     },
+    "barcode-generator.html": {
+        "kind": "software-detail", "type": "website",
+        "title": "Barcode Generator — Free Code 128 & EAN-13 Maker | Digital Infohub",
+        "desc": "Generate Code 128 and EAN-13 barcodes in your browser. Live SVG preview, automatic checksum and check digit, printable SVG and PNG downloads. Free, private and no signup.",
+        "keywords": "barcode generator, code 128 generator, ean-13 generator, ean13 barcode, free barcode maker, svg barcode, png barcode, gtin check digit",
+    },
     "focus-flow.html": {
         "kind": "software-detail", "type": "website",
         "title": "FocusFlow — Free Pomodoro Timer, Tasks & Focus Stats | Digital Infohub",

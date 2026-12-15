@@ -1207,6 +1207,24 @@ window.DIH_HUB_DATA = {
    ]
   },
   {
+   "id": "barcode-generator",
+   "title": "Barcode Generator",
+   "category": "utility",
+   "tags": [
+    "life-hacks",
+    "design"
+   ],
+   "description": "Make Code 128 and EAN-13 barcodes with live preview and SVG or PNG download.",
+   "actionLabel": "Open Tool",
+   "url": "/software/barcode-generator",
+   "badge": "🏷️",
+   "highlights": [
+    "Code 128 with automatic mod 103 checksum",
+    "EAN-13 check digit added or validated",
+    "Download SVG for print or PNG for screens"
+   ]
+  },
+  {
    "id": "terminal",
    "title": "Terminal Mode",
    "category": "dev",

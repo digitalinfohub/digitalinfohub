@@ -34,6 +34,7 @@ SKIP: set[str] = set()
 SECTION_OVERRIDES = {
     "software/regex-tester.html": "Developer tools",
     "software/compound-interest.html": "Finance tools",
+    "software/barcode-generator.html": "Utility tools",
 }
 
 SECTIONS = [
