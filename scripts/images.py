@@ -582,6 +582,7 @@ TOPIC_IMAGES = {
     "ssltls": "security",
     "passkeys": "security",
     "wifi7": "tower",
+    "webgpu": "code2",
 }
 
 POST_IMAGES = {

@@ -2062,6 +2062,24 @@ window.DIH_HUB_DATA = {
    ]
   },
   {
+   "id": "webgpu",
+   "title": "WebGPU Explained",
+   "category": "guide",
+   "tags": [
+    "guides",
+    "coding"
+   ],
+   "description": "How WebGPU brings modern GPU rendering and compute shaders to the browser, plus support and limits.",
+   "actionLabel": "Read 5-Min Guide",
+   "url": "/webgpu",
+   "badge": "🖥️",
+   "highlights": [
+    "How WGSL pipelines and bind groups work",
+    "Compute shaders for images, physics and local AI",
+    "Browser support, fallbacks and real-world limits"
+   ]
+  },
+  {
    "id": "game-2048",
    "title": "2048",
    "category": "games",

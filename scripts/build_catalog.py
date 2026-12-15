@@ -26,6 +26,7 @@ TOPIC_FILES = {
     "neuromorphiccomputing", "augmentedreality", "drones", "nanotechnology",
     "spacetechnology", "wearabletechnology", "smartcities", "humanoidrobots",
     "autonomousvehicles", "datacenters", "ssltls", "passkeys", "wifi7",
+    "webgpu",
 }
 
 GAME_SLUGS = {

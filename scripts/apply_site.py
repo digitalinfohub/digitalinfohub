@@ -44,7 +44,7 @@ GENERATED = {
     "spacetechnology.html", "wearabletechnology.html", "smartcities.html",
     "spatialcomputing.html", "autonomousvehicles.html", "digitalidentity.html",
     "humanoidrobots.html", "datacenters.html", "ssltls.html", "passkeys.html",
-    "wifi7.html",
+    "wifi7.html", "webgpu.html",
 }
 
 PAGE_META = {

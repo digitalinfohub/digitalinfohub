@@ -25,6 +25,7 @@ from topics_part6 import TOPICS as PART6  # noqa: E402
 from topics_part7 import TOPICS as PART7  # noqa: E402
 from topics_part8 import TOPICS as PART8  # noqa: E402
 from topics_part9 import TOPICS as PART9  # noqa: E402
+from topics_part10 import TOPICS as PART10  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://digitalinfohub.net"
@@ -38,7 +39,7 @@ TODAY = date.today().isoformat()
 from apply_site import process as apply_site_process  # noqa: E402
 from images import TOPIC_IMAGES, share_url  # noqa: E402
 
-ALL = PART1 + PART2 + PART3 + PART4 + PART5 + PART6 + PART7 + PART8 + PART9
+ALL = PART1 + PART2 + PART3 + PART4 + PART5 + PART6 + PART7 + PART8 + PART9 + PART10
 TOPICS = {t["slug"]: t for t in ALL}
 
 # Display order used on /techtopics (matches the original page order).
@@ -52,7 +53,7 @@ ORDER = [
     "augmentedreality", "drones", "nanotechnology", "spacetechnology",
     "wearabletechnology", "smartcities",
     "spatialcomputing", "autonomousvehicles", "digitalidentity", "humanoidrobots", "datacenters",
-    "ssltls", "passkeys", "wifi7",
+    "ssltls", "passkeys", "wifi7", "webgpu",
 ]
 
 CATEGORIES = ["Foundations", "Infrastructure", "Engineering", "Security", "Web3", "Hardware", "Emerging"]
@@ -96,6 +97,7 @@ BRIEF = {
     "ssltls": "How TLS encrypts traffic, proves who owns a domain, and what HTTPS does not protect.",
     "passkeys": "How passwordless sign-in works, why it stops phishing and what to do if a device is lost.",
     "wifi7": "What Wi-Fi 7 changes: multi-link operation, 320 MHz channels and when to upgrade.",
+    "webgpu": "How WebGPU brings modern rendering and compute shaders to the browser.",
 }
 
 CSS = """
