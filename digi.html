@@ -497,7 +497,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
 <header class="dg-top">
   <a class="dg-brand" href="/" aria-label="Digital Infohub home">
-    <img src="/assets/logo.png" alt="Digital Infohub logo" width="34" height="34">
+    <img src="/assets/logo.png" alt="Digital Infohub logo" width="34" height="34" decoding="async">
     <span class="dg-brand-text">Digital <b>Infohub</b><span class="dg-brand-sep">/</span><span class="dg-brand-digi">Digi</span></span>
   </a>
   <button class="dg-clock" type="button" id="dgClock" aria-haspopup="dialog" aria-controls="dgSettings" title="Set time and weather location" aria-label="Set time and weather location">
@@ -1102,7 +1102,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     var wrap = document.createElement('div');
     wrap.className = 'dg-msg ' + role;
     var avatar = role === 'bot'
-      ? '<div class="dg-msg-avatar"><img src="/assets/digi.png" alt="" width="34" height="38"></div>'
+      ? '<div class="dg-msg-avatar"><img src="/assets/digi.png" alt="" width="34" height="38" loading="lazy" decoding="async"></div>'
       : '<div class="dg-msg-avatar">You</div>';
     wrap.innerHTML = avatar +
       '<div class="dg-msg-main">' +
@@ -1120,7 +1120,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function typing() {
     var wrap = document.createElement('div');
     wrap.className = 'dg-msg bot';
-    wrap.innerHTML = '<div class="dg-msg-avatar"><img src="/assets/digi.png" alt="" width="34" height="38"></div>' +
+    wrap.innerHTML = '<div class="dg-msg-avatar"><img src="/assets/digi.png" alt="" width="34" height="38" loading="lazy" decoding="async"></div>' +
       '<div class="dg-msg-main"><div class="dg-msg-head"><span class="dg-msg-name">Digi</span><span class="dg-msg-time">thinking…</span></div>' +
       '<div class="dg-bubble"><span class="dg-typing" aria-label="Digi is thinking"><span></span><span></span><span></span></span></div></div>';
     els.thread.appendChild(wrap);

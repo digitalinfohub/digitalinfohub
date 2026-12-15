@@ -9,6 +9,7 @@ here after it is removed.
 from __future__ import annotations
 
 import re
+from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,14 +38,15 @@ def title_of(path: Path) -> str:
     m = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S | re.I)
     if m:
         text = re.sub(r"<[^>]+>", " ", m.group(1))
-        text = re.sub(r"\s+", " ", text).strip()
+        text = re.sub(r"\s+", " ", unescape(text)).strip()
         if text:
             return text[:90]
     return path.stem.replace("-", " ").title()
 
 
 def main() -> None:
-    tools = sorted((ROOT / "software").glob("*.html"))
+    tools = sorted((ROOT / "software").glob("*.html")) + sorted(ROOT.glob("tool-*.html"))
+    tools.sort(key=lambda p: p.relative_to(ROOT).as_posix())
     posts = sorted((ROOT / "post").glob("*.html"))
     guides = [s for s in TOPIC_SLUGS if (ROOT / f"{s}.html").exists()]
     games = [s for s in GAMES if (ROOT / "games" / f"{s}.html").exists()]
@@ -82,7 +84,8 @@ def main() -> None:
     ]
     for path in tools:
         slug = path.stem
-        lines.append(f"- [{title_of(path)}]({SITE}/software/{slug})")
+        prefix = "/software" if path.parent.name == "software" else ""
+        lines.append(f"- [{title_of(path)}]({SITE}{prefix}/{slug})")
     lines += ["", "## Tech Topics guides"]
     for slug in TOPIC_SLUGS:
         path = ROOT / f"{slug}.html"
