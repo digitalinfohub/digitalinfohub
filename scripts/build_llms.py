@@ -27,7 +27,7 @@ TOPIC_SLUGS = [
 
 GAMES = [
     "block-defender", "neon-horizon", "perfect-pour", "signal-shift", "snake",
-    "2048", "pong", "memory", "mole", "reaction", "simon", "tictactoe",
+    "2048", "pong", "memory", "mole", "reaction", "simon", "tictactoe", "typing",
 ]
 
 
@@ -45,11 +45,14 @@ def title_of(path: Path) -> str:
 def main() -> None:
     tools = sorted((ROOT / "software").glob("*.html"))
     posts = sorted((ROOT / "post").glob("*.html"))
+    guides = [s for s in TOPIC_SLUGS if (ROOT / f"{s}.html").exists()]
+    games = [s for s in GAMES if (ROOT / "games" / f"{s}.html").exists()]
+    spaces = sorted((ROOT / "vrgames").glob("*.html")) + sorted((ROOT / "vrexperiences").glob("*.html"))
     lines = [
         "# Digital Infohub",
         "",
-        "> Focused AI-assisted tech search and a free utility hub: 68 browser tools,",
-        "> 35 plain-language technology guides, 12 browser games, 4 WebXR spaces,",
+        f"> Focused AI-assisted tech search and a free utility hub: {len(tools)} browser tools,",
+        f"> {len(guides)} plain-language technology guides, {len(games)} browser games, {len(spaces)} WebXR spaces,",
         "> live tech and world news, market context and Digi AI. No accounts, no",
         "> paywalls, no server uploads for file tools.",
         "",
@@ -61,12 +64,12 @@ def main() -> None:
         "",
         "## Main sections",
         f"- [Home]({SITE}/): unified search, discovery stream, live markets and headlines.",
-        f"- [Software and tools]({SITE}/software): 68 free browser tools.",
-        f"- [Tech Topics]({SITE}/techtopics): 35 plain-language guides.",
+        f"- [Software and tools]({SITE}/software): {len(tools)} free browser tools.",
+        f"- [Tech Topics]({SITE}/techtopics): {len(guides)} plain-language guides.",
         f"- [Blog and analysis]({SITE}/blog): technology and market analysis.",
         f"- [Tech Products]({SITE}/techproducts): buying guides with trade-offs.",
-        f"- [Pixel Palace games]({SITE}/games): 12 free browser games.",
-        f"- [VR and WebXR]({SITE}/vr): 4 immersive spaces.",
+        f"- [Pixel Palace games]({SITE}/games): {len(games)} free browser games.",
+        f"- [VR and WebXR]({SITE}/vr): {len(spaces)} immersive spaces.",
         f"- [Live news desk]({SITE}/news): world and technology headlines.",
         f"- [CoinCompass markets]({SITE}/coincompass): live crypto and stock context.",
         f"- [Digi AI]({SITE}/digi): answers with links back into the hub.",
@@ -103,7 +106,7 @@ def main() -> None:
         "",
     ]
     (ROOT / "llms.txt").write_text("\n".join(lines), encoding="utf-8")
-    print(f"llms.txt written: {len(tools)} tools, {len(TOPIC_SLUGS)} guides, {len(GAMES)} games, {len(posts)} posts")
+    print(f"llms.txt written: {len(tools)} tools, {len(guides)} guides, {len(games)} games, {len(posts)} posts")
 
 
 if __name__ == "__main__":

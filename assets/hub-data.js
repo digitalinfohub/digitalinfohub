@@ -4,7 +4,7 @@
    themselves; do not claim features here that a page does not implement. */
 window.DIH_HUB_DATA = {
  "version": 1,
- "updated": "2026-12-03",
+ "updated": "2026-12-15",
  "boxes": [
   {
    "id": "utility",
@@ -1150,6 +1150,24 @@ window.DIH_HUB_DATA = {
     "Live SERP preview with pixel and length checks",
     "Open Graph card preview",
     "Copy-ready meta tags and JSON-LD"
+   ]
+  },
+  {
+   "id": "regex-tester",
+   "title": "Regex Tester & Explainer",
+   "category": "dev",
+   "tags": [
+    "coding",
+    "guides"
+   ],
+   "description": "Test a regular expression with live highlighting, capture groups and a plain-English explanation of every token.",
+   "actionLabel": "Open Tool",
+   "url": "/software/regex-tester",
+   "badge": "🧪",
+   "highlights": [
+    "Live match highlighting and capture groups",
+    "Token-by-token plain-English explanation",
+    "Replace preview with a ready-made pattern library"
    ]
   },
   {

@@ -607,7 +607,7 @@
     });
     var all = here.kind === 'tool'
       ? '<a class="dih-related-all" href="/software#tools">All free tools →</a>'
-      : '<a class="dih-related-all" href="/techtopics">All 35 guides →</a>';
+      : '<a class="dih-related-all" href="/techtopics">All guides →</a>';
     var block = relatedBlock(
       '<div class="dih-related-head"><div><span class="dih-related-kicker">' + kicker + '</span><h2>' + heading + '</h2></div>' + all + '</div>' +
       '<div class="dih-related-grid">' + links.join('') + '</div>',
@@ -650,10 +650,18 @@
     if (existing.length >= 3) return;
     var host = article || document.querySelector('main') || document.body;
     var heads = qa('h2', host);
-    if (heads.length >= 2 && !document.querySelector('.dih-ad-reserve')) {
+    /* Only break between top-level blocks of the content column. Inserting a
+       unit right before the second h2 can land inside a two-column tool panel
+       and push that panel's grid out of shape. */
+    var blocks = [];
+    heads.forEach(function (h) {
+      var node = h;
+      while (node && node.parentNode && node.parentNode !== host) node = node.parentNode;
+      if (node && node.parentNode === host && blocks.indexOf(node) === -1) blocks.push(node);
+    });
+    if (heads.length >= 2 && blocks.length >= 2 && !document.querySelector('.dih-ad-reserve')) {
       var mid = adUnit();
-      var anchor = heads[1];
-      if (anchor.parentNode) anchor.parentNode.insertBefore(mid, anchor);
+      host.insertBefore(mid, blocks[1]);
       pushAd(mid);
     }
     if (qa('ins.adsbygoogle').length < 2) {

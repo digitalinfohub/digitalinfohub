@@ -64,6 +64,7 @@ TARGETS = {
     "/software/timezone": ("🌍", "Meeting planner", "Find an hour that works across time zones."),
     "/software/resume": ("📑", "Résumé builder", "An ATS-friendly CV you can print or export."),
     "/software/seo-preview": ("🔎", "SEO preview", "Check titles, descriptions and social cards."),
+    "/software/regex-tester": ("🧪", "Regex tester", "Test patterns with live matches, groups and a plain-English explanation."),
     "/software/focus-flow": ("⏱️", "FocusFlow", "Pomodoro timer, task list and focus statistics."),
     "/software/filekit": ("🗂️", "Local FileKit", "Resize, convert and compress images locally."),
     "/software/daily-desk": ("🗓️", "DailyDesk", "Plan the day, track priorities and export a list."),

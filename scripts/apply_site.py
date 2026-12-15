@@ -99,6 +99,12 @@ PAGE_META = {
         "desc": "Play thirteen free arcade games in your browser: Block Defender, Neon Horizon, Signal Shift, Snake, 2048, Pong and more. No downloads, works on mobile.",
         "keywords": "free browser games, online arcade, snake game, 2048, pong, typing game, signal shift",
     },
+    "regex-tester.html": {
+        "kind": "software-detail", "type": "website",
+        "title": "Regex Tester — Live Match, Groups & Plain-English Explainer | Digital Infohub",
+        "desc": "Test a regular expression as you type: live match highlighting, capture groups, a replacement preview and a plain-English explanation of every token. Runs in your browser, no signup.",
+        "keywords": "regex tester, regular expression tester, regex explainer, online regex, capture groups, javascript regex, regex cheat sheet",
+    },
     "focus-flow.html": {
         "kind": "software-detail", "type": "website",
         "title": "FocusFlow — Free Pomodoro Timer, Tasks & Focus Stats | Digital Infohub",
