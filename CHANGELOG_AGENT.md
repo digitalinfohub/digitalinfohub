@@ -76,3 +76,37 @@ Shipped in `5e98996` (pushed to `main`).
 - **Answer-engine map aligned**: `scripts/build_llms.py` now includes the 10 root `tool-*.html` pages alongside the 63 `software/*.html` tools (73 total, matching `site-data.js` and the homepage), and decodes HTML entities in titles. `llms.txt` now reports 73 tools and contains no raw `&amp;`.
 - **Standalone images**: added `loading="lazy"` / `decoding="async"` to Digi's generated message avatars and `decoding="async"` to its header logo.
 - Verification after fixes: `audit_site.py` -> `pages=192 issues=0`; browser re-test on `/software/contrast-checker` confirms typed `#112233` stays `#112233` (16.15:1), `#000000` on `#FFFFFF` shows no fix button and AAA pass text, white-on-white shows one `Use #000000 as text` button and resolves to 21.00:1, triadic white / monochrome black / analogous grey each produce 5 unique swatches, `#abc` on blur becomes `#AABBCC`, one theme boot script, no page errors.
+
+## Cycle 3 — 15 December 2026
+
+### Phase 1 — accessibility and link-safety fixes (`dd0d838`)
+- **Dead post tag links removed**: `scripts/build_post.py` now renders post tags as `<span class="tag">` instead of `<a href="#">`; the 9 JSON-backed posts were rebuilt and the 24 legacy posts were migrated too (479 tags on 33 posts, 0 placeholder tag anchors left). The hover rule for non-clickable tags was dropped from `scripts/template.html` and all posts.
+- **New-tab safety**: added `rel="noopener noreferrer"` to the Zora support links on 12 root tool pages (`expense-tracker`, `pomodoro`, 10 `tool-*`) and to the three affiliate links on `techproducts.html`.
+- **Audit hardening**: `scripts/audit_site.py` now fails on any `target="_blank"` link without `rel=noopener` and on placeholder tag links (`<a ... class="tag" href="#">`).
+
+### Phase 4 — new tool
+- **Compound Interest Calculator** — `/software/compound-interest` (`84ff744`)
+  100% client-side: starting amount, monthly contribution, annual rate, years, optional yearly contribution increase, GBP/USD/EUR switch and three example presets; live SVG stacked-area growth chart, final balance, total paid in, interest earned, effective annual rate, year-by-year table, copy summary and CSV export. How-it-works steps, formula details, four-question FAQ + FAQPage JSON-LD, related links to the loan calculator and savings assistant.
+  Maths: monthly compounding with end-of-month contributions and yearly increase applied at the start of each year; APY = (1 + r/12)^12 − 1; inputs clamped to start ≤ 10,000,000, monthly ≤ 100,000, rate 0–30%, years 1–60, increase 0–20%.
+  Registered in `software.html` APPS, `assets/hub-data.js`, `digi.html` SITE_INDEX + prompt site map, `scripts/chrome.py` TARGETS, `scripts/apply_site.py` PAGE_META + `MONEY_PAGES` (SaveGrow Lab sponsor), `scripts/images.py` SOFTWARE_IMAGES, `scripts/og_images.py` section override, OG card `assets/og/software-compound-interest.jpg`, sitemap, catalog, `llms.txt`.
+  Preview checks: default £1,000 + £200/month at 5% for 20 years = £84,919 (paid in £49,000, interest £35,919, APY 5.12%, 20 rows), matched independent Python calculation; presets, currency switch, zero-rate, blank-years fallback, clamping, copy summary, CSV download and 390px layout tested.
+
+### Phase 5 — new guide
+- **Wi-Fi 7: What Multi-Link Operation and 320 MHz Really Change** — `/wifi7` (`068c550`)
+  Source in `scripts/topics_part9.py` (imported by `build_topics.py` as `PART9`). 6 sections, 4 key facts, 4-question FAQ, FAQPage JSON-LD, updated 2026-12-15, English-only (38th guide, appended after the translated 35). Registered via `ORDER`, `BRIEF`, `TOPIC_IMAGES`, `GENERATED`, `TOPIC_FILES`, `TOPIC_SLUGS` (llms + og), `techtopics.html`, `assets/hub-data.js`, `assets/chrome.js` (TOPICS + PICKS), `assets/site.js` `_TOPIC_SLUGS`, `scripts/chrome.py` TARGETS, `scripts/build_catalog.py`, `digi.html` SITE_INDEX + site map, previous/next chain from `passkeys`, OG card `assets/og/wifi7.jpg`.
+  Preview checks: title/h1, 6 TOC entries, 4 facts, 4 FAQ, 3 related cards, prev = Passkeys, single header/footer, no missing alt, no horizontal overflow at 390px.
+
+### Cache and counts
+- Tool commit bumped `catalog.js`/`hub.js`/`explore.js`/`site.js`/`chrome.js`/`hub-data.js` queries to `20270305` and SW to `dih-v114`; guide commit bumped them to `20270306` and SW to `dih-v115`. Counts after Cycle 3: 74 tools (64 `software/*.html` + 10 root `tool-*.html`), 38 guides, 13 games, 5 WebXR spaces, 33 posts; exact counts stamped in `index.html`/`about.html`, `assets/site-data.js` and `llms.txt`; `sitemap.xml` 193 URLs; catalog 193 pages; 194 HTML pages audited, `issues=0`.
+
+### Do not repeat next cycle
+- Tools covered nearby: regex tester, focus-flow timer, PDF toolbox, invoice, loan, compound-interest calculator, layershop, colour picker, palette studio, contrast checker, QR code generator. Open gaps: barcode generator (Code 128/EAN-13), voice recorder/trimmer or voice changer, subtitle (SRT/VTT) converter/editor, unit/currency extras, grade or GPA calculator.
+- Guides published: 38 slugs in `scripts/build_topics.py` `ORDER` (through `wifi7`). Open subjects: WebGPU, local LLMs, home lab, lithography, HTTP/3, DDoS.
+- Recent post subjects: local-first software, Gemini agents, quantum/MIT, Nano Banana 3. Avoid repeating next cycle.
+- Preview caveat: service workers cache unversioned assets; bump queries when editing `hub.js`/`explore.js`/`catalog.js` and unregister the SW during local preview.
+
+### Audit follow-up (`0a7bb3d`)
+- **Legacy tag links finished**: converted the remaining 24 legacy posts to `<span class="tag">` (0 placeholder tag anchors left across 33 posts) and removed the `.tag:hover` rule from the template and all posts; `audit_site.py` flags any `class="tag"` anchor with `href="#"`.
+- **Compound-interest fixes**: zero/tiny balances now show fractional axis labels (`£0`, `£0.50`, `£1`); balances ≥ 1e15 show exponential axis labels and inputs are capped (start ≤ 10,000,000, monthly ≤ 100,000) to stay inside safe integer precision; whole-unit paid-in/interest figures are derived from the rounded balance so cards and table add up (test with 100.5 start, 199.99/month, 3.3%, 7 years, 1.5% increase → £19,827 = £17,675 + £2,152); dead state/helper code removed; presets get `role="group"`, table wrapper gets `role="region"` + label, balance output gets `for` + label.
+- **Wi-Fi 7 copy fix**: corrected the band sentence to credit Wi-Fi 6 and Wi-Fi 6E, then rebuilt `wifi7.html`.
+- Verification after fixes: `audit_site.py` -> `pages=194 issues=0`; inline tool JS passes `node --check`; browser re-test confirms zero/max/pence cases, ARIA attributes, no overflow at 390px, and corrected guide copy.
