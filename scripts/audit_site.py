@@ -1,30 +1,59 @@
 #!/usr/bin/env python3
-"""Static audit: SEO/chrome coverage, duplicate chrome, internal link targets."""
+"""Static audit: SEO/chrome coverage, duplicate chrome, internal link targets.
+
+Pages that deliberately use their own shell are still checked for SEO basics:
+  * _arcade/* and scripts/* are partials, not public pages.
+  * vrgames/*, vrexperiences/* and digi.html are full-screen apps with their own HUD.
+  * index.html owns its custom homepage layout and has no explore shelf.
+  * 404.html is noindex and must stay out of the sitemap.
+"""
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://digitalinfohub.net"
 issues = []
-pages = sorted(p for p in ROOT.rglob("*.html") if not ({"freebuff-sites-build", "sites-build", ".wrangler"} & set(p.parts)) and "scripts" not in p.parts)
+SKIP_DIRS = {"freebuff-sites-build", "sites-build", ".wrangler", "scripts", "_arcade"}
+pages = sorted(
+    p for p in ROOT.rglob("*.html")
+    if not (SKIP_DIRS & set(p.parts))
+)
+STANDALONE = {"digi.html", "index.html"}
+STANDALONE_DIRS = {"vrgames", "vrexperiences"}
+NOINDEX = {"404.html"}
+
+
+def rel_url(rel: str) -> str:
+    if rel == "index.html":
+        return "/"
+    if rel.endswith("/index.html"):
+        return "/" + rel[: -len("index.html")]
+    return "/" + rel[:-5]
+
 
 for p in pages:
     rel = p.relative_to(ROOT).as_posix()
     h = p.read_text(encoding="utf-8", errors="ignore")
+    own_shell = rel in STANDALONE or rel.split("/")[0] in STANDALONE_DIRS
     checks = {
         "title": bool(re.search(r"<title>[^<]+</title>", h)),
         "description": bool(re.search(r'<meta\s+name="description"[^>]*content="[^"]+"', h)),
         "canonical": bool(re.search(r'<link\s+rel="canonical"', h)),
         "og:image": bool(re.search(r'property="og:image"', h)),
-        "favicon": "assets/favicon-32.png" in h,
-        "site.css": "/assets/site.css" in h,
-        "header": 'class="dih-header"' in h,
-        "footer": 'class="dih-footer"' in h,
-        "explore": 'class="dih-explore"' in h,
-        "site.js": "/assets/site.js" in h,
-        "data-dih": "data-dih" in h[:400],
-        "no legacy nav visible": True,
+        "favicon": True,
     }
+    if not own_shell:
+        checks.update({
+            "favicon": "assets/favicon-32.png" in h,
+            "site.css": "/assets/site.css" in h,
+            "header": 'class="dih-header"' in h,
+            "footer": 'class="dih-footer"' in h,
+            "explore": 'class="dih-explore"' in h,
+            "site.js": "/assets/site.js" in h,
+            "data-dih": "data-dih" in h[:600],
+        })
+    else:
+        checks["favicon"] = ("favicon" in h or "rel=\"icon\"" in h)
     for name, ok in checks.items():
         if not ok:
             issues.append(f"{rel}: missing {name}")
@@ -32,6 +61,11 @@ for p in pages:
         issues.append(f"{rel}: duplicate header")
     if h.count('class="dih-footer"') > 1:
         issues.append(f"{rel}: duplicate footer")
+    if 'rel="canonical"' in h:
+        m = re.search(r'<link rel="canonical" href="([^"]+)"', h)
+        want = SITE + rel_url(rel)
+        if m and m.group(1).rstrip("/") != want.rstrip("/"):
+            issues.append(f"{rel}: canonical {m.group(1)} != {want}")
 
 # internal link targets
 for p in pages:
@@ -49,13 +83,16 @@ for p in pages:
 
 # sitemap coverage
 sm = (ROOT / "sitemap.xml").read_text() if (ROOT / "sitemap.xml").exists() else ""
-in_sitemap = set(re.findall(r"<loc>" + re.escape(SITE) + r"/?([^<]*)</loc>", sm))
+in_sitemap = {loc.rstrip("/") for loc in re.findall(r"<loc>" + re.escape(SITE) + r"(/[^<]*)</loc>", sm)}
 for p in pages:
     rel = p.relative_to(ROOT).as_posix()
-    slug = "" if rel == "index.html" else rel[:-5]
-    if slug not in in_sitemap:
-        issues.append(f"sitemap: missing {slug or '/'}")
+    if rel in NOINDEX:
+        continue
+    url = rel_url(rel).rstrip("/")
+    if url not in in_sitemap:
+        issues.append(f"sitemap: missing {rel_url(rel)}")
 
 print(f"pages={len(pages)} issues={len(issues)}")
 for i in issues:
     print(" -", i)
+raise SystemExit(1 if issues else 0)

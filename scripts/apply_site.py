@@ -45,6 +45,14 @@ GENERATED = {
 }
 
 PAGE_META = {
+    "community/index.html": {
+        "kind": "community", "type": "website",
+        "title": "Community — Feed and Live Chat | Digital Infohub",
+        "desc": "Talk tech on Digital Infohub: read the community feed, react and reply without an account, or join the Hub Lounge live chat. Free, no paywall.",
+        "keywords": "digital infohub community, tech community, tech chat, live chat, share tech tips",
+        "share_title": "Talk tech with people who build",
+        "share_desc": "Two ways into the Digital Infohub community: the feed and the Hub Lounge live chat. No account, no paywall, no noise.",
+    },
     "techtopics.html": {
         "kind": "techtopics", "type": "website",
         "title": "Tech Topics: Clear Guides to AI, Cloud and More",
@@ -492,8 +500,12 @@ def human_date(iso: str) -> str:
 
 def page_slug(rel: Path) -> str:
     s = str(rel).replace("\\", "/")
-    if s.endswith("index.html"):
+    if s == "index.html":
         return ""
+    # A directory index keeps its directory in the canonical URL, so
+    # community/index.html is /community/ rather than the site root.
+    if s.endswith("/index.html"):
+        return s[: -len("index.html")]
     return re.sub(r"\.html$", "", s)
 
 
@@ -690,7 +702,12 @@ POST_META = {
 
 def choose_meta(rel: Path, html: str):
     key = rel.name
+    posix = rel.as_posix()
     old_title, old_desc = existing_meta(html)
+    if posix in PAGE_META:
+        meta = dict(PAGE_META[posix])
+        meta.update(SHARE_COPY.get(posix, {}))
+        return meta
     if key in PAGE_META:
         meta = dict(PAGE_META[key])
         meta.update(SHARE_COPY.get(key, {}))
@@ -776,7 +793,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
     share_title = meta.get("share_title") or title
     share_desc = clean(meta.get("share_desc") or desc)
     section = {
-        "blog": "Blog", "techtopics": "Tech Topics", "software": "Software",
+        "blog": "Blog", "community": "Community", "techtopics": "Tech Topics", "software": "Software",
         "software-detail": "Software", "techproducts": "Tech Products",
         "games": "Games", "tool": "Tools", "coincompass": "CoinCompass", "post": "Blog",
         "news": "News", "quiz": "Quiz",
@@ -788,7 +805,9 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
     if page_slug(rel):
         crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title.split("|")[0].strip(), "item": url})
 
-    existing_ld = bool(re.search(r"application/ld\+json", html_snapshot or ""))
+    ld_snapshot = html_snapshot or ""
+    existing_ld = bool(re.search(r"application/ld\+json", ld_snapshot))
+    has_breadcrumb_ld = existing_ld and '"BreadcrumbList"' in ld_snapshot
     graph_nodes = [
             {
                 "@type": "Organization", "@id": f"{SITE}/#organization",
@@ -851,7 +870,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
             "inLanguage": lang,
             "publisher": {"@id": f"{SITE}/#organization"},
         })
-    if not existing_ld:
+    if not has_breadcrumb_ld:
         graph_nodes.append({"@type": "BreadcrumbList", "itemListElement": crumbs})
     graph = {"@context": "https://schema.org", "@graph": graph_nodes}
     ld = json.dumps(graph, ensure_ascii=False, separators=(",", ":"))

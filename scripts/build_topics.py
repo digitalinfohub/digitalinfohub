@@ -999,6 +999,8 @@ def build_sitemap():
     for page in ["community/chat", "community/post"]:
         if (ROOT / f"{page}.html").exists():
             add(page, "0.6", "daily")
+    if (ROOT / "community" / "index.html").exists():
+        add("community/", "0.6", "weekly")
     # Posts keep their publication date even when the file was rebuilt today.
     post_dates = {
         "nano-banana-3-precision-image-editing": "2026-12-09",

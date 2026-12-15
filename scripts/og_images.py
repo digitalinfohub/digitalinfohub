@@ -37,12 +37,13 @@ SECTIONS = [
     ("vrgames/", "VR Arcade"),
     ("vrexperiences/", "VR Experiences"),
     ("post/", "Field Notes"),
+    ("community/", "Community"),
 ]
 
 
 def pages() -> list[Path]:
     found: list[Path] = []
-    for pattern in ("*.html", "software/*.html", "games/*.html", "vrgames/*.html", "vrexperiences/*.html", "post/*.html"):
+    for pattern in ("*.html", "software/*.html", "games/*.html", "vrgames/*.html", "vrexperiences/*.html", "post/*.html", "community/*.html"):
         found += sorted(ROOT.glob(pattern))
     return [p for p in found if p.name not in SKIP]
 
