@@ -1,0 +1,33 @@
+# Agent changelog — Digital Infohub
+
+Internal log of shipped work. Not linked from public pages.
+
+## Cycle 1 — 15 December 2026
+
+### Bug fixes
+- **Community hub metadata** (`2f9df2a`): `community/index.html` carried 404 metadata because `page_slug()` / `canonical()` in `scripts/apply_site.py` returned an empty slug for every `index.html`. Subdirectory indexes now resolve to their own URL, `PAGE_META` is matched by relative path, and breadcrumb JSON-LD is only skipped when the page already has a `BreadcrumbList`. `sitemap.xml` now lists `/community/`. Added `community/` to `scripts/audit_site.py`'s checked pages and to `scripts/build_topics.py`'s sitemap.
+- **Site-wide counts** (`59dc670`): "68 free browser tools, 35 guides, 12 games, 4 WebXR spaces" was stale on 181 pages. Shared chrome now uses stable claims ("60+ free browser tools", "35+ plain-language guides", "13 quick arcade games", "5 immersive spaces"). `build_site_data.py` stamps exact counts into `index.html` / `about.html`, and `build_llms.py` derives all counts from disk.
+- **Mid-page ad unit breaking tool layouts** (`9c035fb`): `assets/platform.js` `wireAds()` inserted `.dih-ad-reserve` before the second `<h2>` in `<main>`, which on two-column tools (Regex Tester, loan calculator) landed inside a panel and distorted its grid. The unit is now placed only between top-level blocks that contain headings, as a direct child of `<main>` / `<article>`. Version bumped to `platform.js?v=20270202`, service worker `dih-v111` → `dih-v112`.
+- **Post builder broken** (`e918453`): `scripts/build_post.py` imported `UNIT` from `ad_revenue`, which no longer exists, so no post could be rebuilt. Removed the stale import; the shared `scripts/ads.py` pipeline already places the in-article unit between the first two `<h2>`s.
+- **OG cards** (`f24060b`): `wrap()` in `scripts/og_images.py` dropped everything after the first word of the third line, silently cutting long titles ("…The One That Never"). It now fills the last line and ellipsizes only when needed; all 189 cards were regenerated. `rewrite_meta()` now keeps hand-written `og:image:alt` / `twitter:image:alt` values instead of overwriting them. Generated cards that were referenced but missing: `terms.jpg`, `community-chat.jpg`, `community-post.jpg`.
+- **Audit script** (`2f9df2a`): `scripts/audit_site.py` rewritten to skip shells and generators, flag canonical mismatches, and exit non-zero on issues. Current state: `pages=190 issues=0`.
+
+### New tool — Phase 4
+- **Regex Tester & Explainer** — `/software/regex-tester` (`9c035fb`)
+  100% client-side: Web Worker matching with a 1.5 s runaway-pattern cutoff, live match highlighting, match/group list with named groups, copy-JSON, replace preview with `$1` support, token-by-token plain-English explainer, warnings (catastrophic backtracking etc.), 11-pattern library, cheat sheet, FAQ + FAQPage JSON-LD.
+  Registered in `software.html` APPS, `assets/hub-data.js`, `scripts/chrome.py` TARGETS, `scripts/apply_site.py` PAGE_META, OG card `assets/og/software-regex-tester.jpg`, sitemap, catalog, `llms.txt`.
+
+### New guide — Phase 5
+- **SSL & TLS: How Encrypted Connections Actually Work** — `/ssltls` (`91c533e`)
+  Source in `scripts/topics_part7.py` (imported by `build_topics.py` as `PART7`). 5 sections, key facts, 4-question FAQ. `build_topics.py` now supports a per-guide `updated` date (`topic_updated()`), so this guide carries 2026-12-15 while older guides keep 2026-11-04. Guides total: 36.
+  Registered via `ORDER`, `BRIEF`, `TOPIC_IMAGES`, `GENERATED`, `TOPIC_FILES` (catalog), `TOPIC_SLUGS` (llms + og), `techtopics.html`, sitemap, previous/next chain from `datacenters`.
+
+### New blog post — Phase 6
+- **Local-First Software: Why the Best Privacy Tools Never Upload Your Data** — `/post/local-first-software-browser-tools` (`e918453`)
+  Trilingual (EN/JA/ZH) JSON source `_posts/local-first-software-browser-tools.json`, built with `scripts/build_post.py`, OG card `assets/og/post-local-first-software-browser-tools.jpg`, sources: Ink & Switch "Local-first software", MDN Web Workers API. Links `/software/regex-tester`, `/software/focus-flow`, `/software/pdf-toolbox`, `/ssltls`, `/zerotrustsecurity`.
+  Registered in `blog.html` (featured lead, `BLOG_POSTS`, `BLOG_READ_MINUTES`), `assets/home-feed-data.js` (bumped query in `index.html`), `POST_DATES` (apply_site + build_topics → 2026-12-15), `POST_IMAGES`, catalog (189 pages), `llms.txt` (33 posts), sitemap. Posts total: 33.
+
+### Do not repeat next cycle
+- Tool topics already covered nearby: regex testing, focus timer, PDF toolbox, invoice, loan, layershop. Good open gaps: QR/barcode studio, colour contrast/WCAG checker, compound-interest visualiser, voice changer, subtitle/timezone converter, image format converter.
+- Guides already published: the 36 slugs in `scripts/build_topics.py` `ORDER` (through `ssltls`). Open subjects: WebGPU, passkeys, Wi-Fi 7, local LLMs, home lab, lithography, HTTP/3, DDoS.
+- Recent post subjects: Gemini agents, quantum/MIT, Nano Banana 3, local-first software. Avoid repeating those in the next cycle.
