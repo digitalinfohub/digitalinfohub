@@ -172,16 +172,24 @@ def tracked(draw, xy, text, fnt, fill, extra=3):
 def wrap(draw, text, fnt, max_w, max_lines=3):
     words = text.split()
     lines, line = [], ""
-    for w in words:
+    for idx, w in enumerate(words):
         trial = (line + " " + w).strip()
         if draw.textlength(trial, font=fnt) <= max_w:
             line = trial
-        else:
-            if line:
-                lines.append(line)
-            line = w
-            if len(lines) == max_lines - 1:
-                break
+            continue
+        if line:
+            lines.append(line)
+        line = w
+        if len(lines) == max_lines - 1:
+            # On the last allowed line, fill it with every remaining word that
+            # fits (leaving room for the ellipsis); the pass below trims it.
+            for extra in words[idx + 1:]:
+                more = (line + " " + extra).strip()
+                if draw.textlength(more + "\u2026", font=fnt) <= max_w:
+                    line = more
+                else:
+                    break
+            break
     if line and len(lines) < max_lines:
         lines.append(line)
     # Truncate anything that did not fit.
@@ -274,9 +282,13 @@ def rewrite_meta(html: str, url: str, alt: str) -> str:
 
     html = sub(r'(<meta property="og:image" content=")[^"]*(")', lambda m: m.group(1) + url + m.group(2), html)
     html = sub(r'(<meta property="og:image:secure_url" content=")[^"]*(")', lambda m: m.group(1) + url + m.group(2), html)
-    html = sub(r'(<meta property="og:image:alt" content=")[^"]*(")', lambda m: m.group(1) + alt + m.group(2), html)
+    def fill_alt(m):
+        # An empty alt gets the generated label; a hand-written one is kept.
+        return m.group(0) if m.group(2).strip() else m.group(1) + alt + m.group(3)
+
+    html = re.sub(r'(<meta property="og:image:alt" content=")([^"]*)(")', fill_alt, html, count=1)
     html = sub(r'(<meta name="twitter:image" content=")[^"]*(")', lambda m: m.group(1) + url + m.group(2), html)
-    html = sub(r'(<meta name="twitter:image:alt" content=")[^"]*(")', lambda m: m.group(1) + alt + m.group(2), html)
+    html = re.sub(r'(<meta name="twitter:image:alt" content=")([^"]*)(")', fill_alt, html, count=1)
     # schema primaryImageOfPage
     html = re.sub(r'("primaryImageOfPage":\s*\{[^}]*?"url":\s*")[^"]*(")',
                   lambda m: m.group(1) + url + m.group(2), html, count=1)
