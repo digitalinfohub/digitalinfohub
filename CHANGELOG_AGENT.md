@@ -31,3 +31,11 @@ Internal log of shipped work. Not linked from public pages.
 - Tool topics already covered nearby: regex testing, focus timer, PDF toolbox, invoice, loan, layershop. Good open gaps: QR/barcode studio, colour contrast/WCAG checker, compound-interest visualiser, voice changer, subtitle/timezone converter, image format converter.
 - Guides already published: the 36 slugs in `scripts/build_topics.py` `ORDER` (through `ssltls`). Open subjects: WebGPU, passkeys, Wi-Fi 7, local LLMs, home lab, lithography, HTTP/3, DDoS.
 - Recent post subjects: Gemini agents, quantum/MIT, Nano Banana 3, local-first software. Avoid repeating those in the next cycle.
+
+### Follow-up pass after review (`b023b9f`)
+- **Counts cleanup finished**: replaced remaining numeric claims with stable wording in `scripts/images.py` gallery links ("All tech guides", "Browse every tech guide", "Free browser games"), `assets/chrome.js` page headers and "next step" picks ("60+ free tools", "35+ tech guides", 13 games, 5 spaces), `assets/home-app.js` pulse cards, `software.html` intro, `coincompass.html`, `news.html`, `digi.html`, `assets/digi.js` answers, `assets/explore.js` labels (all five locales), `scripts/apply_site.py` share copy and about meta (36 guides). Regenerated 199 pages with `apply_site.py`, `build_topics.py` and `build_post.py`.
+- **`/ssltls` added to `assets/hub-data.js`** (36 guide items, 130 items total); guides box blurb no longer carries a count.
+- **Missing OG card**: generated `assets/og/404.jpg` (404.html referenced it); `scripts/og_images.py` no longer skips 404 and labels `software/regex-tester.html` cards "Developer tools".
+- **`scripts/audit_site.py`** now fails when a page's local `og:image` file does not exist.
+- **Small fixes**: `community/chat.html` meta description trimmed; post citation `[[2]]` moved onto the Web Workers sentence in EN/JA/ZH; dead `with_inline_ad()` removed from `scripts/build_post.py`; comment added for the translated-guide slice in `scripts/build_topics.py`.
+- Verification after this pass: `audit_site.py` -> `pages=190 issues=0`, stale-claim grep across HTML/JS -> 0 files, preview checks on `/`, `/software`, `/software/loan`, `/ssltls` show current claims, new post first in home feed, no JS errors.
