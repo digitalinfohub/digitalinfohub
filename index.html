@@ -53,12 +53,12 @@ var dl=ql||localStorage.getItem('dih_lang')||localStorage.getItem('dih_home_lang
 if(dl!=='ja'&&dl!=='zh'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
-<link rel="stylesheet" href="/assets/site.css?v=20270307">
+<link rel="stylesheet" href="/assets/site.css?v=20270310">
 <link rel="stylesheet" href="/assets/hub-feed.css?v=20270164">
 <link rel="stylesheet" href="/assets/home-stream.css?v=20270307">
 <style>
 /* ===================== Homepage ===================== */
-body{overflow-x:hidden}
+body{overflow-x: clip}
 body::before{display:none}
 
 /* Header is shared; ticker sits directly beneath it. */
@@ -668,11 +668,11 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
-/* Only an empty slot collapses. In-flow units and the footer partner stay
-   visible, but Google's fixed anchor and overlay units are hidden: they paint
-   above the sticky header and can cover the top navigation. */
+/* Only an empty slot collapses. In-flow units, bottom anchors, auto-link
+   units and the footer partner stay visible. Only a fixed anchor sitting at
+   the top edge over the sticky header is flagged for hiding by ads-init.js. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],ins.adsbygoogle[data-anchor-shown="true"],ins.adsbygoogle.adsbygoogle-noablate[style*="position:fixed"],ins.adsbygoogle.adsbygoogle-noablate[style*="position: fixed"],#google-anno-sa{display:none!important}
+.dih-top-anchor-hidden{display:none!important}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
@@ -918,7 +918,14 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
            paths sit below it for visitors who would rather browse. -->
       <div class="hero-search-block">
         <span class="dih-sr-only">Examples: edit a photo, check a market, make an invoice, learn about AI, play a quick game.</span>
-        <div class="hub-ai" id="homeGuide" aria-label="Search Digital Infohub"></div>
+        <div class="hub-ai dih-hero-search" id="homeGuide" data-hub-ready="1" aria-label="Search Digital Infohub">
+          <button type="button" class="hero-search-trigger" aria-haspopup="dialog" aria-controls="dihSearch" aria-label="Search Digital Infohub">
+            <span class="hub-ai-mark" aria-hidden="true">⌕</span>
+            <span class="hero-search-trigger-text">Search tools, guides, games and posts</span>
+            <kbd class="hero-search-kbd" aria-hidden="true">⌘K</kbd>
+            <span class="hero-search-trigger-btn" aria-hidden="true">Search</span>
+          </button>
+        </div>
 
         <div class="hero-trending" aria-label="Trending now">
           <b>Trending</b>
@@ -1565,19 +1572,19 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 <!-- /DIH:FOOTER -->
 <script src="/assets/qrcode.min.js" defer></script>
 <script src="/assets/hub-lang.js?v=20270163" defer></script>
-<script src="/assets/hub-data.js?v=20270309" defer></script>
-<script src="/assets/hub-prefs.js?v=20270167" defer></script>
+<script src="/assets/hub-data.js?v=20270310" defer></script>
+<script src="/assets/hub-prefs.js?v=20270310" defer></script>
 <script src="/assets/community-config.js?v=20261230" defer></script>
 <script src="/assets/community.js?v=20270126" defer></script>
 <script src="/assets/dih-reactions.js?v=20270118" defer></script>
 <script src="/assets/hub-feed.js?v=20270303" defer></script>
 <script src="/assets/home-lang.js?v=20270201" defer></script>
-<script src="/assets/site.js?v=20270309" defer></script>
+<script src="/assets/site.js?v=20270310" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
-<script src="/assets/site-data.js?v=20270309" defer></script>
+<script src="/assets/site-data.js?v=20270310" defer></script>
 <script src="/assets/home-feed-data.js?v=20261215" defer></script>
 <script src="/assets/home-stream.js?v=20270184" defer></script>
-<script src="/assets/chrome.js?v=20270309" defer></script>
+<script src="/assets/chrome.js?v=20270310" defer></script>
 
 <script>
 (function () {
@@ -1604,6 +1611,6 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
 </div>
-<script src="/assets/ads-init.js?v=20270307" defer></script>
+<script src="/assets/ads-init.js?v=20270310" defer></script>
 </body>
 </html>

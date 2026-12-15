@@ -8,6 +8,7 @@ Pages that deliberately use their own shell are still checked for SEO basics:
   * 404.html is noindex and must stay out of the sitemap.
 """
 import re
+from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,8 +84,8 @@ for p in pages:
             issues.append(f"{rel}: ad code inside site header")
         if '<ins class="adsbygoogle"' in h[:header_m.start()]:
             issues.append(f"{rel}: ad unit before site header")
-    if 'data-dih-ads' in h and 'ins.adsbygoogle[data-anchor-status]' not in h:
-        issues.append(f"{rel}: ad style missing fixed-anchor guard")
+    if 'data-dih-ads' in h and '.dih-top-anchor-hidden' not in h:
+        issues.append(f"{rel}: ad style missing top-anchor guard")
     for tag in re.findall(r'<a\b[^>]*\btarget="_blank"[^>]*>', h, re.I):
         if not re.search(r'\brel="[^"]*\bnoopener\b', tag, re.I):
             issues.append(f"{rel}: target=_blank link missing rel=noopener")
@@ -138,6 +139,24 @@ for p in pages:
     url = rel_url(rel).rstrip("/")
     if url not in in_sitemap:
         issues.append(f"sitemap: missing {rel_url(rel)}")
+
+# sticky header guard: overflow-x hidden on html/body turns it into a scroll
+# container and stops position:sticky from sticking.
+site_css = (ROOT / "assets" / "site.css").read_text(encoding="utf-8", errors="ignore")
+if re.search(r"html\[data-dih\]\s*\{[^}]*overflow-x\s*:\s*hidden", site_css, re.S) or re.search(r"html\[data-dih\]\s+body\s*\{[^}]*overflow-x\s*:\s*hidden", site_css, re.S):
+    issues.append("assets/site.css: overflow-x hidden on html/body breaks the sticky header")
+for p in pages:
+    h = p.read_text(encoding="utf-8", errors="ignore")
+    if re.search(r"(?:^|[}\n])\s*(?:html(?:\[[^\]]*\])?\s+)?body\s*\{[^}]*overflow-x\s*:\s*hidden", h):
+        issues.append(f"{p.relative_to(ROOT)}: overflow-x hidden on body breaks the sticky header")
+index_html = (ROOT / "index.html").read_text(encoding="utf-8", errors="ignore")
+if 'class="hero-search-trigger"' not in index_html:
+    issues.append("index.html: hero search bar missing from static HTML")
+catalog_js = (ROOT / "assets" / "catalog.js").read_text(encoding="utf-8", errors="ignore") if (ROOT / "assets" / "catalog.js").exists() else ""
+cat_title = re.search(r'\{path:"/",title:"([^"]*)"', catalog_js)
+idx_title = re.search(r"<title>([^<]+)</title>", index_html)
+if cat_title and idx_title and unescape(cat_title.group(1)) != unescape(idx_title.group(1)):
+    issues.append("assets/catalog.js: homepage record is stale (rebuild catalog after build_site_data)")
 
 print(f"pages={len(pages)} issues={len(issues)}")
 for i in issues:

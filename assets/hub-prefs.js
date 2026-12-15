@@ -220,10 +220,11 @@
     else if (shelves) text += ' · ' + T(shelves === 1 ? 'algoOneShelf' : 'algoNShelf', { n: shelves });
     return text;
   }
-  /* AdSense's anchor unit is position:fixed with a z-index near the integer
-     limit, so it paints over dialogs and a tap meant for a control can land on
-     the ad. Rather than hiding or covering the unit, measure it on <html> and
-     let every overlay keep its own controls in the space it leaves. */
+  /* A bottom AdSense anchor unit is position:fixed with a z-index near the
+     integer limit, so it paints over dialogs and a tap meant for a control can
+     land on the ad. Measure it on <html> and let every overlay keep its own
+     controls in the space it leaves. Top anchors that would cover the sticky
+     header are flagged by ads-init.js and skipped here. */
   var anchorTimer = null;
   function anchorInsets() {
     var top = 0, bottom = 0;

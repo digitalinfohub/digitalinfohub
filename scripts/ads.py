@@ -87,11 +87,11 @@ AD_STYLE = """<style data-dih-ads>
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
-/* Only an empty slot collapses. In-flow units and the footer partner stay
-   visible, but Google's fixed anchor and overlay units are hidden: they paint
-   above the sticky header and can cover the top navigation. */
+/* Only an empty slot collapses. In-flow units, bottom anchors, auto-link
+   units and the footer partner stay visible. Only a fixed anchor sitting at
+   the top edge over the sticky header is flagged for hiding by ads-init.js. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],ins.adsbygoogle[data-anchor-shown="true"],ins.adsbygoogle.adsbygoogle-noablate[style*="position:fixed"],ins.adsbygoogle.adsbygoogle-noablate[style*="position: fixed"],#google-anno-sa{display:none!important}
+.dih-top-anchor-hidden{display:none!important}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
@@ -224,7 +224,7 @@ def ensure_ads_init(html: str) -> str:
         html,
     )
     html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
-    init = '<script src="/assets/ads-init.js?v=20270307" defer></script>'
+    init = '<script src="/assets/ads-init.js?v=20270310" defer></script>'
     end = _last_body(html)
     if end is not None:
         return html[:end] + init + "\n" + html[end:]

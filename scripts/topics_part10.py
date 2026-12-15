@@ -24,7 +24,7 @@ TOPICS = [
                 "id": "what-is-webgpu",
                 "h": "What WebGPU is",
                 "p": [
-                    "WebGPU is a W3C standard API exposed through navigator.gpu in the browser. It is designed around the way modern GPUs and graphics drivers work: queues, command buffers, explicit pipelines and typed bindings between shaders and data. The browser still validates every command and compiles shaders in a sandbox, so pages cannot talk to the hardware directly.",
+                    "WebGPU is a W3C API specification (still at Candidate Recommendation stage) exposed through navigator.gpu in the browser. It is designed around the way modern GPUs and graphics drivers work: queues, command buffers, explicit pipelines and typed bindings between shaders and data. The browser still validates every command and compiles shaders in a sandbox, so pages cannot talk to the hardware directly.",
                     "Compared with WebGL, WebGPU has much lower CPU overhead for scenes with lots of objects, supports compute shaders and storage buffers, and maps more cleanly onto native APIs. That makes it suitable for complex 3D scenes, video and image processing, scientific visualisation and browser-based machine-learning inference.",
                 ],
                 "list": [
@@ -69,7 +69,7 @@ TOPICS = [
                 "id": "browser-support",
                 "h": "Browser support and fallbacks",
                 "p": [
-                    "WebGPU is available in current Chromium browsers such as Chrome, Edge and Opera, in Safari on recent Apple operating systems, and in Firefox on Windows. The rollout has been gradual because browsers depend on graphics drivers and operating-system support. Linux, older devices and some mobile browsers may still lack it or expose a limited feature set.",
+                    "WebGPU is available in current Chromium browsers such as Chrome, Edge and Opera, in Safari on recent Apple operating systems, and in Firefox on Windows and recent Apple-silicon Macs. The rollout has been gradual because browsers depend on graphics drivers and operating-system support. Linux, older devices and some mobile browsers may still lack it or expose a limited feature set.",
                     "The API is only exposed in secure contexts, so a page must load over HTTPS or localhost. Always feature-detect before you rely on it: check that navigator.gpu exists, request an adapter and handle a null result by falling back to WebGL2 or a Canvas 2D path.",
                 ],
                 "list": [
@@ -121,7 +121,7 @@ TOPICS = [
             },
             {
                 "q": "Which browsers support WebGPU?",
-                "a": "Current Chromium browsers including Chrome, Edge and Opera support it, Safari supports it on recent Apple operating systems, and Firefox has enabled it on Windows. Support still depends on browser version, operating system and graphics drivers. Check navigator.gpu and handle a null adapter before offering GPU features.",
+                "a": "Current Chromium browsers including Chrome, Edge and Opera support it, Safari supports it on recent Apple operating systems, and Firefox has enabled it on Windows and recent Apple-silicon Macs. Support still depends on browser version, operating system and graphics drivers. Check navigator.gpu and handle a null adapter before offering GPU features.",
             },
             {
                 "q": "What is WGSL?",

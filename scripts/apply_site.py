@@ -955,7 +955,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270307">
+<link rel="stylesheet" href="/assets/site.css?v=20270310">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 
@@ -1032,7 +1032,7 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     if "/assets/site.js" not in html:
         tail += script_tag() + "\n"
     if "ads-init.js" not in tail:
-        tail += '<script src="/assets/ads-init.js?v=20270307" defer></script>\n'
+        tail += '<script src="/assets/ads-init.js?v=20270310" defer></script>\n'
     idx = html.rfind("</body>")
     if idx == -1:
         return html

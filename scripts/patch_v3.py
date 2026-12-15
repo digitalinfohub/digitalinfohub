@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from chrome import footer_html, header_html  # noqa: E402
 
-CSS_V = "20270307"
-JS_V = "20270309"
+CSS_V = "20270310"
+JS_V = "20270310"
 CHROME = f'<script src="/assets/chrome.js?v={JS_V}" defer></script>'
 
 GLOBS = ("*.html", "software/*.html", "games/*.html", "post/*.html",

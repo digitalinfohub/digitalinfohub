@@ -194,7 +194,7 @@
       return;
     }
     var s = document.createElement('script');
-    s.src = '/assets/catalog.js?v=20270309';
+    s.src = '/assets/catalog.js?v=20270310';
     s.async = true;
     s.onload = function () { finish(window.DIH_CATALOG || []); };
     s.onerror = function () { finish([]); };
@@ -711,25 +711,36 @@
     hero.classList.add('dih-hero-search');
     var LT = window.DIH_HUB_LANG;
     var tx = function (key, fallback) { return LT && LT.t ? (LT.t(key) || fallback) : fallback; };
-    hero.innerHTML =
-      '<button type="button" class="hero-search-trigger" aria-haspopup="dialog" aria-controls="dihSearch" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '">' +
-        '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
-        '<span class="hero-search-trigger-text">' + tx('searchPh', 'Search tools, guides, games and posts') + '</span>' +
-        '<kbd class="hero-search-kbd" aria-hidden="true">⌘K</kbd>' +
-        '<span class="hero-search-trigger-btn" aria-hidden="true">' + tx('search', 'Search') + '</span>' +
-      '</button>';
     var trigger = hero.querySelector('.hero-search-trigger');
+    if (!trigger) {
+      hero.innerHTML =
+        '<button type="button" class="hero-search-trigger" aria-haspopup="dialog" aria-controls="dihSearch" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '">' +
+          '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
+          '<span class="hero-search-trigger-text">' + tx('searchPh', 'Search tools, guides, games and posts') + '</span>' +
+          '<kbd class="hero-search-kbd" aria-hidden="true">⌘K</kbd>' +
+          '<span class="hero-search-trigger-btn" aria-hidden="true">' + tx('search', 'Search') + '</span>' +
+        '</button>';
+      trigger = hero.querySelector('.hero-search-trigger');
+    }
     if (!trigger) return;
-    trigger.addEventListener('click', function () { openSearch(''); });
-    document.addEventListener('dih:langchange', function () {
+    if (!trigger.getAttribute('data-dih-search-bound')) {
+      trigger.setAttribute('data-dih-search-bound', '1');
+      trigger.addEventListener('click', function () { openSearch(''); });
+    }
+    var applyLabels = function () {
       var L2 = window.DIH_HUB_LANG;
       var t2 = function (key, fallback) { return L2 && L2.t ? (L2.t(key) || fallback) : fallback; };
-      var text = hero.querySelector('.hero-search-trigger-text');
-      var btn = hero.querySelector('.hero-search-trigger-btn');
+      var text = trigger.querySelector('.hero-search-trigger-text');
+      var btn = trigger.querySelector('.hero-search-trigger-btn');
       if (text) text.textContent = t2('searchPh', 'Search tools, guides, games and posts');
       if (btn) btn.textContent = t2('search', 'Search');
       trigger.setAttribute('aria-label', t2('searchAria', 'Search Digital Infohub'));
-    });
+    };
+    applyLabels();
+    if (!hero.getAttribute('data-dih-search-lang')) {
+      hero.setAttribute('data-dih-search-lang', '1');
+      document.addEventListener('dih:langchange', applyLabels);
+    }
 
     /* hub.js can still finish its own async mount after us on a slow first
        visit. If it replaces the trigger, put the one-search version back. */

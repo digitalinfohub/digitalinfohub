@@ -5,8 +5,8 @@ the terminal (ls / find / ask) and the interest board.
 Every URL in sitemap.xml that resolves to a local file is included, so the
 catalog always covers every available page.
 
-Usage:
-  python3 scripts/build_catalog.py
+Usage (run after build_site_data.py so homepage meta is final):
+  python3 scripts/build_site_data.py && python3 scripts/build_catalog.py
 """
 import re
 import sys

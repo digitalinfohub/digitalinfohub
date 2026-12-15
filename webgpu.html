@@ -36,7 +36,7 @@
   "isAccessibleForFree": true,
   "articleSection": "Engineering",
   "keywords": "WebGPU, WGSL, WebGL, browser GPU, compute shaders, graphics API, web development",
-  "wordCount": 1428,
+  "wordCount": 1441,
   "author": {
     "@type": "Organization",
     "name": "Digital Infohub",
@@ -97,7 +97,7 @@
       "name": "Which browsers support WebGPU?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Current Chromium browsers including Chrome, Edge and Opera support it, Safari supports it on recent Apple operating systems, and Firefox has enabled it on Windows. Support still depends on browser version, operating system and graphics drivers. Check navigator.gpu and handle a null adapter before offering GPU features."
+        "text": "Current Chromium browsers including Chrome, Edge and Opera support it, Safari supports it on recent Apple operating systems, and Firefox has enabled it on Windows and recent Apple-silicon Macs. Support still depends on browser version, operating system and graphics drivers. Check navigator.gpu and handle a null adapter before offering GPU features."
       }
     },
     {
@@ -524,7 +524,7 @@ body {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270307">
+<link rel="stylesheet" href="/assets/site.css?v=20270310">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/webgpu#webpage","url":"https://digitalinfohub.net/webgpu","name":"WebGPU: Modern Graphics and Compute in the Browser | Digital Infohub","description":"A plain-language guide to WebGPU: how the browser GPU API works, what WGSL shaders and compute passes can do, browser support, real-world limits and when to choose it over WebGL.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/webgpu.jpg","width":1200,"height":630}}]}</script>
 <!-- /DIH:HEAD -->
 <script data-dih-ads-setup>window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;</script>
@@ -539,11 +539,11 @@ body {
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
-/* Only an empty slot collapses. In-flow units and the footer partner stay
-   visible, but Google's fixed anchor and overlay units are hidden: they paint
-   above the sticky header and can cover the top navigation. */
+/* Only an empty slot collapses. In-flow units, bottom anchors, auto-link
+   units and the footer partner stay visible. Only a fixed anchor sitting at
+   the top edge over the sticky header is flagged for hiding by ads-init.js. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],ins.adsbygoogle[data-anchor-shown="true"],ins.adsbygoogle.adsbygoogle-noablate[style*="position:fixed"],ins.adsbygoogle.adsbygoogle-noablate[style*="position: fixed"],#google-anno-sa{display:none!important}
+.dih-top-anchor-hidden{display:none!important}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
@@ -817,7 +817,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       <div class="article-meta">
         <span>Updated December 2026</span>
         <span class="dot">&middot;</span>
-        <span>6 min read</span>
+        <span>7 min read</span>
         <span class="dot">&middot;</span>
         <span>Digital Infohub</span>
       </div>
@@ -848,7 +848,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 </aside>
 <!-- /DIH:AD:in_article -->
 <h2 id="what-is-webgpu">What WebGPU is</h2>
-    <p>WebGPU is a W3C standard API exposed through navigator.gpu in the browser. It is designed around the way modern GPUs and graphics drivers work: queues, command buffers, explicit pipelines and typed bindings between shaders and data. The browser still validates every command and compiles shaders in a sandbox, so pages cannot talk to the hardware directly.</p>
+    <p>WebGPU is a W3C API specification (still at Candidate Recommendation stage) exposed through navigator.gpu in the browser. It is designed around the way modern GPUs and graphics drivers work: queues, command buffers, explicit pipelines and typed bindings between shaders and data. The browser still validates every command and compiles shaders in a sandbox, so pages cannot talk to the hardware directly.</p>
     <p>Compared with WebGL, WebGPU has much lower CPU overhead for scenes with lots of objects, supports compute shaders and storage buffers, and maps more cleanly onto native APIs. That makes it suitable for complex 3D scenes, video and image processing, scientific visualisation and browser-based machine-learning inference.</p>
     <ul>
       <li>Rendering: draw triangles, lines and advanced materials into a canvas or an offscreen texture.</li>
@@ -878,7 +878,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     </ul>
     <div class="callout">Compute is powerful but not unlimited: kernels are bounded by GPU memory, workgroup sizes and device limits, and a long-running shader can make the page feel unresponsive or trigger a device reset.</div>
     <h2 id="browser-support">Browser support and fallbacks</h2>
-    <p>WebGPU is available in current Chromium browsers such as Chrome, Edge and Opera, in Safari on recent Apple operating systems, and in Firefox on Windows. The rollout has been gradual because browsers depend on graphics drivers and operating-system support. Linux, older devices and some mobile browsers may still lack it or expose a limited feature set.</p>
+    <p>WebGPU is available in current Chromium browsers such as Chrome, Edge and Opera, in Safari on recent Apple operating systems, and in Firefox on Windows and recent Apple-silicon Macs. The rollout has been gradual because browsers depend on graphics drivers and operating-system support. Linux, older devices and some mobile browsers may still lack it or expose a limited feature set.</p>
     <p>The API is only exposed in secure contexts, so a page must load over HTTPS or localhost. Always feature-detect before you rely on it: check that navigator.gpu exists, request an adapter and handle a null result by falling back to WebGL2 or a Canvas 2D path.</p>
     <ul>
       <li>Check navigator.gpu, then await requestAdapter(); a null adapter means this device or browser cannot run WebGPU.</li>
@@ -920,7 +920,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       </div>
       <div class="faq-item">
         <h3>Which browsers support WebGPU?</h3>
-        <p>Current Chromium browsers including Chrome, Edge and Opera support it, Safari supports it on recent Apple operating systems, and Firefox has enabled it on Windows. Support still depends on browser version, operating system and graphics drivers. Check navigator.gpu and handle a null adapter before offering GPU features.</p>
+        <p>Current Chromium browsers including Chrome, Edge and Opera support it, Safari supports it on recent Apple operating systems, and Firefox has enabled it on Windows and recent Apple-silicon Macs. Support still depends on browser version, operating system and graphics drivers. Check navigator.gpu and handle a null adapter before offering GPU features.</p>
       </div>
       <div class="faq-item">
         <h3>What is WGSL?</h3>
@@ -1306,12 +1306,12 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270309" defer></script>
-<script src="/assets/chrome.js?v=20270309" defer></script>
+<script src="/assets/site.js?v=20270310" defer></script>
+<script src="/assets/chrome.js?v=20270310" defer></script>
 <div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
 </div>
-<script src="/assets/ads-init.js?v=20270307" defer></script>
+<script src="/assets/ads-init.js?v=20270310" defer></script>
 </body>
 </html>

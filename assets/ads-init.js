@@ -1,8 +1,9 @@
 /* Digital Infohub ad starter.
    Ads load by default. Requests are non-personalized, and every slot is
    pushed once, including units that page scripts add after first paint.
-   In-flow slots stay visible. Google's fixed anchor and overlay units are
-   hidden because they paint above the sticky header and cover the top nav. */
+   In-flow slots, bottom anchors and auto-link units stay visible. Only a
+   fixed anchor that sits over the top of the viewport and would paint on top
+   of the sticky header gets the dih-top-anchor-hidden class. */
 (function () {
   'use strict';
   if (window.__dihAdsInit) return;
@@ -10,14 +11,26 @@
   window.adsbygoogle = window.adsbygoogle || [];
   window.adsbygoogle.requestNonPersonalizedAds = 1;
 
+  /* Hide only a fixed ad anchored to the top edge of the viewport where it
+     can cover the sticky header. Bottom anchors, auto-link chips and all
+     in-flow slots are left untouched. */
   function hideAnchors() {
+    var header = document.querySelector('.dih-header');
+    var headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 72;
     var nodes = document.querySelectorAll(
-      'ins.adsbygoogle[data-anchor-status],ins.adsbygoogle[data-anchor-shown="true"],' +
-      'ins.adsbygoogle.adsbygoogle-noablate[style*="position:fixed"],' +
-      'ins.adsbygoogle.adsbygoogle-noablate[style*="position: fixed"],#google-anno-sa'
+      'ins.adsbygoogle, .adsbygoogle-noablate, [data-anchor-status], [data-anchor-shown="true"]'
     );
     for (var i = 0; i < nodes.length; i++) {
-      nodes[i].style.setProperty('display', 'none', 'important');
+      var fixed = null;
+      for (var el = nodes[i]; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        if (getComputedStyle(el).position === 'fixed') { fixed = el; break; }
+      }
+      if (!fixed) continue;
+      var box = fixed.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) continue;
+      var topAnchored = box.top <= 8 && box.top < headerBottom && box.height <= window.innerHeight * 0.5;
+      if (topAnchored) fixed.classList.add('dih-top-anchor-hidden');
+      else fixed.classList.remove('dih-top-anchor-hidden');
     }
   }
 
@@ -83,7 +96,7 @@
       }).observe(document.documentElement, {
         attributes: true,
         subtree: true,
-        attributeFilter: ['data-ad-status', 'data-anchor-status', 'data-anchor-shown']
+        attributeFilter: ['data-ad-status', 'data-anchor-status', 'data-anchor-shown', 'style']
       });
     }
     window.addEventListener('load', pushSlots);

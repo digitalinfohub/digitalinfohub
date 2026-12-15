@@ -45,9 +45,11 @@
 .bc-preset:hover{border-color:var(--dih-accent);color:var(--dih-accent)}
 .bc-preset:focus-visible,.bc-btn:focus-visible{outline:2px solid var(--dih-accent);outline-offset:2px}
 .bc-hint{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--dih-text-muted)}
-.bc-stage{margin:0}
+.bc-stage{margin:0;min-width:0}
 .bc-canvas{display:flex;align-items:center;justify-content:center;min-height:160px;padding:14px;border:1px solid var(--dih-border);border-radius:13px;background:#ffffff;overflow:auto}
 .bc-canvas svg{display:block;max-width:100%;height:auto}
+.bc-canvas.is-wide{justify-content:flex-start}
+.bc-canvas.is-wide svg{max-width:none;flex:none}
 .bc-empty{font-family:var(--dih-mono);font-size:11.5px;color:#5b6475;text-align:center;padding:26px 10px;line-height:1.6}
 .bc-stage figcaption{margin-top:8px;font-size:11px;line-height:1.55;color:var(--dih-text-muted)}
 .bc-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -79,7 +81,7 @@
 .bc-guide a:hover,.bc-faq a:hover,.bc-related a:hover{text-decoration:underline}
 .bc-tips{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;font-size:12.5px;line-height:1.65;color:var(--dih-text-sub)}
 .bc-related{margin:2px 0 0;font-size:12px;line-height:1.7;color:var(--dih-text-sub)}
-@media(max-width:900px){.bc-layout{grid-template-columns:1fr}}
+@media(max-width:900px){.bc-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.bc{padding:26px 14px 70px}.bc-panel{padding:14px}.bc-grid{grid-template-columns:1fr}.bc-meta{grid-template-columns:1fr}.bc-stat{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.bc-stat span{margin-bottom:0}.bc-stat strong{text-align:right}.bc-canvas{padding:10px;min-height:140px}.bc-btn{flex:1 1 auto}.bc-status{flex-basis:100%}}
 @media(max-width:360px){.bc-presets{gap:5px}.bc-preset{font-size:10px;padding:5px 8px}.bc-field label{flex-wrap:wrap}}
 </style>
@@ -130,7 +132,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270307">
+<link rel="stylesheet" href="/assets/site.css?v=20270310">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"SoftwareApplication","@id":"https://digitalinfohub.net/software/barcode-generator#app","name":"Barcode Generator","description":"Generate Code 128 and EAN-13 barcodes in your browser. Live SVG preview, automatic checksum and check digit, printable SVG and PNG downloads. Free, private and no signup.","url":"https://digitalinfohub.net/software/barcode-generator","image":"https://digitalinfohub.net/assets/og/software-barcode-generator.jpg","applicationCategory":"WebApplication","operatingSystem":"Any modern browser","browserRequirements":"Runs locally in the browser; no installation","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"inLanguage":"en","publisher":{"@id":"https://digitalinfohub.net/#organization"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/software/barcode-generator#webpage","url":"https://digitalinfohub.net/software/barcode-generator","name":"Barcode Generator — Free Code 128 & EAN-13 Maker | Digital Infohub","description":"Generate Code 128 and EAN-13 barcodes in your browser. Live SVG preview, automatic checksum and check digit, printable SVG and PNG downloads. Free, private and no signup.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/software-barcode-generator.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Software","item":"https://digitalinfohub.net/software"},{"@type":"ListItem","position":3,"name":"Barcode Generator — Free Code 128 & EAN-13 Maker","item":"https://digitalinfohub.net/software/barcode-generator"}]}]}</script>
 <!-- /DIH:HEAD -->
 <script data-dih-ads-setup>window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;</script>
@@ -145,11 +147,11 @@
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
-/* Only an empty slot collapses. In-flow units and the footer partner stay
-   visible, but Google's fixed anchor and overlay units are hidden: they paint
-   above the sticky header and can cover the top navigation. */
+/* Only an empty slot collapses. In-flow units, bottom anchors, auto-link
+   units and the footer partner stay visible. Only a fixed anchor sitting at
+   the top edge over the sticky header is flagged for hiding by ads-init.js. */
 .dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
-ins.adsbygoogle[data-anchor-status],ins.adsbygoogle[data-anchor-shown="true"],ins.adsbygoogle.adsbygoogle-noablate[style*="position:fixed"],ins.adsbygoogle.adsbygoogle-noablate[style*="position: fixed"],#google-anno-sa{display:none!important}
+.dih-top-anchor-hidden{display:none!important}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
@@ -422,7 +424,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         <button type="button" class="bc-preset" data-preset="code128">Code 128 label</button>
         <button type="button" class="bc-preset" data-preset="ean13">EAN-13 product</button>
       </div>
-      <p class="bc-hint" id="bcHint">Code 128 accepts printable ASCII: letters, digits, spaces and punctuation. EAN-13 needs 12 digits (we add the check digit) or 13 digits with a valid check digit.</p>
+      <p class="bc-hint" id="bcHint">Code 128 accepts printable ASCII: letters, digits, spaces and punctuation. Even-length digit values use compact Code C pairs; odd-length values start in Code B, then switch to pairs. EAN-13 needs 12 digits (we add the check digit) or 13 digits with a valid check digit.</p>
     </section>
 
     <section class="bc-panel" aria-labelledby="bcPreviewTitle">
@@ -721,6 +723,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     state.result = null;
     state.dims = null;
     canvasEl.innerHTML = '<div class="bc-empty">Fix the value on the left to draw a barcode.</div>';
+    canvasEl.classList.remove('is-wide');
     encodedEl.textContent = '—';
     checksumEl.textContent = '—';
     sizeEl.textContent = '—';
@@ -747,12 +750,14 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     state.result = result;
     state.dims = { w: built.width, h: built.height };
     canvasEl.innerHTML = built.svg;
+    var wide = built.width > Math.max(680, Math.min(window.innerWidth * 0.8, 1000));
+    canvasEl.classList.toggle('is-wide', wide);
     typeLabelEl.textContent = result.label;
     encodedEl.textContent = result.human;
     checksumLabelEl.textContent = result.checksumLabel;
     checksumEl.textContent = result.checksumText;
     sizeEl.textContent = built.width + ' × ' + built.height + ' px';
-    captionEl.textContent = result.caption + ' Symbol is ' + built.width + ' × ' + built.height + ' px at ' + moduleWidth + ' px bar width.';
+    captionEl.textContent = result.caption + ' Symbol is ' + built.width + ' × ' + built.height + ' px at ' + moduleWidth + ' px bar width.' + (wide ? ' Scroll the preview sideways to see the full symbol.' : '');
     svgBtn.disabled = false;
     pngBtn.disabled = false;
   }
@@ -770,7 +775,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         if (!/^\d{12,13}$/.test(compact)) valueEl.value = '590123412345';
       }
     } else {
-      hintEl.textContent = 'Code 128 accepts printable ASCII: letters, digits, spaces and punctuation. All-digit values use compact numeric pairs automatically.';
+      hintEl.textContent = 'Code 128 accepts printable ASCII: letters, digits, spaces and punctuation. Even-length digit values use compact Code C pairs; odd-length values start in Code B, then switch to pairs.';
       valueEl.setAttribute('maxlength', '48');
       valueEl.setAttribute('inputmode', 'text');
       valueEl.setAttribute('placeholder', 'e.g. DIH-2026-0042');
@@ -1139,12 +1144,12 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270309" defer></script>
-<script src="/assets/chrome.js?v=20270309" defer></script>
+<script src="/assets/site.js?v=20270310" defer></script>
+<script src="/assets/chrome.js?v=20270310" defer></script>
 <div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
 </div>
-<script src="/assets/ads-init.js?v=20270307" defer></script>
+<script src="/assets/ads-init.js?v=20270310" defer></script>
 </body>
 </html>
