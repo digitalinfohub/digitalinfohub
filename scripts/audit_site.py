@@ -94,6 +94,14 @@ for p in pages:
         issues.append(f"{rel}: placeholder tag link href=#")
     if h.count('class="dih-footer"') > 1:
         issues.append(f"{rel}: duplicate footer")
+    ids = re.findall(r'\sid="([^"]+)"', h)
+    dup_ids = sorted({i for i in ids if ids.count(i) > 1})
+    if dup_ids:
+        issues.append(f"{rel}: duplicate id(s) {', '.join(dup_ids[:5])}")
+    names = set(re.findall(r'\sname="([^"]+)"', h))
+    for frag in sorted(set(re.findall(r'href="#([^"]+)"', h))):
+        if frag and frag not in ids and frag not in names:
+            issues.append(f"{rel}: dead same-page anchor #{frag}")
     og = re.search(r'<meta property="og:image" content="([^"]+)"', h)
     if og:
         og_url = og.group(1)
