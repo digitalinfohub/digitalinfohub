@@ -576,6 +576,7 @@ TOPIC_IMAGES = {
     "digitalidentity": "passport",
     "humanoidrobots": "humanoid",
     "datacenters": "server",
+    "ssltls": "security",
 }
 
 POST_IMAGES = {

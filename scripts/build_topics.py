@@ -22,6 +22,7 @@ from topics_part3 import TOPICS as PART3  # noqa: E402
 from topics_part4 import TOPICS as PART4  # noqa: E402
 from topics_part5 import TOPICS as PART5  # noqa: E402
 from topics_part6 import TOPICS as PART6  # noqa: E402
+from topics_part7 import TOPICS as PART7  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://digitalinfohub.net"
@@ -35,7 +36,7 @@ TODAY = date.today().isoformat()
 from apply_site import process as apply_site_process  # noqa: E402
 from images import TOPIC_IMAGES, share_url  # noqa: E402
 
-ALL = PART1 + PART2 + PART3 + PART4 + PART5 + PART6
+ALL = PART1 + PART2 + PART3 + PART4 + PART5 + PART6 + PART7
 TOPICS = {t["slug"]: t for t in ALL}
 
 # Display order used on /techtopics (matches the original page order).
@@ -49,6 +50,7 @@ ORDER = [
     "augmentedreality", "drones", "nanotechnology", "spacetechnology",
     "wearabletechnology", "smartcities",
     "spatialcomputing", "autonomousvehicles", "digitalidentity", "humanoidrobots", "datacenters",
+    "ssltls",
 ]
 
 CATEGORIES = ["Foundations", "Infrastructure", "Engineering", "Security", "Web3", "Hardware", "Emerging"]
@@ -89,6 +91,7 @@ BRIEF = {
     "digitalidentity": "Passkeys, verification and who controls your credentials.",
     "humanoidrobots": "Balance, hands and why general-purpose labour is still hard.",
     "datacenters": "Power, cooling and the physical cost of the AI boom.",
+    "ssltls": "How TLS encrypts traffic, proves who owns a domain, and what HTTPS does not protect.",
 }
 
 CSS = """
@@ -625,6 +628,11 @@ def head_html(title, description, url, image, keywords=None, og_type="article", 
 </head>'''
 
 
+def topic_updated(t):
+    """New guides can carry their own date; older ones keep the shared stamp."""
+    return t.get("updated", UPDATED)
+
+
 def article_ld(t, url):
     return {
         "@context": "https://schema.org",
@@ -634,8 +642,8 @@ def article_ld(t, url):
         "image": [share_url(TOPIC_IMAGES.get(t["slug"], "network"))],
         "url": url,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
-        "datePublished": UPDATED,
-        "dateModified": UPDATED,
+        "datePublished": topic_updated(t),
+        "dateModified": topic_updated(t),
         "inLanguage": "en",
         "isAccessibleForFree": True,
         "articleSection": t["category"],
@@ -775,7 +783,7 @@ def render_topic(t):
       <h1>{esc(t["title"])}</h1>
       <p class="lede">{esc(t["lede"])}</p>
       <div class="article-meta">
-        <span>Updated {datetime.strptime(UPDATED, "%Y-%m-%d").strftime("%B %Y")}</span>
+        <span>Updated {datetime.strptime(topic_updated(t), "%Y-%m-%d").strftime("%B %Y")}</span>
         <span class="dot">&middot;</span>
         <span>{read_mins} min read</span>
         <span class="dot">&middot;</span>
@@ -988,7 +996,7 @@ def build_sitemap():
         urls.append((loc, max(previous.get(loc, lastmod), lastmod), changefreq, priority))
 
     for slug in ORDER:
-        add(slug, "0.8", "monthly", UPDATED)
+        add(slug, "0.8", "monthly", topic_updated(TOPICS[slug]))
     add("techtopics", "0.9", "weekly", TODAY)
     add("", "1.0", "daily")
     for hub in ["blog", "software", "techtopics", "games", "vr", "vrgames", "vrexperiences", "subscribe", "about", "advertise", "services", "contact", "techproducts", "coincompass", "digi", "privacy-policy", "terms", "news", "quiz", "app", "extension", "terminal", "expense-tracker", "offline", "pomodoro", "settings"]:

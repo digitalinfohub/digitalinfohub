@@ -25,7 +25,7 @@ TOPIC_FILES = {
     "greentechnology", "digitaltwins", "zerotrustsecurity", "serverlesscomputing",
     "neuromorphiccomputing", "augmentedreality", "drones", "nanotechnology",
     "spacetechnology", "wearabletechnology", "smartcities", "humanoidrobots",
-    "autonomousvehicles", "datacenters",
+    "autonomousvehicles", "datacenters", "ssltls",
 }
 
 GAME_SLUGS = {

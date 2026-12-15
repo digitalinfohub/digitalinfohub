@@ -120,6 +120,7 @@ TOPIC_SLUGS = {
     "iot.html", "machinelearning.html", "nanotechnology.html", "nfts.html",
     "quantumcomputing.html", "robotics.html", "saas.html", "serverlesscomputing.html",
     "smartcities.html", "spaceindustry.html", "supplychaintech.html",
+    "ssltls.html",
     "virtualreality.html", "wearables.html", "web3.html",
 }
 

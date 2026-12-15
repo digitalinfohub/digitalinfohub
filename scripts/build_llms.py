@@ -23,6 +23,7 @@ TOPIC_SLUGS = [
     "neuromorphiccomputing", "augmentedreality", "drones", "nanotechnology",
     "spacetechnology", "wearabletechnology", "smartcities", "spatialcomputing",
     "autonomousvehicles", "digitalidentity", "humanoidrobots", "datacenters",
+    "ssltls",
 ]
 
 GAMES = [

@@ -42,6 +42,8 @@ GENERATED = {
     "neuromorphiccomputing.html",
     "augmentedreality.html", "drones.html", "nanotechnology.html",
     "spacetechnology.html", "wearabletechnology.html", "smartcities.html",
+    "spatialcomputing.html", "autonomousvehicles.html", "digitalidentity.html",
+    "humanoidrobots.html", "datacenters.html", "ssltls.html",
 }
 
 PAGE_META = {
@@ -72,7 +74,7 @@ PAGE_META = {
     "techtopics.html": {
         "kind": "techtopics", "type": "website",
         "title": "Tech Topics: Clear Guides to AI, Cloud and More",
-        "desc": "35 clear guides to AI, cloud, security, quantum, robotics and the technology shaping business — no jargon, no hype.",
+        "desc": "36 clear guides to AI, cloud, security, quantum, robotics and the technology shaping business — no jargon, no hype.",
         "keywords": "tech topics, technology guides, what is AI, cloud computing, cybersecurity, quantum computing, robotics",
     },
     "blog.html": {
