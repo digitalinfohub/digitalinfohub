@@ -40,7 +40,7 @@ def build(slug):
         "{{OG_DESC}}": data["og_description"],
         "{{OG_IMAGE}}": data.get("og_image") or share_url(POST_IMAGES.get(slug, "network")),
         "{{JS_TITLES}}": ",\n    ".join(f"{l}: {json.dumps(data['title'][l], ensure_ascii=False)}" for l in LANGS),
-        "{{TAGS}}": "\n        ".join(f'<a class="tag" href="#">{t}</a>' for t in data["tags"]),
+        "{{TAGS}}": "\n        ".join(f'<span class="tag">{t}</span>' for t in data["tags"]),
     }
     for l in LANGS:
         reps[f"{{{{META_{l}}}}}"] = data["read_time"][l]

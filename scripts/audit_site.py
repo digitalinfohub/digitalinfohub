@@ -77,6 +77,10 @@ for p in pages:
         issues.append(f"{rel}: missing h1")
     if h.count('class="dih-header"') > 1:
         issues.append(f"{rel}: duplicate header")
+    for tag in re.findall(r'<a\b[^>]*\btarget="_blank"[^>]*>', h, re.I):
+        if not re.search(r'\brel="[^"]*\bnoopener\b', tag, re.I):
+            issues.append(f"{rel}: target=_blank link missing rel=noopener")
+            break
     if h.count('class="dih-footer"') > 1:
         issues.append(f"{rel}: duplicate footer")
     og = re.search(r'<meta property="og:image" content="([^"]+)"', h)
