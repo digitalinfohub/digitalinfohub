@@ -4258,30 +4258,6 @@ html[data-dih] body[data-page="home"] .hero-paths,
 html[data-dih] body[data-page="home"] .hero-stats { display: none !important; }
 html[data-dih] body[data-page="home"] .dih-pill { display: none !important; }
 
-/* Segmented Search / Ask Digi toggle inside the hero bar */
-html[data-dih] .hero-mode {
-  display: flex; gap: 4px; justify-content: center;
-  margin: 12px auto 0;
-  padding: 4px;
-  width: max-content;
-  max-width: 100%;
-  border: 1px solid var(--dih-border);
-  border-radius: var(--dih-pill);
-  background: var(--dih-surface-2);
-}
-html[data-dih] .hero-mode button {
-  border: 0; background: transparent; color: var(--dih-text-muted);
-  font-family: var(--dih-font); font-size: 11.5px; font-weight: 650;
-  padding: 7px 14px; border-radius: var(--dih-pill); cursor: pointer;
-}
-html[data-dih] .hero-mode button[aria-pressed="true"] {
-  background: var(--dih-accent); color: #fff;
-}
-html[data-dih] .hero-mode-note {
-  margin: 8px 0 0; text-align: center;
-  font-size: 10.5px; color: var(--dih-text-muted);
-}
-
 /* Trending strip */
 html[data-dih] .hero-trending {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -4525,22 +4501,5 @@ html[data-dih] body.dg-page .dg-main {
   min-height: 320px;
 }
 
-/* Hero search is a real field, not a fake button. */
-html[data-dih] .hero-search-trigger .hero-search-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: 100%;
-  background: transparent;
-  border: 0;
-  outline: 0;
-  color: var(--dih-text, #eef1ff);
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.4;
-  padding: 0;
-  -webkit-appearance: none;
-  appearance: none;
-}
-html[data-dih] .hero-search-trigger .hero-search-input::placeholder { color: var(--dih-text-muted, #8b93a7); opacity: 1; }
-html[data-dih] .hero-search-trigger .hero-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
-html[data-dih] .hero-search-trigger:focus-within { border-color: rgba(129, 140, 248, .55); box-shadow: 0 0 0 4px rgba(129, 140, 248, .16); }
+/* Homepage hero search is one clickable bar that opens the search dialog. */
+html[data-dih] .hero-search-trigger:focus-visible { border-color: rgba(129, 140, 248, .55); box-shadow: 0 0 0 4px rgba(129, 140, 248, .16); }

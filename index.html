@@ -53,9 +53,9 @@ var dl=ql||localStorage.getItem('dih_lang')||localStorage.getItem('dih_home_lang
 if(dl!=='ja'&&dl!=='zh'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
-<link rel="stylesheet" href="/assets/site.css?v=20270303">
+<link rel="stylesheet" href="/assets/site.css?v=20270307">
 <link rel="stylesheet" href="/assets/hub-feed.css?v=20270164">
-<link rel="stylesheet" href="/assets/home-stream.css?v=20270201">
+<link rel="stylesheet" href="/assets/home-stream.css?v=20270307">
 <style>
 /* ===================== Homepage ===================== */
 body{overflow-x:hidden}
@@ -654,7 +654,7 @@ html[data-theme="light"] .ask-form{background:rgba(255,255,255,.96)}
 <!-- /DIH:HEAD -->
 <link rel="stylesheet" href="/assets/promo.css">
 <!-- The homepage layer: loaded last so it wins over the shared styles. -->
-<link rel="stylesheet" href="/assets/home.css?v=20270213">
+<link rel="stylesheet" href="/assets/home.css?v=20270307">
 <script data-hub-accent-boot>/* saved favourite colour, applied before first paint */(function(){try{var c=localStorage.getItem('hub_accent_color');if(!c){var p=JSON.parse(localStorage.getItem('dih_hub_profile')||'null');c=p&&p.color||''}if(!c)return;var h=c.trim().replace('#','');if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h))return;if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}var L=.2126*f(r)+.7152*f(g)+.0722*f(b),ink=L>.42?'#111827':'#fff',t=L<.2?255:0,hr=Math.round(r+(t-r)*.16),hg=Math.round(g+(t-g)*.16),hb=Math.round(b+(t-b)*.16),s=document.documentElement.style;s.setProperty('--hub-accent','#'+h);s.setProperty('--hub-accent-hover','rgb('+hr+','+hg+','+hb+')');s.setProperty('--hub-accent-soft','rgba('+r+','+g+','+b+',.14)');s.setProperty('--hub-accent-line','rgba('+r+','+g+','+b+',.42)');s.setProperty('--hub-accent-contrast',ink);s.setProperty('--dih-accent','#'+h);s.setProperty('--dih-accent-soft','rgba('+r+','+g+','+b+',.13)');s.setProperty('--dih-accent-glow','rgba('+r+','+g+','+b+',.3)');document.documentElement.setAttribute('data-hub-color','#'+h)}catch(e){}})();</script>
 <script data-dih-ads-setup>window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
@@ -919,12 +919,6 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       <div class="hero-search-block">
         <span class="dih-sr-only">Examples: edit a photo, check a market, make an invoice, learn about AI, play a quick game.</span>
         <div class="hub-ai" id="homeGuide" aria-label="Search Digital Infohub"></div>
-
-        <div class="hero-mode" role="group" aria-label="Search mode">
-          <button type="button" data-hero-mode="search" aria-pressed="true">🔎 Search the hub</button>
-          <button type="button" data-hero-mode="ask" aria-pressed="false">✨ Ask Digi AI</button>
-        </div>
-        <p class="hero-mode-note" id="heroModeNote">Instant results from every tool, guide, game and article.</p>
 
         <div class="hero-trending" aria-label="Trending now">
           <b>Trending</b>
@@ -1578,7 +1572,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 <script src="/assets/dih-reactions.js?v=20270118" defer></script>
 <script src="/assets/hub-feed.js?v=20270303" defer></script>
 <script src="/assets/home-lang.js?v=20270201" defer></script>
-<script src="/assets/site.js?v=20270306" defer></script>
+<script src="/assets/site.js?v=20270307" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 <script src="/assets/site-data.js?v=20270118" defer></script>
 <script src="/assets/home-feed-data.js?v=20261215" defer></script>
@@ -1606,57 +1600,6 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   else draw();
 })();
 </script>
-<script>
-(function () {
-  'use strict';
-  var mode = 'search';
-  var buttons = document.querySelectorAll('[data-hero-mode]');
-  var note = document.getElementById('heroModeNote');
-  function paint(next) {
-    mode = next;
-    buttons.forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-hero-mode') === mode ? 'true' : 'false');
-    });
-    if (note) {
-      note.textContent = mode === 'ask'
-        ? 'Digi answers in plain English, with links back to the right page.'
-        : 'Instant results from every tool, guide, game and article.';
-    }
-    var bar = document.querySelector('.hero-search-trigger');
-    if (bar) {
-      var label = bar.querySelector('.hero-search-trigger-text');
-      if (label) {
-        label.textContent = mode === 'ask'
-          ? 'Ask Digi anything…'
-          : 'Search the hub — guides, tools, pages';
-      }
-      bar.setAttribute('aria-label', mode === 'ask' ? 'Ask Digi a question' : 'Search Digital Infohub');
-    }
-  }
-  /* In Ask mode the same bar hands the question to Digi instead of opening the
-     keyword palette. One bar, two modes, no second control. */
-  document.addEventListener('click', function (e) {
-    var bar = e.target.closest('.hero-search-trigger');
-    if (!bar || mode !== 'ask') return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    location.href = '/digi';
-  }, true);
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () { paint(b.getAttribute('data-hero-mode')); });
-  });
-  document.addEventListener('submit', function (e) {
-    var form = e.target.closest('.hub-ai-form');
-    if (!form || mode !== 'ask') return;
-    var input = form.querySelector('.hub-ai-input');
-    var q = input ? input.value.trim() : '';
-    e.preventDefault();
-    e.stopPropagation();
-    location.href = q ? '/digi?q=' + encodeURIComponent(q.slice(0, 300)) : '/digi';
-  }, true);
-})();
-</script>
-
 <div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>

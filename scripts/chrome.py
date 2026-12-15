@@ -417,7 +417,7 @@ def footer_html() -> str:
 def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
     # behaviour alive after the script changed (assets/site.js).
-    return ('<script src="/assets/site.js?v=20270303" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270307" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270307" defer></script>')
 
 
@@ -666,6 +666,6 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
 
 
 def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
-    return ('<script src="/assets/site.js?v=20270306" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270307" defer></script>\n'
             '<script src="/assets/chrome.js?v=20270306" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270307" defer></script>')

@@ -716,7 +716,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20270306';
+  script.src = '/assets/explore.js?v=20270307';
   script.defer = true;
   document.head.appendChild(script);
 })();
