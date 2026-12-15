@@ -1171,6 +1171,24 @@ window.DIH_HUB_DATA = {
    ]
   },
   {
+   "id": "contrast-checker",
+   "title": "Color Palette & Contrast Checker",
+   "category": "creative",
+   "tags": [
+    "design",
+    "coding"
+   ],
+   "description": "Build a five-colour palette with harmonies, then check WCAG 2.1 contrast ratios and copy CSS variables.",
+   "actionLabel": "Open Tool",
+   "url": "/software/contrast-checker",
+   "badge": "◐",
+   "highlights": [
+    "Five-colour palette with colour harmonies",
+    "WCAG AA and AAA checks for text and UI",
+    "Copy HEX, CSS variables and accessible fixes"
+   ]
+  },
+  {
    "id": "terminal",
    "title": "Terminal Mode",
    "category": "dev",
@@ -1969,6 +1987,24 @@ window.DIH_HUB_DATA = {
     "What TLS protects in transit, and what it does not",
     "The handshake explained in plain English",
     "Certificates, TLS 1.3 and forward secrecy"
+   ]
+  },
+  {
+   "id": "passkeys",
+   "title": "Passkeys Explained",
+   "category": "guide",
+   "tags": [
+    "guides",
+    "privacy"
+   ],
+   "description": "How passwordless sign-in works, why it stops phishing and what to do if a device is lost.",
+   "actionLabel": "Read 5-Min Guide",
+   "url": "/passkeys",
+   "badge": "🔑",
+   "highlights": [
+    "Why passkeys cannot be phished like passwords",
+    "How WebAuthn, syncing and recovery work",
+    "What happens when you lose a device"
    ]
   },
   {

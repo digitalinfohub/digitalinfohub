@@ -21,6 +21,8 @@ pages = sorted(
 STANDALONE = {"digi.html", "index.html"}
 STANDALONE_DIRS = {"vrgames", "vrexperiences"}
 NOINDEX = {"404.html"}
+seen_titles = {}
+seen_descs = {}
 
 
 def rel_url(rel: str) -> str:
@@ -57,6 +59,22 @@ for p in pages:
     for name, ok in checks.items():
         if not ok:
             issues.append(f"{rel}: missing {name}")
+    tm = re.search(r"<title>([^<]+)</title>", h)
+    if tm:
+        title_norm = re.sub(r"\s+", " ", tm.group(1)).strip().lower()
+        if title_norm in seen_titles:
+            issues.append(f"{rel}: duplicate title with {seen_titles[title_norm]}")
+        else:
+            seen_titles[title_norm] = rel
+    dm = re.search(r'<meta\s+name="description"[^>]*content="([^"]+)"', h, re.I)
+    if dm:
+        desc_norm = re.sub(r"\s+", " ", dm.group(1)).strip().lower()
+        if desc_norm in seen_descs:
+            issues.append(f"{rel}: duplicate description with {seen_descs[desc_norm]}")
+        else:
+            seen_descs[desc_norm] = rel
+    if not re.search(r"<h1[\s>]", h, re.I):
+        issues.append(f"{rel}: missing h1")
     if h.count('class="dih-header"') > 1:
         issues.append(f"{rel}: duplicate header")
     if h.count('class="dih-footer"') > 1:

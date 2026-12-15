@@ -108,7 +108,7 @@
     'serverlesscomputing', 'neuromorphiccomputing', 'augmentedreality', 'drones',
     'nanotechnology', 'spacetechnology', 'wearabletechnology', 'smartcities',
     'spatialcomputing', 'autonomousvehicles', 'digitalidentity', 'humanoidrobots',
-    'datacenters'];
+    'datacenters', 'ssltls', 'passkeys'];
 
   /* ---------------------------------------------------------- active link */
   function initActiveNav() {
@@ -676,7 +676,7 @@
 (function () {
   if (window.__dihHubLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/hub.js?v=20270204';
+  script.src = '/assets/hub.js?v=20270304';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -716,7 +716,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20270213';
+  script.src = '/assets/explore.js?v=20270304';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -835,19 +835,19 @@
     '/': {
       ja: {
         title: 'Digital Infohub — 無料のブラウザツールとやさしい技術ガイド',
-        desc: '請求書・PDF・写真・音声・単位変換をタブの中で。無料ツール64、やさしいガイド35本、ゲーム12本、WebXR空間4つ、ライブ相場とコミュニティ。ダウンロードもアカウントも不要です。'
+        desc: '請求書・PDF・写真・音声・単位変換をタブの中で。無料ツール60以上、やさしいガイド35本以上、ゲーム13本、WebXR空間5つ、ライブ相場とコミュニティ。ダウンロードもアカウントも不要です。'
       },
       zh: {
         title: 'Digital Infohub — 免费浏览器工具、易懂技术指南',
-        desc: '发票、PDF、照片整理、音频、笔记和旅行预算，都在当前标签页里完成：64 个免费浏览器工具、35 篇通俗技术指南、12 个小游戏、4 个 WebXR 空间，还有实时行情与社区。无需下载、无需账户、没有付费墙。'
+        desc: '发票、PDF、照片整理、音频、笔记和旅行预算，都在当前标签页里完成：60+ 个免费浏览器工具、35+ 篇通俗技术指南、13 个小游戏、5 个 WebXR 空间，还有实时行情与社区。无需下载、无需账户、没有付费墙。'
       },
       de: {
         title: 'Digital Infohub — kostenlose Browser-Tools und verständliche Tech-Guides',
-        desc: 'Rechnungen, PDFs, Fotos, Audio und Einheiten direkt im Tab: 64 kostenlose Tools, 35 verständliche Guides, 12 Spiele, 4 WebXR-Räume, Live-Märkte und Community. Ohne Download, ohne Konto.'
+        desc: 'Rechnungen, PDFs, Fotos, Audio und Einheiten direkt im Tab: 60+ kostenlose Tools, 35+ verständliche Guides, 13 Spiele, 5 WebXR-Räume, Live-Märkte und Community. Ohne Download, ohne Konto.'
       },
       ko: {
         title: 'Digital Infohub — 무료 브라우저 도구와 쉬운 기술 가이드',
-        desc: '청구서·PDF·사진·오디오·단위 변환을 탭 안에서. 무료 도구 64개, 쉬운 가이드 35편, 게임 12개, WebXR 공간 4곳, 실시간 시세와 커뮤니티. 다운로드도 계정도 없습니다.'
+        desc: '청구서·PDF·사진·오디오·단위 변환을 탭 안에서. 무료 도구 60개 이상, 쉬운 가이드 35편 이상, 게임 13개, WebXR 공간 5곳, 실시간 시세와 커뮤니티. 다운로드도 계정도 없습니다.'
       }
     },
     /* The community pages are English-only (their chat and posting UI is not

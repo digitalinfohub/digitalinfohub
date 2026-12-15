@@ -89,6 +89,8 @@ def main() -> None:
     ]
     for pattern, value in prose:
         html = re.sub(pattern, value, html)
+    # Keep the homepage freshness stamp in step with the page manifest.
+    html = re.sub(r'("dateModified":")[^"]+(")', r'\g<1>' + data["updated"] + r'\g<2>', html, count=1)
     index.write_text(html, encoding="utf-8")
 
     about = ROOT / "about.html"

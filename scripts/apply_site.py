@@ -43,7 +43,7 @@ GENERATED = {
     "augmentedreality.html", "drones.html", "nanotechnology.html",
     "spacetechnology.html", "wearabletechnology.html", "smartcities.html",
     "spatialcomputing.html", "autonomousvehicles.html", "digitalidentity.html",
-    "humanoidrobots.html", "datacenters.html", "ssltls.html",
+    "humanoidrobots.html", "datacenters.html", "ssltls.html", "passkeys.html",
 }
 
 PAGE_META = {
@@ -74,7 +74,7 @@ PAGE_META = {
     "techtopics.html": {
         "kind": "techtopics", "type": "website",
         "title": "Tech Topics: Clear Guides to AI, Cloud and More",
-        "desc": "36 clear guides to AI, cloud, security, quantum, robotics and the technology shaping business — no jargon, no hype.",
+        "desc": "35+ clear guides to AI, cloud, security, quantum, robotics and the technology shaping business — no jargon, no hype.",
         "keywords": "tech topics, technology guides, what is AI, cloud computing, cybersecurity, quantum computing, robotics",
     },
     "blog.html": {
@@ -86,7 +86,7 @@ PAGE_META = {
     "software.html": {
         "kind": "software", "type": "website",
         "title": "Free Browser Software — Creative Studio & AI Tools | Digital Infohub",
-        "desc": "Fifty-plus free browser tools, now with a Creative Studio: music makers, MIDI sequencer, drum machine, photo editor, animation studio, pixel art, AI assistants and everyday utilities. No signup or install.",
+        "desc": "60+ free browser tools, now with a Creative Studio: music makers, MIDI sequencer, drum machine, photo editor, animation studio, pixel art, AI assistants and everyday utilities. No signup or install.",
         "keywords": "free online tools, creative studio, music maker, midi sequencer, photo editor, animation software, pixel art, ai assistant, browser tools",
     },
     "techproducts.html": {
@@ -106,6 +106,12 @@ PAGE_META = {
         "title": "Regex Tester — Live Match, Groups & Plain-English Explainer | Digital Infohub",
         "desc": "Test a regular expression as you type: live match highlighting, capture groups, a replacement preview and a plain-English explanation of every token. Runs in your browser, no signup.",
         "keywords": "regex tester, regular expression tester, regex explainer, online regex, capture groups, javascript regex, regex cheat sheet",
+    },
+    "contrast-checker.html": {
+        "kind": "software-detail", "type": "website",
+        "title": "Color Palette & WCAG Contrast Checker | Digital Infohub",
+        "desc": "Build a five-colour palette with colour harmonies, then check WCAG 2.1 contrast ratios for text and UI components. Copy HEX, CSS variables and accessible fixes — free and client-side.",
+        "keywords": "contrast checker, WCAG contrast checker, color palette generator, accessible colors, hex color picker, WCAG AA AAA, CSS variables",
     },
     "focus-flow.html": {
         "kind": "software-detail", "type": "website",
@@ -445,11 +451,11 @@ PAGE_META = {
 
 TOOL_TITLES = {
     "tool-calendar.html": ("Calendar App", "Plan your week with a fast, private calendar that runs in your browser."),
-    "tool-expense-tracker.html": ("Expense Tracker", "Track spending and stay on budget with a private browser tool."),
+    "tool-expense-tracker.html": ("Simple Expense Tracker", "Log spending by category and see monthly totals in a private browser tool."),
     "tool-json-formatter.html": ("JSON Formatter", "Format, validate and beautify JSON instantly in your browser."),
     "tool-markdown-editor.html": ("Markdown Editor", "Write Markdown with a live preview and export clean HTML."),
     "tool-password-generator.html": ("Password Generator", "Create strong, unique passwords with one click."),
-    "tool-pomodoro.html": ("Pomodoro Timer", "Stay focused with a simple Pomodoro timer and break tracker."),
+    "tool-pomodoro.html": ("Simple Pomodoro Timer", "Run a focus timer with work and break lengths you choose."),
     "tool-qr-generator.html": ("QR Code Generator", "Create and download QR codes instantly, free and private."),
     "tool-quick-notes.html": ("Quick Notes", "Auto-saving notes that live in your browser, no account needed."),
     "tool-task-manager.html": ("Task Manager", "Organise your to-do list with a fast, offline-friendly task manager."),
@@ -587,7 +593,7 @@ SHARE_COPY = {
     },
     "software.html": {
         "share_title": "Free browser tools that replace paid software",
-        "desc": "A full Creative Studio plus AI assistants and everyday utilities: music makers, a photo editor, animation, pixel art and fifty tools that run locally in your browser.",
+        "desc": "A full Creative Studio plus AI assistants and everyday utilities: music makers, a photo editor, animation, pixel art and 60+ tools that run locally in your browser.",
         "keywords": "free online tools, creative studio, music maker, midi sequencer, photo editor, animation software, pixel art, ai assistant, browser tools",
     },
     "techproducts.html": {
@@ -607,7 +613,7 @@ SHARE_COPY = {
     },
     "about.html": {
         "share_title": "A free digital playground with a working twin for everyday things",
-        "desc": "60+ browser tools, 36 plain-language guides, a Japan Desk, games, interactive 3D and a shared community — independent, free and built by one designer.",
+        "desc": "60+ browser tools, 35+ plain-language guides, a Japan Desk, games, interactive 3D and a shared community — independent, free and built by one designer.",
         "keywords": "about digital infohub, free browser tools, independent tech publication, community, digital playground",
     },
     "services.html": {
@@ -1117,6 +1123,36 @@ def process_index(path: Path) -> bool:
     return False
 
 
+def optimise_images(html: str) -> str:
+    """Add lazy loading hints to content images, leaving logos and heroes fast."""
+    def with_attrs(tag: str, attrs: list[str]) -> str:
+        if not attrs:
+            return tag
+        if tag.endswith('/>'):
+            return tag[:-2].rstrip() + ' ' + ' '.join(attrs) + ' />'
+        if tag.endswith('>'):
+            return tag[:-1].rstrip() + ' ' + ' '.join(attrs) + '>'
+        return tag
+
+    def fix(match):
+        tag = match.group(0)
+        if re.search(r'\bsrc=""', tag) or 'src=' not in tag:
+            return tag
+        # Logos, avatars and flags are small or above the fold; keep them eager.
+        if re.search(r'(?:class|alt|src)="[^"]*(?:logo|avatar|icon|flag)', tag, re.I):
+            return tag
+        attrs = []
+        if 'decoding=' not in tag:
+            attrs.append('decoding="async"')
+        if 'loading=' not in tag and 'fetchpriority="high"' not in tag:
+            dims = re.search(r'width="(\d+)"[^>]*height="(\d+)"', tag)
+            large = bool(dims and int(dims.group(1)) >= 1000 and int(dims.group(2)) >= 600)
+            if not large:
+                attrs.insert(0, 'loading="lazy"')
+        return with_attrs(tag, attrs)
+    return re.sub(r'<img\b[^>]*>', fix, html, flags=re.I)
+
+
 def process(path: Path) -> bool:
     rel = path.relative_to(ROOT)
     html = path.read_text(encoding="utf-8")
@@ -1130,7 +1166,7 @@ def process(path: Path) -> bool:
     meta["image"] = f"{SITE}/assets/og/{slug}.jpg"
     image_title = re.sub(r"\s*[|—]\s*Digital Infohub.*$", "", meta.get("title", "Digital Infohub")).strip()
     meta["image_alt"] = image_title if "Digital Infohub" in image_title else f"{image_title} — Digital Infohub"
-    updated = update_body(update_head(html, rel, meta), rel, meta)
+    updated = optimise_images(update_body(update_head(html, rel, meta), rel, meta))
     changed = updated != html
     if changed:
         path.write_text(updated, encoding="utf-8")

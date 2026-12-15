@@ -342,7 +342,7 @@ IMAGES = [
     _img("colors", "photo-1787580113284-1ebd249eb2dc", "Colour",
          "Pick colours that work together",
          "Good palettes are about contrast and hierarchy, not the number of swatches. Check the text before you ship it.",
-         "/software/color-picker", "Open the colour picker",
+         "/software/contrast-checker", "Open the contrast checker",
          "Coloured pencils arranged in a spectrum"),
     _img("designbook", "photo-1561070791-2526d30994b5", "Design",
          "Design is a decision, not a decoration",
@@ -527,6 +527,7 @@ SOFTWARE_IMAGES = {
     "software/business-card.html": "businesscard",
     "software/calendar.html": "planner",
     "software/color-picker.html": "colors",
+    "software/contrast-checker.html": "colors",
     "software/font-maker.html": "typography",
     "software/graphic-design.html": "designbook",
     "software/html-coder.html": "code2",
@@ -577,6 +578,7 @@ TOPIC_IMAGES = {
     "humanoidrobots": "humanoid",
     "datacenters": "server",
     "ssltls": "security",
+    "passkeys": "security",
 }
 
 POST_IMAGES = {

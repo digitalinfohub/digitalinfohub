@@ -280,7 +280,8 @@
     'semiconductors', '3dprinting', 'biotechnology', 'greentechnology', 'digitaltwins',
     'zerotrustsecurity', 'serverlesscomputing', 'neuromorphiccomputing', 'augmentedreality',
     'drones', 'nanotechnology', 'spacetechnology', 'wearabletechnology', 'smartcities',
-    'spatialcomputing', 'autonomousvehicles', 'digitalidentity', 'humanoidrobots', 'datacenters'];
+    'spatialcomputing', 'autonomousvehicles', 'digitalidentity', 'humanoidrobots', 'datacenters',
+    'ssltls', 'passkeys'];
   var isGuide = TOPICS.indexOf(path.replace(/^\//, '')) > -1;
   if (!isArticle && !isTool && !isGuide) return;
 
@@ -291,6 +292,10 @@
   var PICKS = [
     { test: /(ai|agent|machine learning|model|llm)/, tool: ['/software/infohubgpt', 'AI assistant'],
       guide: ['/artificialintelligence', 'AI, explained'] },
+    { test: /(passkey|webauthn|passwordless|sign.?in)/, tool: ['/software/password', 'Password generator'],
+      guide: ['/passkeys', 'Passkeys guide'] },
+    { test: /(contrast|wcag|palette|accessib)/, tool: ['/software/contrast-checker', 'Contrast checker'],
+      guide: ['/techtopics', 'Browse the guides'] },
     { test: /(secur|password|privacy|phish)/, tool: ['/software/password', 'Password generator'],
       guide: ['/cybersecurity', 'Cybersecurity guide'] },
     { test: /(pdf|document|invoice|contract)/, tool: ['/software/pdf-toolbox', 'PDF toolbox'],
