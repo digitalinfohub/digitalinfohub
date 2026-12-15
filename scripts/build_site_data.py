@@ -73,13 +73,18 @@ def main() -> None:
     # than trusting a second hand-typed set.
     prose = [
         (r"\b\d+ free browser tools", f"{tools} free browser tools"),
+        (r"\b\d+ free tools", f"{tools} free tools"),
         (r"\b\d+ everyday tools", f"{tools} everyday tools"),
         (r"\b\d+ browser tools", f"{tools} browser tools"),
         (r"\b\d+ plain-language tech guides", f"{guides} plain-language tech guides"),
         (r"\b\d+ plain-language guides", f"{guides} plain-language guides"),
+        (r"\b\d+ plain guides", f"{guides} plain guides"),
+        (r"\b\d+ plain-tech guides", f"{guides} plain-tech guides"),
         (r"\b\d+ guides", f"{guides} guides"),
         (r"\b\d+ small games", f"{games} small games"),
+        (r"\b\d+ quick arcade games", f"{games} quick arcade games"),
         (r"\b\d+ games", f"{games} games"),
+        (r"\b\d+ immersive spaces", f"{spaces} immersive spaces"),
         (r"\b\d+ WebXR (?:spaces|rooms)", f"{spaces} WebXR spaces"),
     ]
     for pattern, value in prose:

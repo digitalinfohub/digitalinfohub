@@ -53,6 +53,22 @@ PAGE_META = {
         "share_title": "Talk tech with people who build",
         "share_desc": "Two ways into the Digital Infohub community: the feed and the Hub Lounge live chat. No account, no paywall, no noise.",
     },
+    "community/chat.html": {
+        "kind": "community", "type": "website",
+        "title": "Hub Lounge Chat — Five Community Rooms | Digital Infohub",
+        "desc": "Join the Digital Infohub community chat: General, AI & Tech, Tools & Workflows, Markets and Games & 3D/VR. Shared with every visitor, no account or email needed.",
+        "keywords": "community chat, tech chat room, live tech chat, digital infohub lounge, no signup chat",
+        "share_title": "Hub Lounge — five rooms, no account needed",
+        "share_desc": "General, AI & Tech, Tools & Workflows, Markets and Games & 3D/VR. Pick a room and talk tech with people who build.",
+    },
+    "community/post.html": {
+        "kind": "community", "type": "website",
+        "title": "Community Posts — Share a Tip, Question or Project | Digital Infohub",
+        "desc": "Post a short tip, question or project to the Digital Infohub community feed. Replies, topic tags, images and video, no account and no tracking.",
+        "keywords": "community posts, tech questions, share a project, tech tips, digital infohub feed",
+        "share_title": "Share a tip, a question or a project",
+        "share_desc": "The Digital Infohub community feed: read what people are building, react and reply without an account.",
+    },
     "techtopics.html": {
         "kind": "techtopics", "type": "website",
         "title": "Tech Topics: Clear Guides to AI, Cloud and More",

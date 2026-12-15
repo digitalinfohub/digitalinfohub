@@ -6,6 +6,42 @@
 <title>Live Tech News: AI, Startups and Hardware | Digital Infohub</title>
 <meta name="description" content="Fresh technology headlines from TechCrunch, updated through the day, with context and links to the Digital Infohub guides behind the story.">
 <script data-hub-accent-boot>/* saved favourite colour, applied before first paint */(function(){try{var c=localStorage.getItem('hub_accent_color');if(!c){var p=JSON.parse(localStorage.getItem('dih_hub_profile')||'null');c=p&&p.color||''}if(!c)return;var h=c.trim().replace('#','');if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h))return;if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}var L=.2126*f(r)+.7152*f(g)+.0722*f(b),ink=L>.42?'#111827':'#fff',t=L<.2?255:0,hr=Math.round(r+(t-r)*.16),hg=Math.round(g+(t-g)*.16),hb=Math.round(b+(t-b)*.16),s=document.documentElement.style;s.setProperty('--hub-accent','#'+h);s.setProperty('--hub-accent-hover','rgb('+hr+','+hg+','+hb+')');s.setProperty('--hub-accent-soft','rgba('+r+','+g+','+b+',.14)');s.setProperty('--hub-accent-line','rgba('+r+','+g+','+b+',.42)');s.setProperty('--hub-accent-contrast',ink);s.setProperty('--dih-accent','#'+h);s.setProperty('--dih-accent-soft','rgba('+r+','+g+','+b+',.13)');s.setProperty('--dih-accent-glow','rgba('+r+','+g+','+b+',.3)');document.documentElement.setAttribute('data-hub-color','#'+h)}catch(e){}})();</script>
+<style data-v3-news>
+/* Compact newsroom header: about half the old height, so the live tech feed
+   starts above the fold on a 900px desktop. */
+html[data-dih] main.dih-news-main .dih-news-hero{
+  max-width:1180px;margin:10px auto 14px;padding:14px 18px;text-align:left;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 26px;align-items:end;
+  border:1px solid var(--dih-border);border-radius:16px;background:var(--dih-surface);
+}
+html[data-dih] main.dih-news-main .dih-news-hero .dih-eyebrow{grid-column:1;margin:0 0 2px}
+html[data-dih] main.dih-news-main .dih-news-hero h1{
+  grid-column:1;margin:0;font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.12;letter-spacing:-.03em;
+}
+html[data-dih] main.dih-news-main .dih-news-hero p{
+  grid-column:1;margin:0;max-width:72ch;font-size:12px;line-height:1.5;color:var(--dih-text-sub);
+}
+html[data-dih] main.dih-news-main .dih-news-hero .dih-news-meta{
+  grid-column:2;grid-row:1 / 4;display:flex;flex-direction:column;align-items:flex-end;gap:4px;
+  font-size:10px;color:var(--dih-text-muted);white-space:nowrap;
+}
+@media(max-width:820px){
+  html[data-dih] main.dih-news-main .dih-news-hero{grid-template-columns:1fr;padding:12px 14px;margin:8px 12px 12px}
+  html[data-dih] main.dih-news-main .dih-news-hero .dih-news-meta{grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;white-space:normal}
+}
+/* Read Guide badge: a clean pill beside the Ask Digi link on matching cards. */
+html[data-dih] .dih-news-card-wrap .dih-news-guide{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:var(--dih-pill);
+  border:1px solid color-mix(in srgb, var(--dih-accent) 55%, transparent);
+  background:var(--dih-accent-soft);color:var(--dih-accent);
+  font-size:10px;font-weight:700;text-decoration:none;
+}
+html[data-dih] .dih-news-card-wrap .dih-news-guide:hover{border-color:var(--dih-accent);filter:brightness(1.06)}
+@media(min-width:981px){
+  html[data-dih] .dih-news-side{position:sticky;top:calc(var(--dih-head-h) + 14px);align-self:start}
+}
+</style>
 <!-- DIH:HEAD -->
 <script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
 <meta name="theme-color" content="#07070c">
@@ -45,42 +81,6 @@
 <link rel="stylesheet" href="/assets/site.css?v=20270303">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: clear guides, free browser tools and live market context.","sameAs":[]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/blog?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/news#webpage","url":"https://digitalinfohub.net/news","name":"Live Tech News: AI, Startups and Hardware | Digital Infohub","description":"Fresh technology headlines from TechCrunch, updated through the day, with context and links to the Digital Infohub guides behind the story.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/news.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"News","item":"https://digitalinfohub.net/news"},{"@type":"ListItem","position":3,"name":"Live Tech News: AI, Startups and Hardware","item":"https://digitalinfohub.net/news"}]}]}</script>
 <!-- /DIH:HEAD -->
-<style data-v3-news>
-/* Compact newsroom header: about half the old height, so the live tech feed
-   starts above the fold on a 900px desktop. */
-html[data-dih] main.dih-news-main .dih-news-hero{
-  max-width:1180px;margin:10px auto 14px;padding:14px 18px;text-align:left;
-  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 26px;align-items:end;
-  border:1px solid var(--dih-border);border-radius:16px;background:var(--dih-surface);
-}
-html[data-dih] main.dih-news-main .dih-news-hero .dih-eyebrow{grid-column:1;margin:0 0 2px}
-html[data-dih] main.dih-news-main .dih-news-hero h1{
-  grid-column:1;margin:0;font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.12;letter-spacing:-.03em;
-}
-html[data-dih] main.dih-news-main .dih-news-hero p{
-  grid-column:1;margin:0;max-width:72ch;font-size:12px;line-height:1.5;color:var(--dih-text-sub);
-}
-html[data-dih] main.dih-news-main .dih-news-hero .dih-news-meta{
-  grid-column:2;grid-row:1 / 4;display:flex;flex-direction:column;align-items:flex-end;gap:4px;
-  font-size:10px;color:var(--dih-text-muted);white-space:nowrap;
-}
-@media(max-width:820px){
-  html[data-dih] main.dih-news-main .dih-news-hero{grid-template-columns:1fr;padding:12px 14px;margin:8px 12px 12px}
-  html[data-dih] main.dih-news-main .dih-news-hero .dih-news-meta{grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;white-space:normal}
-}
-/* Read Guide badge: a clean pill beside the Ask Digi link on matching cards. */
-html[data-dih] .dih-news-card-wrap .dih-news-guide{
-  align-self:flex-start;display:inline-flex;align-items:center;gap:4px;
-  padding:3px 9px;border-radius:var(--dih-pill);
-  border:1px solid color-mix(in srgb, var(--dih-accent) 55%, transparent);
-  background:var(--dih-accent-soft);color:var(--dih-accent);
-  font-size:10px;font-weight:700;text-decoration:none;
-}
-html[data-dih] .dih-news-card-wrap .dih-news-guide:hover{border-color:var(--dih-accent);filter:brightness(1.06)}
-@media(min-width:981px){
-  html[data-dih] .dih-news-side{position:sticky;top:calc(var(--dih-head-h) + 14px);align-self:start}
-}
-</style>
 <script data-dih-ads-setup>window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <style data-dih-ads>
@@ -155,11 +155,11 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           <p>Read, learn, compare</p>
           <a class="dih-mega-link" href="/software">
             <span class="dih-mega-ico" aria-hidden="true">🛠️</span>
-            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>68 free browser tools</em></span>
+            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>60+ free browser tools</em></span>
           </a>
           <a class="dih-mega-link" href="/techtopics">
             <span class="dih-mega-ico" aria-hidden="true">🧠</span>
-            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>35 plain-language guides</em></span>
+            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>35+ plain-language guides</em></span>
           </a>
           <a class="dih-mega-link" href="/blog">
             <span class="dih-mega-ico" aria-hidden="true">📝</span>
@@ -179,11 +179,11 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           </a>
           <a class="dih-mega-link" href="/games">
             <span class="dih-mega-ico" aria-hidden="true">🎮</span>
-            <span class="dih-mega-copy"><strong>Pixel Palace Games</strong><em>12 quick arcade games</em></span>
+            <span class="dih-mega-copy"><strong>Pixel Palace Games</strong><em>13 quick arcade games</em></span>
           </a>
           <a class="dih-mega-link" href="/vr">
             <span class="dih-mega-ico" aria-hidden="true">🥽</span>
-            <span class="dih-mega-copy"><strong>VR &amp; WebXR Spaces</strong><em>4 immersive spaces</em></span>
+            <span class="dih-mega-copy"><strong>VR &amp; WebXR Spaces</strong><em>5 immersive spaces</em></span>
           </a>
           <a class="dih-mega-link" href="/quiz">
             <span class="dih-mega-ico" aria-hidden="true">🎯</span>
@@ -248,7 +248,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         </div>
       </div>
       <div class="dih-mega-foot">
-        <span>68 free tools · 35 guides · 12 games · 4 WebXR spaces</span>
+        <span>60+ free tools · 35+ guides · 13 games · 5 WebXR spaces</span>
         <a href="/services">Digital Services →</a>
         <a href="/advertise">Advertise →</a>
       </div>
@@ -635,7 +635,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         <span class="dih-brand-text">Digital <b>Infohub</b></span>
       </a>
       <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
-      <p>68 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
+      <p>60+ free browser tools, 35+ plain-language guides, 13 games, 5 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
       <div class="dih-footer-subscribe">
         <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
         <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>

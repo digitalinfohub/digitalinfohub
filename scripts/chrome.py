@@ -425,15 +425,15 @@ def script_tag() -> str:
 
 MEGA_COLUMNS = [
     ("Explore hub", "Read, learn, compare", [
-        ("/software", "Software & Tools", "68 free browser tools", "🛠️"),
-        ("/techtopics", "Tech Topics Guides", "35 plain-language guides", "🧠"),
+        ("/software", "Software & Tools", "60+ free browser tools", "🛠️"),
+        ("/techtopics", "Tech Topics Guides", "35+ plain-language guides", "🧠"),
         ("/blog", "Blog & Analysis", "Sharp takes on tech and markets", "📝"),
         ("/techproducts", "Tech Products", "Buying guides that respect money", "📦"),
     ]),
     ("AI & interactive", "Ask, play, experiment", [
         ("/digi", "Digi AI Assistant", "Answers with links back into the hub", "✨"),
-        ("/games", "Pixel Palace Games", "12 quick arcade games", "🎮"),
-        ("/vr", "VR & WebXR Spaces", "4 immersive spaces", "🥽"),
+        ("/games", "Pixel Palace Games", "13 quick arcade games", "🎮"),
+        ("/vr", "VR & WebXR Spaces", "5 immersive spaces", "🥽"),
         ("/quiz", "Tech Quizzes", "Test what you just read", "🎯"),
         ("/terminal", "Terminal Mode", "Browse the hub like a shell", "⌨️"),
     ]),
@@ -534,7 +534,7 @@ def header_html(prefix: str = "") -> str:  # noqa: F811 — v3 replaces the draw
 {_mega_html()}
       </div>
       <div class="dih-mega-foot">
-        <span>68 free tools · 35 guides · 12 games · 4 WebXR spaces</span>
+        <span>60+ free tools · 35+ guides · 13 games · 5 WebXR spaces</span>
         <a href="/services">Digital Services →</a>
         <a href="/advertise">Advertise →</a>
       </div>
@@ -574,7 +574,7 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
         <span class="dih-brand-text">Digital <b>Infohub</b></span>
       </a>
       <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
-      <p>68 free browser tools, 35 plain-language guides, 12 games, 4 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
+      <p>60+ free browser tools, 35+ plain-language guides, 13 games, 5 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
       <div class="dih-footer-subscribe">
         <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
         <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
