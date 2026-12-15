@@ -1,8 +1,8 @@
 /* Digital Infohub ad starter.
    Ads load by default. Requests are non-personalized, and every slot is
    pushed once, including units that page scripts add after first paint.
-   Nothing here hides an ad: anchor, auto-link and overlay units from Google
-   are left alone, and a served unit is always visible. */
+   In-flow slots stay visible. Google's fixed anchor and overlay units are
+   hidden because they paint above the sticky header and cover the top nav. */
 (function () {
   'use strict';
   if (window.__dihAdsInit) return;
@@ -10,7 +10,19 @@
   window.adsbygoogle = window.adsbygoogle || [];
   window.adsbygoogle.requestNonPersonalizedAds = 1;
 
+  function hideAnchors() {
+    var nodes = document.querySelectorAll(
+      'ins.adsbygoogle[data-anchor-status],ins.adsbygoogle[data-anchor-shown="true"],' +
+      'ins.adsbygoogle.adsbygoogle-noablate[style*="position:fixed"],' +
+      'ins.adsbygoogle.adsbygoogle-noablate[style*="position: fixed"],#google-anno-sa'
+    );
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].style.setProperty('display', 'none', 'important');
+    }
+  }
+
   function pushSlots() {
+    hideAnchors();
     window.adsbygoogle = window.adsbygoogle || [];
     window.adsbygoogle.requestNonPersonalizedAds = 1;
     var slots = document.querySelectorAll('ins.adsbygoogle');
@@ -44,6 +56,7 @@
   }
 
   function boot() {
+    hideAnchors();
     pushSlots();
     var tries = 0;
     var timer = setInterval(function () {
@@ -64,10 +77,13 @@
           pushSlots();
         }, 120);
       }).observe(document.documentElement, { childList: true, subtree: true });
-      new MutationObserver(tidyEmpty).observe(document.documentElement, {
+      new MutationObserver(function () {
+        hideAnchors();
+        tidyEmpty();
+      }).observe(document.documentElement, {
         attributes: true,
         subtree: true,
-        attributeFilter: ['data-ad-status']
+        attributeFilter: ['data-ad-status', 'data-anchor-status', 'data-anchor-shown']
       });
     }
     window.addEventListener('load', pushSlots);

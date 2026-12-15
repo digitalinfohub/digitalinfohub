@@ -77,6 +77,14 @@ for p in pages:
         issues.append(f"{rel}: missing h1")
     if h.count('class="dih-header"') > 1:
         issues.append(f"{rel}: duplicate header")
+    header_m = re.search(r'<header class="dih-header">.*?</header>', h, re.S)
+    if header_m:
+        if 'adsbygoogle' in header_m.group(0):
+            issues.append(f"{rel}: ad code inside site header")
+        if '<ins class="adsbygoogle"' in h[:header_m.start()]:
+            issues.append(f"{rel}: ad unit before site header")
+    if 'data-dih-ads' in h and 'ins.adsbygoogle[data-anchor-status]' not in h:
+        issues.append(f"{rel}: ad style missing fixed-anchor guard")
     for tag in re.findall(r'<a\b[^>]*\btarget="_blank"[^>]*>', h, re.I):
         if not re.search(r'\brel="[^"]*\bnoopener\b', tag, re.I):
             issues.append(f"{rel}: target=_blank link missing rel=noopener")
