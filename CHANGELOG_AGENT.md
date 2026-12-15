@@ -70,3 +70,9 @@ Shipped in `5e98996` (pushed to `main`).
 - Guides already published: 37 slugs in `scripts/build_topics.py` `ORDER` (through `passkeys`). Open subjects: WebGPU, Wi-Fi 7, local LLMs, home lab, lithography, HTTP/3, DDoS.
 - Recent post subjects: local-first software, Gemini agents, quantum/MIT, Nano Banana 3. Avoid repeating those next cycle.
 - Preview caveat: service workers cache unversioned assets; bump queries when editing `hub.js`/`explore.js`/`catalog.js` and unregister the SW during local preview.
+
+### Audit follow-up (`998fb88`)
+- **Contrast checker fixed**: typing six-digit hex now updates live without rewriting the field (3-digit shorthand expands on blur); the suggestion button appears only when a pair fails AA and always applies a passing colour (`#000000` on `#FFFFFF` no longer suggests white text); every palette harmony returns five unique swatches, including black, white and grey bases; duplicate theme boot script and unused `.pc-btn.primary` rules removed.
+- **Answer-engine map aligned**: `scripts/build_llms.py` now includes the 10 root `tool-*.html` pages alongside the 63 `software/*.html` tools (73 total, matching `site-data.js` and the homepage), and decodes HTML entities in titles. `llms.txt` now reports 73 tools and contains no raw `&amp;`.
+- **Standalone images**: added `loading="lazy"` / `decoding="async"` to Digi's generated message avatars and `decoding="async"` to its header logo.
+- Verification after fixes: `audit_site.py` -> `pages=192 issues=0`; browser re-test on `/software/contrast-checker` confirms typed `#112233` stays `#112233` (16.15:1), `#000000` on `#FFFFFF` shows no fix button and AAA pass text, white-on-white shows one `Use #000000 as text` button and resolves to 21.00:1, triadic white / monochrome black / analogous grey each produce 5 unique swatches, `#abc` on blur becomes `#AABBCC`, one theme boot script, no page errors.
