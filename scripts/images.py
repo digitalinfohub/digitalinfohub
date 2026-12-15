@@ -609,6 +609,7 @@ POST_IMAGES = {
     "investment-ideas-2026": "chart",
     "what-will-tech-look-like-in-the-future": "future",
     "what-does-tech-look-like-today": "circuit",
+    "local-first-software-browser-tools": "laptop-glow",
 }
 
 

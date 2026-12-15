@@ -6,7 +6,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from apply_site import process as apply_site_process  # noqa: E402
-from ad_revenue import UNIT as AD_UNIT  # noqa: E402
 from images import share_url, POST_IMAGES  # noqa: E402
 TEMPLATE = ROOT / "scripts" / "template.html"
 POSTS_DIR = ROOT / "_posts"
@@ -21,16 +20,11 @@ def body_html(body, lang):
                   body)
 
 def with_inline_ad(body):
-    """One unit between the first two sections of the English article.
-
-    It lives in the generator, not in post/*.html, so rebuilding a post keeps
-    the placement instead of dropping it.
+    """Body unchanged: the shared ad pipeline (scripts/ads.py) places the
+    in-article unit between the first two <h2> headings of the English article
+    when apply_site.process runs, so rebuilding keeps the placement.
     """
-    heads = [m.start() for m in re.finditer(r"<h2\b", body)]
-    if len(heads) >= 2:
-        pos = heads[1]
-        return body[:pos] + AD_UNIT + "\n" + body[pos:]
-    return body + "\n" + AD_UNIT
+    return body
 
 
 def sources_html(sources, lang):

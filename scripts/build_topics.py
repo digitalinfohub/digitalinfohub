@@ -1014,6 +1014,7 @@ def build_sitemap():
         "nano-banana-3-precision-image-editing": "2026-12-09",
         "ai-agents-moving-into-everyday-work": "2026-12-09",
         "google-mit-quantum-computer-encryption": "2026-12-09",
+        "local-first-software-browser-tools": "2026-12-15",
     }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub

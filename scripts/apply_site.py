@@ -480,6 +480,7 @@ POST_DATES = {
     "post/nano-banana-3-precision-image-editing": "2026-12-09",
     "post/ai-agents-moving-into-everyday-work": "2026-12-09",
     "post/google-mit-quantum-computer-encryption": "2026-12-09",
+    "post/local-first-software-browser-tools": "2026-12-15",
 }
 _SITEMAP_DATES = None
 
