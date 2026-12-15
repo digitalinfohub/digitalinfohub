@@ -28,7 +28,7 @@ window.DIH_HUB_DATA = {
    "id": "guide",
    "label": "Plain-Language Guides",
    "icon": "🧠",
-   "blurb": "35 jargon-free explainers on AI, security, chips and everyday tech.",
+   "blurb": "Jargon-free explainers on AI, security, chips and everyday tech.",
    "match": [
     "guide"
    ]
@@ -1951,6 +1951,24 @@ window.DIH_HUB_DATA = {
     "How a modern data centre is built",
     "Why AI changed power and cooling",
     "What happens to waste heat"
+   ]
+  },
+  {
+   "id": "ssltls",
+   "title": "SSL & TLS Explained",
+   "category": "guide",
+   "tags": [
+    "guides",
+    "privacy"
+   ],
+   "description": "How TLS encrypts traffic, proves who owns a domain and what HTTPS does not protect.",
+   "actionLabel": "Read 5-Min Guide",
+   "url": "/ssltls",
+   "badge": "🔐",
+   "highlights": [
+    "What TLS protects in transit, and what it does not",
+    "The handshake explained in plain English",
+    "Certificates, TLS 1.3 and forward secrecy"
    ]
   },
   {

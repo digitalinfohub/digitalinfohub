@@ -749,6 +749,8 @@ def render_topic(t):
         prevnext = '  <nav class="prevnext" aria-label="More tech topics">\n' + "\n".join(pn) + "\n  </nav>"
 
     related = "\n".join(related_card(s) for s in t["related"])
+    # Only the original 35 guides ship translated shells; new guides are appended
+    # to ORDER and stay English-only.
     translated = t["slug"] in ORDER[:35]
     alternates = ""
     if translated:

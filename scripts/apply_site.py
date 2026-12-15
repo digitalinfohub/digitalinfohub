@@ -58,7 +58,7 @@ PAGE_META = {
     "community/chat.html": {
         "kind": "community", "type": "website",
         "title": "Hub Lounge Chat — Five Community Rooms | Digital Infohub",
-        "desc": "Join the Digital Infohub community chat: General, AI & Tech, Tools & Workflows, Markets and Games & 3D/VR. Shared with every visitor, no account or email needed.",
+        "desc": "Join the Digital Infohub community chat: General, AI & Tech, Tools, Markets and Games/VR rooms. Shared with every visitor, no account needed.",
         "keywords": "community chat, tech chat room, live tech chat, digital infohub lounge, no signup chat",
         "share_title": "Hub Lounge — five rooms, no account needed",
         "share_desc": "General, AI & Tech, Tools & Workflows, Markets and Games & 3D/VR. Pick a room and talk tech with people who build.",
@@ -577,7 +577,7 @@ def existing_keywords(html: str) -> str:
 # social headline is written to earn the click without turning into clickbait.
 SHARE_COPY = {
     "techtopics.html": {
-        "share_title": "35 clear guides to the tech that matters",
+        "share_title": "Clear guides to the tech that matters",
         "desc": "Understand AI, cloud, security, quantum, robotics and more without the jargon. Every guide gives you the mental model, the limits and the next step.",
     },
     "blog.html": {
@@ -607,7 +607,7 @@ SHARE_COPY = {
     },
     "about.html": {
         "share_title": "A free digital playground with a working twin for everyday things",
-        "desc": "60+ browser tools, 35 plain-language guides, a Japan Desk, games, interactive 3D and a shared community — independent, free and built by one designer.",
+        "desc": "60+ browser tools, 36 plain-language guides, a Japan Desk, games, interactive 3D and a shared community — independent, free and built by one designer.",
         "keywords": "about digital infohub, free browser tools, independent tech publication, community, digital playground",
     },
     "services.html": {

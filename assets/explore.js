@@ -87,7 +87,7 @@
       filterAll: 'Everything', filterGuides: 'Guides', filterTools: 'Tools', filterGames: 'Games', filterArticles: 'Articles',
       recent: 'Recent searches', saved: 'Saved by you', start: 'Start here', popular: 'Popular right now',
       emptySearch: 'Nothing matched “{q}”.', emptyTry: 'Try a shorter word, a tool name, or ask Digi in plain English.',
-      browseGuides: 'Browse 35 guides', browseSoftware: 'Browse software', askThis: 'Ask Digi about this →',
+      browseGuides: 'Browse tech guides', browseSoftware: 'Browse software', askThis: 'Ask Digi about this →',
       notFinding: 'Not finding it?', askQ: 'Ask Digi about “{q}”', askDesc: 'An answer in plain English, with links back into the hub.',
       foot: '<kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>↵</kbd> to open · <kbd>Esc</kbd> to close', askDigi: 'Ask Digi instead ✨',
       resultsAria: 'Search results', filtersAria: 'Filter results by type', catMarkets: 'Markets', catNews: 'News', catQuiz: 'Quiz', catTerminal: 'Terminal', catExplore: 'Explore'
@@ -98,7 +98,7 @@
       filterAll: 'すべて', filterGuides: 'ガイド', filterTools: 'ツール', filterGames: 'ゲーム', filterArticles: '記事',
       recent: '最近の検索', saved: '保存したページ', start: 'ここから', popular: '人気の検索',
       emptySearch: '「{q}」に一致する結果はありません。', emptyTry: '短い単語やツール名で試すか、Digi に日本語で質問してください。',
-      browseGuides: '35 のガイドを見る', browseSoftware: 'ソフトウェアを見る', askThis: 'Digi に質問 →',
+      browseGuides: 'テックガイドを見る', browseSoftware: 'ソフトウェアを見る', askThis: 'Digi に質問 →',
       notFinding: '見つかりませんか？', askQ: '「{q}」を Digi に質問', askDesc: 'わかりやすい言葉で、ハブ内のリンク付きで回答します。',
       foot: '<kbd>↑</kbd><kbd>↓</kbd> 移動 · <kbd>↵</kbd> 開く · <kbd>Esc</kbd> 閉じる', askDigi: 'Digi に聞く ✨',
       resultsAria: '検索結果', filtersAria: '種類で絞り込む', catMarkets: 'マーケット', catNews: '技術ニュース', catQuiz: '技術クイズ', catTerminal: 'ターミナル', catExplore: '探索'
@@ -109,7 +109,7 @@
       filterAll: '全部', filterGuides: '指南', filterTools: '工具', filterGames: '游戏', filterArticles: '文章',
       recent: '最近搜索', saved: '你保存的页面', start: '从这里开始', popular: '热门',
       emptySearch: '没有找到“{q}”。', emptyTry: '试试更短的词、工具名称，或直接用中文问 Digi。',
-      browseGuides: '浏览 35 篇指南', browseSoftware: '浏览软件', askThis: '就此问 Digi →',
+      browseGuides: '浏览技术指南', browseSoftware: '浏览软件', askThis: '就此问 Digi →',
       notFinding: '没找到？', askQ: '问 Digi 关于“{q}”', askDesc: '用通俗语言回答，并附上站内链接。',
       foot: '<kbd>↑</kbd><kbd>↓</kbd> 移动 · <kbd>↵</kbd> 打开 · <kbd>Esc</kbd> 关闭', askDigi: '改用 Digi 提问 ✨',
       resultsAria: '搜索结果', filtersAria: '按类型筛选', catMarkets: '行情', catNews: '科技新闻', catQuiz: '科技问答', catTerminal: '终端', catExplore: '探索'
@@ -120,7 +120,7 @@
       filterAll: 'Alles', filterGuides: 'Guides', filterTools: 'Tools', filterGames: 'Spiele', filterArticles: 'Artikel',
       recent: 'Letzte Suchen', saved: 'Von dir gespeichert', start: 'Hier starten', popular: 'Gerade beliebt',
       emptySearch: 'Keine Treffer für „{q}“.', emptyTry: 'Versuche ein kürzeres Wort, einen Toolnamen oder frag Digi auf Deutsch.',
-      browseGuides: '35 Guides ansehen', browseSoftware: 'Software ansehen', askThis: 'Digi dazu fragen →',
+      browseGuides: 'Guides ansehen', browseSoftware: 'Software ansehen', askThis: 'Digi dazu fragen →',
       notFinding: 'Nichts gefunden?', askQ: 'Digi zu „{q}“ fragen', askDesc: 'Eine Antwort in klarer Sprache, mit Links zurück in den Hub.',
       foot: '<kbd>↑</kbd><kbd>↓</kbd> bewegen · <kbd>↵</kbd> öffnen · <kbd>Esc</kbd> schließen', askDigi: 'Stattdessen Digi fragen ✨',
       resultsAria: 'Suchergebnisse', filtersAria: 'Nach Typ filtern', catMarkets: 'Märkte', catNews: 'Tech-News', catQuiz: 'Tech-Quiz', catTerminal: 'Terminal', catExplore: 'Entdecken'
@@ -131,7 +131,7 @@
       filterAll: '전체', filterGuides: '가이드', filterTools: '도구', filterGames: '게임', filterArticles: '글',
       recent: '최근 검색', saved: '내가 저장한 페이지', start: '여기서 시작', popular: '지금 인기',
       emptySearch: '“{q}”와 일치하는 결과가 없습니다.', emptyTry: '더 짧은 단어나 도구 이름을 입력하거나 Digi에게 한국어로 물어보세요.',
-      browseGuides: '가이드 35개 보기', browseSoftware: '소프트웨어 보기', askThis: 'Digi에게 묻기 →',
+      browseGuides: '가이드 보기', browseSoftware: '소프트웨어 보기', askThis: 'Digi에게 묻기 →',
       notFinding: '찾지 못했나요?', askQ: '“{q}”을(를) Digi에게 묻기', askDesc: '쉬운 말로 답하고 허브 링크를 함께 보여 줍니다.',
       foot: '<kbd>↑</kbd><kbd>↓</kbd> 이동 · <kbd>↵</kbd> 열기 · <kbd>Esc</kbd> 닫기', askDigi: '대신 Digi에게 묻기 ✨',
       resultsAria: '검색 결과', filtersAria: '유형별로 필터', catMarkets: '마켓', catNews: '기술 뉴스', catQuiz: '기술 퀴즈', catTerminal: '터미널', catExplore: '둘러보기'
@@ -504,7 +504,7 @@
       resultsEl.innerHTML = community + '<div class="dih-search-empty"><strong>' + uiT('emptySearch', 'Nothing matched “{q}”.', { q: esc(query) }) + '</strong>' +
         '<p>' + esc(uiT('emptyTry', 'Try a shorter word, a tool name, or ask Digi in plain English.')) + '</p>' +
         '<div class="dih-search-actions"><a class="is-primary" href="/digi?q=' + encodeURIComponent(query.slice(0, 300)) + '">' + esc(uiT('askThis', 'Ask Digi about this →')) + '</a>' +
-        '<a href="/techtopics">' + esc(uiT('browseGuides', 'Browse 35 guides')) + '</a><a href="/software">' + esc(uiT('browseSoftware', 'Browse software')) + '</a></div></div>';
+        '<a href="/techtopics">' + esc(uiT('browseGuides', 'Browse tech guides')) + '</a><a href="/software">' + esc(uiT('browseSoftware', 'Browse software')) + '</a></div></div>';
       wireResults();
       hits = Array.prototype.slice.call(resultsEl.querySelectorAll('.dih-search-hit'));
       if (hits.length) setActive(0, false);

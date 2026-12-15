@@ -61,6 +61,12 @@ for p in pages:
         issues.append(f"{rel}: duplicate header")
     if h.count('class="dih-footer"') > 1:
         issues.append(f"{rel}: duplicate footer")
+    og = re.search(r'<meta property="og:image" content="([^"]+)"', h)
+    if og:
+        og_url = og.group(1)
+        local_og = og_url.split("digitalinfohub.net/", 1)[-1] if "digitalinfohub.net/" in og_url else og_url.lstrip("/")
+        if local_og.startswith("assets/") and not (ROOT / local_og).exists():
+            issues.append(f"{rel}: og:image file missing ({local_og})")
     if 'rel="canonical"' in h:
         m = re.search(r'<link rel="canonical" href="([^"]+)"', h)
         want = SITE + rel_url(rel)

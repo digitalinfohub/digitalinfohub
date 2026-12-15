@@ -237,11 +237,11 @@ IMAGES = [
     _img("books", "photo-1610116306796-6fea9f4fae38", "Guides",
          "Learn one idea properly",
          "Every guide starts with the mental model, then the limits, then what to read next. No jargon, no hype.",
-         "/techtopics", "Browse 35 tech guides",
+         "/techtopics", "Browse every tech guide",
          "Pile of open paperback books"),
     _img("controller", "photo-1509198397868-475647b2a1e5", "Games",
          "Take a five-minute break",
-         "Eight free browser games, no downloads and no accounts. A quick reset is part of a good working day.",
+         "Free browser games, no downloads and no accounts. A quick reset is part of a good working day.",
          "/games", "Open Pixel Palace",
          "White game controller held in a hand"),
     _img("newspaper", "photo-1768595408288-22f8215ba8e9", "News",
@@ -684,7 +684,7 @@ def gallery_html(page_key: str, kind: str = "blog") -> str:
       <h2 id="dihGalleryTitle">Technology, in focus</h2>
       <p>Fast context on the ideas shaping the industry, with a guide for every one.</p>
     </div>
-    <a class="dih-gallery-all" href="/techtopics">All 35 tech guides <span aria-hidden="true">&rarr;</span></a>
+    <a class="dih-gallery-all" href="/techtopics">All tech guides <span aria-hidden="true">&rarr;</span></a>
   </div>
   <div class="dih-gallery-grid">
 {chr(10).join(cards)}

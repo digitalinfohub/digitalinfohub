@@ -172,8 +172,8 @@
           grid.innerHTML =
             '<a class="pulse-card" href="/coincompass"><div class="pulse-left"><div class="pulse-sym">MARKETS</div><div class="pulse-name">Live quotes in CoinCompass</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
             '<a class="pulse-card" href="/post/tech-market-sell-off-october-2026"><div class="pulse-left"><div class="pulse-sym">ANALYSIS</div><div class="pulse-name">What the sell-off means</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
-            '<a class="pulse-card" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">GUIDES</div><div class="pulse-name">35 clear tech guides</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
-            '<a class="pulse-card" href="/software"><div class="pulse-left"><div class="pulse-sym">TOOLS</div><div class="pulse-name">68 free browser tools</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>';
+            '<a class="pulse-card" href="/techtopics"><div class="pulse-left"><div class="pulse-sym">GUIDES</div><div class="pulse-name">35+ clear tech guides</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>' +
+            '<a class="pulse-card" href="/software"><div class="pulse-left"><div class="pulse-sym">TOOLS</div><div class="pulse-name">60+ free browser tools</div></div><div class="pulse-right"><div class="pulse-price">→</div></div></a>';
         }
         return;
       }

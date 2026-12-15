@@ -29,7 +29,11 @@ OUT = ROOT / "assets" / "og"
 SITE = "https://digitalinfohub.net"
 W, H = 1200, 630
 
-SKIP = {"404.html"}
+SKIP: set[str] = set()
+# Cards that would otherwise inherit the section label of their folder.
+SECTION_OVERRIDES = {
+    "software/regex-tester.html": "Developer tools",
+}
 
 SECTIONS = [
     ("software/", "Creative Studio"),
@@ -90,6 +94,8 @@ def title_of(html: str) -> str:
 
 def section_of(rel: str) -> str:
     rel = rel.replace("\\", "/")
+    if rel in SECTION_OVERRIDES:
+        return SECTION_OVERRIDES[rel]
     for prefix, label in SECTIONS:
         if rel.startswith(prefix):
             return label

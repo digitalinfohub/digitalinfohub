@@ -123,12 +123,12 @@
 
   /* --------------------------------------------------------- page header */
   var HEAD_PAGES = {
-    '/software': ['Software & tools', '68 free browser tools that run in your tab.'],
-    '/techtopics': ['Tech Topics', '35 plain-language guides to the technology shaping business.'],
+    '/software': ['Software & tools', '60+ free browser tools that run in your tab.'],
+    '/techtopics': ['Tech Topics', '35+ plain-language guides to the technology shaping business.'],
     '/blog': ['Blog & analysis', 'Sharp, practical analysis of AI, hardware and markets.'],
     '/techproducts': ['Tech products', 'Buying guides that respect your money.'],
-    '/games': ['Pixel Palace', '12 free arcade games in the browser.'],
-    '/vr': ['VR & WebXR hub', '4 immersive spaces for headset, desktop or phone.'],
+    '/games': ['Pixel Palace', '13 free arcade games in the browser.'],
+    '/vr': ['VR & WebXR hub', '5 immersive spaces for headset, desktop or phone.'],
     '/news': ['Live news desk', 'World and tech headlines in their own lanes.'],
     '/coincompass': ['CoinCompass markets', 'Live prices, charts and plain context.'],
     '/quiz': ['Tech quizzes', 'Test what you just read, then go back to the guide.'],
@@ -304,7 +304,7 @@
     { test: /(vr|webxr|headset|3d)/, tool: ['/vr', 'VR and WebXR hub'],
       guide: ['/spatialcomputing', 'Spatial computing guide'] }
   ];
-  var pick = { tool: ['/software', '68 free tools'], guide: ['/techtopics', '35 tech guides'] };
+  var pick = { tool: ['/software', '60+ free tools'], guide: ['/techtopics', '35+ tech guides'] };
   for (var i = 0; i < PICKS.length; i++) {
     if (PICKS[i].test.test(hay)) { pick = PICKS[i]; break; }
   }

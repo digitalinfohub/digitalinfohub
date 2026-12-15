@@ -19,14 +19,6 @@ def body_html(body, lang):
                   lambda m: f'<a href="#src-{m.group(1)}{SUFFIX[lang]}" class="ref">[{m.group(1)}]</a>',
                   body)
 
-def with_inline_ad(body):
-    """Body unchanged: the shared ad pipeline (scripts/ads.py) places the
-    in-article unit between the first two <h2> headings of the English article
-    when apply_site.process runs, so rebuilding keeps the placement.
-    """
-    return body
-
-
 def sources_html(sources, lang):
     heading = {"en": "Sources", "ja": "情報源", "zh": "参考来源"}[lang]
     out = [f'      <h2 id="sources{SUFFIX[lang]}">{heading}</h2>',
@@ -57,7 +49,8 @@ def build(slug):
         reps[f"{{{{BODY_{l}}}}}"] = body_html(data["body"][l], l)
         if data.get("sources"):
             reps[f"{{{{BODY_{l}}}}}"] += "\n" + sources_html(data["sources"], l)
-    reps["{{BODY_en}}"] = with_inline_ad(reps["{{BODY_en}}"])
+    # The in-article ad unit is placed by the shared pipeline (scripts/ads.py)
+    # between the first two <h2>s of the English article when apply_site runs.
     for k, v in reps.items():
         html = html.replace(k, v)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
