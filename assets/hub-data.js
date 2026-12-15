@@ -1189,6 +1189,24 @@ window.DIH_HUB_DATA = {
    ]
   },
   {
+   "id": "compound-interest",
+   "title": "Compound Interest Calculator",
+   "category": "utility",
+   "tags": [
+    "money",
+    "life-hacks"
+   ],
+   "description": "Project savings growth with monthly contributions, a chart, yearly table and CSV export.",
+   "actionLabel": "Open Tool",
+   "url": "/software/compound-interest",
+   "badge": "📈",
+   "highlights": [
+    "Growth chart plus year-by-year breakdown",
+    "Effective annual rate and contribution increase",
+    "Copy a summary or download CSV"
+   ]
+  },
+  {
    "id": "terminal",
    "title": "Terminal Mode",
    "category": "dev",

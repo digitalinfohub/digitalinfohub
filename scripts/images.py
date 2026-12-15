@@ -528,6 +528,7 @@ SOFTWARE_IMAGES = {
     "software/calendar.html": "planner",
     "software/color-picker.html": "colors",
     "software/contrast-checker.html": "colors",
+    "software/compound-interest.html": "piggy",
     "software/font-maker.html": "typography",
     "software/graphic-design.html": "designbook",
     "software/html-coder.html": "code2",

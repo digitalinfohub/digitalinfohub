@@ -33,6 +33,7 @@ SKIP: set[str] = set()
 # Cards that would otherwise inherit the section label of their folder.
 SECTION_OVERRIDES = {
     "software/regex-tester.html": "Developer tools",
+    "software/compound-interest.html": "Finance tools",
 }
 
 SECTIONS = [

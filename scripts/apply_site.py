@@ -113,6 +113,12 @@ PAGE_META = {
         "desc": "Build a five-colour palette with colour harmonies, then check WCAG 2.1 contrast ratios for text and UI components. Copy HEX, CSS variables and accessible fixes — free and client-side.",
         "keywords": "contrast checker, WCAG contrast checker, color palette generator, accessible colors, hex color picker, WCAG AA AAA, CSS variables",
     },
+    "compound-interest.html": {
+        "kind": "software-detail", "type": "website",
+        "title": "Compound Interest Calculator — Visualise Savings Growth | Digital Infohub",
+        "desc": "See how savings grow with compound interest. Enter a starting amount, monthly contribution, rate and years to get a growth chart, year-by-year table, effective annual rate and CSV export. Free and client-side.",
+        "keywords": "compound interest calculator, savings growth calculator, investment growth chart, monthly contribution calculator, APY calculator, future value",
+    },
     "focus-flow.html": {
         "kind": "software-detail", "type": "website",
         "title": "FocusFlow — Free Pomodoro Timer, Tasks & Focus Stats | Digital Infohub",
@@ -1045,8 +1051,8 @@ UPDATED_COPY_BY_KIND = {
 
 
 MONEY_PAGES = {
-    "coincompass", "invoice", "loan", "save-money-assistant", "savesmart",
-    "marketlens", "expense-tracker", "tool-expense-tracker",
+    "coincompass", "invoice", "loan", "compound-interest", "save-money-assistant",
+    "savesmart", "marketlens", "expense-tracker", "tool-expense-tracker",
 }
 
 
