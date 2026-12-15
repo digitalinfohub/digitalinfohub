@@ -24,7 +24,7 @@ TOPICS = [
                 "id": "what-changes",
                 "h": "What Wi-Fi 7 changes",
                 "p": [
-                    "Wi-Fi 7 works in the same three unlicensed bands as Wi-Fi 6E: 2.4 GHz for range, 5 GHz for a balance of speed and coverage, and 6 GHz for short-range speed. The difference is how a Wi-Fi 7 radio uses them. The standard adds 320 MHz channel width, 4096-QAM modulation, up to 16 spatial streams and several techniques for packing traffic more efficiently.",
+                    "Wi-Fi 7 uses the three unlicensed bands introduced across Wi-Fi 6 and Wi-Fi 6E: 2.4 GHz for range, 5 GHz for a balance of speed and coverage, and 6 GHz for short-range speed. The difference is how a Wi-Fi 7 radio uses them. The standard adds 320 MHz channel width, 4096-QAM modulation, up to 16 spatial streams and several techniques for packing traffic more efficiently.",
                     "The headline theoretical rate is about 46 Gbps, more than four times the 9.6 Gbps ceiling often quoted for Wi-Fi 6. Treat those numbers like a car's top speed on a closed track: they describe the radio link under ideal conditions, not what your phone will see in a brick-walled living room.",
                 ],
                 "list": [

@@ -397,11 +397,11 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       <div class="ci-grid">
         <div class="ci-field">
           <label for="ciStart">Starting amount</label>
-          <div class="ci-input-wrap"><span class="ci-symbol" data-sym>£</span><input id="ciStart" type="number" inputmode="decimal" min="0" max="100000000" step="100" value="1000" autocomplete="off"></div>
+          <div class="ci-input-wrap"><span class="ci-symbol" data-sym>£</span><input id="ciStart" type="number" inputmode="decimal" min="0" max="10000000" step="100" value="1000" autocomplete="off"></div>
         </div>
         <div class="ci-field">
           <label for="ciMonthly">Monthly contribution</label>
-          <div class="ci-input-wrap"><span class="ci-symbol" data-sym>£</span><input id="ciMonthly" type="number" inputmode="decimal" min="0" max="1000000" step="10" value="200" autocomplete="off"></div>
+          <div class="ci-input-wrap"><span class="ci-symbol" data-sym>£</span><input id="ciMonthly" type="number" inputmode="decimal" min="0" max="100000" step="10" value="200" autocomplete="off"></div>
         </div>
         <div class="ci-field">
           <label for="ciRate">Annual interest rate</label>
@@ -426,7 +426,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           </div>
         </div>
       </div>
-      <div class="ci-presets" aria-label="Example scenarios">
+      <div class="ci-presets" role="group" aria-label="Example scenarios">
         <span>Try:</span>
         <button type="button" class="ci-preset" data-preset="saver">Easy-access savings</button>
         <button type="button" class="ci-preset" data-preset="investor">Long-term investing</button>
@@ -439,7 +439,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       <h2 id="ciResultsTitle">Projected balance <small id="ciYearsLabel">after 20 years</small></h2>
       <div class="ci-total">
         <span>Final balance</span>
-        <output id="ciBalance" aria-live="polite">—</output>
+        <output id="ciBalance" for="ciStart ciMonthly ciRate ciYears ciIncrease ciCurrency" aria-label="Final balance" aria-live="polite">—</output>
       </div>
       <div class="ci-stats">
         <div class="ci-stat"><span>Total paid in</span><strong id="ciPaid">—</strong></div>
@@ -464,7 +464,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
   <section class="ci-panel" aria-labelledby="ciTableTitle">
     <h2 id="ciTableTitle">Year-by-year breakdown <small>scroll for later years</small></h2>
-    <div class="ci-table-wrap" tabindex="0">
+    <div class="ci-table-wrap" role="region" aria-label="Year-by-year breakdown table" tabindex="0">
       <table class="ci-table">
         <caption>Balance at the end of each year</caption>
         <thead>
@@ -542,10 +542,9 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     deposit: { start: 10000, monthly: 0, rate: 5, years: 20, increase: 0, currency: 'GBP' }
   };
 
-  var state = { currency: 'GBP', rows: [], result: null, plan: null };
+  var state = { currency: 'GBP', result: null, plan: null };
   var statusTimer = null;
   var numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
-  var decimalFormat = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
@@ -558,8 +557,8 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
   function planFromInputs() {
     return {
-      start: readNumber(startEl, 0, 0, 100000000),
-      monthly: readNumber(monthlyEl, 0, 0, 1000000),
+      start: readNumber(startEl, 0, 0, 10000000),
+      monthly: readNumber(monthlyEl, 0, 0, 100000),
       rate: readNumber(rateEl, 0, 0, 30),
       years: Math.round(readNumber(yearsEl, 1, 1, 60)),
       increase: readNumber(increaseEl, 0, 0, 20),
@@ -569,28 +568,34 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
   function symbol() { return CURRENCY[state.currency].symbol; }
 
-  function money(n, decimals) {
-    var neg = n < 0;
-    var abs = Math.abs(n);
-    var body = decimals ? decimalFormat.format(abs) : numberFormat.format(Math.round(abs));
-    return (neg ? '−' : '') + symbol() + body;
+  function money(n) {
+    return symbol() + numberFormat.format(Math.round(n));
   }
 
   function compactMoney(n) {
     var abs = Math.abs(n);
     var s = symbol();
+    if (abs >= 1e15) return s + abs.toExponential(1).replace('e+', 'e');
+    if (abs >= 1e12) return s + (n / 1e12).toFixed(1).replace(/\.0$/, '') + 't';
     if (abs >= 1e9) return s + (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'b';
     if (abs >= 1e6) return s + (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'm';
     if (abs >= 1e3) {
       var k = n / 1e3;
       return s + (k >= 100 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, '')) + 'k';
     }
+    if (abs > 0 && abs < 10 && Math.abs(n - Math.round(n)) > 1e-9) return s + abs.toFixed(2);
     return s + Math.round(n);
+  }
+
+  function wholeFigures(result) {
+    var balance = Math.round(result.balance);
+    var paid = Math.round(result.paid);
+    return { balance: balance, paid: paid, interest: balance - paid };
   }
 
   function calculate(p) {
     var monthlyRate = p.rate / 100 / 12;
-    var years = Math.max(1, Math.round(p.years));
+    var years = p.years;
     var balance = p.start;
     var paid = p.start;
     var rows = [];
@@ -652,24 +657,25 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     });
     var tickYears = n <= 2 ? [0, n] : [0, Math.round(n / 2), n];
     tickYears.forEach(function (yr) {
-      var idx = pts.findIndex ? pts.findIndex(function (p) { return p.y === yr; }) : 0;
-      if (idx < 0) idx = 0;
       var anchor = yr === 0 ? 'start' : (yr === n ? 'end' : 'middle');
       var label = yr === 0 ? 'Start' : 'Year ' + yr;
-      parts.push('<text class="ci-axis" x="' + x(idx).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '">' + label + '</text>');
+      parts.push('<text class="ci-axis" x="' + x(yr).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '">' + label + '</text>');
     });
     parts.push('<path class="ci-area-paid" d="' + paidD + '"></path>');
     parts.push('<path class="ci-area-int" d="' + topD + '"></path>');
     parts.push('</svg>');
     chartEl.innerHTML = parts.join('');
-    chartEl.setAttribute('aria-label', 'Balance grows from ' + money(plan.start) + ' to ' + money(result.balance) + ' over ' + result.years + (result.years === 1 ? ' year' : ' years') + '. Paid in ' + money(result.paid) + ' and interest ' + money(result.interest) + '.');
+    var figures = wholeFigures(result);
+    chartEl.setAttribute('aria-label', 'Balance grows from ' + money(plan.start) + ' to ' + money(figures.balance) + ' over ' + result.years + (result.years === 1 ? ' year' : ' years') + '. Paid in ' + money(figures.paid) + ' and interest ' + money(figures.interest) + '.');
   }
 
   function renderTable(result) {
     var html = '';
     for (var i = 0; i < result.rows.length; i++) {
       var r = result.rows[i];
-      html += '<tr><td>' + r.year + '</td><td>' + money(r.paid) + '</td><td>' + money(r.interest) + '</td><td><strong>' + money(r.balance) + '</strong></td></tr>';
+      var balance = Math.round(r.balance);
+      var paid = Math.round(r.paid);
+      html += '<tr><td>' + r.year + '</td><td>' + money(paid) + '</td><td>' + money(balance - paid) + '</td><td><strong>' + money(balance) + '</strong></td></tr>';
     }
     rowsEl.innerHTML = html;
   }
@@ -683,15 +689,17 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       p.rate + '% annual rate',
       r.years + (r.years === 1 ? ' year' : ' years')
     ];
-    return 'Compound interest projection: ' + terms.join(', ') + '. Final balance ' + money(r.balance) +
-      ' (paid in ' + money(r.paid) + ', interest ' + money(r.interest) + '). Effective annual rate ' +
+    var figures = wholeFigures(r);
+    return 'Compound interest projection: ' + terms.join(', ') + '. Final balance ' + money(figures.balance) +
+      ' (paid in ' + money(figures.paid) + ', interest ' + money(figures.interest) + '). Effective annual rate ' +
       (r.apy * 100).toFixed(2) + '%.';
   }
 
   function csvText() {
     var lines = ['Year,Paid in,Interest,Balance'];
-    for (var i = 0; i < state.rows.length; i++) {
-      var r = state.rows[i];
+    var rows = state.result.rows;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
       lines.push([r.year, r.paid.toFixed(2), r.interest.toFixed(2), r.balance.toFixed(2)].join(','));
     }
     return lines.join('\n');
@@ -735,15 +743,15 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     state.currency = plan.currency;
     var result = calculate(plan);
     state.result = result;
-    state.rows = result.rows;
 
     var cur = CURRENCY[state.currency];
     curLabel.textContent = cur.code;
     for (var i = 0; i < symEls.length; i++) symEls[i].textContent = cur.symbol;
 
-    balanceEl.textContent = money(result.balance);
-    paidEl.textContent = money(result.paid);
-    interestEl.textContent = money(result.interest);
+    var figures = wholeFigures(result);
+    balanceEl.textContent = money(figures.balance);
+    paidEl.textContent = money(figures.paid);
+    interestEl.textContent = money(figures.interest);
     apyEl.textContent = (result.apy * 100).toFixed(2) + '%';
     yearsLabel.textContent = 'after ' + result.years + (result.years === 1 ? ' year' : ' years');
 

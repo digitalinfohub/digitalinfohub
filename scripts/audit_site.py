@@ -81,6 +81,9 @@ for p in pages:
         if not re.search(r'\brel="[^"]*\bnoopener\b', tag, re.I):
             issues.append(f"{rel}: target=_blank link missing rel=noopener")
             break
+    if any(re.search(r'\bclass="[^"]*\btag\b', tag, re.I)
+           for tag in re.findall(r'<a\b[^>]*\bhref="#"[^>]*>', h, re.I)):
+        issues.append(f"{rel}: placeholder tag link href=#")
     if h.count('class="dih-footer"') > 1:
         issues.append(f"{rel}: duplicate footer")
     og = re.search(r'<meta property="og:image" content="([^"]+)"', h)
