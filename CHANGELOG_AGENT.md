@@ -39,3 +39,34 @@ Internal log of shipped work. Not linked from public pages.
 - **`scripts/audit_site.py`** now fails when a page's local `og:image` file does not exist.
 - **Small fixes**: `community/chat.html` meta description trimmed; post citation `[[2]]` moved onto the Web Workers sentence in EN/JA/ZH; dead `with_inline_ad()` removed from `scripts/build_post.py`; comment added for the translated-guide slice in `scripts/build_topics.py`.
 - Verification after this pass: `audit_site.py` -> `pages=190 issues=0`, stale-claim grep across HTML/JS -> 0 files, preview checks on `/`, `/software`, `/software/loan`, `/ssltls` show current claims, new post first in home feed, no JS errors.
+
+## Cycle 2 — 15 December 2026
+
+Shipped in `5e98996` (pushed to `main`).
+
+### Phase 2/3 — UX, design and ethical revenue/SEO pass
+- **Stable counts**: replaced stale numeric claims in `scripts/apply_site.py` `PAGE_META` / `SHARE_COPY` and `assets/site.js` `LANG_META` (JA/ZH/DE/KO) with "60+ tools", "35+ guides", "13 games", "5 WebXR spaces". Removed stale "12 free browser utilities" and "Browse all 35 guides" wording in `digi.html`; added passkey/SSL/contrast entries to Digi's `SITE_INDEX` and site map.
+- **Duplicate metadata fixed**: `tool-pomodoro.html` and `tool-expense-tracker.html` now have unique names and descriptions (`TOOL_TITLES`), so they no longer collide with the root `pomodoro.html` / `expense-tracker.html` pages.
+- **Image performance**: new `optimise_images()` in `scripts/apply_site.py` adds `loading="lazy"` and `decoding="async"` to non-logo content images, skips large heroes (width >= 1000 and height >= 600), logos/avatars/icons/flags and images that already declare `loading` or `fetchpriority`. Applied via `apply_site.py` to 144 hand-authored pages.
+- **Freshness**: `scripts/build_site_data.py` now stamps `index.html` JSON-LD `dateModified` from the page manifest date (2026-12-15).
+- **Audit hardening**: `scripts/audit_site.py` now fails on duplicate `<title>`, duplicate meta description or missing `<h1>` across all checked pages. Result: `pages=192 issues=0`.
+- **Catalog cache**: `build_catalog.py` rebuilt after metadata fixes; `hub.js` / `explore.js` now request `catalog.js?v=20261215`, and `site.js` bumps those loaders to `v=20270304` (also `site.js` / `chrome.js` query bumped on pages, `sw.js` `dih-v112` -> `dih-v113`).
+- **Ethical revenue check**: `ads.txt`, `assets/ads-init.js`, `scripts/ads.py` unchanged; non-personalised ads request, AdSense units, `bauval.org` bottom partner remain on every page. Privacy/terms/about disclosures already cover non-personalised ads and sponsor labels.
+- **Verification**: stale-claim grep across HTML/JS/TXT -> no matches; preview checks on `/`, `/software`, `/techtopics`, `/software/contrast-checker`, `/passkeys`, `/digi` show no JS errors, no horizontal overflow, single header/footer, ads present (`ins.adsbygoogle`, non-personalised flag, bauval script). Home search returns the contrast tool and passkeys guide from the catalog; `window.DIH_CATALOG` has both entries.
+
+### New tool — Phase 4
+- **Color Palette & WCAG Contrast Checker** — `/software/contrast-checker`
+  100% client-side: five-colour palette builder from a base colour with analogous, complementary, triadic, monochrome and tints/shades harmonies, random palette, swatch Copy / Text / BG actions, copy CSS variables, live contrast checker with swap, ratio display, WCAG 2.1 AA/AAA checks for normal text, large text and UI components, verdict, suggested black/white fix, how-to steps, collapsible WCAG rules, FAQ + FAQPage JSON-LD. Neutral `pc-` CSS works in dark and light themes.
+  Registered in `software.html` APPS, `assets/hub-data.js`, `scripts/chrome.py` TARGETS, `scripts/apply_site.py` PAGE_META, `scripts/images.py` (`SOFTWARE_IMAGES` + colours gallery card now links to it), OG card `assets/og/software-contrast-checker.jpg`, catalog, `llms.txt`, sitemap; cross-linked from `software/color-picker.html` and `software/palette-studio.html`.
+- Preview check on the tool: 5 swatches render, `#1E1B4B` on `#FFFFFF` reports `15.99 : 1` (all five checks PASS), white on white reports `1.00 : 1` and fails with `#000000` fix suggestion, harmony change rebuilds 5 swatches, swatch Text action updates input, Copy CSS shows status, Random changes base, mobile 390px has no overflow.
+
+### New guide — Phase 5
+- **Passkeys: How Sign-In Without Passwords Actually Works** — `/passkeys`
+  Source in `scripts/topics_part8.py` (imported by `build_topics.py` as `PART8`). 6 sections, 4 key facts, 4-question FAQ, updated 2026-12-15, English-only (newest slot outside translated 35). Registered via `ORDER`, `BRIEF`, `TOPIC_IMAGES`, `GENERATED`, `TOPIC_FILES` (catalog), `TOPIC_SLUGS` (llms + og), `techtopics.html`, `assets/hub-data.js`, `assets/chrome.js`, `assets/site.js` `_TOPIC_SLUGS`, `scripts/chrome.py` TARGETS, sitemap, previous/next chain from `ssltls`, OG card `assets/og/passkeys.jpg`.
+- Preview check on the guide: title/h1, 4 FAQ `<details>`, in-article + display ad units, bauval script, no overflow or JS errors.
+
+### Do not repeat next cycle
+- Tools already covered (nearby): regex tester, focus-flow timer, PDF toolbox, invoice, loan, layershop, colour picker, palette studio, new contrast checker. Open gaps: QR/barcode studio, compound-interest visualiser, voice changer, subtitle/timezone converter, image format converter, unit/currency extras.
+- Guides already published: 37 slugs in `scripts/build_topics.py` `ORDER` (through `passkeys`). Open subjects: WebGPU, Wi-Fi 7, local LLMs, home lab, lithography, HTTP/3, DDoS.
+- Recent post subjects: local-first software, Gemini agents, quantum/MIT, Nano Banana 3. Avoid repeating those next cycle.
+- Preview caveat: service workers cache unversioned assets; bump queries when editing `hub.js`/`explore.js`/`catalog.js` and unregister the SW during local preview.
