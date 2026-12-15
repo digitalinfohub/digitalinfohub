@@ -108,7 +108,7 @@
     'serverlesscomputing', 'neuromorphiccomputing', 'augmentedreality', 'drones',
     'nanotechnology', 'spacetechnology', 'wearabletechnology', 'smartcities',
     'spatialcomputing', 'autonomousvehicles', 'digitalidentity', 'humanoidrobots',
-    'datacenters', 'ssltls', 'passkeys'];
+    'datacenters', 'ssltls', 'passkeys', 'wifi7'];
 
   /* ---------------------------------------------------------- active link */
   function initActiveNav() {
@@ -676,7 +676,7 @@
 (function () {
   if (window.__dihHubLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/hub.js?v=20270305';
+  script.src = '/assets/hub.js?v=20270306';
   script.defer = true;
   document.head.appendChild(script);
 })();
@@ -716,7 +716,7 @@
 (function () {
   if (window.__dihExploreLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/explore.js?v=20270305';
+  script.src = '/assets/explore.js?v=20270306';
   script.defer = true;
   document.head.appendChild(script);
 })();

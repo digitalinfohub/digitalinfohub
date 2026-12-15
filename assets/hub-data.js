@@ -2026,6 +2026,24 @@ window.DIH_HUB_DATA = {
    ]
   },
   {
+   "id": "wifi7",
+   "title": "Wi-Fi 7 Explained",
+   "category": "guide",
+   "tags": [
+    "guides",
+    "life-hacks"
+   ],
+   "description": "What multi-link operation, 320 MHz channels and 4096-QAM change, and when a Wi-Fi 7 router is worth it.",
+   "actionLabel": "Read 5-Min Guide",
+   "url": "/wifi7",
+   "badge": "📶",
+   "highlights": [
+    "Why multi-link operation cuts latency",
+    "Real-world speed limits and 6 GHz range",
+    "Upgrade advice and WPA3 security"
+   ]
+  },
+  {
    "id": "game-2048",
    "title": "2048",
    "category": "games",

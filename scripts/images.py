@@ -580,6 +580,7 @@ TOPIC_IMAGES = {
     "datacenters": "server",
     "ssltls": "security",
     "passkeys": "security",
+    "wifi7": "tower",
 }
 
 POST_IMAGES = {

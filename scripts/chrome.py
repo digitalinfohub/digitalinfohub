@@ -68,6 +68,7 @@ TARGETS = {
     "/software/contrast-checker": ("◐", "Contrast checker", "Build a five-colour palette and check WCAG 2.1 contrast ratios."),
     "/software/compound-interest": ("📈", "Compound interest", "Project savings growth with monthly contributions, a chart and a yearly table."),
     "/passkeys": ("🔑", "Passkeys guide", "How passwordless sign-in works, why it stops phishing and what to do if a device is lost."),
+    "/wifi7": ("📶", "Wi-Fi 7 guide", "What multi-link operation, 320 MHz channels and 4096-QAM really change."),
     "/software/focus-flow": ("⏱️", "FocusFlow", "Pomodoro timer, task list and focus statistics."),
     "/software/filekit": ("🗂️", "Local FileKit", "Resize, convert and compress images locally."),
     "/software/daily-desk": ("🗓️", "DailyDesk", "Plan the day, track priorities and export a list."),
@@ -665,6 +666,6 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
 
 
 def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
-    return ('<script src="/assets/site.js?v=20270305" defer></script>\n'
-            '<script src="/assets/chrome.js?v=20270305" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270306" defer></script>\n'
+            '<script src="/assets/chrome.js?v=20270306" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270303" defer></script>')

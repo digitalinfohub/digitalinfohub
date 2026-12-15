@@ -56,7 +56,7 @@
       return;
     }
     var s = document.createElement('script');
-    s.src = '/assets/catalog.js?v=20270305';
+    s.src = '/assets/catalog.js?v=20270306';
     s.async = true;
     s.onload = function () { finish(window.DIH_CATALOG || []); };
     s.onerror = function () { finish([]); };

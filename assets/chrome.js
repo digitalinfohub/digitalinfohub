@@ -281,7 +281,7 @@
     'zerotrustsecurity', 'serverlesscomputing', 'neuromorphiccomputing', 'augmentedreality',
     'drones', 'nanotechnology', 'spacetechnology', 'wearabletechnology', 'smartcities',
     'spatialcomputing', 'autonomousvehicles', 'digitalidentity', 'humanoidrobots', 'datacenters',
-    'ssltls', 'passkeys'];
+    'ssltls', 'passkeys', 'wifi7'];
   var isGuide = TOPICS.indexOf(path.replace(/^\//, '')) > -1;
   if (!isArticle && !isTool && !isGuide) return;
 
@@ -296,6 +296,8 @@
       guide: ['/passkeys', 'Passkeys guide'] },
     { test: /(contrast|wcag|palette|accessib)/, tool: ['/software/contrast-checker', 'Contrast checker'],
       guide: ['/techtopics', 'Browse the guides'] },
+    { test: /(wi-?fi|router|mesh|802\.11|mlo)/, tool: ['/software/password', 'Password generator'],
+      guide: ['/wifi7', 'Wi-Fi 7 guide'] },
     { test: /(secur|password|privacy|phish)/, tool: ['/software/password', 'Password generator'],
       guide: ['/cybersecurity', 'Cybersecurity guide'] },
     { test: /(pdf|document|invoice|contract)/, tool: ['/software/pdf-toolbox', 'PDF toolbox'],
