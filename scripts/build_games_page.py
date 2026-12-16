@@ -4,13 +4,9 @@
 Digital Infohub games come first and every cabinet links to its own page in a
 new tab; Random Ryan Digital sits last with the "another way to play" context.
 """
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-
-from ads import ADS_SETUP  # noqa: E402
 CURRENT = (ROOT / "games.html").read_text(encoding="utf-8")
 HEADER = CURRENT[CURRENT.index("<!-- DIH:HEADER -->"): CURRENT.index("<!-- /DIH:HEADER -->") + len("<!-- /DIH:HEADER -->")]
 FOOTER = CURRENT[CURRENT.index("<!-- DIH:FOOTER -->"): CURRENT.index("<!-- /DIH:FOOTER -->") + len("<!-- /DIH:FOOTER -->")]
@@ -29,7 +25,6 @@ head = f"""<!DOCTYPE html>
 <title>{TITLE}</title>
 <meta name="description" content="{DESC}">
 <meta name="keywords" content="free browser games, online arcade, block defender, neon horizon, perfect pour, snake, 2048, digital infohub">
-{ADS_SETUP}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

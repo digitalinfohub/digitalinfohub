@@ -16,25 +16,10 @@ ADSENSE = "ca-pub-5443646750699471"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
 
-# Stop AdSense Offerwall ("Unlock this site") while keeping every ad unit and
-# all other Privacy & messaging messages (consent, ad blocking recovery) live.
-# Offerwall turns free pages into a watch-an-ad gate and locks page scrolling.
-# Docs: developers.google.com/funding-choices/fc-api-docs
-OFFERWALL_OFF = (
-    '(function(){'
-    'window.googlefc=window.googlefc||{};'
-    'window.googlefc.controlledMessagingFunction=function(message){'
-    'var t=(window.googlefc.MessageTypeEnum&&window.googlefc.MessageTypeEnum.OFFERWALL)||\'offerwall\';'
-    'if(message&&typeof message.proceed===\'function\')message.proceed(false,[t]);'
-    '};'
-    '})();'
-)
-
 ADS_SETUP = (
     '<script data-dih-ads-setup>'
     'window.adsbygoogle=window.adsbygoogle||[];'
     'window.adsbygoogle.requestNonPersonalizedAds=1;'
-    + OFFERWALL_OFF +
     '</script>'
 )
 

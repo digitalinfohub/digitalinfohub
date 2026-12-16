@@ -8,14 +8,9 @@ copy, an FAQ and VideoGame structured data. Run after changing game copy:
   python3 scripts/apply_site.py games/snake.html   # inject shared chrome
 """
 import json
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-
-from ads import ADS_SETUP  # noqa: E402
-
 OUT = ROOT / "games"
 SITE = "https://digitalinfohub.net"
 
@@ -110,7 +105,6 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-{ads_setup}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/assets/hub.css">
 <script type="application/ld+json">
@@ -208,7 +202,6 @@ def build(game):
     return HEAD.format(
         title=game["title"], desc=game["desc"], cat=game["cat"], name=game["name"],
         tagline=game["tagline"], howto=howto, more=more, faq=faq, ld=ld, slug=game["slug"],
-        ads_setup=ADS_SETUP,
     )
 
 
