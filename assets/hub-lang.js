@@ -181,7 +181,7 @@
     cSignup: 'Claim a handle (optional)',
     cSignupNote: 'Reading, posting and chat never need an account.',
     cReq: 'Request a domain',
-    searchPh: 'Search the hub — guides, tools, pages',
+    searchPh: 'Search tools, guides, news and games',
     searchPhShort: 'Search the hub',
     search: 'Search',
     searchAria: 'Search Digital Infohub',
@@ -641,28 +641,28 @@
   };
 
   /* Search and interest-board chrome: assigned after every dictionary exists. */
-  DICT.zh.searchPh = '搜索枢纽——指南、工具、页面';
+  DICT.zh.searchPh = '搜索工具、指南、新闻和游戏';
   DICT.zh.searchPhShort = '搜索枢纽';
   DICT.zh.search = '搜索';
   DICT.zh.searchAria = '搜索 Digital Infohub';
   DICT.zh.askDigiFoot = '和 Digi 对话提问';
   DICT.zh.interestNote = '只在这台设备上统计，绝不外传。<a href="/terminal#interest">打开兴趣面板</a>查看所有页面。';
 
-  DICT.ja.searchPh = 'ハブを検索 — ガイド・ツール・ページ';
+  DICT.ja.searchPh = 'ツール・ガイド・ニュース・ゲームを検索';
   DICT.ja.searchPhShort = 'ハブを検索';
   DICT.ja.search = '検索';
   DICT.ja.searchAria = 'Digital Infohub を検索';
   DICT.ja.askDigiFoot = 'Digi と会話して聞く';
   DICT.ja.interestNote = 'この端末だけで数え、どこにも送信しません。すべてのページは<a href="/terminal#interest">関心ボード</a>で。';
 
-  DICT.de.searchPh = 'Hub durchsuchen — Guides, Tools, Seiten';
+  DICT.de.searchPh = 'Tools, Guides, News und Spiele durchsuchen';
   DICT.de.searchPhShort = 'Hub durchsuchen';
   DICT.de.search = 'Suchen';
   DICT.de.searchAria = 'Digital Infohub durchsuchen';
   DICT.de.askDigiFoot = 'Digi im Gespräch fragen';
   DICT.de.interestNote = 'Nur auf diesem Gerät gezählt, nie gesendet. Alle Seiten im <a href="/terminal#interest">Interesse-Board</a>.';
 
-  DICT.ko.searchPh = '허브 검색 — 가이드, 도구, 페이지';
+  DICT.ko.searchPh = '도구, 가이드, 뉴스, 게임 검색';
   DICT.ko.searchPhShort = '허브 검색';
   DICT.ko.search = '검색';
   DICT.ko.searchAria = 'Digital Infohub 검색';

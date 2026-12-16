@@ -14,8 +14,12 @@ from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
 ADS_INIT_VERSION = "20270311"
-SITE_JS_VERSION = "20270312"
+SITE_JS_VERSION = "20270315"
 NEWS_JS_VERSION = "20270311"
+SITE_CSS_VERSION = "20270315"
+HOME_CSS_VERSION = "20270315"
+HOME_LANG_VERSION = "20270315"
+HUB_LANG_VERSION = "20270315"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
 
@@ -203,9 +207,13 @@ def strip_ad_code(html: str) -> str:
 
 
 def ensure_asset_versions(html: str) -> str:
-    """Bust shared script caches when their behaviour changes."""
+    """Bust shared script and style caches when their behaviour changes."""
     html = re.sub(r'/assets/site\.js\?v=\d+', f'/assets/site.js?v={SITE_JS_VERSION}', html)
-    return re.sub(r'/assets/news\.js\?v=\d+', f'/assets/news.js?v={NEWS_JS_VERSION}', html)
+    html = re.sub(r'/assets/news\.js\?v=\d+', f'/assets/news.js?v={NEWS_JS_VERSION}', html)
+    html = re.sub(r'/assets/site\.css\?v=\d+', f'/assets/site.css?v={SITE_CSS_VERSION}', html)
+    html = re.sub(r'/assets/home\.css\?v=\d+', f'/assets/home.css?v={HOME_CSS_VERSION}', html)
+    html = re.sub(r'/assets/home-lang\.js\?v=\d+', f'/assets/home-lang.js?v={HOME_LANG_VERSION}', html)
+    return re.sub(r'/assets/hub-lang\.js\?v=\d+', f'/assets/hub-lang.js?v={HUB_LANG_VERSION}', html)
 
 
 def ensure_head(html: str) -> str:

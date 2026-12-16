@@ -434,11 +434,13 @@ PAGE_META = {
     },
     "news.html": {
         "kind": "news", "type": "website",
-        "title": "Live Tech News: AI, Startups and Hardware | Digital Infohub",
-        "desc": "Fresh technology headlines from TechCrunch, updated through the day, with context and links to the Digital Infohub guides behind the story.",
-        "keywords": "tech news, live tech headlines, AI news, startup news, hardware news, technology updates",
-        "share_title": "Live tech news, without the doomscroll",
-        "share_desc": "Fresh AI, startup and hardware headlines, updated through the day and linked to the guides that explain them.",
+        "title": "World News, Science, Business & Tech News | Digital Infohub",
+        "desc": "Live world, science, business, culture and technology headlines from BBC, The Guardian and TechCrunch, kept in separate desks and updated through the day.",
+        "keywords": "world news, science news, business news, culture news, tech news, live headlines, AI news, Digital Infohub",
+        "share_title": "World, science, business, culture and tech news, in their own lanes",
+        "share_desc": "Live world, science, business, culture and technology headlines, kept in separate desks and updated through the day.",
+        "image": "https://digitalinfohub.net/assets/og/news.jpg",
+        "image_alt": "World News, Science, Business and Tech News — Digital Infohub",
     },
     "quiz.html": {
         "kind": "quiz", "type": "website",
@@ -844,9 +846,11 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
     }.get(kind, "")
 
     crumbs = [{"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"}]
+    section_url = ""
     if section and page_slug(rel):
-        crumbs.append({"@type": "ListItem", "position": 2, "name": section, "item": f"{SITE}/{section.lower().replace(' ', '')}"})
-    if page_slug(rel):
+        section_url = f"{SITE}/{section.lower().replace(' ', '')}"
+        crumbs.append({"@type": "ListItem", "position": 2, "name": section, "item": section_url})
+    if page_slug(rel) and section_url.rstrip("/") != url.rstrip("/"):
         crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title.split("|")[0].strip(), "item": url})
 
     ld_snapshot = html_snapshot or ""
@@ -857,8 +861,15 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
                 "@type": "Organization", "@id": f"{SITE}/#organization",
                 "name": "Digital Infohub", "url": f"{SITE}/",
                 "logo": {"@type": "ImageObject", "url": f"{SITE}/assets/icon-512.png", "width": 512, "height": 512},
-                "description": "Independent technology publication for everyone: clear guides, free browser tools and live market context.",
-                "sameAs": [],
+                "description": "Independent technology publication for everyone: world and tech news, clear guides, free browser tools, games and live market context.",
+                "sameAs": [
+                    "https://www.facebook.com/digitalinfohubnet",
+                    "https://www.instagram.com/digital_infohub/",
+                    "https://www.tiktok.com/@digitalinfohubnet",
+                    "https://www.linkedin.com/company/digitalinfohub",
+                    "https://www.youtube.com/@digitalinfohubnet",
+                    "https://bsky.app/profile/digitalinfohub.bsky.social",
+                ],
             },
             {
                 "@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/",
@@ -866,7 +877,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
                 "inLanguage": lang,
                 "potentialAction": {
                     "@type": "SearchAction",
-                    "target": {"@type": "EntryPoint", "urlTemplate": f"{SITE}/blog?q={{search_term_string}}"},
+                    "target": {"@type": "EntryPoint", "urlTemplate": f"{SITE}/?q={{search_term_string}}"},
                     "query-input": "required name=search_term_string",
                 },
             },
@@ -955,7 +966,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270310">
+<link rel="stylesheet" href="/assets/site.css?v=20270315">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 

@@ -44,9 +44,10 @@
       '.home-jump a': ['🚀 ここから', '🧭 ハブを見る', '🥽 VR・3D', '📈 マーケット', '📰 ニュース', '📝 解説', '⌨️ ターミナル'],
 
       /* hero */
-      '#heroLine1': 'テクノロジーとツールを、すべての人に。',
+      '#heroLine1': 'デジタルの世界を、ひとつのタブに。',
+      '#homeHero h1 .dih-sr-only': 'Digital Infohub — デジタル世界のすべてが集まる場所。',
       '#dynamicBadge': '無料 · アカウント不要 · ペイウォールなし',
-      '#heroSubText': '無料のブラウザツール、便利なソフトウェア、わかりやすいテクノロジーガイド、インタラクティブなゲーム、最新のテクノロジー動向をひとつの場所に。',
+      '#heroSubText': 'テックと世界のニュース、科学、無料ブラウザツール75種、やさしいガイド39本、ゲーム、WebXR、ライブ相場をひとつのハブに。ペイウォールなし。',
       '.hero-stat span': ['わかりやすいガイド', '無料ツール', 'VR・空間', 'ペイウォール'],
       '#homeCommunity .dih-eyebrow': 'コミュニティ',
       '#commTitle': '共有して、聞いて、<em>話せる場所</em>',
@@ -81,7 +82,7 @@
       '.faq-lead': '長くとどまる前に、みんなが聞く質問。売り文句のない答えです。',
       '.faq-item summary': ['Digital Infohub とは何ですか？', '本当に全部無料ですか？', 'ファイルをアップロードする必要はありますか？', '誰のためのサイトですか？', '5分で何ができますか？', 'ニュースはテクノロジーだけですか？'],
       '.faq-item p': [
-        'Digital Infohub は、日常の物理的なものを動くデジタルの相方に変える、無料の独立系サイトです。紙の請求書は採番されたPDFに、写真の箱はレイヤー編集に、CDの棚は音楽スタジオに、人に聞くような疑問は平易なガイドに、計画中の旅は円の予算になります。すべてブラウザの中で、インストールもアップロードもありません。',
+        'Digital Infohub は、デジタル世界のすべてが集まる無料の独立系サイトです。テクノロジー・世界・科学・ビジネス・カルチャーのニュース、ブラウザツール75種、やさしいガイド39本、ブラウザとWebXRのゲーム、ライブ相場、公開コミュニティ、AIガイドのDigiがあります。紙の請求書は採番されたPDFに、写真の箱はレイヤー編集に、CDの棚は音楽スタジオに、人に聞くような疑問は平易なガイドに、計画中の旅は円の予算になります。すべてブラウザの中で、インストールもアカウントもペイウォールもありません。',
         'はい。ガイド、ツール、ゲーム、VRの部屋はすべて無料で、アカウントもメールもカードも不要です。サイトは購読ではなく広告で支えられており、ペイウォールのページはありません。',
         'いいえ。ツールはブラウザの中で動くよう作られているので、請求書も写真も音声も書類も端末から出ません。アップロードの手順も、サーバー上のコピーもありません。',
         'テクノロジーに率直な答えを求める人すべてに。初めてノートPCを開く人、今日請求書や履歴書が必要な人、専門用語なしでAIや半導体を理解したい人に。',
@@ -222,9 +223,10 @@
       '.dih-ticker-label': '<span class="dih-dot"></span> Live',
       '.dih-ticker-more': 'Märkte →',
 
-      '#heroLine1': 'Technologie, Werkzeuge und Ideen für alle.',
+      '#heroLine1': 'Dein digitales Universum – in einem Tab.',
+      '#homeHero h1 .dih-sr-only': 'Digital Infohub — Ihre All-in-one-Anlaufstelle für die digitale Welt.',
       '#dynamicBadge': 'Kostenlos · kein Konto · keine Paywall',
-      '#heroSubText': 'Entdecke kostenlose Browser-Werkzeuge, nützliche Software, verständliche Technik-Guides, interaktive Spiele und die neuesten Technikentwicklungen. Alles an einem Ort.',
+      '#heroSubText': 'Tech- und Welt-News, Wissenschaft, 75 kostenlose Browser-Tools, 39 verständliche Guides, Spiele, WebXR und Live-Märkte — ein Hub, keine Paywalls.',
       '.hero-stat span': ['Klare Leitfäden', 'Kostenlose Tools', 'VR-Spiele & Räume', 'Paywalls'],
       '#homeCommunity .dih-eyebrow': 'Community',
       '#commTitle': 'Ein Ort zum <b>Teilen</b>, <em>Fragen und Reden</em>',
@@ -256,7 +258,7 @@
       '.faq-lead': 'Die Fragen, die vor dem Bleiben kommen. Antworten ohne Marketing.',
       '.faq-item summary': ['Was ist Digital Infohub?', 'Ist wirklich alles kostenlos?', 'Muss ich meine Dateien hochladen?', 'Für wen ist das gedacht?', 'Was kann ich in fünf Minuten tun?', 'Geht es in den Nachrichten nur um Technik?'],
       '.faq-item p': [
-        'Digital Infohub ist eine kostenlose, unabhängige Seite, die den Dingen des Alltags eine nutzbare digitale Fassung gibt. Aus einer Papierrechnung wird eine nummerierte PDF, aus einer Schachtel Fotos ein Editor mit Ebenen, aus einem Regal voller CDs ein Musikstudio, aus einer Frage, die Sie einem Menschen stellen würden, ein Leitfaden in Alltagssprache, und aus einer geplanten Reise ein Yen-Budget — alles im Browser, ohne Installation und ohne Upload.',
+        'Digital Infohub ist eine kostenlose, unabhängige All-in-one-Anlaufstelle für die digitale Welt: Live-News aus Technik, Welt, Wissenschaft, Wirtschaft und Kultur, 75 Browser-Werkzeuge, 39 verständliche Guides, Browser- und WebXR-Spiele, Live-Märkte, eine öffentliche Community und Digi als KI-Guide. Aus einer Papierrechnung wird eine nummerierte PDF, aus einer Schachtel Fotos ein Editor mit Ebenen, aus einem Regal voller CDs ein Musikstudio, aus einer Frage, die Sie einem Menschen stellen würden, ein Leitfaden in Alltagssprache, und aus einer geplanten Reise ein Yen-Budget — alles im Browser, ohne Installation, Konto oder Paywall.',
         'Ja. Jeder Leitfaden, jedes Werkzeug, jedes Spiel und jeder VR-Raum ist kostenlos und braucht weder Konto noch E-Mail oder Karte. Die Seite finanziert sich über Werbung statt über Abos, und keine Seite liegt hinter einer Paywall.',
         'Nein. Die Werkzeuge laufen im Browser, deshalb bleiben Rechnungen, Fotos, Audio und Dokumente auf Ihrem Gerät. Es gibt keinen Upload-Schritt und keine Kopie auf einem Server.',
         'Für alle, die eine klare Antwort auf eine Technikfrage wollen: jemand, der den ersten Laptop öffnet, ein Profi, der heute eine Rechnung oder einen japanischen Lebenslauf braucht, oder ein Leser, der KI und Chips ohne Fachchinesisch verstehen möchte.',
@@ -385,9 +387,10 @@
       '.dih-ticker-label': '<span class="dih-dot"></span> 실시간',
       '.dih-ticker-more': '마켓 →',
 
-      '#heroLine1': '기술과 도구, 아이디어를 모두에게.',
+      '#heroLine1': '당신의 디지털 유니버스, 한 탭에.',
+      '#homeHero h1 .dih-sr-only': 'Digital Infohub — 디지털 세계를 위한 올인원 목적지.',
       '#dynamicBadge': '무료 · 계정 없음 · 유료 결제 없음',
-      '#heroSubText': '무료 브라우저 도구, 유용한 소프트웨어, 알기 쉬운 기술 가이드, 인터랙티브 게임과 최신 기술 동향을 한곳에서 살펴보세요.',
+      '#heroSubText': '기술·세계 뉴스, 과학, 무료 브라우저 도구 75종, 쉬운 가이드 39편, 게임, WebXR, 실시간 시세를 한곳에. 유료 결제 없음.',
       '.hero-stat span': ['쉬운 가이드', '무료 도구', 'VR 게임·공간', '유료 장벽'],
       '#homeCommunity .dih-eyebrow': '커뮤니티',
       '#commTitle': '나누고 묻고 <em>이야기하는 곳</em>',
@@ -419,7 +422,7 @@
       '.faq-lead': '머물기 전에 사람들이 가장 많이 묻는 다섯 가지. 홍보 문구 없는 답입니다.',
       '.faq-item summary': ['Digital Infohub는 무엇인가요?', '정말 전부 무료인가요?', '파일을 업로드해야 하나요?', '누구를 위한 사이트인가요?', '5분이면 무엇을 할 수 있나요?', '뉴스는 기술 이야기만 다루나요?'],
       '.faq-item p': [
-        'Digital Infohub는 일상의 물건에 실제로 쓸 수 있는 디지털 짝을 만들어 주는 무료 독립 사이트입니다. 종이 청구서는 번호가 붙은 PDF가 되고, 사진 상자는 레이어 편집기가 되고, CD 선반은 음악 스튜디오가 되고, 누군가에게 물어볼 질문은 쉬운 가이드가 되고, 계획 중인 여행은 엔 예산이 됩니다. 모두 브라우저 안에서, 설치도 업로드도 없이.',
+        'Digital Infohub는 디지털 세계를 위한 무료 독립 올인원 목적지입니다. 기술·세계·과학·비즈니스·문화 뉴스, 브라우저 도구 75종, 쉬운 가이드 39편, 브라우저 및 WebXR 게임, 실시간 시세, 공개 커뮤니티, AI 가이드 Digi가 있습니다. 종이 청구서는 번호가 붙은 PDF가 되고, 사진 상자는 레이어 편집기가 되고, CD 선반은 음악 스튜디오가 되고, 누군가에게 물어볼 질문은 쉬운 가이드가 되고, 계획 중인 여행은 엔 예산이 됩니다. 모두 브라우저 안에서, 설치·계정·유료 결제 없이.',
         '네. 모든 가이드, 도구, 게임, VR 공간은 무료이며 계정도 이메일도 카드도 필요 없습니다. 사이트는 구독이 아니라 광고로 운영되고, 유료 결제 뒤에 숨은 페이지는 없습니다.',
         '아니요. 도구는 브라우저에서 실행되므로 청구서, 사진, 오디오, 문서가 기기에서 나가지 않습니다. 업로드 단계도, 서버 사본도 없습니다.',
         '기술에 대해 솔직한 답을 원하는 모든 사람에게. 처음 노트북을 여는 사람, 오늘 청구서나 일본어 이력서가 필요한 사람, 전문용어 없이 AI와 반도체를 이해하고 싶은 독자에게.',
@@ -552,9 +555,10 @@
       '.dih-ticker-more': '行情 →',
       '.home-jump a': ['🚀 从这里开始', '🧭 浏览枢纽', '🥽 VR 与 3D', '📈 行情', '📰 新闻', '📝 解读', '⌨️ 终端'],
 
-      '#heroLine1': '技术、工具与想法，为人人而生。',
+      '#heroLine1': '你的数字宇宙，尽在一个标签页。',
+      '#homeHero h1 .dih-sr-only': 'Digital Infohub — 数字世界的一站式目的地。',
       '#dynamicBadge': '免费 · 无需账户 · 无付费墙',
-      '#heroSubText': '免费浏览器工具、实用软件、通俗易懂的科技指南、互动游戏与最新科技动态，全部集中在这里。',
+      '#heroSubText': '科技与世界新闻、科学、75 款免费浏览器工具、39 篇通俗指南、游戏、WebXR 与实时行情，尽在一个枢纽。没有付费墙。',
       '.hero-stat span': ['易懂指南', '免费工具', '小游戏', 'WebXR 空间'],
       '#homeCommunity .dih-eyebrow': '社区',
       '#commTitle': '分享、提问、<em>一起聊聊</em>',
@@ -584,7 +588,7 @@
       '.faq-lead': '在久留之前，大家最常问的五个问题。没有推销话术的答案。',
       '.faq-item summary': ['Digital Infohub 是什么？', '真的全部免费吗？', '需要上传文件吗？', '这个网站是给谁用的？', '五分钟能做点什么？', '新闻只有科技内容吗？'],
       '.faq-item p': [
-        'Digital Infohub 是一个免费、独立的网站，提供浏览器工具箱和通俗的技术指南库。发票变成带编号的 PDF，照片文件夹变成分层编辑器，旋律变成 MIDI 文件，关于 AI 或芯片的疑问变成一篇短文，旅行计划变成日元预算——全部在浏览器里完成，无需安装、无需账户、没有付费墙。',
+        'Digital Infohub 是一个免费、独立的数字世界一站式目的地：提供科技、世界、科学、商业与文化新闻，75 款浏览器工具，39 篇通俗指南，浏览器与 WebXR 游戏，实时行情，公开社区，以及 AI 指南 Digi。发票变成带编号的 PDF，照片文件夹变成分层编辑器，CD 架变成音乐工作室，关于 AI 或芯片的疑问变成一篇短文，旅行计划变成日元预算——全部在浏览器里完成，无需安装、无需账户、没有付费墙。',
         '是的。指南、工具、游戏和 VR 房间全部免费，不需要账户、邮箱或银行卡。网站靠广告而不是订阅维持，没有任何付费墙页面。',
         '不需要。工具被设计成在你的浏览器里运行，所以发票、照片、音频和文档都不会离开你的设备。没有上传步骤，也没有服务器上的副本。',
         '给所有想要关于科技的直白答案的人：第一次打开笔记本电脑的人、今天就需要一张发票或一份简历的人、想不靠术语弄懂 AI 和半导体的人。',

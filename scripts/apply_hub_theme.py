@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-V = "20270167"
+V = "20270315"
 MARK = "data-hub-accent-boot"
 LANG_TAG = f'<script src="/assets/hub-lang.js?v={V}" defer></script>'
 

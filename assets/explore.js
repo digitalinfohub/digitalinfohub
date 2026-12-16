@@ -194,7 +194,7 @@
       return;
     }
     var s = document.createElement('script');
-    s.src = '/assets/catalog.js?v=20270310';
+    s.src = '/assets/catalog.js?v=20270315';
     s.async = true;
     s.onload = function () { finish(window.DIH_CATALOG || []); };
     s.onerror = function () { finish([]); };
@@ -716,7 +716,7 @@
       hero.innerHTML =
         '<button type="button" class="hero-search-trigger" aria-haspopup="dialog" aria-controls="dihSearch" aria-label="' + tx('searchAria', 'Search Digital Infohub') + '">' +
           '<span class="hub-ai-mark" aria-hidden="true">⌕</span>' +
-          '<span class="hero-search-trigger-text">' + tx('searchPh', 'Search tools, guides, games and posts') + '</span>' +
+          '<span class="hero-search-trigger-text">' + tx('searchPh', 'Search tools, guides, news and games') + '</span>' +
           '<kbd class="hero-search-kbd" aria-hidden="true">⌘K</kbd>' +
           '<span class="hero-search-trigger-btn" aria-hidden="true">' + tx('search', 'Search') + '</span>' +
         '</button>';
@@ -730,9 +730,12 @@
     var applyLabels = function () {
       var L2 = window.DIH_HUB_LANG;
       var t2 = function (key, fallback) { return L2 && L2.t ? (L2.t(key) || fallback) : fallback; };
+      var narrow = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
       var text = trigger.querySelector('.hero-search-trigger-text');
       var btn = trigger.querySelector('.hero-search-trigger-btn');
-      if (text) text.textContent = t2('searchPh', 'Search tools, guides, games and posts');
+      /* Phones get the short label so the placeholder is not clipped by the
+         Search button. The full label stays on wider screens. */
+      if (text) text.textContent = narrow ? t2('searchPhShort', 'Search the hub') : t2('searchPh', 'Search tools, guides, news and games');
       if (btn) btn.textContent = t2('search', 'Search');
       trigger.setAttribute('aria-label', t2('searchAria', 'Search Digital Infohub'));
     };
@@ -740,6 +743,11 @@
     if (!hero.getAttribute('data-dih-search-lang')) {
       hero.setAttribute('data-dih-search-lang', '1');
       document.addEventListener('dih:langchange', applyLabels);
+      if (window.matchMedia) {
+        var labelMq = window.matchMedia('(max-width: 600px)');
+        if (labelMq.addEventListener) labelMq.addEventListener('change', applyLabels);
+        else if (labelMq.addListener) labelMq.addListener(applyLabels);
+      }
     }
 
     /* hub.js can still finish its own async mount after us on a slow first
@@ -750,51 +758,6 @@
         if (!hero.querySelector('.hero-search-trigger')) wireHeroSearch();
       }).observe(hero, { childList: true });
     }
-  }
-
-  /* A small typewriter under the hero title shows the kinds of things a
-     visitor can do. It is decoration, so reduced-motion users see one phrase. */
-  function wireHeroTypewriter() {
-    var el = document.getElementById('heroTypewriter');
-    if (!el) return;
-    var phrases = [
-      'edit a photo',
-      'check a market',
-      'make an invoice',
-      'learn about AI',
-      'play a quick game',
-      'compress a PDF',
-      'plan a trip',
-      'write a résumé'
-    ];
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.textContent = phrases[0];
-      return;
-    }
-    var index = 0;
-    var pos = 0;
-    var deleting = false;
-    function tick() {
-      var word = phrases[index];
-      if (!deleting) {
-        pos += 1;
-        el.textContent = word.slice(0, pos);
-        if (pos === word.length) {
-          deleting = true;
-          setTimeout(tick, 1500);
-          return;
-        }
-      } else {
-        pos -= 1;
-        el.textContent = word.slice(0, pos);
-        if (pos === 0) {
-          deleting = false;
-          index = (index + 1) % phrases.length;
-        }
-      }
-      setTimeout(tick, deleting ? 35 : 65);
-    }
-    tick();
   }
 
   /* ----------------------------------------------------------- your hub */
@@ -1080,7 +1043,6 @@
       injectButtons();
       buildSearch();
       wireHeroSearch();
-      wireHeroTypewriter();
       buildHub();
       injectRelated();
       recordVisit();

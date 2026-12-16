@@ -3457,6 +3457,7 @@ html[data-dih] .dih-search-panel {
 html[data-dih] .dih-search.is-open .dih-search-panel { transform: none; }
 
 html[data-dih] .dih-search-bar {
+  flex: 0 0 auto;
   display: flex; align-items: center; gap: 12px;
   padding: 15px 16px; border-bottom: 1px solid var(--dih-border);
   background: var(--dih-surface-2);
@@ -3477,8 +3478,14 @@ html[data-dih] .dih-search-close {
 html[data-dih] .dih-search-close:hover { color: var(--dih-text); border-color: var(--dih-border-strong); }
 
 html[data-dih] .dih-search-filters {
-  display: flex; gap: 6px; padding: 10px 16px; overflow-x: auto;
+  /* Never let the flex column squeeze this row: on a short screen or with
+     the phone keyboard open, the filter pills used to shrink and overlap
+     the results text below. */
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 6px; padding: 10px 16px;
+  overflow-x: auto; overflow-y: hidden;
   border-bottom: 1px solid var(--dih-border); scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 html[data-dih] .dih-search-filters::-webkit-scrollbar { display: none; }
 html[data-dih] .dih-search-filters button {
@@ -3491,7 +3498,7 @@ html[data-dih] .dih-search-filters button.is-on {
   background: var(--dih-accent-soft); border-color: var(--dih-accent); color: var(--dih-accent);
 }
 
-html[data-dih] .dih-search-body { flex: 1 1 auto; overflow-y: auto; padding: 8px 8px 12px; overscroll-behavior: contain; }
+html[data-dih] .dih-search-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 8px 18px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 html[data-dih] .dih-search-group { padding: 8px 8px 4px; }
 html[data-dih] .dih-search-group + .dih-search-group { border-top: 1px solid var(--dih-border); }
 html[data-dih] .dih-search-group-label {
@@ -3547,6 +3554,7 @@ html[data-dih] .dih-search-actions a {
 html[data-dih] .dih-search-actions a.is-primary { background: var(--dih-accent); border-color: var(--dih-accent); color: #fff; }
 
 html[data-dih] .dih-search-foot {
+  flex: 0 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding: 10px 16px; border-top: 1px solid var(--dih-border); background: var(--dih-surface-2);
   font-size: 10.5px; color: var(--dih-text-muted);
@@ -3653,8 +3661,13 @@ html[data-dih] .dih-related-card em { margin-top: auto; font-style: normal; font
   html[data-dih] .dih-header .dih-icon.dih-save-btn { display: inline-flex; width: 32px; min-width: 32px; height: 32px; flex: 0 0 32px; }
   html[data-dih] .dih-header .dih-icon.dih-tools { display: none; }
   html[data-dih] .dih-search { padding: 0; align-items: flex-end; }
-  html[data-dih] .dih-search-panel { width: 100%; max-height: 88vh; border-radius: 18px 18px 0 0; transform: translateY(18px); }
+  html[data-dih] .dih-search-panel { width: 100%; max-height: 88vh; max-height: 88dvh; border-radius: 18px 18px 0 0; transform: translateY(18px); }
   html[data-dih] .dih-search.is-open .dih-search-panel { transform: none; }
+  html[data-dih] .dih-search-bar { padding: 12px 12px; gap: 8px; }
+  html[data-dih] .dih-search-bar input { font-size: 16px; }
+  html[data-dih] .dih-search-filters { padding: 10px 12px; gap: 6px; }
+  html[data-dih] .dih-search-body { padding: 6px 6px 16px; }
+  html[data-dih] .dih-search-foot { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   html[data-dih] .dih-search-foot span { display: none; }
   html[data-dih] .dih-ach-grid { grid-template-columns: 1fr; }
   html[data-dih] .dih-related { padding: 0 16px; margin-top: 44px; }
@@ -4232,11 +4245,20 @@ html[data-dih] .dih-continue button {
 /* Above-the-fold on the homepage: no wasted vertical space */
 html[data-dih] body[data-page="home"] .hero { padding-top: clamp(18px, 3vw, 34px); }
 html[data-dih] body[data-page="home"] .hero h1 {
-  font-size: clamp(1.55rem, 2.9vw, 2.35rem) !important;
+  font-size: clamp(1.65rem, 3.5vw, 2.6rem) !important;
   letter-spacing: -.04em;
-  line-height: 1.1;
+  line-height: 1.12;
   margin: 8px auto 6px !important;
-  max-width: 24ch;
+  max-width: 30ch;
+  min-height: 2.24em !important;
+  text-wrap: initial;
+}
+@media (max-width: 640px) {
+  html[data-dih] body[data-page="home"] .hero h1 {
+    font-size: clamp(1.5rem, 6.6vw, 1.9rem) !important;
+    max-width: 26ch;
+    min-height: 3.36em !important;
+  }
 }
 html[data-dih] body[data-page="home"] .hero-sub {
   max-width: 62ch;
