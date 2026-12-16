@@ -374,7 +374,7 @@ def plan(rel: Path) -> list[str]:
 
 def inject(html: str, rel: Path) -> str:
     if rel.as_posix() in NO_AD_PAGES:
-        return strip_ad_code(html)
+        return strip_ad_code(ensure_asset_versions(html))
     html = strip_ads(html)
     html = ensure_asset_versions(html)
     html = ensure_head(html)
