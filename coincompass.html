@@ -1086,13 +1086,19 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       if (!cell) return;
       var price = tile.querySelector('.cc-price');
       var chg = tile.querySelector('.cc-chg');
-      if (price) cell.querySelector('span').textContent = price.textContent.trim();
-      if (chg) {
-        var em = cell.querySelector('em');
-        em.textContent = chg.textContent.trim();
-        em.className = chg.classList.contains('up') ? 'up' : 'down';
+      var priceCell = cell.querySelector('span');
+      if (price && priceCell) {
+        var nextPrice = price.textContent.trim();
+        if (priceCell.textContent !== nextPrice) priceCell.textContent = nextPrice;
       }
-      cell.dataset.ready = '1';
+      var em = cell.querySelector('em');
+      if (chg && em) {
+        var nextChg = chg.textContent.trim();
+        var nextClass = chg.classList.contains('up') ? 'up' : 'down';
+        if (em.textContent !== nextChg) em.textContent = nextChg;
+        if (em.className !== nextClass) em.className = nextClass;
+      }
+      if (cell.dataset.ready !== '1') cell.dataset.ready = '1';
     });
   }
 
@@ -1112,7 +1118,16 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   });
 
   fill();
-  new MutationObserver(fill).observe(document.body, { childList: true, subtree: true });
+  // Watch only the grids that receive the tiles. Watching the whole body made
+  // the observer react to its own writes into #ccStrip and froze the page in
+  // an endless mutation loop.
+  var grids = [document.getElementById('ccCrypto'), document.getElementById('ccStocks')];
+  if (window.MutationObserver) {
+    var observer = new MutationObserver(fill);
+    grids.forEach(function (grid) {
+      if (grid) observer.observe(grid, { childList: true, subtree: true });
+    });
+  }
 })();
 </script>
 <!-- DIH:FOOTER -->
