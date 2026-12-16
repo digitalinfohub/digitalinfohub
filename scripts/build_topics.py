@@ -36,6 +36,7 @@ AD_SLOT = "8451723433"
 UPDATED = "2026-11-04"
 TODAY = date.today().isoformat()
 
+from ads import ADS_SETUP  # noqa: E402
 from apply_site import process as apply_site_process  # noqa: E402
 from images import TOPIC_IMAGES, share_url  # noqa: E402
 
@@ -628,6 +629,7 @@ def head_html(title, description, url, image, keywords=None, og_type="article", 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- AdSense -->
+{ADS_SETUP}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE}" crossorigin="anonymous"></script>
 
 {ld_blocks}<style>{CSS}</style>

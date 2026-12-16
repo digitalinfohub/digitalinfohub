@@ -86,6 +86,23 @@ for p in pages:
             issues.append(f"{rel}: ad unit before site header")
     if 'data-dih-ads' in h and '.dih-top-anchor-hidden' not in h:
         issues.append(f"{rel}: ad style missing top-anchor guard")
+    adsense_loader = 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+    if adsense_loader in h:
+        loader_at = h.find(adsense_loader)
+        setup_m = re.search(r'<script data-dih-ads-setup>(.*?)</script>', h[:loader_at], re.S)
+        if not setup_m:
+            issues.append(f"{rel}: AdSense loader missing setup before it")
+        else:
+            setup = setup_m.group(1)
+            if 'requestNonPersonalizedAds=1' not in setup:
+                issues.append(f"{rel}: AdSense setup missing non-personalised request")
+            compact = setup.replace(" ", "")
+            if ('controlledMessagingFunction' not in setup
+                    or 'MessageTypeEnum.OFFERWALL' not in setup
+                    or 'proceed(false' not in compact):
+                issues.append(f"{rel}: AdSense setup missing Offerwall suppression")
+    elif 'data-dih-ads-setup' in h:
+        issues.append(f"{rel}: ad setup without AdSense loader")
     for tag in re.findall(r'<a\b[^>]*\btarget="_blank"[^>]*>', h, re.I):
         if not re.search(r'\brel="[^"]*\bnoopener\b', tag, re.I):
             issues.append(f"{rel}: target=_blank link missing rel=noopener")

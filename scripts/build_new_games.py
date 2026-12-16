@@ -12,9 +12,13 @@ screen appears: AdSense will not render an <ins> that was hidden at load, and
 mounting on demand also guarantees one impression per finished run.
 """
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from ads import ADS_SETUP  # noqa: E402
 
 GAMES = [
     {
@@ -70,6 +74,7 @@ GAMES = [
 SITE = "https://digitalinfohub.net"
 
 ADSENSE_LOADER = (
+    ADS_SETUP + "\n"
     '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     '?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>'
 )
