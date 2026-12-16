@@ -129,6 +129,140 @@ html[data-dih] body{overflow-x: clip}
 .cc-next-card:hover em{color:var(--dih-accent)}
 .cc-next-card.digi{background:linear-gradient(150deg,rgba(76,141,255,.16),rgba(139,92,246,.1));border-color:rgba(76,141,255,.35)}
 
+/* CoinCompass logo, market compass, advanced candles and rule-based bot */
+.cc-head-main{display:flex;align-items:center;gap:14px;min-width:0}
+.cc-head-main>div{min-width:0}
+.cc-logo{width:54px;height:54px;flex-shrink:0;border-radius:15px;display:block;box-shadow:0 10px 26px rgba(76,141,255,.2),0 0 0 1px rgba(255,255,255,.06)}
+.cc-symbols{display:flex;gap:6px;overflow-x:auto;padding:14px 20px 0;scrollbar-width:none}
+.cc-symbols::-webkit-scrollbar{display:none}
+.cc-asset-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1px solid var(--dih-border);background:var(--dih-surface-2);color:var(--dih-text-sub);font:inherit;font-size:10.5px;font-weight:750;cursor:pointer;white-space:nowrap;transition:.2s var(--dih-ease)}
+.cc-asset-chip:hover{color:var(--dih-text);border-color:var(--dih-border-strong)}
+.cc-asset-chip.on{background:var(--dih-accent-soft);border-color:var(--dih-accent);color:var(--dih-accent)}
+.cc-asset-chip i{width:5px;height:5px;border-radius:50%;background:var(--dih-text-muted)}
+.cc-asset-chip.bull i{background:var(--dih-green)}
+.cc-asset-chip.bear i{background:var(--dih-red)}
+.cc-compass-grid{display:grid;grid-template-columns:216px minmax(0,1fr);gap:20px;align-items:center;padding:14px 20px 16px}
+.cc-dial-wrap{display:flex;flex-direction:column;align-items:center}
+.cc-dial{width:200px;height:200px;display:block;overflow:visible}
+.cc-dial-halo{fill:rgba(76,141,255,.09);stroke:rgba(76,141,255,.32);stroke-width:1;transform-origin:100px 100px;transform-box:view-box;animation:ccHalo 3.8s ease-in-out infinite}
+.cc-dial-bg{fill:var(--dih-surface-2);stroke:var(--dih-border-strong);stroke-width:1.5}
+.cc-dial-ring{fill:none;stroke:var(--dih-border);stroke-width:1.5}
+.cc-dial-arc-bear{fill:none;stroke:var(--dih-red);stroke-width:4.5;stroke-linecap:round;opacity:.86}
+.cc-dial-arc-bull{fill:none;stroke:var(--dih-green);stroke-width:4.5;stroke-linecap:round;opacity:.86}
+.cc-dial-tick{stroke:var(--dih-text-muted);stroke-width:1.4;stroke-linecap:round;opacity:.55}
+.cc-dial-label{font-family:var(--dih-mono);font-size:9px;font-weight:800;letter-spacing:.12em;text-anchor:middle}
+.cc-dial-label.bear{fill:var(--dih-red)}
+.cc-dial-label.bull{fill:var(--dih-green)}
+.cc-dial-needle{transform-origin:100px 100px;transform-box:view-box;transition:transform .9s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 6px rgba(76,141,255,.35))}
+.cc-dial-needle .cc-needle-main{fill:var(--dih-accent)}
+.cc-dial-needle .cc-needle-tail{fill:var(--dih-border-strong)}
+.cc-compass-card[data-bias="bull"] .cc-needle-main{fill:var(--dih-green)}
+.cc-compass-card[data-bias="bear"] .cc-needle-main{fill:var(--dih-red)}
+.cc-dial-hub{fill:var(--dih-surface);stroke:var(--dih-border-strong);stroke-width:2.5}
+.cc-dial-hub-dot{fill:var(--dih-accent)}
+.cc-dial-hint{margin-top:7px;font-family:var(--dih-mono);font-size:9px;color:var(--dih-text-muted);text-align:center;line-height:1.5;max-width:210px}
+@keyframes ccHalo{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+.cc-compass-main{min-width:0}
+.cc-compass-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cc-compass-asset{font-size:12px;font-weight:750;color:var(--dih-text-sub)}
+.cc-verdict-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.cc-bias-badge{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid var(--dih-border);background:var(--dih-surface-2);font-family:var(--dih-mono);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dih-text-sub)}
+.cc-bias-badge.bull{color:var(--dih-green);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.12)}
+.cc-bias-badge.bear{color:var(--dih-red);border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.12)}
+.cc-bias-badge.neutral{color:var(--dih-orange);border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.1)}
+.cc-conviction{display:flex;align-items:baseline;gap:7px;margin-left:auto}
+.cc-conviction span{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--dih-text-muted);font-weight:750}
+.cc-conviction strong{font-family:var(--dih-mono);font-size:26px;line-height:1;font-weight:850;letter-spacing:-.04em;color:var(--dih-text)}
+.cc-conviction small{font-size:11px;font-weight:600;color:var(--dih-text-muted);letter-spacing:0}
+.cc-conv-meter{height:6px;border-radius:999px;background:var(--dih-surface-3);overflow:hidden;margin:8px 0 0}
+.cc-conv-meter i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--dih-accent),var(--dih-green));transition:width .7s var(--dih-ease)}
+.cc-compass-card[data-bias="bear"] .cc-conv-meter i{background:linear-gradient(90deg,var(--dih-red),var(--dih-accent))}
+.cc-compass-card[data-bias="neutral"] .cc-conv-meter i{background:linear-gradient(90deg,var(--dih-orange),var(--dih-accent))}
+.cc-verdict-line{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--dih-text-sub)}
+.cc-verdict-line strong{color:var(--dih-text)}
+.cc-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cc-level{padding:10px 12px;border-radius:11px;border:1px solid var(--dih-border);background:var(--dih-surface-2)}
+.cc-level span{display:block;font-size:8.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--dih-text-muted)}
+.cc-level b{display:block;margin-top:3px;font-family:var(--dih-mono);font-size:15px;font-weight:800;letter-spacing:-.02em}
+.cc-level em{display:block;margin-top:1px;font-style:normal;font-family:var(--dih-mono);font-size:9.5px;font-weight:700}
+.cc-level.up b,.cc-level.up em{color:var(--dih-green)}
+.cc-level.down b,.cc-level.down em{color:var(--dih-red)}
+.cc-reasons{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.cc-reason{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:var(--dih-surface-2);border:1px solid var(--dih-border);font-size:9.5px;color:var(--dih-text-sub)}
+.cc-reason.bull{color:var(--dih-green);border-color:rgba(52,211,153,.28)}
+.cc-reason.bear{color:var(--dih-red);border-color:rgba(251,113,133,.28)}
+.cc-compass-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.cc-refresh-btn{min-height:30px!important;padding:5px 10px!important;font-size:10px!important}
+.cc-refresh-btn[disabled]{opacity:.6;cursor:default}
+.cc-disclaimer{margin:0;padding:0 20px 16px;color:var(--dih-text-muted);font-size:9.5px;line-height:1.5}
+.cc-adv-asset{font-family:var(--dih-mono);font-size:9px;font-style:normal;font-weight:600;color:var(--dih-text-muted);letter-spacing:.02em}
+.cc-adv-head-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cc-adv-head-tools .cc-range{margin-top:0}
+.cc-adv-head-tools .cc-range button{min-height:30px;padding:5px 10px}
+.cc-adv-meta{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0;font-family:var(--dih-mono);font-size:9px;color:var(--dih-text-muted)}
+.cc-adv-badge{padding:3px 7px;border-radius:999px;border:1px solid var(--dih-border);background:var(--dih-surface-2)}
+.cc-adv-badge.warn{color:var(--dih-orange);border-color:rgba(251,146,60,.35)}
+.cc-adv-scroll{overflow-x:auto;padding:8px 20px 2px;scrollbar-width:thin}
+.cc-adv-chart{display:inline-block;min-width:100%;box-sizing:border-box;border:1px solid var(--dih-border);border-radius:14px;background:linear-gradient(180deg,rgba(76,141,255,.05),transparent);padding:6px 4px 2px}
+.cc-adv-chart svg{display:block;max-width:none;height:auto}
+.cc-adv-chart .cc-grid-line{stroke:var(--dih-border);stroke-width:1;opacity:.7}
+.cc-adv-chart .cc-axis-text{fill:var(--dih-text-muted);font-family:var(--dih-mono);font-size:9px}
+.cc-adv-chart .cc-candle-up{fill:var(--dih-green);stroke:var(--dih-green)}
+.cc-adv-chart .cc-candle-down{fill:var(--dih-red);stroke:var(--dih-red)}
+.cc-adv-chart .cc-wick-up{stroke:var(--dih-green)}
+.cc-adv-chart .cc-wick-down{stroke:var(--dih-red)}
+.cc-adv-chart .cc-ema20{fill:none;stroke:var(--dih-accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.cc-adv-chart .cc-ema50{fill:none;stroke:var(--dih-orange);stroke-width:1.4;stroke-dasharray:4 3;stroke-linejoin:round}
+.cc-adv-chart .cc-last-line{stroke:var(--dih-text-muted);stroke-width:1;stroke-dasharray:3 3;opacity:.65}
+.cc-adv-chart .cc-last-text{fill:var(--dih-text);font-family:var(--dih-mono);font-size:9px;font-weight:700}
+.cc-adv-legend{display:flex;flex-wrap:wrap;gap:10px;padding:8px 20px 0;font-family:var(--dih-mono);font-size:9px;color:var(--dih-text-muted)}
+.cc-adv-legend i{display:inline-block;width:12px;height:2px;margin-right:4px;vertical-align:middle;border-radius:2px}
+.cc-pattern-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;padding:12px 20px 0}
+.cc-pattern{padding:10px 11px;border-radius:11px;border:1px solid var(--dih-border);background:var(--dih-surface-2)}
+.cc-pattern span{display:block;font-size:8.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--dih-text-muted)}
+.cc-pattern strong{display:block;margin-top:3px;font-size:11.5px;font-weight:750;line-height:1.35}
+.cc-pattern em{display:block;margin-top:4px;font-style:normal;font-size:9.5px;line-height:1.5;color:var(--dih-text-muted)}
+.cc-pattern.bull{border-color:rgba(52,211,153,.25)}
+.cc-pattern.bull strong{color:var(--dih-green)}
+.cc-pattern.bear{border-color:rgba(251,113,133,.25)}
+.cc-pattern.bear strong{color:var(--dih-red)}
+.cc-ind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;padding:10px 20px 16px}
+.cc-ind{padding:8px 10px;border-radius:9px;background:var(--dih-surface-2);border:1px solid var(--dih-border)}
+.cc-ind span{display:block;font-size:8px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--dih-text-muted)}
+.cc-ind b{display:block;margin-top:2px;font-family:var(--dih-mono);font-size:11px;font-weight:750;color:var(--dih-text)}
+.cc-loading{color:var(--dih-text-muted);font-size:11.5px;padding:8px 0;margin:0}
+.cc-bot-body{padding:14px 20px 18px}
+.cc-bot-log{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.cc-msg{max-width:88%;padding:9px 12px;border-radius:13px;font-size:11.5px;line-height:1.6;white-space:pre-line;word-break:break-word}
+.cc-msg.bot{align-self:flex-start;background:var(--dih-surface-2);border:1px solid var(--dih-border);color:var(--dih-text-sub);border-bottom-left-radius:5px}
+.cc-msg.user{align-self:flex-end;background:var(--dih-accent-soft);border:1px solid rgba(76,141,255,.32);color:var(--dih-text);border-bottom-right-radius:5px}
+.cc-bot-prompts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cc-bot-prompts button{padding:5px 10px;border-radius:999px;border:1px solid var(--dih-border);background:transparent;color:var(--dih-text-sub);font:inherit;font-size:10px;font-weight:650;cursor:pointer;text-align:left}
+.cc-bot-prompts button:hover{color:var(--dih-accent);border-color:var(--dih-accent);background:var(--dih-accent-soft)}
+.cc-bot-form{display:flex;gap:7px;margin-top:10px}
+.cc-bot-form input{flex:1;min-width:0;min-height:40px;padding:9px 12px;border-radius:11px;border:1px solid var(--dih-border);background:var(--dih-surface-2);color:var(--dih-text);font:inherit;font-size:12px;outline:none}
+.cc-bot-form input:focus{border-color:var(--dih-accent);box-shadow:0 0 0 3px var(--dih-accent-soft)}
+.cc-bot-form button{min-height:40px;padding:8px 14px}
+.cc-bot-note{margin:9px 0 0;font-size:9.5px;color:var(--dih-text-muted);line-height:1.5}
+@media(max-width:760px){
+  .cc-head-main{align-items:flex-start}
+  .cc-logo{width:46px;height:46px;border-radius:13px}
+  .cc-symbols{padding:12px 14px 0}
+  .cc-compass-grid{grid-template-columns:1fr;gap:12px;padding:12px 14px 14px}
+  .cc-dial{width:180px;height:180px}
+  .cc-conviction{margin-left:0}
+  .cc-adv-meta,.cc-adv-legend,.cc-pattern-grid,.cc-ind-grid{padding-left:14px;padding-right:14px}
+  .cc-adv-scroll{padding:8px 14px 2px}
+  .cc-bot-body{padding:12px 14px 14px}
+  .cc-disclaimer{padding:0 14px 14px}
+  .cc-adv .cc-note{padding-left:14px;padding-right:14px}
+}
+@media(max-width:420px){
+  .cc-levels{grid-template-columns:1fr}
+  .cc-bot-form{flex-wrap:wrap}
+  .cc-bot-form button{width:100%}
+}
+
 /* Exit nudge */
 .cc-exit{position:fixed;left:18px;bottom:18px;z-index:1200;width:min(360px,calc(100vw - 36px));padding:16px;border:1px solid var(--dih-border-strong);border-radius:16px;background:linear-gradient(160deg,rgba(18,20,34,.99),rgba(8,9,16,.99));box-shadow:0 26px 70px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(14px);transition:.35s var(--dih-ease)}
 html[data-theme="light"] .cc-exit{background:linear-gradient(160deg,#fff,#f7f8fc)}
@@ -178,8 +312,8 @@ html[data-theme="light"] .cc-exit{background:linear-gradient(160deg,#fff,#f7f8fc
 }
 @media(max-width:380px){.cc-next-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
-  .cc-eyebrow .dot,.cc-skel{animation:none!important}
-  .cc-exit,.cc-tile,.cc-next-card{transition:none!important}
+  .cc-eyebrow .dot,.cc-skel,.cc-dial-halo{animation:none!important}
+  .cc-exit,.cc-tile,.cc-next-card,.cc-dial-needle,.cc-conv-meter i{transition:none!important}
 }
 </style>
 <script data-hub-accent-boot>/* saved favourite colour, applied before first paint */(function(){try{var c=localStorage.getItem('hub_accent_color');if(!c){var p=JSON.parse(localStorage.getItem('dih_hub_profile')||'null');c=p&&p.color||''}if(!c)return;var h=c.trim().replace('#','');if(!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h))return;if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}var L=.2126*f(r)+.7152*f(g)+.0722*f(b),ink=L>.42?'#111827':'#fff',t=L<.2?255:0,hr=Math.round(r+(t-r)*.16),hg=Math.round(g+(t-g)*.16),hb=Math.round(b+(t-b)*.16),s=document.documentElement.style;s.setProperty('--hub-accent','#'+h);s.setProperty('--hub-accent-hover','rgb('+hr+','+hg+','+hb+')');s.setProperty('--hub-accent-soft','rgba('+r+','+g+','+b+',.14)');s.setProperty('--hub-accent-line','rgba('+r+','+g+','+b+',.42)');s.setProperty('--hub-accent-contrast',ink);s.setProperty('--dih-accent','#'+h);s.setProperty('--dih-accent-soft','rgba('+r+','+g+','+b+',.13)');s.setProperty('--dih-accent-glow','rgba('+r+','+g+','+b+',.3)');document.documentElement.setAttribute('data-hub-color','#'+h)}catch(e){}})();</script>
@@ -247,6 +381,7 @@ html[data-dih] .cc-prompts a:hover{color:var(--dih-accent);border-color:var(--di
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/coincompass-icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -495,10 +630,13 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
 <main class="cc-wrap">
   <header class="cc-head">
-    <div>
-      <span class="cc-eyebrow"><span class="dot"></span> CoinCompass · live markets</span>
-      <h1>Markets, <span>minus the noise.</span></h1>
-      <p>Live crypto and stock prices, a clean trend line and one honest money check. No setup questions, no clutter, no signup.</p>
+    <div class="cc-head-main">
+      <img class="cc-logo" src="/assets/coincompass-icon.svg" width="54" height="54" alt="CoinCompass logo">
+      <div>
+        <span class="cc-eyebrow"><span class="dot"></span> CoinCompass · live markets</span>
+        <h1>Markets, <span>minus the noise.</span></h1>
+        <p>Live crypto and stock prices, an animated bull-and-bear compass, full candles and one honest money check. Rule-based, no signup.</p>
+      </div>
     </div>
     <div class="cc-head-actions">
       <a class="cc-btn primary" href="/digi?q=How%20are%20the%20markets%20doing%20right%20now%3F">✨ Ask Digi about markets</a>
@@ -520,6 +658,65 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       <a href="/digi?q=Compare%20NVDA%20and%20MSFT%20as%20investments">⚖️ NVDA vs MSFT</a>
       <a href="/digi?q=Explain%20today%27s%20market%20move%20in%20plain%20English">🧠 Explain today's move</a>
     </div>
+  </section>
+
+  <section class="cc-card cc-compass-card" id="ccCompassCard" data-bias="neutral" aria-labelledby="ccCompassTitle">
+    <div class="cc-card-head">
+      <h2 class="cc-card-title" id="ccCompassTitle"><span>🧭</span> Market compass</h2>
+      <div class="cc-card-meta">
+        <span id="ccCompassUpdated">Loading candle data…</span>
+        <button class="cc-btn cc-refresh-btn" id="ccRefresh" type="button">Refresh now</button>
+      </div>
+    </div>
+    <div class="cc-symbols" id="ccSymbols" role="group" aria-label="Choose an asset"></div>
+    <div class="cc-compass-grid">
+      <div class="cc-dial-wrap">
+        <svg class="cc-dial" id="ccCompassDial" viewBox="0 0 200 200" role="img" aria-label="Market compass showing bear and bull bias">
+          <defs>
+            <radialGradient id="ccDialGlow" cx="50%" cy="45%" r="55%">
+              <stop offset="0" stop-color="rgba(76,141,255,.18)"/>
+              <stop offset="1" stop-color="rgba(76,141,255,0)"/>
+            </radialGradient>
+          </defs>
+          <circle class="cc-dial-halo" cx="100" cy="100" r="93"/>
+          <circle class="cc-dial-bg" cx="100" cy="100" r="82"/>
+          <circle class="cc-dial-ring" cx="100" cy="100" r="67"/>
+          <path class="cc-dial-arc-bear" d="M100 18 A82 82 0 0 0 100 182"/>
+          <path class="cc-dial-arc-bull" d="M100 18 A82 82 0 0 1 100 182"/>
+          <path class="cc-dial-tick" d="M100 27v6M100 167v6M27 100h6M167 100h6M46 46l4.5 4.5M149.5 149.5l4.5 4.5M46 154l4.5-4.5M149.5 50.5l4.5-4.5"/>
+          <text class="cc-dial-label bear" x="46" y="106">BEAR</text>
+          <text class="cc-dial-label bull" x="154" y="106">BULL</text>
+          <g id="ccCompassNeedle" class="cc-dial-needle">
+            <polygon class="cc-needle-tail" points="100,164 95.5,104 100,92 104.5,104"/>
+            <polygon class="cc-needle-main" points="100,32 106,96 100,108 94,96"/>
+          </g>
+          <circle class="cc-dial-hub" cx="100" cy="100" r="9"/>
+          <circle class="cc-dial-hub-dot" cx="100" cy="100" r="3"/>
+        </svg>
+        <span class="cc-dial-hint" id="ccDialHint">Waiting for candle data</span>
+      </div>
+      <div class="cc-compass-main">
+        <div class="cc-compass-top">
+          <span class="cc-compass-asset" id="ccCompassAsset">Bitcoin · BTC</span>
+        </div>
+        <div class="cc-verdict-row">
+          <span class="cc-bias-badge neutral" id="ccBiasBadge">Loading</span>
+          <div class="cc-conviction"><span>Conviction</span><strong id="ccConviction">—<small>/10</small></strong></div>
+        </div>
+        <div class="cc-conv-meter" aria-hidden="true"><i id="ccConvMeter"></i></div>
+        <p class="cc-verdict-line" id="ccVerdictLine">Reading recent candles…</p>
+        <div class="cc-levels">
+          <div class="cc-level up"><span>Est. reach (resistance)</span><b id="ccReach">—</b><em id="ccReachPct">—</em></div>
+          <div class="cc-level down"><span>Est. drop (support)</span><b id="ccDrop">—</b><em id="ccDropPct">—</em></div>
+        </div>
+        <div class="cc-reasons" id="ccReasons"></div>
+        <div class="cc-compass-actions">
+          <a class="cc-btn" href="#ccAdvanced">Advanced candles ↓</a>
+          <button class="cc-btn" type="button" id="ccAskBot">Ask the rule-based bot</button>
+        </div>
+      </div>
+    </div>
+    <p class="cc-disclaimer">Rule-based technical read from recent candles. Estimates use swing highs/lows and volatility (ATR). Not financial advice and not a guarantee; prices can move against any signal.</p>
   </section>
 
   <section class="cc-card" aria-labelledby="ccMarketsTitle">
@@ -544,6 +741,45 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </section>
 
   
+  <section class="cc-card cc-adv" id="ccAdvanced" aria-labelledby="ccAdvTitle">
+    <div class="cc-card-head">
+      <h2 class="cc-card-title" id="ccAdvTitle"><span>🕯️</span> Advanced candles <em class="cc-adv-asset" id="ccAdvAsset">· BTC</em></h2>
+      <div class="cc-adv-head-tools">
+        <div class="cc-range" id="ccAdvRanges" role="group" aria-label="Candle range">
+          <button type="button" data-crange="short">7 days</button>
+          <button type="button" data-crange="full" class="on">All candles</button>
+        </div>
+      </div>
+    </div>
+    <div class="cc-adv-meta" id="ccAdvMeta"><span class="cc-adv-badge">Loading candles…</span></div>
+    <div class="cc-adv-scroll"><div class="cc-adv-chart" id="ccAdvChart"><p class="cc-loading">Loading candles…</p></div></div>
+    <div class="cc-adv-legend" id="ccAdvLegend">
+      <span><i style="background:var(--dih-accent)"></i>EMA 20</span>
+      <span><i style="background:var(--dih-orange)"></i>EMA 50</span>
+      <span><i style="background:var(--dih-green)"></i>Up candle</span>
+      <span><i style="background:var(--dih-red)"></i>Down candle</span>
+    </div>
+    <div class="cc-pattern-grid" id="ccAdvPatterns"></div>
+    <div class="cc-ind-grid" id="ccAdvStats"></div>
+    <p class="cc-note">Candles use the latest available daily or 4-hour bars and refresh automatically every 2 minutes. Patterns are fixed rules: EMA trend, RSI, MACD, candle shapes, 20-bar range and swing structure. <strong>Educational only — not financial advice.</strong></p>
+  </section>
+
+  <section class="cc-card cc-bot" id="ccBot" aria-labelledby="ccBotTitle">
+    <div class="cc-card-head">
+      <h2 class="cc-card-title" id="ccBotTitle"><span>🧭</span> Compass bot</h2>
+      <span class="cc-card-meta">Rule-based · live candles · no signup</span>
+    </div>
+    <div class="cc-bot-body">
+      <div class="cc-bot-log" id="ccBotLog" role="log" aria-live="polite" aria-label="Compass bot chat"></div>
+      <div class="cc-bot-prompts" id="ccBotPrompts" aria-label="Suggested questions"></div>
+      <form class="cc-bot-form" id="ccBotForm" autocomplete="off">
+        <input id="ccBotInput" type="text" maxlength="200" aria-label="Ask CoinCompass a question" placeholder="Ask about a signal, pattern or level…">
+        <button class="cc-btn primary" type="submit">Ask</button>
+      </form>
+      <p class="cc-bot-note">Answers come from fixed rules and the prices on this page, not from a generative AI. Nothing here is financial advice.</p>
+    </div>
+  </section>
+
   <section class="cc-card cc-money" aria-labelledby="ccMoneyTitle">
     <div class="cc-card-head">
       <h2 class="cc-card-title" id="ccMoneyTitle"><span>🐷</span> Monthly money check</h2>
@@ -653,6 +889,18 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     { tag: 'News', title: 'Live tech headlines', text: 'Fresh from the desk, with the site context.', href: '/news' },
     { tag: 'Guides', title: 'All tech guides', text: 'From AI to smart cities, one sitting each.', href: '/techtopics' }
   ];
+
+  var ASSETS = {};
+  CRYPTO.forEach(function (c) { ASSETS[c.sym] = { sym: c.sym, id: c.id, name: c.name, type: 'crypto', pair: c.sym + 'USD' }; });
+  STOCKS.forEach(function (s) { ASSETS[s.sym] = { sym: s.sym, name: s.name, type: 'stock' }; });
+  var ASSET_ORDER = ['BTC', 'ETH', 'SOL', 'XRP', 'AAPL', 'NVDA', 'MSFT', 'GOOGL'];
+  var CANDLES = {};
+  var ANALYSIS = {};
+  var SELECTED = 'BTC';
+  var ADV_RANGE = 'full';
+  var REFRESH_MS = 120000;
+  var refreshing = false;
+  var lastRefreshAt = 0;
 
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) {
@@ -825,7 +1073,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function initDetail() {
     document.addEventListener('click', function (e) {
       var tileEl = e.target.closest('.cc-tile');
-      if (tileEl && tileEl.dataset.key) openDetail(tileEl.dataset.key);
+      if (tileEl && tileEl.dataset.key) { setSelected(tileEl.dataset.key); openDetail(tileEl.dataset.key); }
       if (e.target.closest('[data-cc-close]')) closeDetail();
       var rangeBtn = e.target.closest('[data-range]');
       if (rangeBtn) { MODAL.range = rangeBtn.dataset.range; renderDetail(); }
@@ -862,42 +1110,34 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       .then(function (r) { if (!r.ok) throw new Error('quote'); return r.json(); })
       .then(function (q) {
         if (q.c == null) throw new Error('no quote');
-        var to = Math.floor(Date.now() / 1000), from = to - 7 * 86400;
-        return fetchTimeout('https://finnhub.io/api/v1/stock/candle?symbol=' + stock.sym + '&resolution=60&from=' + from + '&to=' + to + '&token=' + FINNHUB, {}, 9000)
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (candles) {
-            var series = null;
-            if (candles && candles.s === 'ok' && Array.isArray(candles.c) && candles.c.length > 2) {
-              var step = Math.ceil(candles.c.length / 30);
-              series = candles.c.filter(function (_, i) { return i % step === 0; });
-            }
-            if (!series) series = [q.o, q.l, q.pc, q.h, q.c].filter(function (v) { return typeof v === 'number' && v > 0; });
-            return { item: stock, price: Number(q.c), pct: Number(q.dp || 0), series: series };
-          })
-          .catch(function () {
-            return { item: stock, price: Number(q.c), pct: Number(q.dp || 0), series: [q.o, q.l, q.pc, q.h, q.c].filter(function (v) { return typeof v === 'number' && v > 0; }) };
-          });
+        var series = [q.o, q.l, q.pc, q.h, q.c].filter(function (v) { return typeof v === 'number' && v > 0; });
+        return { item: stock, price: Number(q.c), pct: Number(q.dp || 0), series: series };
       });
   }
 
   function render() {
-    Promise.allSettled([
+    return Promise.allSettled([
       loadCrypto().then(function (rows) {
         $('#ccCrypto').innerHTML = rows.map(function (x) { return tile(x.item, x.price, x.pct, x.series); }).join('');
+        return true;
       }).catch(function () {
         $('#ccCrypto').innerHTML = '<p class="cc-note" style="grid-column:1/-1;padding:8px 0">Crypto prices are unavailable right now. <a href="https://www.coingecko.com" target="_blank" rel="noopener">Check CoinGecko</a> and try again shortly.</p>';
+        return false;
       }),
       Promise.allSettled(STOCKS.map(stockQuote)).then(function (results) {
         var rows = results.filter(function (r) { return r.status === 'fulfilled'; }).map(function (r) { return r.value; });
         if (!rows.length) throw new Error('empty');
         $('#ccStocks').innerHTML = rows.map(function (x) { return tile(x.item, x.price, x.pct, x.series); }).join('');
+        return true;
       }).catch(function () {
         $('#ccStocks').innerHTML = '<p class="cc-note" style="grid-column:1/-1;padding:8px 0">Stock prices are unavailable right now. The <a href="/blog">market analysis</a> is still here.</p>';
+        return false;
       })
     ]).then(function (results) {
-      var cryptoOk = results[0].status === 'fulfilled';
-      var stocksOk = results[1].status === 'fulfilled';
+      var cryptoOk = results[0].status === 'fulfilled' && results[0].value === true;
+      var stocksOk = results[1].status === 'fulfilled' && results[1].value === true;
       setStatus(cryptoOk || stocksOk ? 'Live · delayed' : 'Data offline', !(cryptoOk || stocksOk));
+      return { cryptoOk: cryptoOk, stocksOk: stocksOk };
     });
   }
 
@@ -1012,6 +1252,668 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     });
   }
 
+  /* ------------------------------------------- market compass + candles */
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function fmtPrice(n) {
+    if (!isFinite(n)) return '—';
+    var abs = Math.abs(Number(n));
+    if (abs >= 1000) return '$' + Math.round(Number(n)).toLocaleString('en-US');
+    if (abs >= 1) return '$' + Number(n).toFixed(2);
+    return '$' + Number(n).toFixed(4);
+  }
+  function fmtPct(n, signed) {
+    var v = Number(n);
+    if (!isFinite(v)) return '—';
+    return (signed && v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  }
+  function fmtOsc(n) {
+    if (!isFinite(n)) return '—';
+    var a = Math.abs(n), d = a >= 100 ? 0 : a >= 1 ? 2 : 4;
+    return (n > 0 ? '+' : '') + Number(n).toFixed(d);
+  }
+  function fmtDay(ms) {
+    var d = new Date(Number(ms));
+    if (!isFinite(d.getTime())) return '';
+    try { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }); } catch (e) { return ''; }
+  }
+  function chartDate(ms) {
+    var d = new Date(Number(ms));
+    if (!isFinite(d.getTime())) return '';
+    try { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+  }
+  function emaArr(vals, period) {
+    if (!vals.length) return [];
+    var k = 2 / (period + 1), out = [vals[0]];
+    for (var i = 1; i < vals.length; i++) out.push(vals[i] * k + out[i - 1] * (1 - k));
+    return out;
+  }
+  function rsiVal(vals, period) {
+    if (vals.length <= period) return 50;
+    var gain = 0, loss = 0, i, d;
+    for (i = 1; i <= period; i++) { d = vals[i] - vals[i - 1]; if (d >= 0) gain += d; else loss -= d; }
+    var avgGain = gain / period, avgLoss = loss / period;
+    for (i = period + 1; i < vals.length; i++) {
+      d = vals[i] - vals[i - 1];
+      avgGain = (avgGain * (period - 1) + Math.max(d, 0)) / period;
+      avgLoss = (avgLoss * (period - 1) + Math.max(-d, 0)) / period;
+    }
+    if (avgLoss === 0) return 100;
+    var rs = avgGain / avgLoss;
+    return 100 - 100 / (1 + rs);
+  }
+  function atrVal(candles, period) {
+    if (candles.length < 2) return 0;
+    var trs = [];
+    for (var i = 1; i < candles.length; i++) {
+      var b = candles[i], a = candles[i - 1];
+      trs.push(Math.max(b.h - b.l, Math.abs(b.h - a.c), Math.abs(b.l - a.c)));
+    }
+    var arr = trs.slice(-period);
+    return arr.reduce(function (s, v) { return s + v; }, 0) / (arr.length || 1);
+  }
+  function detectCandlePattern(candles) {
+    var n = candles.length;
+    if (n < 2) return { name: 'No pattern', detail: 'Not enough candles.', tone: 'neutral', score: 0 };
+    var last = candles[n - 1], prev = candles[n - 2];
+    var body = Math.abs(last.c - last.o), range = (last.h - last.l) || 0.000001;
+    var upper = last.h - Math.max(last.o, last.c), lower = Math.min(last.o, last.c) - last.l;
+    var prevBody = Math.abs(prev.c - prev.o);
+    if (body <= range * 0.12) return { name: 'Doji', detail: 'Small body; the market is undecided.', tone: 'neutral', score: 0 };
+    if (lower >= body * 2 && upper <= body * 0.8 && body > 0) return { name: 'Hammer', detail: 'Long lower wick; buyers defended the low.', tone: 'bull', score: 1.5 };
+    if (upper >= body * 2 && lower <= body * 0.8 && body > 0) return { name: 'Shooting star', detail: 'Long upper wick; sellers capped the high.', tone: 'bear', score: -1.5 };
+    if (prev.c < prev.o && last.c > last.o && last.c >= prev.o && last.o <= prev.c && body > prevBody) return { name: 'Bullish engulfing', detail: 'The green body wraps the prior red body.', tone: 'bull', score: 1.5 };
+    if (prev.c > prev.o && last.c < last.o && last.o >= prev.c && last.c <= prev.o && body > prevBody) return { name: 'Bearish engulfing', detail: 'The red body wraps the prior green body.', tone: 'bear', score: -1.5 };
+    if (last.c > last.o && body >= range * 0.72) return { name: 'Strong bullish candle', detail: 'Large green body closing near the high.', tone: 'bull', score: 1 };
+    if (last.c < last.o && body >= range * 0.72) return { name: 'Strong bearish candle', detail: 'Large red body closing near the low.', tone: 'bear', score: -1 };
+    return { name: 'No strong candle pattern', detail: 'The latest candle has no clear reversal shape.', tone: 'neutral', score: 0 };
+  }
+  function structurePattern(candles) {
+    if (candles.length < 20) return { name: 'Limited structure', detail: 'Needs at least 20 bars for a clean structure read.', tone: 'neutral' };
+    var a = candles.slice(-20, -10), b = candles.slice(-10);
+    function hi(arr) { return Math.max.apply(null, arr.map(function (x) { return x.h; })); }
+    function lo(arr) { return Math.min.apply(null, arr.map(function (x) { return x.l; })); }
+    var ah = hi(a), al = lo(a), bh = hi(b), bl = lo(b);
+    if (bh > ah && bl > al) return { name: 'Higher highs & higher lows', detail: 'The last 10 bars built a higher high and higher low.', tone: 'bull' };
+    if (bh < ah && bl < al) return { name: 'Lower highs & lower lows', detail: 'The last 10 bars built a lower high and lower low.', tone: 'bear' };
+    return { name: 'Mixed range structure', detail: 'Recent highs and lows do not form a clean trend.', tone: 'neutral' };
+  }
+  function findLevels(candles, price, atr) {
+    var look = candles.slice(-60), minGap = atr * 0.5, capHi = price + atr * 3, capLo = price - atr * 3;
+    var highs = [], lows = [];
+    for (var i = 2; i < look.length - 2; i++) {
+      var isH = true, isL = true;
+      for (var j = i - 2; j <= i + 2; j++) {
+        if (j === i) continue;
+        if (look[j].h > look[i].h) isH = false;
+        if (look[j].l < look[i].l) isL = false;
+      }
+      if (isH) highs.push(look[i].h);
+      if (isL) lows.push(look[i].l);
+    }
+    var rc = highs.filter(function (v) { return v > price + minGap && v <= capHi; }).sort(function (a, b) { return a - b; });
+    var sc = lows.filter(function (v) { return v < price - minGap && v >= capLo; }).sort(function (a, b) { return b - a; });
+    var reach;
+    if (rc.length) reach = rc[0];
+    else {
+      var wHigh = Math.max.apply(null, look.slice(-30).map(function (x) { return x.h; }));
+      reach = (wHigh > price + minGap && wHigh <= capHi) ? wHigh : price + atr * 1.5;
+    }
+    var drop;
+    if (sc.length) drop = sc[0];
+    else {
+      var wLow = Math.min.apply(null, look.slice(-30).map(function (x) { return x.l; }));
+      drop = (wLow < price - minGap && wLow >= capLo) ? wLow : price - atr * 1.5;
+    }
+    if (reach <= price) reach = price + atr * 1.5;
+    if (drop >= price) drop = Math.max(price - atr * 1.5, 0.0000001);
+    return {
+      reach: { price: reach, pct: (reach - price) / price * 100 },
+      drop: { price: drop, pct: (drop - price) / price * 100 }
+    };
+  }
+  function analyzeAsset(key, candles, livePrice, source) {
+    var meta = ASSETS[key];
+    if (!meta || !candles || candles.length < 3) return null;
+    var closes = candles.map(function (c) { return c.c; });
+    var price = isFinite(livePrice) && livePrice > 0 ? Number(livePrice) : closes[closes.length - 1];
+    var e20 = emaArr(closes, 20), e50 = emaArr(closes, 50);
+    var ema20 = e20[e20.length - 1], ema50 = e50[e50.length - 1];
+    var ema20Prev = e20[Math.max(0, e20.length - 6)];
+    var rsi = rsiVal(closes, 14);
+    var atr = atrVal(candles, 14) || price * 0.02;
+    var e12 = emaArr(closes, 12), e26 = emaArr(closes, 26);
+    var macdArr = closes.map(function (_, i) { return e12[i] - e26[i]; });
+    var sigArr = emaArr(macdArr, 9);
+    var macd = macdArr[macdArr.length - 1], macdSig = sigArr[sigArr.length - 1];
+    var hist = macd - macdSig;
+    var histPrev = macdArr.length > 1 ? macdArr[macdArr.length - 2] - sigArr[sigArr.length - 2] : hist;
+    var score = 0, trend, trendChip;
+    if (price > ema20 && ema20 > ema50) {
+      score += 2.5;
+      trend = { name: 'Uptrend', detail: 'Price is above EMA20 and EMA50.', tone: 'bull' };
+      trendChip = 'Uptrend · above EMA20 & EMA50';
+    } else if (price < ema20 && ema20 < ema50) {
+      score -= 2.5;
+      trend = { name: 'Downtrend', detail: 'Price is below EMA20 and EMA50.', tone: 'bear' };
+      trendChip = 'Downtrend · below EMA20 & EMA50';
+    } else if (price > ema20) {
+      score += 1.2;
+      trend = { name: 'Mixed trend', detail: 'Price is above EMA20, but the EMAs are mixed.', tone: 'bull' };
+      trendChip = 'Mixed trend · above EMA20';
+    } else if (price < ema20) {
+      score -= 1.2;
+      trend = { name: 'Mixed trend', detail: 'Price is below EMA20, but the EMAs are mixed.', tone: 'bear' };
+      trendChip = 'Mixed trend · below EMA20';
+    } else {
+      trend = { name: 'Sideways', detail: 'Price is sitting on EMA20.', tone: 'neutral' };
+      trendChip = 'Sideways · at EMA20';
+    }
+    if (ema20 > ema20Prev * 1.0005) score += 0.5;
+    else if (ema20 < ema20Prev * 0.9995) score -= 0.5;
+    if (macd > macdSig) score += 1;
+    else if (macd < macdSig) score -= 1;
+    if (hist > histPrev) score += 0.5;
+    else if (hist < histPrev) score -= 0.5;
+    if (macd > 0) score += 0.5;
+    else if (macd < 0) score -= 0.5;
+    var rsiScore, rsiZone, rsiTone;
+    if (rsi >= 70) { rsiScore = 1; rsiZone = 'overbought'; rsiTone = 'bull'; }
+    else if (rsi >= 55) { rsiScore = 2; rsiZone = 'positive momentum'; rsiTone = 'bull'; }
+    else if (rsi >= 50) { rsiScore = 1; rsiZone = 'mildly positive'; rsiTone = 'bull'; }
+    else if (rsi > 45) { rsiScore = -1; rsiZone = 'mildly weak'; rsiTone = 'bear'; }
+    else if (rsi > 30) { rsiScore = -2; rsiZone = 'weak momentum'; rsiTone = 'bear'; }
+    else { rsiScore = -1; rsiZone = 'oversold'; rsiTone = 'bear'; }
+    score += rsiScore;
+    var pat = detectCandlePattern(candles);
+    score += pat.score;
+    var prior = candles.length > 2 ? candles.slice(Math.max(0, candles.length - 21), -1) : candles.slice(-1);
+    var priorHigh = Math.max.apply(null, prior.map(function (x) { return x.h; }));
+    var priorLow = Math.min.apply(null, prior.map(function (x) { return x.l; }));
+    var pos = (price - priorLow) / ((priorHigh - priorLow) || 1);
+    var breakout;
+    if (price > priorHigh) {
+      score += 1;
+      breakout = { name: 'Breakout above 20-bar high', detail: 'Price is above the prior 20-bar range.', tone: 'bull' };
+    } else if (price < priorLow) {
+      score -= 1;
+      breakout = { name: 'Breakdown below 20-bar low', detail: 'Price is below the prior 20-bar range.', tone: 'bear' };
+    } else if (pos >= 0.8) {
+      score += 0.5;
+      breakout = { name: 'Near 20-bar high', detail: 'Price is in the top 20% of the prior 20-bar range.', tone: 'bull' };
+    } else if (pos <= 0.2) {
+      score -= 0.5;
+      breakout = { name: 'Near 20-bar low', detail: 'Price is in the bottom 20% of the prior 20-bar range.', tone: 'bear' };
+    } else {
+      breakout = { name: 'Inside 20-bar range', detail: 'Price is in the middle of the prior 20-bar range.', tone: 'neutral' };
+    }
+    var st = structurePattern(candles);
+    if (st.tone === 'bull') score += 0.5;
+    else if (st.tone === 'bear') score -= 0.5;
+    var finalScore = Math.round(clamp(score, -10, 10) * 10) / 10;
+    var direction = finalScore >= 1.5 ? 'bull' : finalScore <= -1.5 ? 'bear' : 'neutral';
+    var action = finalScore >= 1.5 ? 'Buy' : finalScore <= -1.5 ? 'Short' : 'Wait';
+    var biasLabel = action === 'Buy' ? 'Buy bias' : action === 'Short' ? 'Short bias' : 'Wait';
+    var conviction = Math.round(Math.abs(finalScore) * 10) / 10;
+    var angle = direction === 'neutral' ? clamp(finalScore * 8, -12, 12) : clamp(finalScore * 7.2, -72, 72);
+    var lv = findLevels(candles, price, atr);
+    var atrPct = price > 0 ? atr / price * 100 : 0;
+    var summary = action === 'Wait'
+      ? 'The rules are mixed. Wait for a clearer trend or breakout before acting.'
+      : (direction === 'bull' ? 'The rules lean bullish' : 'The rules lean bearish') + ': ' + trend.name.toLowerCase() + ', RSI ' + rsi.toFixed(1) + ', and ' + breakout.name.toLowerCase() + '.';
+    var reasons = [
+      { tone: trend.tone, text: trendChip },
+      { tone: rsiTone, text: 'RSI ' + rsi.toFixed(1) + ' · ' + rsiZone }
+    ];
+    if (pat.score !== 0) reasons.push({ tone: pat.tone, text: pat.name });
+    reasons.push({ tone: breakout.tone, text: breakout.name });
+    var momentumTone = (macd > macdSig && rsi >= 50) ? 'bull' : (macd < macdSig && rsi < 50) ? 'bear' : 'neutral';
+    var patterns = [
+      { label: 'Trend', value: trend.name, detail: trend.detail, tone: trend.tone },
+      { label: 'Latest candle', value: pat.name, detail: pat.detail, tone: pat.tone },
+      { label: 'Structure (10 vs 10 bars)', value: st.name, detail: st.detail, tone: st.tone },
+      { label: '20-bar range', value: breakout.name, detail: breakout.detail, tone: breakout.tone },
+      { label: 'Momentum', value: 'RSI ' + rsi.toFixed(1) + ' · ' + rsiZone, detail: 'MACD ' + (macd > macdSig ? 'above' : 'below') + ' its signal; histogram ' + (hist >= 0 ? 'positive' : 'negative') + '.', tone: momentumTone },
+      { label: 'Estimated range', value: fmtPrice(lv.reach.price) + ' / ' + fmtPrice(lv.drop.price), detail: 'Reach ' + fmtPct(lv.reach.pct, true) + ' · drop ' + fmtPct(lv.drop.pct, true) + '. Swing levels plus ATR volatility.', tone: 'neutral' }
+    ];
+    var indicators = [
+      { label: 'EMA 20', value: fmtPrice(ema20) },
+      { label: 'EMA 50', value: fmtPrice(ema50) },
+      { label: 'RSI 14', value: rsi.toFixed(1) },
+      { label: 'ATR 14', value: fmtPrice(atr) + ' · ' + atrPct.toFixed(1) + '%' },
+      { label: 'MACD hist', value: fmtOsc(hist) },
+      { label: 'Bars', value: String(candles.length) }
+    ];
+    return {
+      key: key, price: price, score: finalScore, conviction: conviction,
+      action: action, direction: direction, biasLabel: biasLabel, angle: angle,
+      trend: trend, pattern: pat, structure: st, breakout: breakout,
+      rsi: rsi, rsiZone: rsiZone, rsiTone: rsiTone,
+      macd: macd, macdSig: macdSig, hist: hist,
+      ema20: ema20, ema50: ema50, atr: atr, atrPct: atrPct,
+      levels: lv, reasons: reasons, patterns: patterns, indicators: indicators,
+      summary: summary, source: source || 'Candles', approx: String(source || '').indexOf('Approx') === 0,
+      change24h: SERIES[key] && isFinite(SERIES[key].pct) ? SERIES[key].pct : null
+    };
+  }
+
+  /* ------------------------------------------- candle loading + refresh */
+  function normalizeCandles(rows) {
+    return rows.map(function (c) {
+      return { t: Number(c.t), o: Number(c.o), h: Number(c.h), l: Number(c.l), c: Number(c.c) };
+    }).filter(function (c) {
+      return isFinite(c.t) && isFinite(c.o) && isFinite(c.h) && isFinite(c.l) && isFinite(c.c) && c.o > 0 && c.h > 0 && c.l > 0 && c.c > 0 && c.h >= c.l;
+    }).sort(function (a, b) { return a.t - b.t; });
+  }
+  function loadCandlesFor(key) {
+    var meta = ASSETS[key];
+    if (!meta) return Promise.reject(new Error('unknown'));
+    var sym = meta.type === 'crypto' ? meta.pair : meta.sym;
+    var interval = meta.type === 'crypto' ? '4h' : '1d';
+    var limit = meta.type === 'crypto' ? 180 : 100;
+    var url = 'https://api.biquote.io/api/' + encodeURIComponent(sym) + '/ohlc?interval=' + interval + '&limit=' + limit;
+    return fetchTimeout(url, { headers: { accept: 'application/json' } }, 12000)
+      .then(function (r) { if (!r.ok) throw new Error('candles'); return r.json(); })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.bars)) throw new Error('candles');
+        var clean = normalizeCandles(data.bars.map(function (b) {
+          return { t: Date.parse(b.openTime), o: b.open, h: b.high, l: b.low, c: b.close };
+        }));
+        if (clean.length < 5) throw new Error('short candles');
+        return clean;
+      });
+  }
+  function candlesFromSeries(series, stepMs) {
+    if (!Array.isArray(series) || series.length < 2) return [];
+    var vals = series.map(Number).filter(function (v) { return isFinite(v) && v > 0; });
+    if (vals.length < 2) return [];
+    var now = Date.now(), out = [];
+    for (var i = 1; i < vals.length; i++) {
+      out.push({
+        t: now - (vals.length - 1 - i) * stepMs,
+        o: vals[i - 1], c: vals[i],
+        h: Math.max(vals[i - 1], vals[i]), l: Math.min(vals[i - 1], vals[i])
+      });
+    }
+    return out;
+  }
+  function setCandles(sym, candles, source) {
+    if (!candles || candles.length < 3) return false;
+    CANDLES[sym] = { candles: candles, source: source, updated: Date.now() };
+    return true;
+  }
+  function loadAllCandles() {
+    var jobs = ASSET_ORDER.map(function (sym) {
+      return loadCandlesFor(sym).then(function (candles) {
+        setCandles(sym, candles, ASSETS[sym].type === 'crypto' ? 'Biquote · 4h bars' : 'Biquote · daily bars');
+      }).catch(function () {
+        var s = SERIES[sym] && SERIES[sym].series;
+        var fallback = candlesFromSeries(s, ASSETS[sym].type === 'crypto' ? 3 * 3600 * 1000 : 86400 * 1000);
+        if (fallback.length >= 3) setCandles(sym, fallback, 'Approx. fallback from price history');
+      });
+    });
+    return Promise.allSettled(jobs);
+  }
+  function refreshAnalysis(sym) {
+    var cd = CANDLES[sym];
+    if (!cd) return;
+    var live = SERIES[sym] && isFinite(SERIES[sym].price) ? SERIES[sym].price : cd.candles[cd.candles.length - 1].c;
+    var a = analyzeAsset(sym, cd.candles, live, cd.source);
+    if (!a) return;
+    a.updated = cd.updated;
+    a.candleCount = cd.candles.length;
+    a.timeframe = ASSETS[sym].type === 'crypto' ? '4-hour candles · 30 days' : 'Daily candles · recent';
+    ANALYSIS[sym] = a;
+  }
+  function refreshAll(manual) {
+    if (refreshing) return Promise.resolve();
+    refreshing = true;
+    var btn = $('#ccRefresh');
+    if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
+    var cu = $('#ccCompassUpdated');
+    if (cu) cu.textContent = 'Refreshing…';
+    return Promise.allSettled([render(), loadAllCandles()]).then(function () {
+      ASSET_ORDER.forEach(refreshAnalysis);
+      var a = ANALYSIS[SELECTED];
+      if (a) { renderCompass(a); renderAdvanced(); } else { renderCompassLoading(); renderAdvancedEmpty(); }
+      renderSymbolChips();
+      var stamp = clock();
+      var up = $('#ccUpdated');
+      if (up) up.textContent = 'Updated ' + stamp;
+      var cu2 = $('#ccCompassUpdated');
+      if (cu2) cu2.textContent = 'Updated ' + stamp + ' · auto-refresh 2 min';
+      lastRefreshAt = Date.now();
+      refreshing = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Refresh now'; }
+    }).catch(function () {
+      refreshing = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Refresh now'; }
+    });
+  }
+  function initAutoRefresh() {
+    setInterval(function () {
+      if (!document.hidden && !refreshing) refreshAll(false);
+    }, REFRESH_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !refreshing && Date.now() - lastRefreshAt > REFRESH_MS) refreshAll(false);
+    });
+  }
+
+  /* ------------------------------------------------- compass + advanced UI */
+  function renderSymbolChips() {
+    var wrap = $('#ccSymbols');
+    if (!wrap) return;
+    wrap.innerHTML = ASSET_ORDER.map(function (sym) {
+      var a = ANALYSIS[sym];
+      var tone = a ? a.direction : '';
+      return '<button type="button" class="cc-asset-chip ' + (sym === SELECTED ? 'on ' : '') + tone + '" data-asset="' + esc(sym) + '" aria-pressed="' + (sym === SELECTED ? 'true' : 'false') + '"><i aria-hidden="true"></i>' + esc(sym) + '</button>';
+    }).join('');
+  }
+  function renderCompassLoading() {
+    var card = $('#ccCompassCard');
+    if (!card) return;
+    card.setAttribute('data-bias', 'neutral');
+    var meta = ASSETS[SELECTED] || { name: SELECTED };
+    var assetEl = $('#ccCompassAsset'); if (assetEl) assetEl.textContent = meta.name + ' · ' + SELECTED;
+    var badge = $('#ccBiasBadge'); if (badge) { badge.className = 'cc-bias-badge neutral'; badge.textContent = 'Loading'; }
+    var conv = $('#ccConviction'); if (conv) conv.innerHTML = '—<small>/10</small>';
+    var meter = $('#ccConvMeter'); if (meter) meter.style.width = '0%';
+    var line = $('#ccVerdictLine'); if (line) line.textContent = 'Reading recent candles for ' + meta.name + '…';
+    var reach = $('#ccReach'); if (reach) reach.textContent = '—';
+    var reachPct = $('#ccReachPct'); if (reachPct) reachPct.textContent = '—';
+    var drop = $('#ccDrop'); if (drop) drop.textContent = '—';
+    var dropPct = $('#ccDropPct'); if (dropPct) dropPct.textContent = '—';
+    var reasons = $('#ccReasons'); if (reasons) reasons.innerHTML = '';
+    var needle = $('#ccCompassNeedle'); if (needle) needle.style.transform = 'rotate(0deg)';
+    var hint = $('#ccDialHint'); if (hint) hint.textContent = 'Waiting for candle data';
+  }
+  function renderCompass(a) {
+    if (!a) return;
+    var card = $('#ccCompassCard');
+    if (!card) return;
+    var meta = ASSETS[a.key] || { name: a.key };
+    card.setAttribute('data-bias', a.direction);
+    var assetEl = $('#ccCompassAsset'); if (assetEl) assetEl.textContent = meta.name + ' · ' + a.key;
+    var badge = $('#ccBiasBadge');
+    if (badge) { badge.className = 'cc-bias-badge ' + a.direction; badge.textContent = a.biasLabel; }
+    var conv = $('#ccConviction'); if (conv) conv.innerHTML = esc(a.conviction.toFixed(1)) + '<small>/10</small>';
+    var meter = $('#ccConvMeter'); if (meter) meter.style.width = clamp(a.conviction * 10, 0, 100) + '%';
+    var line = $('#ccVerdictLine');
+    if (line) line.innerHTML = '<strong>' + esc(a.biasLabel) + ' · ' + esc(a.conviction.toFixed(1)) + '/10</strong> ' + esc(a.summary);
+    var reach = $('#ccReach'); if (reach) reach.textContent = fmtPrice(a.levels.reach.price);
+    var reachPct = $('#ccReachPct'); if (reachPct) reachPct.textContent = fmtPct(a.levels.reach.pct, true) + ' from ' + fmtPrice(a.price);
+    var drop = $('#ccDrop'); if (drop) drop.textContent = fmtPrice(a.levels.drop.price);
+    var dropPct = $('#ccDropPct'); if (dropPct) dropPct.textContent = fmtPct(a.levels.drop.pct, true) + ' from ' + fmtPrice(a.price);
+    var needle = $('#ccCompassNeedle'); if (needle) needle.style.transform = 'rotate(' + a.angle.toFixed(1) + 'deg)';
+    var hint = $('#ccDialHint');
+    if (hint) hint.textContent = a.timeframe + (a.approx ? ' · approx. fallback' : '') + ' · ' + (a.direction === 'bull' ? 'bullish side' : a.direction === 'bear' ? 'bearish side' : 'centre');
+    var reasons = $('#ccReasons');
+    if (reasons) reasons.innerHTML = a.reasons.slice(0, 5).map(function (r) {
+      return '<span class="cc-reason ' + esc(r.tone) + '">' + esc(r.text) + '</span>';
+    }).join('');
+  }
+  function setSelected(key) {
+    if (!ASSETS[key] || key === SELECTED) return;
+    SELECTED = key;
+    renderSymbolChips();
+    renderBotPrompts();
+    if (ANALYSIS[key]) { renderCompass(ANALYSIS[key]); renderAdvanced(); }
+    else { renderCompassLoading(); renderAdvancedEmpty(); }
+  }
+  function candleChartSvg(view, offset, e20All, e50All, a, isCrypto) {
+    var n = view.length;
+    if (!n) return '';
+    var chartW = Math.max(680, 76 + n * 8), H = 330, padL = 10, padR = 64, padT = 16, padB = 30;
+    var step = (chartW - padL - padR) / n, bodyW = clamp(step * 0.62, 2.5, 11);
+    var hi = Math.max.apply(null, view.map(function (c) { return c.h; }));
+    var lo = Math.min.apply(null, view.map(function (c) { return c.l; }));
+    var ema20 = e20All.slice(offset), ema50 = e50All.slice(offset);
+    var vals = [hi, lo, a.price];
+    ema20.forEach(function (v) { if (isFinite(v)) vals.push(v); });
+    ema50.forEach(function (v) { if (isFinite(v)) vals.push(v); });
+    hi = Math.max.apply(null, vals); lo = Math.min.apply(null, vals);
+    var pad = (hi - lo) * 0.06 || hi * 0.02 || 1;
+    hi += pad; lo -= pad;
+    function x(i) { return padL + (i + 0.5) * step; }
+    function y(p) { return padT + (hi - p) / (hi - lo) * (H - padT - padB); }
+    var out = [];
+    out.push('<svg viewBox="0 0 ' + chartW + ' ' + H + '" width="' + chartW + '" height="' + H + '" role="img" aria-label="Candlestick chart for ' + esc(ASSETS[SELECTED].name) + '">');
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + g / 4 * (H - padT - padB);
+      var gv = hi - g / 4 * (hi - lo);
+      out.push('<line class="cc-grid-line" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (chartW - padR) + '" y2="' + gy.toFixed(1) + '"/>');
+      out.push('<text class="cc-axis-text" x="' + (chartW - padR + 8) + '" y="' + (gy + 3).toFixed(1) + '">' + esc(fmtPrice(gv)) + '</text>');
+    }
+    for (var i = 0; i < n; i++) {
+      var c = view[i], cx = x(i), up = c.c >= c.o;
+      var yH = y(c.h), yL = y(c.l), yO = y(c.o), yC = y(c.c);
+      out.push('<line class="' + (up ? 'cc-wick-up' : 'cc-wick-down') + '" x1="' + cx.toFixed(1) + '" y1="' + yH.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yL.toFixed(1) + '" stroke-width="1"/>');
+      var top = Math.min(yO, yC), hgt = Math.max(1, Math.abs(yC - yO));
+      out.push('<rect class="' + (up ? 'cc-candle-up' : 'cc-candle-down') + '" x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="' + Math.min(1, bodyW / 3).toFixed(1) + '"/>');
+    }
+    function linePath(arr) {
+      var d = '', started = false;
+      for (var j = 0; j < n; j++) {
+        var v = arr[j];
+        if (!isFinite(v)) { started = false; continue; }
+        d += (started ? ' L ' : 'M ') + x(j).toFixed(1) + ' ' + y(v).toFixed(1);
+        started = true;
+      }
+      return d;
+    }
+    var d20 = linePath(ema20), d50 = linePath(ema50);
+    if (d20) out.push('<path class="cc-ema20" d="' + d20 + '"/>');
+    if (d50) out.push('<path class="cc-ema50" d="' + d50 + '"/>');
+    var lastY = y(a.price);
+    if (lastY > padT && lastY < H - padB) {
+      out.push('<line class="cc-last-line" x1="' + padL + '" y1="' + lastY.toFixed(1) + '" x2="' + (chartW - padR) + '" y2="' + lastY.toFixed(1) + '"/>');
+      out.push('<text class="cc-last-text" x="' + (chartW - padR + 8) + '" y="' + (lastY - 4).toFixed(1) + '">' + esc(fmtPrice(a.price)) + '</text>');
+    }
+    var labels = Math.min(6, n);
+    for (var l = 0; l < labels; l++) {
+      var idx = labels === 1 ? 0 : Math.round(l * (n - 1) / (labels - 1));
+      var text = chartDate(view[idx].t);
+      var anchor = l === 0 ? 'start' : l === labels - 1 ? 'end' : 'middle';
+      var lx = l === 0 ? padL : l === labels - 1 ? chartW - padR : x(idx);
+      out.push('<text class="cc-axis-text" x="' + lx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '">' + esc(text) + '</text>');
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+  function renderAdvancedEmpty() {
+    var meta = ASSETS[SELECTED] || { name: SELECTED };
+    var assetEl = $('#ccAdvAsset'); if (assetEl) assetEl.textContent = '· ' + meta.name + ' (' + SELECTED + ')';
+    var metaEl = $('#ccAdvMeta'); if (metaEl) metaEl.innerHTML = '<span class="cc-adv-badge">Waiting for candle data</span>';
+    var chart = $('#ccAdvChart'); if (chart) chart.innerHTML = '<p class="cc-loading">Loading candles for ' + esc(meta.name) + '…</p>';
+    var patterns = $('#ccAdvPatterns'); if (patterns) patterns.innerHTML = '';
+    var stats = $('#ccAdvStats'); if (stats) stats.innerHTML = '';
+  }
+  function renderAdvanced() {
+    var a = ANALYSIS[SELECTED], cd = CANDLES[SELECTED];
+    if (!a || !cd) { renderAdvancedEmpty(); return; }
+    var meta = ASSETS[SELECTED], isCrypto = meta.type === 'crypto';
+    var shortN = isCrypto ? 42 : 22;
+    var n = ADV_RANGE === 'short' ? Math.min(cd.candles.length, shortN) : cd.candles.length;
+    var offset = cd.candles.length - n;
+    var view = cd.candles.slice(offset);
+    var closes = cd.candles.map(function (c) { return c.c; });
+    var e20 = emaArr(closes, 20), e50 = emaArr(closes, 50);
+    var assetEl = $('#ccAdvAsset');
+    if (assetEl) assetEl.textContent = '· ' + meta.name + ' (' + SELECTED + ') · ' + (isCrypto ? '4-hour candles' : 'daily candles');
+    document.querySelectorAll('#ccAdvRanges [data-crange]').forEach(function (btn) {
+      var isShort = btn.getAttribute('data-crange') === 'short';
+      btn.classList.toggle('on', btn.getAttribute('data-crange') === ADV_RANGE);
+      btn.textContent = isShort ? (isCrypto ? '7 days' : '1 month') : ('All ' + cd.candles.length + ' candles');
+    });
+    var metaEl = $('#ccAdvMeta');
+    if (metaEl) {
+      metaEl.innerHTML = '<span class="cc-adv-badge">' + esc(cd.source) + '</span>' +
+        '<span class="cc-adv-badge">' + view.length + ' of ' + cd.candles.length + ' candles</span>' +
+        '<span class="cc-adv-badge">' + esc(fmtDay(view[0].t) + ' – ' + fmtDay(view[view.length - 1].t)) + '</span>' +
+        (a.approx ? '<span class="cc-adv-badge warn">Fallback · approximate candles</span>' : '') +
+        '<span class="cc-adv-badge">Updated ' + esc(clock()) + '</span>';
+    }
+    var chart = $('#ccAdvChart');
+    if (chart) chart.innerHTML = candleChartSvg(view, offset, e20, e50, a, isCrypto);
+    var patterns = $('#ccAdvPatterns');
+    if (patterns) patterns.innerHTML = a.patterns.map(function (p) {
+      return '<div class="cc-pattern ' + esc(p.tone) + '"><span>' + esc(p.label) + '</span><strong>' + esc(p.value) + '</strong><em>' + esc(p.detail) + '</em></div>';
+    }).join('');
+    var stats = $('#ccAdvStats');
+    if (stats) stats.innerHTML = a.indicators.map(function (it) {
+      return '<div class="cc-ind"><span>' + esc(it.label) + '</span><b>' + esc(it.value) + '</b></div>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------ rule-based compass bot */
+  var BOT_ALIASES = {
+    BTC: ['btc', 'bitcoin'], ETH: ['eth', 'ethereum'], SOL: ['sol', 'solana'], XRP: ['xrp', 'ripple'],
+    AAPL: ['aapl', 'apple'], NVDA: ['nvda', 'nvidia'], MSFT: ['msft', 'microsoft'], GOOGL: ['googl', 'google', 'alphabet']
+  };
+  function wordsOf(q) {
+    return String(q || '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim().split(' ').filter(Boolean);
+  }
+  function assetsInQuery(q) {
+    var words = wordsOf(q), out = [];
+    Object.keys(BOT_ALIASES).forEach(function (key) {
+      for (var i = 0; i < BOT_ALIASES[key].length; i++) {
+        if (words.indexOf(BOT_ALIASES[key][i]) > -1) { out.push(key); break; }
+      }
+    });
+    return out;
+  }
+  function addChatMessage(role, text) {
+    var log = $('#ccBotLog');
+    if (!log) return;
+    var div = document.createElement('div');
+    div.className = 'cc-msg ' + role;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+  function botReply(raw) {
+    var q = String(raw || '').trim();
+    if (!q) return '';
+    var lower = q.toLowerCase();
+    var words = wordsOf(q);
+    var found = assetsInQuery(q);
+    var key = found.length ? found[0] : SELECTED;
+    var a = ANALYSIS[key];
+    var meta = ASSETS[key] || { name: key, sym: key };
+    var label = meta.name + ' (' + key + ')';
+    var fallback = 'I only use fixed rules and market data on this page, so I cannot analyse that question. Try: "Should I buy or short ' + SELECTED + '?", "Where could ' + SELECTED + ' reach or drop?", "What pattern is ' + SELECTED + ' showing?", or "Compare BTC and ETH".';
+    if (['hi', 'hello', 'hey', 'yo'].indexOf(words[0]) > -1 || lower.indexOf('what can you') > -1 || words.indexOf('help') > -1) {
+      return 'I am the CoinCompass rule-based bot. I read the live candles and explain the compass signal, conviction score, patterns, estimated reach and drop levels, and the money check.\nTry: "Should I buy or short BTC?", "Where could ETH drop?", "What pattern is AAPL showing?", "Compare BTC and ETH", or "I earn 2400 and spend 1450".';
+    }
+    var nums = (lower.replace(/,/g, '').match(/[0-9]+(?:\.[0-9]+)?/g) || []).map(Number);
+    if (/(earn|income|take.?home|spend|budget|save|left|money check)/.test(lower) && nums.length >= 2) {
+      var income = nums[0], essentials = nums[1];
+      var free = income - essentials;
+      var rate = income > 0 ? free / income * 100 : 0;
+      return 'Money check: £' + Math.round(free).toLocaleString('en-GB') + ' left each month (' + rate.toFixed(0) + '% savings rate, about £' + Math.round(free * 12).toLocaleString('en-GB') + ' a year). Use the Monthly money check card to save these numbers on this device.';
+    }
+    if (lower.indexOf('compare') > -1 || lower.indexOf(' vs') > -1 || lower.indexOf('versus') > -1 || lower.indexOf('better') > -1) {
+      var pair = [];
+      found.forEach(function (k) { if (pair.length < 2 && pair.indexOf(k) === -1) pair.push(k); });
+      if (pair.length < 2) {
+        var other = (pair[0] || SELECTED) === 'BTC' ? 'ETH' : 'BTC';
+        if (pair.indexOf(other) === -1) pair.push(other);
+        if (pair.length < 2) pair = ['BTC', 'ETH'];
+      }
+      var lines = pair.map(function (k) {
+        var x = ANALYSIS[k];
+        var nm = ASSETS[k] ? ASSETS[k].name + ' (' + k + ')' : k;
+        if (!x) return nm + ': data is still loading.';
+        return nm + ': ' + x.biasLabel + ' ' + x.conviction.toFixed(1) + '/10, ' + x.trend.name.toLowerCase() + ', ' + x.pattern.name.toLowerCase() + '. Est. reach ' + fmtPrice(x.levels.reach.price) + ' (' + fmtPct(x.levels.reach.pct, true) + '), est. drop ' + fmtPrice(x.levels.drop.price) + ' (' + fmtPct(x.levels.drop.pct, true) + ').';
+      });
+      return 'Comparison (rule-based, not advice):\n' + lines.join('\n');
+    }
+    if (/where|reach|drop|target|support|resistance|level|upside|downside/.test(lower)) {
+      if (!a) return label + ' candle data is still loading or unavailable. Press "Refresh now" in the Market compass and ask again.';
+      return label + ' — rule-based levels, not a forecast:\n• Estimated reach (resistance): ' + fmtPrice(a.levels.reach.price) + ' (' + fmtPct(a.levels.reach.pct, true) + ' from ' + fmtPrice(a.price) + ')\n• Estimated drop (support): ' + fmtPrice(a.levels.drop.price) + ' (' + fmtPct(a.levels.drop.pct, true) + ')\nSet from recent swing highs/lows and ATR volatility. Current bias: ' + a.biasLabel.toLowerCase() + ' at ' + a.conviction.toFixed(1) + '/10. Not financial advice.';
+    }
+    if (/pattern|candle|technical|rsi|macd|ema|trend|structure|breakout|breakdown|chart/.test(lower)) {
+      if (!a) return label + ' candle data is still loading or unavailable. Press "Refresh now" and ask again.';
+      return label + ' — what the rules see:\n• Trend: ' + a.trend.name + ' (' + a.trend.detail + ')\n• Latest candle: ' + a.pattern.name + ' — ' + a.pattern.detail + '\n• Structure: ' + a.structure.name + ' — ' + a.structure.detail + '\n• 20-bar range: ' + a.breakout.name + ' — ' + a.breakout.detail + '\n• Momentum: RSI ' + a.rsi.toFixed(1) + ' (' + a.rsiZone + '), MACD ' + (a.macd > a.macdSig ? 'above' : 'below') + ' its signal.\nFixed rules on ' + a.source.toLowerCase() + ', not financial advice.';
+    }
+    if (/price|quote|how much|trading at|worth/.test(lower) && !/buy|short|sell|should/.test(lower)) {
+      if (!a) return label + ' data is still loading or unavailable. Press "Refresh now" and ask again.';
+      return label + ' is ' + fmtPrice(a.price) + (a.change24h != null ? ' (' + (a.change24h > 0 ? '+' : '') + a.change24h.toFixed(2) + '% over 24h)' : '') + '. Latest candle source: ' + a.source + '.';
+    }
+    if (/should i|buy|short|sell|long|signal|outlook|bull|bear|invest|trade|conviction|compass|best/.test(lower) || found.length) {
+      if (!a) return label + ' candle data is still loading or unavailable. Press "Refresh now" and ask again.';
+      var actionLine = a.action === 'Wait' ? 'Wait — the rules are mixed (conviction ' + a.conviction.toFixed(1) + '/10).' : a.action === 'Buy' ? 'Buy bias — conviction ' + a.conviction.toFixed(1) + '/10.' : 'Short bias — conviction ' + a.conviction.toFixed(1) + '/10.';
+      return label + ' — rule-based view, not financial advice:\n' + actionLine + '\n' + a.summary + '\nKey reasons: ' + a.reasons.map(function (r) { return r.text; }).slice(0, 4).join(' ') + '\nEstimated reach ' + fmtPrice(a.levels.reach.price) + ' (' + fmtPct(a.levels.reach.pct, true) + '); estimated drop ' + fmtPrice(a.levels.drop.price) + ' (' + fmtPct(a.levels.drop.pct, true) + ').';
+    }
+    return fallback;
+  }
+  function renderBotPrompts() {
+    var wrap = $('#ccBotPrompts');
+    if (!wrap) return;
+    var other = SELECTED === 'BTC' ? 'ETH' : 'BTC';
+    var prompts = [
+      'Should I buy or short ' + SELECTED + '?',
+      'Where could ' + SELECTED + ' reach or drop?',
+      'What pattern is ' + SELECTED + ' showing?',
+      'Compare ' + SELECTED + ' and ' + other
+    ];
+    wrap.innerHTML = prompts.map(function (p) {
+      return '<button type="button" data-bot-prompt="' + esc(p) + '">' + esc(p) + '</button>';
+    }).join('');
+  }
+  function initBot() {
+    renderBotPrompts();
+    addChatMessage('bot', 'Hi — I am the CoinCompass rule-based bot. I use the candles on this page to explain the buy/short bias, conviction, patterns, estimated reach and drop, and the money check. Pick a suggested question or type your own.');
+    var form = $('#ccBotForm');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = $('#ccBotInput');
+      var q = input ? input.value.trim() : '';
+      if (!q) return;
+      addChatMessage('user', q);
+      if (input) input.value = '';
+      addChatMessage('bot', botReply(q));
+    });
+    var prompts = $('#ccBotPrompts');
+    if (prompts) prompts.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-bot-prompt]');
+      if (!btn || !form) return;
+      var input = $('#ccBotInput');
+      if (input) input.value = btn.getAttribute('data-bot-prompt');
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+    var ask = $('#ccAskBot');
+    if (ask) ask.addEventListener('click', function () {
+      var bot = $('#ccBot');
+      if (bot) bot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var input = $('#ccBotInput');
+      if (input) setTimeout(function () { input.focus(); }, 350);
+    });
+  }
+  function initCompass() {
+    renderSymbolChips();
+    renderBotPrompts();
+    var symWrap = $('#ccSymbols');
+    if (symWrap) symWrap.addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-asset]');
+      if (chip) setSelected(chip.getAttribute('data-asset'));
+    });
+    var refreshBtn = $('#ccRefresh');
+    if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshAll(true); });
+    var ranges = $('#ccAdvRanges');
+    if (ranges) ranges.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-crange]');
+      if (!btn) return;
+      ADV_RANGE = btn.getAttribute('data-crange');
+      renderAdvanced();
+    });
+    var strip = $('#ccStrip');
+    if (strip) strip.addEventListener('click', function (e) {
+      var cell = e.target.closest('[data-strip]');
+      if (cell) setSelected(cell.getAttribute('data-strip'));
+    });
+  }
+
   function init() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.style.scrollBehavior = 'auto';
@@ -1019,8 +1921,11 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     initTabs();
     initMoney();
     initDetail();
+    initCompass();
+    initBot();
     renderNext();
-    render();
+    refreshAll(false);
+    initAutoRefresh();
     $('#ccShuffle').addEventListener('click', renderNext);
     initExit();
   }
