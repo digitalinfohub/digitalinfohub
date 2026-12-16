@@ -164,6 +164,7 @@ def strip_ads(html: str) -> str:
     html = re.sub(r'<div class="ad-box-inline".*?</div>\s*</div>\n?', "", html, flags=re.S)
     html = re.sub(r'<div class="ad-container".*?</div>\n?', "", html, flags=re.S)
     html = re.sub(r'<div class="ad-box".*?</div>\n?', "", html, flags=re.S)
+    html = re.sub(r'<div[^>]*class="[^"]*\bhub-ad\b[^"]*"[^>]*>\s*</div>\n?', "", html)
     html = re.sub(r'<div class="dih-ad-gap"[^>]*></div>\n?', "", html)
     html = re.sub(r'<ins class="adsbygoogle.*?</ins>\n?', "", html, flags=re.S)
     html = re.sub(r"<script>\s*\(adsbygoogle = window\.adsbygoogle.*?</script>\n?", "", html, flags=re.S)
@@ -325,9 +326,9 @@ def plan(rel: Path) -> list[str]:
         return ["display"]
     if parts[0] == "post":
         return ["in_article", "display"]
-    if name in {
-        "software.html", "blog.html", "news.html", "techproducts.html", "techtopics.html", "games.html",
-    }:
+    if name in {"software.html", "blog.html"}:
+        return ["in_feed", "display"]
+    if name in {"news.html", "techproducts.html", "techtopics.html", "games.html"}:
         return ["in_feed"]
     if parts[0] == "software":
         return ["display"]
@@ -413,7 +414,17 @@ def inject(html: str, rel: Path) -> str:
             if not placed_any:
                 html = _insert(html, "display", ("</main>",))
         elif rel.parts and rel.parts[0] == "games":
-            html = _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))
+            placed = _before(html, ('<div class="hub-grid"',), unit("display"))
+            html = placed if placed is not None else _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))
+        elif rel.name == "software.html":
+            m = re.search(r'<div class="section-head"[^>]*>\s*<div>\s*<div class="eyebrow">AI Assistants</div>', html)
+            if m:
+                html = html[:m.start()] + unit("display") + "\n" + html[m.start():]
+            else:
+                html = _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "</main>"))
+        elif rel.name == "blog.html":
+            placed = _before(html, ('<div class="lifestyle-shelves"',), unit("display"))
+            html = placed if placed is not None else _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "</main>"))
         elif rel.parts and rel.parts[0] == "software":
             placed = _before(html, ("<main",), unit("display"))
             html = placed if placed is not None else _insert(html, "display", ("</main>",))
