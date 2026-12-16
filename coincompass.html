@@ -1639,7 +1639,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     var dropPct = $('#ccDropPct'); if (dropPct) dropPct.textContent = fmtPct(a.levels.drop.pct, true) + ' from ' + fmtPrice(a.price);
     var needle = $('#ccCompassNeedle'); if (needle) needle.style.transform = 'rotate(' + a.angle.toFixed(1) + 'deg)';
     var hint = $('#ccDialHint');
-    if (hint) hint.textContent = a.timeframe + (a.approx ? ' · approx. fallback' : '') + ' · ' + (a.direction === 'bull' ? 'bullish side' : a.direction === 'bear' ? 'bearish side' : 'centre');
+    if (hint) hint.textContent = a.timeframe + (a.approx ? ' · approx. fallback' : '') + ' · ' + (a.direction === 'bull' ? 'bullish' : a.direction === 'bear' ? 'bearish' : 'neutral');
     var reasons = $('#ccReasons');
     if (reasons) reasons.innerHTML = a.reasons.slice(0, 5).map(function (r) {
       return '<span class="cc-reason ' + esc(r.tone) + '">' + esc(r.text) + '</span>';
