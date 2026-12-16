@@ -14,7 +14,7 @@ from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
 ADS_INIT_VERSION = "20270311"
-SITE_JS_VERSION = "20270311"
+SITE_JS_VERSION = "20270312"
 NEWS_JS_VERSION = "20270311"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"

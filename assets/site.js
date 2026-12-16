@@ -1178,7 +1178,7 @@
   (function loadPlatform() {
     if (window.__dihPlatform || document.querySelector('script[data-dih-platform]')) return;
     var tag = document.createElement('script');
-    tag.src = '/assets/platform.js?v=20270311';
+    tag.src = '/assets/platform.js?v=20270312';
     tag.defer = true;
     tag.setAttribute('data-dih-platform', '');
     document.head.appendChild(tag);

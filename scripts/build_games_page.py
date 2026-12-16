@@ -58,7 +58,7 @@ page = (
     + BODY
     + '\n'
     + FOOTER
-    + '\n<script src="/assets/site.js?v=20270311" defer></script>\n</body>\n</html>\n'
+    + '\n<script src="/assets/site.js?v=20270312" defer></script>\n</body>\n</html>\n'
 )
 (ROOT / "games.html").write_text(page, encoding="utf-8")
 print("wrote games.html", len(page), "bytes")
