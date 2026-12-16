@@ -892,6 +892,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   var ANALYSIS = {};
   var SELECTED = 'BTC';
   var ADV_RANGE = 'full';
+  var ADV_VIEW_KEY = '';
   var REFRESH_MS = 120000;
   var refreshing = false;
   var lastRefreshAt = 0;
@@ -915,8 +916,9 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     if (!isFinite(n)) return '—';
     return n >= 1000 ? '$' + Math.round(n).toLocaleString('en-US') : '$' + Number(n).toFixed(2);
   }
-  function clock() {
-    return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  function clock(ms) {
+    var d = ms ? new Date(ms) : new Date();
+    return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   }
   function setStatus(text, off) {
     var el = $('#ccStatus');
@@ -1022,6 +1024,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function openDetail(key) {
     var entry = SERIES[key];
     if (!entry) return;
+    setSelected(key);
     MODAL.key = key;
     MODAL.range = '7';
     var modal = $('#ccModal');
@@ -1067,7 +1070,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function initDetail() {
     document.addEventListener('click', function (e) {
       var tileEl = e.target.closest('.cc-tile');
-      if (tileEl && tileEl.dataset.key) { setSelected(tileEl.dataset.key); openDetail(tileEl.dataset.key); }
+      if (tileEl && tileEl.dataset.key) openDetail(tileEl.dataset.key);
       if (e.target.closest('[data-cc-close]')) closeDetail();
       var rangeBtn = e.target.closest('[data-range]');
       if (rangeBtn) { MODAL.range = rangeBtn.dataset.range; renderDetail(); }
@@ -1368,6 +1371,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function analyzeAsset(key, candles, livePrice, source) {
     var meta = ASSETS[key];
     if (!meta || !candles || candles.length < 3) return null;
+    var limitedHistory = candles.length < 20;
     var closes = candles.map(function (c) { return c.c; });
     var price = isFinite(livePrice) && livePrice > 0 ? Number(livePrice) : closes[closes.length - 1];
     var e20 = emaArr(closes, 20), e50 = emaArr(closes, 50);
@@ -1443,7 +1447,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     var st = structurePattern(candles);
     if (st.tone === 'bull') score += 0.5;
     else if (st.tone === 'bear') score -= 0.5;
-    var finalScore = Math.round(clamp(score, -10, 10) * 10) / 10;
+    var finalScore = limitedHistory ? 0 : Math.round(clamp(score, -10, 10) * 10) / 10;
     var direction = finalScore >= 1.5 ? 'bull' : finalScore <= -1.5 ? 'bear' : 'neutral';
     var action = finalScore >= 1.5 ? 'Buy' : finalScore <= -1.5 ? 'Short' : 'Wait';
     var biasLabel = action === 'Buy' ? 'Buy bias' : action === 'Short' ? 'Short bias' : 'Wait';
@@ -1451,15 +1455,23 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     var angle = direction === 'neutral' ? clamp(finalScore * 8, -12, 12) : clamp(finalScore * 7.2, -72, 72);
     var lv = findLevels(candles, price, atr);
     var atrPct = price > 0 ? atr / price * 100 : 0;
-    var summary = action === 'Wait'
-      ? 'The rules are mixed. Wait for a clearer trend or breakout before acting.'
-      : (direction === 'bull' ? 'The rules lean bullish' : 'The rules lean bearish') + ': ' + trend.name.toLowerCase() + ', RSI ' + rsi.toFixed(1) + ', and ' + breakout.name.toLowerCase() + '.';
+    var summary = limitedHistory
+      ? 'Only ' + candles.length + (String(source || '').indexOf('Approx') === 0 ? ' approximate' : '') + ' candles are available — too few for a reliable rule-based signal. Wait for more history.'
+      : action === 'Wait'
+        ? 'The rules are mixed. Wait for a clearer trend or breakout before acting.'
+        : (direction === 'bull' ? 'The rules lean bullish' : 'The rules lean bearish') + ': ' + trend.name.toLowerCase() + ', RSI ' + rsi.toFixed(1) + ', and ' + breakout.name.toLowerCase() + '.';
     var reasons = [
       { tone: trend.tone, text: trendChip },
       { tone: rsiTone, text: 'RSI ' + rsi.toFixed(1) + ' · ' + rsiZone }
     ];
     if (pat.score !== 0) reasons.push({ tone: pat.tone, text: pat.name });
     reasons.push({ tone: breakout.tone, text: breakout.name });
+    if (limitedHistory) {
+      reasons = [
+        { tone: 'neutral', text: 'Only ' + candles.length + ' candles available' },
+        { tone: 'neutral', text: 'Needs 20+ bars for a directional score' }
+      ];
+    }
     var momentumTone = (macd > macdSig && rsi >= 50) ? 'bull' : (macd < macdSig && rsi < 50) ? 'bear' : 'neutral';
     var patterns = [
       { label: 'Trend', value: trend.name, detail: trend.detail, tone: trend.tone },
@@ -1477,6 +1489,16 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       { label: 'MACD hist', value: fmtOsc(hist) },
       { label: 'Bars', value: String(candles.length) }
     ];
+    if (limitedHistory) {
+      patterns = [
+        { label: 'History', value: 'Too few candles', detail: 'Only ' + candles.length + ' bars are available. Pattern rules need at least 20 bars.', tone: 'neutral' },
+        { label: 'Estimated range', value: fmtPrice(lv.reach.price) + ' / ' + fmtPrice(lv.drop.price), detail: 'Very rough ATR range from limited data. Wait for more history.', tone: 'neutral' }
+      ];
+      indicators = [
+        { label: 'Bars', value: String(candles.length) },
+        { label: 'Signal', value: 'Paused (thin data)' }
+      ];
+    }
     return {
       key: key, price: price, score: finalScore, conviction: conviction,
       action: action, direction: direction, biasLabel: biasLabel, angle: angle,
@@ -1485,7 +1507,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       macd: macd, macdSig: macdSig, hist: hist,
       ema20: ema20, ema50: ema50, atr: atr, atrPct: atrPct,
       levels: lv, reasons: reasons, patterns: patterns, indicators: indicators,
-      summary: summary, source: source || 'Candles', approx: String(source || '').indexOf('Approx') === 0,
+      summary: summary, limited: limitedHistory, source: source || 'Candles', approx: String(source || '').indexOf('Approx') === 0,
       change24h: SERIES[key] && isFinite(SERIES[key].pct) ? SERIES[key].pct : null
     };
   }
@@ -1536,16 +1558,23 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     return true;
   }
   function loadAllCandles() {
-    var jobs = ASSET_ORDER.map(function (sym) {
+    return Promise.all(ASSET_ORDER.map(function (sym) {
       return loadCandlesFor(sym).then(function (candles) {
         setCandles(sym, candles, ASSETS[sym].type === 'crypto' ? 'Biquote · 4h bars' : 'Biquote · daily bars');
+        return { sym: sym, ok: true };
       }).catch(function () {
-        var s = SERIES[sym] && SERIES[sym].series;
-        var fallback = candlesFromSeries(s, ASSETS[sym].type === 'crypto' ? 3 * 3600 * 1000 : 86400 * 1000);
-        if (fallback.length >= 3) setCandles(sym, fallback, 'Approx. fallback from price history');
+        return { sym: sym, ok: false };
       });
+    }));
+  }
+  function applyCandleFallbacks(results) {
+    (results || []).forEach(function (r) {
+      if (!r || r.ok) return;
+      var sym = r.sym;
+      var s = SERIES[sym] && SERIES[sym].series;
+      var fallback = candlesFromSeries(s, ASSETS[sym].type === 'crypto' ? 3 * 3600 * 1000 : 86400 * 1000);
+      if (fallback.length >= 3) setCandles(sym, fallback, 'Approx. fallback from price history');
     });
-    return Promise.allSettled(jobs);
   }
   function refreshAnalysis(sym) {
     var cd = CANDLES[sym];
@@ -1553,19 +1582,19 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     var live = SERIES[sym] && isFinite(SERIES[sym].price) ? SERIES[sym].price : cd.candles[cd.candles.length - 1].c;
     var a = analyzeAsset(sym, cd.candles, live, cd.source);
     if (!a) return;
-    a.updated = cd.updated;
-    a.candleCount = cd.candles.length;
     a.timeframe = ASSETS[sym].type === 'crypto' ? '4-hour candles · 30 days' : 'Daily candles · recent';
     ANALYSIS[sym] = a;
   }
-  function refreshAll(manual) {
+  function refreshAll() {
     if (refreshing) return Promise.resolve();
     refreshing = true;
     var btn = $('#ccRefresh');
     if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
     var cu = $('#ccCompassUpdated');
     if (cu) cu.textContent = 'Refreshing…';
-    return Promise.allSettled([render(), loadAllCandles()]).then(function () {
+    return Promise.allSettled([render(), loadAllCandles()]).then(function (results) {
+      var candleRes = results[1] && results[1].status === 'fulfilled' ? results[1].value : [];
+      applyCandleFallbacks(candleRes);
       ASSET_ORDER.forEach(refreshAnalysis);
       var a = ANALYSIS[SELECTED];
       if (a) { renderCompass(a); renderAdvanced(); } else { renderCompassLoading(); renderAdvancedEmpty(); }
@@ -1585,10 +1614,10 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   }
   function initAutoRefresh() {
     setInterval(function () {
-      if (!document.hidden && !refreshing) refreshAll(false);
+      if (!document.hidden && !refreshing) refreshAll();
     }, REFRESH_MS);
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && !refreshing && Date.now() - lastRefreshAt > REFRESH_MS) refreshAll(false);
+      if (!document.hidden && !refreshing && Date.now() - lastRefreshAt > REFRESH_MS) refreshAll();
     });
   }
 
@@ -1596,11 +1625,16 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function renderSymbolChips() {
     var wrap = $('#ccSymbols');
     if (!wrap) return;
+    var hadFocus = wrap.contains(document.activeElement);
     wrap.innerHTML = ASSET_ORDER.map(function (sym) {
       var a = ANALYSIS[sym];
       var tone = a ? a.direction : '';
       return '<button type="button" class="cc-asset-chip ' + (sym === SELECTED ? 'on ' : '') + tone + '" data-asset="' + esc(sym) + '" aria-pressed="' + (sym === SELECTED ? 'true' : 'false') + '"><i aria-hidden="true"></i>' + esc(sym) + '</button>';
     }).join('');
+    if (hadFocus) {
+      var active = wrap.querySelector('.on');
+      if (active) active.focus({ preventScroll: true });
+    }
   }
   function renderCompassLoading() {
     var card = $('#ccCompassCard');
@@ -1653,7 +1687,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     if (ANALYSIS[key]) { renderCompass(ANALYSIS[key]); renderAdvanced(); }
     else { renderCompassLoading(); renderAdvancedEmpty(); }
   }
-  function candleChartSvg(view, offset, e20All, e50All, a, isCrypto) {
+  function candleChartSvg(view, offset, e20All, e50All, a) {
     var n = view.length;
     if (!n) return '';
     var chartW = Math.max(680, 76 + n * 8), H = 330, padL = 10, padR = 64, padT = 16, padB = 30;
@@ -1744,10 +1778,17 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         '<span class="cc-adv-badge">' + view.length + ' of ' + cd.candles.length + ' candles</span>' +
         '<span class="cc-adv-badge">' + esc(fmtDay(view[0].t) + ' – ' + fmtDay(view[view.length - 1].t)) + '</span>' +
         (a.approx ? '<span class="cc-adv-badge warn">Fallback · approximate candles</span>' : '') +
-        '<span class="cc-adv-badge">Updated ' + esc(clock()) + '</span>';
+        '<span class="cc-adv-badge">Updated ' + esc(clock(cd.updated)) + '</span>';
     }
     var chart = $('#ccAdvChart');
-    if (chart) chart.innerHTML = candleChartSvg(view, offset, e20, e50, a, isCrypto);
+    if (chart) {
+      var sc = chart.parentElement;
+      var viewKey = SELECTED + ':' + ADV_RANGE;
+      var stickRight = viewKey !== ADV_VIEW_KEY || !sc || (sc.scrollWidth - sc.scrollLeft - sc.clientWidth < 24);
+      chart.innerHTML = candleChartSvg(view, offset, e20, e50, a);
+      if (sc && stickRight) sc.scrollLeft = sc.scrollWidth;
+      ADV_VIEW_KEY = viewKey;
+    }
     var patterns = $('#ccAdvPatterns');
     if (patterns) patterns.innerHTML = a.patterns.map(function (p) {
       return '<div class="cc-pattern ' + esc(p.tone) + '"><span>' + esc(p.label) + '</span><strong>' + esc(p.value) + '</strong><em>' + esc(p.detail) + '</em></div>';
@@ -1764,16 +1805,20 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     AAPL: ['aapl', 'apple'], NVDA: ['nvda', 'nvidia'], MSFT: ['msft', 'microsoft'], GOOGL: ['googl', 'google', 'alphabet']
   };
   function wordsOf(q) {
-    return String(q || '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim().split(' ').filter(Boolean);
+    return String(q || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
   }
   function assetsInQuery(q) {
-    var words = wordsOf(q), out = [];
+    var words = wordsOf(q), hits = [];
     Object.keys(BOT_ALIASES).forEach(function (key) {
-      for (var i = 0; i < BOT_ALIASES[key].length; i++) {
-        if (words.indexOf(BOT_ALIASES[key][i]) > -1) { out.push(key); break; }
-      }
+      var pos = -1;
+      BOT_ALIASES[key].forEach(function (alias) {
+        var i = words.indexOf(alias);
+        if (i > -1 && (pos === -1 || i < pos)) pos = i;
+      });
+      if (pos > -1) hits.push({ key: key, pos: pos });
     });
-    return out;
+    hits.sort(function (a, b) { return a.pos - b.pos; });
+    return hits.map(function (h) { return h.key; });
   }
   function addChatMessage(role, text) {
     var log = $('#ccBotLog');
@@ -1827,6 +1872,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     }
     if (/pattern|candle|technical|rsi|macd|ema|trend|structure|breakout|breakdown|chart/.test(lower)) {
       if (!a) return label + ' candle data is still loading or unavailable. Press "Refresh now" and ask again.';
+      if (a.limited) return label + ' — only ' + a.indicators[0].value + ' approximate candles are available. Pattern rules need at least 20 bars, so the directional signal is paused. Not financial advice.';
       return label + ' — what the rules see:\n• Trend: ' + a.trend.name + ' (' + a.trend.detail + ')\n• Latest candle: ' + a.pattern.name + ' — ' + a.pattern.detail + '\n• Structure: ' + a.structure.name + ' — ' + a.structure.detail + '\n• 20-bar range: ' + a.breakout.name + ' — ' + a.breakout.detail + '\n• Momentum: RSI ' + a.rsi.toFixed(1) + ' (' + a.rsiZone + '), MACD ' + (a.macd > a.macdSig ? 'above' : 'below') + ' its signal.\nFixed rules on ' + a.source + ', not financial advice.';
     }
     if (/price|quote|how much|trading at|worth/.test(lower) && !/buy|short|sell|should/.test(lower)) {
@@ -1886,14 +1932,13 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   }
   function initCompass() {
     renderSymbolChips();
-    renderBotPrompts();
     var symWrap = $('#ccSymbols');
     if (symWrap) symWrap.addEventListener('click', function (e) {
       var chip = e.target.closest('[data-asset]');
       if (chip) setSelected(chip.getAttribute('data-asset'));
     });
     var refreshBtn = $('#ccRefresh');
-    if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshAll(true); });
+    if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshAll(); });
     var ranges = $('#ccAdvRanges');
     if (ranges) ranges.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-crange]');
@@ -1918,7 +1963,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     initCompass();
     initBot();
     renderNext();
-    refreshAll(false);
+    refreshAll();
     initAutoRefresh();
     $('#ccShuffle').addEventListener('click', renderNext);
     initExit();
