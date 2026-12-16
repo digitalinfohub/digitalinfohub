@@ -14,6 +14,7 @@ from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
 ADS_INIT_VERSION = "20270311"
+SITE_JS_VERSION = "20270311"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
 
@@ -184,6 +185,11 @@ def strip_ad_code(html: str) -> str:
     return html
 
 
+def ensure_asset_versions(html: str) -> str:
+    """Bust the shared site.js cache when platform.js loading changes."""
+    return re.sub(r'/assets/site\.js\?v=\d+', f'/assets/site.js?v={SITE_JS_VERSION}', html)
+
+
 def ensure_head(html: str) -> str:
     html = re.sub(r'<link[^>]*data-dih-preconnect[^>]*>\n?', "", html)
     html = re.sub(r'<script data-dih-ads-setup>.*?</script>\n?', "", html, flags=re.S)
@@ -352,6 +358,7 @@ def inject(html: str, rel: Path) -> str:
     if rel.as_posix() in NO_AD_PAGES:
         return strip_ad_code(html)
     html = strip_ads(html)
+    html = ensure_asset_versions(html)
     html = ensure_head(html)
     html = ensure_bottom(html, rel)
     html = ensure_ads_init(html)
