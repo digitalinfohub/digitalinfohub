@@ -13,8 +13,15 @@ import re
 from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
+ADS_INIT_VERSION = "20270311"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
+
+PRECONNECT = (
+    '<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin data-dih-preconnect>\n'
+    '<link rel="preconnect" href="https://googleads.g.doubleclick.net" data-dih-preconnect>\n'
+    '<link rel="dns-prefetch" href="https://tpc.googlesyndication.com" data-dih-preconnect>'
+)
 
 ADS_SETUP = (
     '<script data-dih-ads-setup>'
@@ -24,6 +31,7 @@ ADS_SETUP = (
 )
 
 LOADER = (
+    PRECONNECT + "\n" +
     ADS_SETUP + "\n"
     '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     f'?client={ADSENSE}" crossorigin="anonymous"></script>'
@@ -177,6 +185,7 @@ def strip_ad_code(html: str) -> str:
 
 
 def ensure_head(html: str) -> str:
+    html = re.sub(r'<link[^>]*data-dih-preconnect[^>]*>\n?', "", html)
     html = re.sub(r'<script data-dih-ads-setup>.*?</script>\n?', "", html, flags=re.S)
     html = re.sub(
         r'<script[^>]*src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^"]*"[^>]*></script>\n?',
@@ -224,7 +233,7 @@ def ensure_ads_init(html: str) -> str:
         html,
     )
     html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
-    init = '<script src="/assets/ads-init.js?v=20270310" defer></script>'
+    init = f'<script src="/assets/ads-init.js?v={ADS_INIT_VERSION}" defer></script>'
     end = _last_body(html)
     if end is not None:
         return html[:end] + init + "\n" + html[end:]
@@ -237,6 +246,18 @@ def _before(html: str, markers: tuple[str, ...], block: str) -> str | None:
         if idx != -1:
             return html[:idx] + block + "\n" + html[idx:]
     return None
+
+
+def _after(html: str, marker: str, block: str) -> str | None:
+    idx = html.find(marker)
+    if idx == -1:
+        return None
+    cut = idx + len(marker)
+    return html[:cut] + "\n" + block + html[cut:]
+
+
+def _is_root_tool(rel: Path) -> bool:
+    return rel.name.startswith("tool-") or rel.name in {"pomodoro.html", "expense-tracker.html"}
 
 
 def _insert(html: str, kind: str, markers: tuple[str, ...]) -> str:
@@ -295,27 +316,19 @@ def plan(rel: Path) -> list[str]:
     parts = rel.parts
     name = rel.name
     if name == "index.html":
-        return ["display", "banner"]
+        return ["display"]
     if parts[0] == "post":
-        return ["in_article", "display", "banner"]
-    if name == "software.html":
-        return ["in_feed", "display"]
+        return ["in_article", "display"]
+    if name in {
+        "software.html", "blog.html", "news.html", "techproducts.html", "techtopics.html", "games.html",
+    }:
+        return ["in_feed"]
     if parts[0] == "software":
-        return ["display", "banner"]
-    if name == "blog.html":
-        return ["in_feed", "display", "multiplex"]
-    if name == "news.html":
-        return ["in_feed", "display"]
-    if name == "techproducts.html":
-        return ["display", "in_feed", "banner"]
-    if name == "techtopics.html":
-        return ["in_feed", "display", "multiplex"]
-    if name == "games.html":
-        return ["in_feed", "display"]
+        return ["display"]
     if parts[0] == "games":
-        return ["display", "banner"]
+        return ["display"]
     if name == "vr.html":
-        return ["display", "banner"]
+        return ["display"]
     if parts[0] == "community":
         return ["display"]
     if name == "neon-gallery.html":
@@ -324,13 +337,15 @@ def plan(rel: Path) -> list[str]:
         return ["display"]
     if name in {"digi.html", "terminal.html"}:
         return ["display"]
+    if _is_root_tool(rel):
+        return ["display"]
     if name in {
         "privacy-policy.html", "terms.html", "contact.html", "404.html", "about.html",
         "advertise.html", "services.html", "subscribe.html", "quiz.html", "settings.html",
-        "app.html", "extension.html", "offline.html", "pomodoro.html", "expense-tracker.html",
+        "app.html", "extension.html", "offline.html",
     }:
         return ["display"]
-    return ["in_article", "display", "vertical"]
+    return ["in_article", "display"]
 
 
 def inject(html: str, rel: Path) -> str:
@@ -348,7 +363,7 @@ def inject(html: str, rel: Path) -> str:
         # Static listings get the unit among the cards. Blog, software and news
         # move it at render time because their grids are built by scripts.
         if rel.name == "games.html":
-            html = _grid_infeed(html, '<div class="cabs">', '<a class="cab"', "</a>", 6, "in_feed")
+            html = _grid_infeed(html, '<div class="cabs">', '<a class="cab"', "</a>", 3, "in_feed")
         elif rel.name == "techproducts.html":
             html = _grid_infeed(html, '<div class="product-grid" id="productGrid">', '<article class="product-card"', "</article>", 3, "in_feed")
         elif rel.name == "techtopics.html":
@@ -382,10 +397,25 @@ def inject(html: str, rel: Path) -> str:
         elif rel.name == "artify-space.html":
             html = _insert(html, "display", ('<!-- DIH:ARTIFY-AD -->', "</main>"))
         elif rel.name == "index.html":
-            html = _insert(html, "display", ('<section id="homeWorld"', "</main>"))
+            placed_any = False
+            for marker in ('<section id="homeLive"', '<section id="homeWorld"'):
+                placed = _before(html, (marker,), unit("display"))
+                if placed is not None:
+                    html = placed
+                    placed_any = True
+            if not placed_any:
+                html = _insert(html, "display", ("</main>",))
         elif rel.parts and rel.parts[0] == "games":
             html = _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))
-            html = html.replace(unit("display"), '<div class="dih-ad-gap" aria-hidden="true"></div>\n' + unit("display"), 1)
+        elif rel.parts and rel.parts[0] == "software":
+            placed = _before(html, ("<main",), unit("display"))
+            html = placed if placed is not None else _insert(html, "display", ("</main>",))
+        elif _is_root_tool(rel):
+            placed = _after(html, '<div class="container">', unit("display"))
+            html = placed if placed is not None else _insert(html, "display", ("</main>",))
+        elif rel.name == "quiz.html":
+            placed = _before(html, ("<main",), unit("display"))
+            html = placed if placed is not None else _insert(html, "display", ("</main>",))
         elif "in_feed" in kinds:
             html = _insert(html, "display", ("<!-- DIH:EXPLORE -->", '<section class="dih-explore"', "</main>"))
         else:

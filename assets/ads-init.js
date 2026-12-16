@@ -1,9 +1,13 @@
 /* Digital Infohub ad starter.
    Ads load by default. Requests are non-personalized, and every slot is
-   pushed once, including units that page scripts add after first paint.
-   In-flow slots, bottom anchors and auto-link units stay visible. Only a
-   fixed anchor that sits over the top of the viewport and would paint on top
-   of the sticky header gets the dih-top-anchor-hidden class. */
+   pushed once, including units that page scripts add or move after first
+   paint. In-flow slots, bottom anchors and auto-link units stay visible.
+   Only a fixed anchor that sits over the top of the viewport and would paint
+   on top of the sticky header gets the dih-top-anchor-hidden class.
+
+   Empty slots are collapsed only after AdSense reports them as unfilled, or
+   after a long grace period when the slot has no status and no creative. A
+   pending request is never hidden just because the fill is slow. */
 (function () {
   'use strict';
   if (window.__dihAdsInit) return;
@@ -52,8 +56,16 @@
     }
   }
 
-  /* An unfilled slot has no ad in it. Collapsing that empty frame keeps the
-     page tidy; a slot that receives a creative is never touched. */
+  function markEmpty(box, empty) {
+    if (!box) return;
+    box.classList.toggle('is-ad-empty', empty);
+    var gap = box.previousElementSibling;
+    if (gap && gap.classList.contains('dih-ad-gap')) gap.classList.toggle('is-ad-empty', empty);
+  }
+
+  /* AdSense sets data-ad-status="filled" or "unfilled" on each slot. Only a
+     terminal "unfilled" status collapses the reserved box. While a request is
+     still pending there is no status, so the box keeps its reserved height. */
   function tidyEmpty() {
     var boxes = document.querySelectorAll('.dih-ad-block');
     for (var i = 0; i < boxes.length; i++) {
@@ -61,10 +73,21 @@
       var ins = box.querySelector('ins.adsbygoogle');
       if (!ins) continue;
       var status = ins.getAttribute('data-ad-status');
-      var filled = status === 'filled' || status === 'done' || !!ins.querySelector('iframe');
-      box.classList.toggle('is-ad-empty', !filled);
-      var gap = box.previousElementSibling;
-      if (gap && gap.classList.contains('dih-ad-gap')) gap.classList.toggle('is-ad-empty', !filled);
+      var filled = status === 'filled' || !!ins.querySelector('iframe');
+      if (filled) markEmpty(box, false);
+      else if (status === 'unfilled') markEmpty(box, true);
+    }
+  }
+
+  /* A blocked script never sets a status, so collapse a slot that still has
+     no creative after a generous grace period. */
+  function collapseStalled() {
+    var boxes = document.querySelectorAll('.dih-ad-block');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var ins = box.querySelector('ins.adsbygoogle');
+      if (!ins) continue;
+      if (!ins.getAttribute('data-ad-status') && !ins.querySelector('iframe')) markEmpty(box, true);
     }
   }
 
@@ -76,8 +99,7 @@
       pushSlots();
       if (++tries >= 8) {
         clearInterval(timer);
-        setTimeout(tidyEmpty, 2000);
-        setTimeout(tidyEmpty, 12000);
+        setTimeout(collapseStalled, 15000);
       }
     }, 800);
     if ('MutationObserver' in window) {
@@ -92,11 +114,17 @@
       }).observe(document.documentElement, { childList: true, subtree: true });
       new MutationObserver(function () {
         hideAnchors();
+      }).observe(document.documentElement, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['data-anchor-status', 'data-anchor-shown', 'style']
+      });
+      new MutationObserver(function () {
         tidyEmpty();
       }).observe(document.documentElement, {
         attributes: true,
         subtree: true,
-        attributeFilter: ['data-ad-status', 'data-anchor-status', 'data-anchor-shown', 'style']
+        attributeFilter: ['data-ad-status']
       });
     }
     window.addEventListener('load', pushSlots);

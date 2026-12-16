@@ -262,7 +262,7 @@
         board.innerHTML = shown.map(function (item) { return card(item, deskKey); }).join('');
         if (deskKey === 'tech' && inFeedAd) {
           var cards = board.children;
-          if (cards.length > 3) board.insertBefore(inFeedAd, cards[3]);
+          if (cards.length > 2) board.insertBefore(inFeedAd, cards[2]);
           else board.appendChild(inFeedAd);
         }
       } else if (all.length && deskKey === 'tech' && currentFilter !== 'all') {

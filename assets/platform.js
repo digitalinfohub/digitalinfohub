@@ -619,68 +619,18 @@
   }
 
   /* ----------------------------------------------------------- 4. ads */
-  function adUnit() {
-    var box = document.createElement('aside');
-    box.className = 'dih-ad-reserve';
-    box.setAttribute('aria-label', 'Advertisement');
-    box.innerHTML = '<span class="dih-ad-label">Advertisement</span>' +
-      '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>';
-    return box;
-  }
-
-  function pushAd(box) {
-    var ins = box.querySelector('ins.adsbygoogle');
-    if (ins) {
-      if (ins.getAttribute('data-dih-pushed')) return;
-      ins.setAttribute('data-dih-pushed', '1');
-    }
-    window.adsbygoogle = window.adsbygoogle || [];
-    window.adsbygoogle.requestNonPersonalizedAds = 1;
-    try { window.adsbygoogle.push({}); } catch (e) { /* blocked: reserved box stays quiet */ }
-  }
-
-  function wireAds() {
-    if (!document.querySelector('script[src*="adsbygoogle.js"]')) return;
-    if (document.body.getAttribute('data-page') === 'games') return;
-    if (/\/(community|games|settings|terminal)(\/|$)/.test(location.pathname)) return;
-    var article = document.querySelector('article');
-    var isLong = article || /\/(post|software)\//.test(location.pathname) || document.body.getAttribute('data-page') === 'post';
-    if (!isLong) return;
-    var existing = qa('ins.adsbygoogle');
-    if (existing.length >= 3) return;
-    var host = article || document.querySelector('main') || document.body;
-    var heads = qa('h2', host);
-    /* Only break between top-level blocks of the content column. Inserting a
-       unit right before the second h2 can land inside a two-column tool panel
-       and push that panel's grid out of shape. */
-    var blocks = [];
-    heads.forEach(function (h) {
-      var node = h;
-      while (node && node.parentNode && node.parentNode !== host) node = node.parentNode;
-      if (node && node.parentNode === host && blocks.indexOf(node) === -1) blocks.push(node);
-    });
-    if (heads.length >= 2 && blocks.length >= 2 && !document.querySelector('.dih-ad-reserve')) {
-      var mid = adUnit();
-      host.insertBefore(mid, blocks[1]);
-      pushAd(mid);
-    }
-    if (qa('ins.adsbygoogle').length < 2) {
-      var tail = adUnit();
-      var footer = document.querySelector('footer.dih-footer') || document.querySelector('footer');
-      if (footer && footer.parentNode) footer.parentNode.insertBefore(tail, footer);
-      else document.body.appendChild(tail);
-      pushAd(tail);
-    }
-  }
+  /* All ad slots are injected at build time (scripts/ads.py) and requested
+     once by assets/ads-init.js. Platform scripts do not create ad units or
+     push ad requests, so a page can never request the same slot twice. */
 
   /* ------------------------------------------ full-viewport games / studio */
-  /* Stage mode is an option, not a trap. Phones open it by default because the
-     extra height helps; desktop starts on the normal page. A floating control
-     opens it, the bar's Exit button leaves it, and the choice is remembered. */
+  /* Stage mode is opt-in on every screen size. Opening it by default hid the
+     normal page and its in-flow ads on phones; visitors now see the regular
+     tool or game page and can open full screen from the on-page control. */
   var STAGE_KEY = 'dih_stage';
 
   function stageDefault() {
-    try { return window.matchMedia('(max-width: 900px)').matches; } catch (e) { return false; }
+    return false;
   }
 
   function stageWanted() {
@@ -1009,10 +959,10 @@
   function boot() {
     injectStyle();
     /* v3: no page hides or removes Google ad units. */
-    /* A blocked script never sets data-ad-status, so give real fills a few
-       seconds and then collapse the labelled empty box. */
+    /* Legacy wrappers only. .dih-ad-block slots are owned by ads-init.js,
+       which waits for a terminal unfilled status or a long grace period. */
     setTimeout(function () {
-      document.querySelectorAll('.ad-box-inline,.dih-ad-slot,.dih-ad-reserve,.dih-ad-block,.hub-ad,.comm-ad').forEach(function (box) {
+      document.querySelectorAll('.ad-box-inline,.dih-ad-slot,.dih-ad-reserve,.hub-ad,.comm-ad').forEach(function (box) {
         var ins = box.querySelector('ins.adsbygoogle');
         if (!ins) return;
         if (!ins.getAttribute('data-ad-status') && !ins.querySelector('iframe')) {
@@ -1021,11 +971,12 @@
           if (gap && gap.classList.contains('dih-ad-gap')) gap.classList.add('is-ad-empty');
         }
       });
-    }, 4000);
+    }, 15000);
     wireTransitions();
     wireReadMore();
     renderRelated();
-    wireAds();
+    /* Static ad slots are injected at build time by scripts/ads.py and
+       requested by assets/ads-init.js. No runtime ad unit is injected here. */
     wireGameStage();
     wireAltGameStage();
     wireBareGameStage();
