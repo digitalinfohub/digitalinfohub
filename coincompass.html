@@ -672,12 +672,6 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     <div class="cc-compass-grid">
       <div class="cc-dial-wrap">
         <svg class="cc-dial" id="ccCompassDial" viewBox="0 0 200 200" role="img" aria-label="Market compass showing bear and bull bias">
-          <defs>
-            <radialGradient id="ccDialGlow" cx="50%" cy="45%" r="55%">
-              <stop offset="0" stop-color="rgba(76,141,255,.18)"/>
-              <stop offset="1" stop-color="rgba(76,141,255,0)"/>
-            </radialGradient>
-          </defs>
           <circle class="cc-dial-halo" cx="100" cy="100" r="93"/>
           <circle class="cc-dial-bg" cx="100" cy="100" r="82"/>
           <circle class="cc-dial-ring" cx="100" cy="100" r="67"/>
@@ -1274,12 +1268,12 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function fmtDay(ms) {
     var d = new Date(Number(ms));
     if (!isFinite(d.getTime())) return '';
-    try { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }); } catch (e) { return ''; }
+    try { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }); } catch (e) { return ''; }
   }
   function chartDate(ms) {
     var d = new Date(Number(ms));
     if (!isFinite(d.getTime())) return '';
-    try { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+    try { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return ''; }
   }
   function emaArr(vals, period) {
     if (!vals.length) return [];
@@ -1833,7 +1827,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     }
     if (/pattern|candle|technical|rsi|macd|ema|trend|structure|breakout|breakdown|chart/.test(lower)) {
       if (!a) return label + ' candle data is still loading or unavailable. Press "Refresh now" and ask again.';
-      return label + ' — what the rules see:\n• Trend: ' + a.trend.name + ' (' + a.trend.detail + ')\n• Latest candle: ' + a.pattern.name + ' — ' + a.pattern.detail + '\n• Structure: ' + a.structure.name + ' — ' + a.structure.detail + '\n• 20-bar range: ' + a.breakout.name + ' — ' + a.breakout.detail + '\n• Momentum: RSI ' + a.rsi.toFixed(1) + ' (' + a.rsiZone + '), MACD ' + (a.macd > a.macdSig ? 'above' : 'below') + ' its signal.\nFixed rules on ' + a.source.toLowerCase() + ', not financial advice.';
+      return label + ' — what the rules see:\n• Trend: ' + a.trend.name + ' (' + a.trend.detail + ')\n• Latest candle: ' + a.pattern.name + ' — ' + a.pattern.detail + '\n• Structure: ' + a.structure.name + ' — ' + a.structure.detail + '\n• 20-bar range: ' + a.breakout.name + ' — ' + a.breakout.detail + '\n• Momentum: RSI ' + a.rsi.toFixed(1) + ' (' + a.rsiZone + '), MACD ' + (a.macd > a.macdSig ? 'above' : 'below') + ' its signal.\nFixed rules on ' + a.source + ', not financial advice.';
     }
     if (/price|quote|how much|trading at|worth/.test(lower) && !/buy|short|sell|should/.test(lower)) {
       if (!a) return label + ' data is still loading or unavailable. Press "Refresh now" and ask again.';
@@ -1842,7 +1836,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     if (/should i|buy|short|sell|long|signal|outlook|bull|bear|invest|trade|conviction|compass|best/.test(lower) || found.length) {
       if (!a) return label + ' candle data is still loading or unavailable. Press "Refresh now" and ask again.';
       var actionLine = a.action === 'Wait' ? 'Wait — the rules are mixed (conviction ' + a.conviction.toFixed(1) + '/10).' : a.action === 'Buy' ? 'Buy bias — conviction ' + a.conviction.toFixed(1) + '/10.' : 'Short bias — conviction ' + a.conviction.toFixed(1) + '/10.';
-      return label + ' — rule-based view, not financial advice:\n' + actionLine + '\n' + a.summary + '\nKey reasons: ' + a.reasons.map(function (r) { return r.text; }).slice(0, 4).join(' ') + '\nEstimated reach ' + fmtPrice(a.levels.reach.price) + ' (' + fmtPct(a.levels.reach.pct, true) + '); estimated drop ' + fmtPrice(a.levels.drop.price) + ' (' + fmtPct(a.levels.drop.pct, true) + ').';
+      return label + ' — rule-based view, not financial advice:\n' + actionLine + '\n' + a.summary + '\nKey reasons: ' + a.reasons.map(function (r) { return r.text; }).slice(0, 4).join('; ') + '\nEstimated reach ' + fmtPrice(a.levels.reach.price) + ' (' + fmtPct(a.levels.reach.pct, true) + '); estimated drop ' + fmtPrice(a.levels.drop.price) + ' (' + fmtPct(a.levels.drop.pct, true) + ').';
     }
     return fallback;
   }
