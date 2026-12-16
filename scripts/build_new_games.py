@@ -170,9 +170,8 @@ def build(game):
 
     doc = doc.replace("</title>", "</title>\n" + "\n".join(meta), 1)
 
-    # AdSense: loader in the head, one unit on the start screen.
-    head_extra = "%s\n%s\n<style id=\"dih-ad-style\">%s\n%s</style>\n</head>" % (
-        ADSENSE_LOADER, SITE_CHROME_HEAD, AD_CSS, game["ad_css"])
+    # Site chrome styles only. Ads are injected at build time by scripts/ads.py.
+    head_extra = "%s\n</head>" % SITE_CHROME_HEAD
     doc, n_head = re.subn(r"</head>", lambda m: head_extra, doc, count=1, flags=re.I)
     if n_head != 1:
         raise SystemExit(f"{slug}: no </head> found")
@@ -191,42 +190,6 @@ def build(game):
     doc, n_body = re.subn(r'<body([^>]*)>', add_body, doc, count=1, flags=re.I)
     if n_body != 1:
         raise SystemExit(f"{slug}: no <body> found")
-
-    anchor = game["ad_anchor"]
-    if doc.count(anchor) != 1:
-        raise SystemExit(f"{slug}: ad anchor matched {doc.count(anchor)} times")
-    ad = AD_HTML.replace("%s", " dih-ad-light" if game["ad_light"] else "")
-    doc = doc.replace(anchor, anchor + "\n" + ad, 1)
-
-    # End-screen mount points (one per visible end screen, unique ids).
-    for mount in game["end_mounts"]:
-        marker = '<div class="dih-end-ad" id="%s"></div>' % mount["id"]
-        if mount.get("after_start_ad"):
-            doc = doc.replace(ad, ad + "\n" + marker, 1)
-            continue
-        if mount.get("after"):
-            needle = mount["after"]
-            if doc.count(needle) != 1:
-                raise SystemExit(f"{slug}: end mount anchor matched {doc.count(needle)} times: {needle}")
-            doc = doc.replace(needle, needle + "\n" + marker, 1)
-            continue
-        needle = mount["before"]
-        if doc.count(needle) != 1:
-            raise SystemExit(f"{slug}: end mount anchor matched {doc.count(needle)} times: {needle}")
-        doc = doc.replace(needle, marker + "\n" + needle, 1)
-
-    # Call the mount from each game-over / victory handler.
-    for needle, expected, box_id in game["end_hooks"]:
-        found = doc.count(needle)
-        if found != expected:
-            raise SystemExit(f"{slug}: end hook {needle!r} matched {found}, expected {expected}")
-        doc = doc.replace(needle, needle + " dihEndScreen('%s');" % box_id)
-
-    # Define the helper just before the closing body tag.
-    helper = END_HELPER.replace("%s", " dih-ad-light" if game["ad_light"] else "")
-    if doc.count("</body>") != 1:
-        raise SystemExit(f"{slug}: expected one </body>")
-    doc = doc.replace("</body>", helper + "</body>", 1)
 
     out = ROOT / "games" / (slug + ".html")
     out.write_text(doc, encoding="utf-8")

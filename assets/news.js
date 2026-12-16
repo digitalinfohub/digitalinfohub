@@ -14,7 +14,7 @@
 
   var boards = Array.prototype.slice.call(document.querySelectorAll('[data-news-feed]'));
   if (!boards.length) return;
-  var inFeedAd = document.querySelector('.dih-ad-block[data-dih-ad="in_feed"]');
+  var inFeedAd = document.querySelector('.dih-ad-block[data-dih-ad="in_feed"]:not([data-dih-ad-zone])');
 
   var statusNodes = Array.prototype.slice.call(document.querySelectorAll('[data-news-status]'));
   var updatedNodes = Array.prototype.slice.call(document.querySelectorAll('[data-news-updated]'));

@@ -25,7 +25,6 @@ head = f"""<!DOCTYPE html>
 <title>{TITLE}</title>
 <meta name="description" content="{DESC}">
 <meta name="keywords" content="free browser games, online arcade, block defender, neon horizon, perfect pour, snake, 2048, digital infohub">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -59,7 +58,7 @@ page = (
     + BODY
     + '\n'
     + FOOTER
-    + '\n<script src="/assets/site.js" defer></script>\n</body>\n</html>\n'
+    + '\n<script src="/assets/site.js?v=20270311" defer></script>\n</body>\n</html>\n'
 )
 (ROOT / "games.html").write_text(page, encoding="utf-8")
 print("wrote games.html", len(page), "bytes")

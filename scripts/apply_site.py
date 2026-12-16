@@ -1184,7 +1184,7 @@ def process(path: Path) -> bool:
     if changed:
         path.write_text(updated, encoding="utf-8")
     # Rebuilding a page must not drop its ad units: every page that passes
-    # through this pipeline is topped back up to the two-unit floor.
+    # through this pipeline is topped back up to the planned ad units.
     from ad_revenue import process as ensure_ads
     ensure_ads(path)
     return changed

@@ -15,6 +15,7 @@ from pathlib import Path
 ADSENSE = "ca-pub-5443646750699471"
 ADS_INIT_VERSION = "20270311"
 SITE_JS_VERSION = "20270311"
+NEWS_JS_VERSION = "20270311"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
 
@@ -83,8 +84,15 @@ FORMATS = {
     ),
 }
 
-# Utility screens carry no editorial content; offline also cannot load ads.
-NO_AD_PAGES = {"offline.html"}
+# Utility screens carry no editorial content; offline cannot load ads. Three
+# arcade cabinets own a permanently locked full-screen shell, so an in-flow
+# page unit would be hidden or break their flex layout. They carry no ad code.
+NO_AD_PAGES = {
+    "offline.html",
+    "games/block-defender.html",
+    "games/perfect-pour.html",
+    "games/neon-horizon.html",
+}
 
 AD_STYLE = """<style data-dih-ads>
 .dih-ad-block{width:100%;max-width:970px;margin:28px auto;padding:10px 10px 8px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center;clear:both;box-sizing:border-box;grid-column:1/-1;flex:0 0 100%}
@@ -176,19 +184,28 @@ def strip_ads(html: str) -> str:
 def strip_ad_code(html: str) -> str:
     """Remove all ad code from a screen that must not carry ads."""
     html = strip_ads(html)
+    html = re.sub(r'<link[^>]*data-dih-preconnect[^>]*>\n?', "", html)
     html = re.sub(r'<script data-dih-ads-setup>.*?</script>\n?', "", html, flags=re.S)
     html = re.sub(r'<script[^>]*src="https://pagead2\.googlesyndication\.com[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
+    html = re.sub(r'<div class="dih-bottom-ad"[^>]*>\s*</div>\n?', "", html)
     html = re.sub(r"<style data-dih-ads>.*?</style>\n?", "", html, flags=re.S)
+    # Old standalone-cabinet start/end-screen ad scaffolding (build_new_games.py).
+    html = re.sub(r'<style id="dih-ad-style">.*?</style>\n?', "", html, flags=re.S)
+    html = re.sub(r'<div class="dih-ad[^"]*"[^>]*id="dihStartAd"[^>]*>.*?</div>\n?', "", html, flags=re.S)
+    html = re.sub(r'<div class="dih-end-ad"[^>]*></div>\n?', "", html)
+    html = re.sub(r'<script>\s*window\.dihEndScreen = function.*?</script>\n?', "", html, flags=re.S)
+    html = re.sub(r'\s*dihEndScreen\([^)]*\);', "", html)
     html = re.sub(r'<script[^>]*src="/assets/(?:consent|ads-init)\.js[^"]*"[^>]*></script>\n?', "", html)
     html = re.sub(r'\s*<a href="#" data-dih-consent-open>Cookie settings</a>', "", html)
     return html
 
 
 def ensure_asset_versions(html: str) -> str:
-    """Bust the shared site.js cache when platform.js loading changes."""
-    return re.sub(r'/assets/site\.js\?v=\d+', f'/assets/site.js?v={SITE_JS_VERSION}', html)
+    """Bust shared script caches when their behaviour changes."""
+    html = re.sub(r'/assets/site\.js\?v=\d+', f'/assets/site.js?v={SITE_JS_VERSION}', html)
+    return re.sub(r'/assets/news\.js\?v=\d+', f'/assets/news.js?v={NEWS_JS_VERSION}', html)
 
 
 def ensure_head(html: str) -> str:
@@ -406,13 +423,24 @@ def inject(html: str, rel: Path) -> str:
             html = _insert(html, "display", ('<!-- DIH:ARTIFY-AD -->', "</main>"))
         elif rel.name == "index.html":
             placed_any = False
-            for marker in ('<section id="homeLive"', '<section id="homeWorld"'):
-                placed = _before(html, (marker,), unit("display"))
+            home_slots = (
+                ('<section id="homeLive"', "display", ""),
+                ('<section id="homeWorld"', "vertical", ""),
+                ('<section id="homeFeed"', "in_feed", ' data-dih-ad-zone="home-feed"'),
+            )
+            for marker, kind, extra in home_slots:
+                block = unit(kind)
+                if extra:
+                    block = block.replace(f'data-dih-ad="{kind}"', f'data-dih-ad="{kind}"{extra}', 1)
+                placed = _before(html, (marker,), block)
                 if placed is not None:
                     html = placed
                     placed_any = True
             if not placed_any:
                 html = _insert(html, "display", ("</main>",))
+        elif rel.name == "coincompass.html":
+            placed = _before(html, ("<main",), unit("display"))
+            html = placed if placed is not None else _insert(html, "display", ("</main>",))
         elif rel.parts and rel.parts[0] == "games":
             placed = _before(html, ('<div class="hub-grid"',), unit("display"))
             html = placed if placed is not None else _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", "</main>"))

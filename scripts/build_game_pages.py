@@ -105,7 +105,6 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/assets/hub.css">
 <script type="application/ld+json">
 {ld}
@@ -149,11 +148,6 @@ HEAD = """<!DOCTYPE html>
 {faq}
     </div>
   </section>
-
-  <div class="hub-ad" aria-label="Advertisement">
-    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    
-  </div>
 
   <p class="hub-note">Related: <a href="/software">Free browser tools</a> · <a href="/terminal">Terminal mode</a> · <a href="/blog">Tech blog</a></p>
 </main>
