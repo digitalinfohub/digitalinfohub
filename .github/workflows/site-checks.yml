@@ -1,0 +1,31 @@
+name: Site checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Site audit (metadata, links, ads, accessibility guards)
+        run: python3 scripts/audit_site.py
+
+      - name: JavaScript syntax checks
+        run: |
+          node --check sw.js
+          for f in assets/*.js assets/i18n/home-*.js; do node --check "$f"; done
+
+      - name: Python compile checks
+        run: python3 -m py_compile scripts/*.py

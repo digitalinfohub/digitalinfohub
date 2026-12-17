@@ -1,141 +1,245 @@
+<div align="center">
+  <img src="assets/icon-192.png" alt="Digital Infohub logo: a blue and violet compass ring on a dark rounded tile" width="96" height="96">
+  <h1>Digital Infohub</h1>
+  <p><strong>Free browser tools, plain-language tech guides, news, games and WebXR — built in the open by one designer with AI-assisted workflows.</strong></p>
+</div>
+
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-2f6fed.svg)](LICENSE)
+[![Live site](https://img.shields.io/badge/live-digitalinfohub.net-4c8dff.svg)](https://digitalinfohub.net/)
+[![Community](https://img.shields.io/badge/community-feed%20%26%20chat-7c5cff.svg)](https://digitalinfohub.net/community/post)
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](#tech-stack)
+[![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)](#tech-stack)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](#tech-stack)
+[![Python 3](https://img.shields.io/badge/Python%203-3776AB?logo=python&logoColor=white)](#tech-stack)
+[![PWA](https://img.shields.io/badge/PWA-offline%20ready-5A0FC8?logo=pwa&logoColor=white)](#tech-stack)
+[![WebXR](https://img.shields.io/badge/WebXR-immersive-0ea5e9)](#tech-stack)
+
+## Table of Contents / 目次 / 目录
+
+- [English](#english) — [About me](#about-me) · [Tech stack](#tech-stack) · [Featured projects](#featured-projects) · [What I'm working on now](#what-im-working-on-now) · [Collaboration](#collaboration) · [AI transparency](#ai-transparency) · [Support](#support)
+- [日本語 (Japanese)](#japanese) — 自己紹介 · 技術スタック · 主なプロジェクト · 現在取り組んでいること · コラボレーション · サポート
+- [中文（简体）(Chinese)](#chinese) — 关于我 · 技术栈 · 精选项目 · 当前在做的事 · 合作 · 支持
+- [Project docs & local setup](#project-docs)
+
+---
+
+<a id="english"></a>
 # English
 
-## About Me
+## About me
 
-👋 Hi, I'm @digitalinfohub
+I'm Ryan, a designer and the founder of Digital Infohub. I started the site in 2023 as a curated directory on a website builder and rebuilt it as a hand-coded static platform with AI-assisted workflows. I build free browser tools, guides, games and WebXR spaces that work without accounts, and file tools that keep your data in your browser.
 
-👀 Passionate about technology, digital design, and development.
+## Tech stack
 
-🌱 Currently learning GitHub and modern development workflows.
+**Web:** HTML5, CSS3, vanilla JavaScript (no front-end framework), responsive layouts, dark and light themes, WCAG-minded accessibility  
+**Apps and platform:** PWA with a service worker (`sw.js`) and web app manifest, WebXR, client-side canvas/SVG tools, offline use for core pages  
+**Build and tooling:** Python 3 standard-library scripts in `scripts/` generate guides, posts, catalogs, sitemaps, Open Graph cards and translations; GitHub Pages serves the static output on the custom domain in `CNAME`  
+**Community:** static front end (`assets/community*.js`) with an optional worker API and D1 database / R2 storage (`community-api/`)  
+**AI:** AI tools assist with drafting some code and article text; a human tests and reviews everything before it is published  
+**Design:** visual design, UI/UX, and hand-coded front ends
 
-💞️ Open to collaborating and promoting quality content through Digital Infohub.
+## Featured projects
 
-📫 Contact: [services@digitalinfohub.net](mailto:services@digitalinfohub.net)
+- **Browser Toolbox — 75 free browser tools**  
+  Private, local-first utilities for files, money, text, images, audio, design and study (invoice, PDF toolbox, image converter, regex tester, barcode generator, colour contrast checker, compound interest calculator and more). Tools run in your browser; file tools do not upload your data.  
+  **Tech:** HTML, CSS, JavaScript, Canvas, SVG, Web Workers · **Live:** [digitalinfohub.net/software](https://digitalinfohub.net/software) · **Code:** [`software/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/software)
 
-I'm the founder of Digital Infohub, a free technology platform built with modern tools and AI. While I don't consider myself a traditional programmer, I'm a visual creator who enjoys building with no-code and low-code platforms. AI helps turn ideas into working projects, allowing me to focus on designing, creating, and solving problems without spending countless hours writing code from scratch.
+- **Tech Topics — 39 plain-language guides**  
+  Explanations of AI, security, chips, cloud, quantum, robotics, WebGPU, Wi-Fi 7, passkeys and more, built with key facts, FAQs and sources.  
+  **Tech:** Python generators (`scripts/build_topics.py`, `scripts/topics_part*.py`), static HTML, FAQ structured data · **Live:** [digitalinfohub.net/techtopics](https://digitalinfohub.net/techtopics) · **Code:** [`scripts/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/scripts)
 
-If it works, solves a problem, and helps people, that's what matters to me. I'm a builder.
+- **Pixel Palace & WebXR — 13 browser games, 5 immersive spaces**  
+  Quick arcade games plus WebXR rooms and VR games that run in the browser.  
+  **Tech:** JavaScript, Canvas, WebXR, PWA-ready pages · **Live:** [digitalinfohub.net/games](https://digitalinfohub.net/games) and [digitalinfohub.net/vr](https://digitalinfohub.net/vr) · **Code:** [`games/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/games), [`vrgames/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/vrgames), [`vrexperiences/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/vrexperiences)
+
+- **CoinCompass — live market context**  
+  Crypto and stock tiles, a rule-based compass, candle charts with plain explanations, and a rule-based helper. Educational only — not financial advice.  
+  **Tech:** JavaScript, Canvas/SVG, public market data feeds · **Live:** [digitalinfohub.net/coincompass](https://digitalinfohub.net/coincompass) · **Code:** [`coincompass.html`](https://github.com/digitalinfohub/digitalinfohub/blob/main/coincompass.html)
+
+- **Digi AI & Community**  
+  Digi is the in-site guide that points to tools and answers, and the community adds a public feed and live lounge chat with no account required.  
+  **Tech:** vanilla JavaScript, static catalog data, community API worker with D1/R2 · **Live:** [digitalinfohub.net/digi](https://digitalinfohub.net/digi), [community feed](https://digitalinfohub.net/community/post), [Hub Lounge](https://digitalinfohub.net/community/chat) · **Code:** [`assets/community.js`](https://github.com/digitalinfohub/digitalinfohub/blob/main/assets/community.js), [`community-api/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/community-api)
+
+- **The Digital Infohub platform itself**  
+  One connected static site: 75 tools, 39 guides, 13 games, 5 WebXR spaces, a news desk, 33 blog posts, search, a terminal mode and a shared design system.  
+  **Tech:** static HTML/CSS/JS, Python build pipeline, service worker, GitHub Pages · **Live:** [digitalinfohub.net](https://digitalinfohub.net/) · **Code:** [this repository](https://github.com/digitalinfohub/digitalinfohub)
+
+## What I'm working on now
+
+I'm building deeper Creative Studio apps, more Japan Desk helpers and a wider set of everyday utilities, while keeping the site static, fast and free. I'm also learning how to use AI-assisted development well: faster builds, human-tested results, and no paywall or account requirement.
+
+## Collaboration
+
+I'm open to collaborating on privacy-first browser tools, accessibility and performance improvements, Japanese / Chinese / German / Korean translations, well-sourced technology guides, and browser games or WebXR experiments.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, build and pull-request steps.
+- Report security issues privately through [SECURITY.md](SECURITY.md).
+- Say hello or pitch an idea: [services@digitalinfohub.net](mailto:services@digitalinfohub.net).
+
+## AI transparency
+
+AI tools may help draft code, guides, articles and marketing text for Digital Infohub. Every tool, guide and update is tested and reviewed by a human before publishing, and errors are corrected when found. The disclosure is also published on the site at [digitalinfohub.net/about](https://digitalinfohub.net/about#editorial).
+
+## Support
+
+Digital Infohub is ad-supported and free to use. If a guide or tool saved you time, you can support hosting and new work with a one-off contribution:
+
+**[Donate with PayPal →](https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ)** (one-off payment, no subscription or account needed).
 
 ---
 
-## About Digital Infohub
-
-Digital Infohub is a free platform dedicated to technology, AI, software, digital tools, and online innovation.
-
-We provide free apps, games, articles, and a growing community designed for technology enthusiasts, creators, developers, and anyone interested in the digital world.
-
-Our goal is to make technology easier to understand by sharing practical insights into artificial intelligence, financial markets, emerging technologies, and the latest digital trends.
-
-Digital Infohub is an independent project, and any support helps us continue developing new tools, creating useful content, and improving the platform for everyone.
-
-Explore. Learn. Build. Stay connected with Digital Infohub. 🚀
-
----
-
-## AI Transparency
-
-AI tools may be used to assist with creating content for our website, including articles, marketing materials, newsletters, and other resources. All AI-assisted content is reviewed by a human, and any inaccuracies identified are corrected.
-
----
-
-## Support Digital Infohub
-
-If you'd like to support the project, you can donate here:
-
-https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ
-
----
-
+<a id="japanese"></a>
 # 日本語 (Japanese)
 
 ## 自己紹介
 
-👋 はじめまして、@digitalinfohub です。
+私は Ryan、デザイナーで Digital Infohub の創設者です。2023 年にキュレーションサイトとして始め、AI 支援のワークフローを取り入れながら、手書きコードの静的プラットフォームとして作り直しました。アカウント不要・アップロード不要で動く無料のブラウザツール、ガイド、ゲーム、WebXR スペースを作っています。
 
-👀 テクノロジー、デジタルデザイン、開発に情熱を持っています。
+## 技術スタック
 
-🌱 現在は GitHub と最新の開発ワークフローを学んでいます。
+**Web:** HTML5、CSS3、バニラ JavaScript（フロントエンドフレームワークなし）、レスポンシブ対応、ダーク／ライトテーマ  
+**アプリと基盤:** Service Worker と Web App Manifest による PWA、WebXR、Canvas／SVG のクライアントサイドツール、主要ページのオフライン対応  
+**ビルドとツール:** `scripts/` の Python 3 標準ライブラリによる生成スクリプト（ガイド、記事、カタログ、サイトマップ、OG 画像、翻訳）、`CNAME` のカスタムドメインで GitHub Pages が配信  
+**コミュニティ:** 静的なフロントエンド（`assets/community*.js`）と、D1 データベース・R2 ストレージを使う Worker API（`community-api/`）  
+**AI:** コードや記事の下書き支援に AI を使いますが、公開前に人がテスト・確認します  
+**デザイン:** ビジュアルデザイン、UI/UX、手書きコードによるフロントエンド
 
-💞️ Digital Infohub を通じて、質の高いコンテンツの紹介やコラボレーションを歓迎しています。
+## 主なプロジェクト
 
-📫 お問い合わせ: [services@digitalinfohub.net](mailto:services@digitalinfohub.net)
+- **ブラウザツールボックス — 無料ツール 75 種類**  
+  ファイル、お金、文章、画像、音声、デザイン、学習のためのローカル完結型ツール。ファイル系ツールはデータをアップロードしません。  
+  **技術:** HTML、CSS、JavaScript、Canvas、SVG、Web Workers · **公開:** [digitalinfohub.net/software](https://digitalinfohub.net/software) · **コード:** [`software/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/software)
 
-私は Digital Infohub の創設者です。Digital Infohub は、最新のテクノロジーと AI を活用した無料のテクノロジープラットフォームです。私は従来型のプログラマーではありませんが、ノーコードやローコードツールを活用してものづくりを行うビジュアルクリエイターです。AI を活用することで、アイデアを実際のプロジェクトへと形にし、複雑なコードを書くことよりも、設計・制作・問題解決に集中できます。
+- **Tech Topics — やさしい技術ガイド 39 本**  
+  AI、セキュリティ、半導体、クラウド、量子、ロボティクス、WebGPU、Wi-Fi 7、パスキーなどを、要点・FAQ・出典つきで解説。  
+  **技術:** Python 生成スクリプト（`scripts/build_topics.py`、`scripts/topics_part*.py`）、静的 HTML、FAQ 構造化データ · **公開:** [digitalinfohub.net/techtopics](https://digitalinfohub.net/techtopics) · **コード:** [`scripts/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/scripts)
 
-人々の役に立ち、問題を解決できるものを作ること。それが私にとって最も大切なことです。私は「ビルダー」です。
+- **Pixel Palace と WebXR — ブラウザゲーム 13 本、没入型スペース 5 つ**  
+  ブラウザですぐ遊べるアーケードゲームと、WebXR のルーム／VR ゲーム。  
+  **技術:** JavaScript、Canvas、WebXR、PWA 対応ページ · **公開:** [digitalinfohub.net/games](https://digitalinfohub.net/games) と [digitalinfohub.net/vr](https://digitalinfohub.net/vr) · **コード:** [`games/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/games)、[`vrgames/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/vrgames)、[`vrexperiences/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/vrexperiences)
+
+- **CoinCompass — マーケット情報**  
+  暗号資産・株式のタイル、ルールベースのコンパス、ローソク足チャート、ルールベースの案内ボット。教育目的で、投資助言ではありません。  
+  **技術:** JavaScript、Canvas／SVG、公開マーケットデータ · **公開:** [digitalinfohub.net/coincompass](https://digitalinfohub.net/coincompass) · **コード:** [`coincompass.html`](https://github.com/digitalinfohub/digitalinfohub/blob/main/coincompass.html)
+
+- **Digi AI とコミュニティ**  
+  サイト内の案内役 Digi と、アカウント不要で使える公開フィード・チャット。  
+  **技術:** バニラ JavaScript、静的カタログ、D1／R2 を使うコミュニティ API Worker · **公開:** [digitalinfohub.net/digi](https://digitalinfohub.net/digi)、[コミュニティフィード](https://digitalinfohub.net/community/post)、[Hub Lounge](https://digitalinfohub.net/community/chat) · **コード:** [`assets/community.js`](https://github.com/digitalinfohub/digitalinfohub/blob/main/assets/community.js)、[`community-api/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/community-api)
+
+## 現在取り組んでいること
+
+Creative Studio 系アプリの拡充、Japan Desk ヘルパーの追加、日常ツールの拡充を進めています。静的で速く、無料のまま保つことを重視しながら、AI 支援開発の使い方も学び続けています。
+
+## コラボレーション
+
+プライバシー重視のブラウザツール、アクセシビリティや性能の改善、日本語／中国語／ドイツ語／韓国語の翻訳、出典のある技術ガイド、ブラウザゲームや WebXR の実験を歓迎します。
+
+- セットアップと手順は [CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
+- セキュリティの報告は [SECURITY.md](SECURITY.md) から非公開でお願いします。
+- ご連絡・アイデア: [services@digitalinfohub.net](mailto:services@digitalinfohub.net)
+
+## AI について
+
+コード、ガイド、記事、マーケティング文の下書きに AI を使う場合があります。ツール・ガイド・更新は公開前に人がテストと確認を行い、誤りが見つかれば修正します。サイト上でも [digitalinfohub.net/about](https://digitalinfohub.net/about#editorial) に記載しています。
+
+## サポート
+
+Digital Infohub は広告で運営され、誰でも無料で使えます。記事やツールがお役に立ったら、ホスティングと新しい制作を一回限りの寄付で応援できます:
+
+**[PayPal で支援する →](https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ)**（一回払い・定期課金なし・アカウント不要）
 
 ---
 
-## Digital Infohubについて
-
-Digital Infohub は、テクノロジー、AI、ソフトウェア、デジタルツール、そしてオンラインイノベーションに特化した無料プラットフォームです。
-
-無料アプリ、ゲーム、記事を提供するとともに、テクノロジー愛好家、クリエイター、開発者、そしてデジタル分野に興味のある方々のためのコミュニティを運営しています。
-
-AI、金融市場、新しいテクノロジー、最新のデジタルトレンドについて、わかりやすく実践的な情報を提供し、皆さまが最新情報を身近に学べることを目指しています。
-
-Digital Infohub は独立したプロジェクトです。皆さまからのご支援は、新しいツールの開発やコンテンツ制作、サービス向上に活用されます。
-
-探求し、学び、創り続けましょう。Digital Infohub とともに未来へ。🚀
-
----
-
-## AIについて
-
-当サイトでは、記事、マーケティング資料、ニュースレターなどのコンテンツ制作を補助するために AI を利用する場合があります。AI が作成した内容は必ず人による確認を行い、不正確な情報が見つかった場合は速やかに修正しています。
-
----
-
-## Digital Infohubを応援する
-
-Digital Infohub を応援していただける方は、こちらからご支援いただけます。
-
-https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ
-
----
-
-# 中文（简体）Chinese
+<a id="chinese"></a>
+# 中文（简体）
 
 ## 关于我
 
-👋 你好，我是 @digitalinfohub。
+我是 Ryan，一名设计师，也是 Digital Infohub 的创始人。2023 年我把它作为一个精选目录上线，后来在 AI 辅助工作流的帮助下，将它重建为手写代码的静态平台。我专注于开发无需账号、无需上传的免费浏览器工具、技术指南、游戏和 WebXR 空间。
 
-👀 我热衷于科技、数字设计和开发。
+## 技术栈
 
-🌱 目前正在学习 GitHub 以及现代开发工作流程。
+**Web：** HTML5、CSS3、原生 JavaScript（不使用前端框架）、响应式布局、深色与浅色主题  
+**应用与平台：** 基于 Service Worker 和 Web App Manifest 的 PWA、WebXR、Canvas／SVG 客户端工具、核心页面可离线使用  
+**构建与工具：** `scripts/` 中的 Python 3 标准库生成脚本（指南、文章、目录、站点地图、OG 图片、翻译）；GitHub Pages 通过 `CNAME` 中的自定义域名提供静态站点  
+**社区：** 静态前端（`assets/community*.js`）与可选的 Worker API、D1 数据库／R2 存储（`community-api/`）  
+**AI：** 使用 AI 辅助起草部分代码和文章，所有内容在发布前都经过人工测试与审核  
+**设计：** 视觉设计、UI/UX 与手写前端代码
 
-💞️ 欢迎通过 Digital Infohub 与我合作，共同推广优质内容。
+## 精选项目
 
-📫 联系方式：[services@digitalinfohub.net](mailto:services@digitalinfohub.net)
+- **浏览器工具箱 — 75 款免费工具**  
+  面向文件、财务、文本、图片、音频、设计和学习的本地优先工具。文件类工具不会上传你的数据。  
+  **技术：** HTML、CSS、JavaScript、Canvas、SVG、Web Workers · **在线体验：** [digitalinfohub.net/software](https://digitalinfohub.net/software) · **代码：** [`software/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/software)
 
-我是 Digital Infohub 的创始人。Digital Infohub 是一个利用现代技术和人工智能打造的免费科技平台。我并不认为自己是一名传统程序员，而是一位使用无代码和低代码工具进行创作的视觉开发者。AI 帮助我将创意快速变成现实，让我能够专注于设计、创造和解决问题，而不必花费大量时间编写代码。
+- **Tech Topics — 39 篇通俗技术指南**  
+  用要点、常见问题和来源讲解 AI、安全、芯片、云计算、量子、机器人、WebGPU、Wi-Fi 7、通行密钥等主题。  
+  **技术：** Python 生成脚本（`scripts/build_topics.py`、`scripts/topics_part*.py`）、静态 HTML、FAQ 结构化数据 · **在线体验：** [digitalinfohub.net/techtopics](https://digitalinfohub.net/techtopics) · **代码：** [`scripts/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/scripts)
 
-只要它能够解决问题、帮助他人，这就是最重要的。我是一名创造者。
+- **Pixel Palace 与 WebXR — 13 款浏览器游戏、5 个沉浸式空间**  
+  即开即玩的街机游戏，以及可直接在浏览器运行的 WebXR 房间和 VR 游戏。  
+  **技术：** JavaScript、Canvas、WebXR、PWA 页面 · **在线体验：** [digitalinfohub.net/games](https://digitalinfohub.net/games) 和 [digitalinfohub.net/vr](https://digitalinfohub.net/vr) · **代码：** [`games/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/games)、[`vrgames/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/vrgames)、[`vrexperiences/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/vrexperiences)
+
+- **CoinCompass — 市场行情参考**  
+  加密货币与股票行情卡片、基于规则的指南针、K 线图和规则问答助手。仅用于教育，不构成投资建议。  
+  **技术：** JavaScript、Canvas／SVG、公开市场数据 · **在线体验：** [digitalinfohub.net/coincompass](https://digitalinfohub.net/coincompass) · **代码：** [`coincompass.html`](https://github.com/digitalinfohub/digitalinfohub/blob/main/coincompass.html)
+
+- **Digi AI 与社区**  
+  Digi 是站内向导；社区提供无需账号的公开动态和聊天室。  
+  **技术：** 原生 JavaScript、静态目录数据、使用 D1／R2 的社区 API Worker · **在线体验：** [digitalinfohub.net/digi](https://digitalinfohub.net/digi)、[社区动态](https://digitalinfohub.net/community/post)、[Hub Lounge](https://digitalinfohub.net/community/chat) · **代码：** [`assets/community.js`](https://github.com/digitalinfohub/digitalinfohub/blob/main/assets/community.js)、[`community-api/`](https://github.com/digitalinfohub/digitalinfohub/tree/main/community-api)
+
+## 当前在做的事
+
+我正在扩展 Creative Studio 应用、增加 Japan Desk 助手，并补充更多日常工具，同时保持网站静态、快速和免费。我也在持续学习如何更好地使用 AI 辅助开发：更快构建、人工验证，并且不设付费墙或账号门槛。
+
+## 合作
+
+欢迎一起做隐私优先的浏览器工具、无障碍与性能改进、日语／中文／德语／韩语翻译、有可靠来源的技术指南，以及浏览器游戏或 WebXR 实验。
+
+- 安装、构建与提交步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+- 联系与想法交流：[services@digitalinfohub.net](mailto:services@digitalinfohub.net)
+
+## AI 说明
+
+我们可能使用 AI 协助起草代码、指南、文章和推广文案。所有工具、指南和更新在发布前都经过人工测试与审核，发现错误会及时修正。网站上也已在 [digitalinfohub.net/about](https://digitalinfohub.net/about#editorial) 说明。
+
+## 支持
+
+Digital Infohub 通过广告维持运营，免费向所有人开放。如果某个指南或工具帮到了你，可以用一次性捐助支持托管与后续开发：
+
+**[通过 PayPal 支持 →](https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ)**（一次性付款，无需订阅或账号）
 
 ---
 
-## 关于 Digital Infohub
+<a id="project-docs"></a>
+# Project docs & local setup
 
-Digital Infohub 是一个专注于科技、人工智能、软件、数字工具和互联网创新的免费平台。
+| Document | What it covers |
+| --- | --- |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Local preview, build and check commands, adding tools/guides/posts, pull-request rules |
+| [SECURITY.md](SECURITY.md) | Private vulnerability reporting and safe-testing scope |
+| [LICENSE](LICENSE) | GNU AGPL-3.0 — code and original content |
+| [AUDIT_REPORT.md](AUDIT_REPORT.md) | Full-site audit: mobile check, assets, performance, ads, community, SEO and remaining work |
+| [AGENTS.md](AGENTS.md) | Rules for automated/agent edits and the generated-content workflow |
+| [CHANGELOG_AGENT.md](CHANGELOG_AGENT.md) | Internal log of shipped changes |
 
-我们提供免费的应用程序、游戏、文章，以及一个不断成长的社区，为科技爱好者、创作者、开发者以及所有关注数字世界的人提供价值。
+**Quick start (no dependencies):**
 
-我们的目标是通过分享人工智能、金融市场、新兴技术和最新数字趋势等实用内容，让科技知识更加易于理解，帮助大家及时了解最新发展。
+```bash
+git clone https://github.com/digitalinfohub/digitalinfohub.git
+cd digitalinfohub
+python3 scripts/preview_server.py 3000   # http://localhost:3000
+python3 scripts/audit_site.py            # page/metadata checks; expect "pages=196 issues=0"
+```
 
-Digital Infohub 是一个独立运营的项目。您的支持将帮助我们持续开发新工具、创作更多优质内容，并不断改进平台。
+**Repository map:**
 
-探索、学习、创造，与 Digital Infohub 一起成长。🚀
+- Top-level `.html` pages: hubs, guides (generated from `scripts/topics_part*.py`) and legacy root tools.
+- `software/` — 65 tool pages; `games/`, `vrgames/`, `vrexperiences/` — games and WebXR spaces.
+- `post/` — blog posts generated by `scripts/build_post.py` from `_posts/*.json`; `community/` — feed and chat pages.
+- `assets/` — shared CSS/JS, icons, images, `assets/og/` social cards and `assets/i18n/` translations (homepage language packs load on demand).
+- `scripts/` — Python 3 generators and `audit_site.py`; `sw.js` — service worker cache and version; `ads.txt` — authorised ad sellers.
 
----
-
-## AI 使用说明
-
-我们可能会使用 AI 来协助创作网站内容，包括文章、营销内容、新闻通讯及其他资源。所有 AI 生成或辅助生成的内容都会经过人工审核，如发现任何错误或不准确之处，我们会及时进行修正。
-
----
-
-## 支持 Digital Infohub
-
-如果您希望支持 Digital Infohub，可以通过以下链接进行捐赠：
-
-https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ
+**Do not hand-edit generated files.** Edit `scripts/topics_part*.py` for guides and `_posts/<slug>.json` for posts, then rebuild. Bump the relevant `?v=` query and `sw.js` `VERSION` when a shared asset changes. Deploys are static from `main` via GitHub Pages and the `CNAME` domain; no host build step is required.

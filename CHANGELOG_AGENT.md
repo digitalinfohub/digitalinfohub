@@ -219,3 +219,32 @@ Fixed in `7375b86`, `99bbf39` and `9128722` after the single required audit pass
 - **Ads**: placement plan and non-personalised setup (`requestNonPersonalizedAds=1`) unchanged. Home still has 3 labelled units (display, vertical, zoned in-feed), `/news` keeps its single labelled in-feed unit after 2 cards; no ad in header/nav. AdSense fill/Active View remains unverified in headless tests.
 - **Checks**: `python3 scripts/audit_site.py` -> `pages=196 issues=0`; `ad_revenue.py` idempotent (`0 page(s) updated`); Python compile and `node --check` pass on changed scripts/JS; JSON-LD parses for `/` and `/news`; Playwright confirmed layout metrics and localized typewriter at en/ja on mobile and desktop, with no horizontal overflow.
 - **Post-audit follow-up**: updated `scripts/apply_site.py` `PAGE_META["news.html"]` to the new title, description, keywords, share copy and `og:image`/alt so the builder no longer reverts the news SEO; updated the builder's Organization `sameAs`, WebSite SearchAction (`/?q=`) and BreadcrumbList logic so `/news` collapses to Home > News (no duplicate third item). News visible H1 and share titles now name world, science, business, culture and tech desks. Replaced the stale static homepage search label ("games and posts" -> "news and games"), removed the dead `wireHeroTypewriter()` function in `assets/explore.js`, and removed the obsolete `#homeHero h1 { min-height: 2.12em }` rule from `assets/home-stream.css` (version bumped to `20270315`) so `site.css` owns the reserved hero height.
+
+## Cycle 5 — 16 December 2026
+
+### Mobile checks and fixes
+- **Tool guide vs Full screen overlap** (`assets/software-helper.js`): on the 27 `/software/*` pages using the shared helper, the fixed "Tool guide" button sat on top of the stage toggle. Added offset rules for `.sh-btn` / `.sh-panel` when a non-inline `.dih-stage-toggle` exists; bumped `software-helper.js?v=20270316` on those pages. Preview at 390 px showed only Tool guide covering Full screen before the fix.
+- **About legacy theme button** (`about.html`): removed the old fixed bottom-right theme button that collided with the back-to-top control and duplicated the header toggle.
+- **Tool-first ad order** (`scripts/ads.py`): display units on software and root tool pages moved from before `<main>` / after `.container` to before the gallery/explore shelf (fallback `</main>`). `ad_revenue.py` regenerated 77 pages so the heading, tool and controls stay above the fold; the signal promo card now follows the tool.
+- **Head de-duplication** (`scripts/apply_site.py`, `scripts/build_games_page.py`): added `dedupe_default_assets()` and `font_link_covers_default()` so normalise passes stop adding second `site.css` and Inter/JetBrains font links. Removed duplicates on 71 pages (6 extra `site.css` links, dozens of font links); merged games/arcade custom fonts into one request and removed duplicate `imnav.css` on the 3 locked arcade pages. Audit: 194 pages with one font request, 1 standalone page with its original two, 1 without external fonts.
+- **`ads.txt`**: removed invalid inline `#SOVRN` comments; all 17 seller records kept.
+
+### Performance and cleanup
+- **On-demand homepage language packs** (`assets/home-lang.js`, `assets/i18n/home-{ja,zh,de,ko}.js`): core shrank 63 KB → 8.6 KB; packs (16–21 KB on disk each) load only when that language is selected. Added load failure fallback to English, `?lang=` precedence, single `dih_lang` key and `dih:langchange` sync; Node harness passed all 129 selectors and pack integrity checks. Version bumped to `20270316` in `index.html` and `HOME_LANG_VERSION`; `sw.js` bumped `dih-v125` → `dih-v126`.
+- **Removed dead files (8.06 MB)**: `3dmodels/*` (1-byte placeholder + unused 2.48 MB GLB), `artwork/test.txt`, unreferenced `assets/home-feed.js`, `assets/community-home.js`, `assets/home-feed-i18n.js`, its generator `scripts/build_home_feed_i18n.py`, and 7 unreferenced root `DigitalInfohub*.png` screenshots. Kept referenced `artwork/*`, `DigitalInfohubLogo.png` (build source), root `digi.png` (JS fallback) and all `assets/og` cards. Scan: 0 orphaned assets, 0 missing refs.
+- **Versioned `promo.css`** in `index.html` (`?v=20270316`).
+
+### Docs and repo hygiene
+- Rewrote `README.md` with explicit anchors, top TOC for English/日本語/中文, accessible badges, verified About/Tech stack/Featured projects/Now/Collaboration/AI transparency/Support sections, project docs and local setup.
+- Added `LICENSE` (GNU AGPL-3.0 full text from gnu.org), `CONTRIBUTING.md`, `SECURITY.md`, `AUDIT_REPORT.md`, `.editorconfig`, `.github/workflows/site-checks.yml` and extended `AGENTS.md` with the pipeline/checks section.
+- Added on-site AI disclosure paragraph to `about.html` under "Who builds it, and how it is paid for".
+
+### Checks
+- `python3 scripts/audit_site.py` → `pages=196 issues=0`; `python3 scripts/ad_revenue.py --dry-run` → 0 pages to update; `node --check` on core/helper/SW/packs; `python3 -m py_compile scripts/*.py`; JSON-LD parse on sampled pages; manifest JSON parse; 0 duplicate base stylesheets/fonts; 0 orphaned/missing assets.
+- Not verified here: live visual re-check of the changed pages after deploy (preview needs sign-in), AdSense fill/RPM, Lighthouse/CWV scores, GitHub Actions run. Live mobile sweep at 320/390 before changes found no horizontal overflow or squeezed text elsewhere.
+
+### Do not repeat / follow-ups
+- Set a Google-certified CMP and turn off AdSense Offerwall in the AdSense account (account-side, not site code); re-check live after deploy.
+- Deeper performance steps left documented: lazy-load below-fold home modules, split `hub-lang.js`, trim `site.css`/`hub-data.js`, content-visibility.
+- SEO follow-ups: backfill `_posts/*.json` for 24 legacy posts; decide canonical/redirect plan for duplicate root tools; translate the 4 newest guides if desired.
+- Manual GitHub steps: fix repo description ("Config files for my GitHub profile") and topics; update profile bio/site/location/status; pin repositories.
