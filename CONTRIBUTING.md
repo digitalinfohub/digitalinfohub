@@ -6,7 +6,7 @@ By contributing, you agree that your contributions are licensed under the [GNU A
 
 ## Ground rules
 
-- **Keep the site static.** No backend services, no front-end frameworks, no heavy build step. Python 3 standard-library scripts do the generation; GitHub Pages serves the files.
+- **Keep the site static.** No backend services, no front-end frameworks, no heavy build step. Most generators use only the Python 3 standard library; the image builders (`scripts/og_images.py`, `scripts/build_assets.py`, `scripts/fetch_blog_images.py`) need Pillow. GitHub Pages serves the files.
 - **Preserve existing URLs and features.** Do not remove working features or rename pages without a redirect plan. Do not overwrite working code just to make it cleaner.
 - **Do not hand-edit generated files.** Guide pages at the site root, `techtopics.html`, `/post/*.html`, `sitemap.xml`, `llms.txt`, `assets/catalog.js` and the generated game/community pages come from scripts. Change the source (see below), then regenerate.
 - **No secrets or personal data.** Never commit API keys, tokens or private user data. Community posts and chat are public.
@@ -15,7 +15,7 @@ By contributing, you agree that your contributions are licensed under the [GNU A
 
 ## Local preview
 
-No install is needed (Python 3 standard library only):
+No install is needed for preview and checks (Python 3 standard library only):
 
 ```bash
 python3 scripts/preview_server.py 3000
@@ -28,11 +28,11 @@ python3 scripts/preview_server.py 3000
 python3 scripts/audit_site.py          # expect: pages=196 issues=0
 python3 scripts/ad_revenue.py --dry-run  # expect: 0 page(s) to update
 node --check sw.js
-for f in assets/*.js; do node --check "$f" || exit 1; done
+for f in assets/*.js assets/i18n/*/*.js; do node --check "$f" || exit 1; done
 python3 -m py_compile scripts/*.py
 ```
 
-The GitHub Actions workflow `.github/workflows/site-checks.yml` runs the same checks on pushes and pull requests. A browser check is still required for visual or interactive changes: test the changed page at 320 px, 390 px and desktop, check the console for errors and confirm there is no horizontal overflow.
+The GitHub Actions workflow `.github/workflows/site-checks.yml` runs the non-browser checks on pushes and pull requests: `audit_site.py`, the `ad_revenue.py --dry-run` sync check, JavaScript syntax (including guide translation chunks) and Python compilation. A browser check is still required for visual or interactive changes: test the changed page at 320 px, 390 px and desktop, check the console for errors and confirm there is no horizontal overflow.
 
 ## Generated content workflow
 
@@ -79,7 +79,7 @@ Article translations are one small script per page and language: `assets/i18n/<l
 - [ ] The change is focused and explained in plain language (what changed and why).
 - [ ] `audit_site.py` passes and changed JS/Python files pass syntax checks.
 - [ ] Changed pages are checked in a browser at 320 px, 390 px and desktop with no console errors or horizontal overflow.
-- [ ] Generated files are in sync with their sources; asset queries and `sw.js` cache version are bumped when assets change.
+- [ ] Generated files are in sync with their sources (`python3 scripts/apply_site.py` prints `0 page(s) updated` on a second run); asset queries and `sw.js` cache version are bumped when assets change.
 - [ ] No secrets, placeholder links, dead files or unlabelled ads were added.
 - [ ] New external links that open a new tab use `rel="noopener noreferrer"`.
 

@@ -2,7 +2,7 @@
 
 **Date:** 16 December 2026  
 **Scope:** live site at 320 px and 390 px (checked before changes) and the whole `digitalinfohub/digitalinfohub` repository.  
-**Status:** fixes are implemented and committed on the working branch; repository checks pass. The live site was checked before the changes; the changed pages still need one live visual pass after deploy (the preview host requires sign-in and the local browser paths are blocked here).
+**Status:** fixes are implemented and committed on the working branch; repository checks pass and generated pages were re-synced with their builders. The live site was checked before the changes; the changed pages still need one live visual pass after deploy (the preview host requires sign-in and the local browser paths are blocked here).
 
 ---
 
@@ -10,7 +10,7 @@
 
 **Method:** fresh browser context per width on the live site, third-party ad/tracker requests blocked, sequential page loads with a settle delay.
 
-**Pages checked:** home (`/`), `/software`, `/techtopics`, `/app`, `/news`, `/games`, `/vr`, `/digi`, `/blog`, `/terminal`, `/coincompass`, `/quiz`, `/settings`, `/community/*`, `/about`, `/contact`, `/privacy-policy`, `/subscribe`, all 39 guide pages, all 65 `/software/*` tool pages and the 11 legacy root tool pages.
+**Pages checked:** home (`/`), `/software`, `/techtopics`, `/app`, `/news`, `/games`, `/vr`, `/digi`, `/blog`, `/terminal`, `/coincompass`, `/quiz`, `/settings`, `/community/*`, `/about`, `/contact`, `/privacy-policy`, `/subscribe`, all 39 guide pages, all 65 `/software/*` tool pages and the 12 legacy root tool pages (10 `tool-*.html` plus `pomodoro.html` and `expense-tracker.html`).
 
 **Observed:**
 
@@ -70,6 +70,7 @@
 
 - Split `assets/home-lang.js`: core is now about **8.6 KB** (selector list, language state, loader). Language packs load on demand from `assets/i18n/home-ja.js` (20.7 KB), `home-de.js` (17.8 KB), `home-ko.js` (18.4 KB), `home-zh.js` (16.4 KB) on disk. English visitors no longer download about 55 KB of unused copy; a non-English visitor loads only one pack. Pack data is byte-for-byte identical to the old dictionaries (SHA-checked in a Node harness covering initial load, switching to German, back to English, Korean load failure + retry, `?lang=zh` precedence, and pack integrity). Versions bumped in `index.html` (`home-lang.js?v=20270316`), `HOME_LANG_VERSION` in `scripts/ads.py`, and `sw.js` (`dih-v126`).
 - Removed duplicate base CSS/font requests (see section 1): 194 of 196 pages now make exactly one Google Fonts stylesheet request; `vrgames/neon-breach.html` keeps its original Orbitron/Rajdhani + Inter pair; one standalone page has no external fonts.
+- Re-synced all generated and hand-authored pages with their builders (`scripts/apply_site.py`, `scripts/build_topics.py`, `scripts/build_post.py --all`, `scripts/ad_revenue.py`), so JSON-LD matches the current generator (Organization `sameAs` links and the `/?q=` search URL template). `apply_site.py` now preserves page-specific icons (the CoinCompass SVG favicon), uses one Google Fonts family parser, and reports changes from disk so a clean repeat run prints `0 page(s) updated`. `scripts/og_images.py`, `build_assets.py` and `fetch_blog_images.py` need Pillow; they are not needed for preview, audit or the text builders.
 - Removed dead JS files and dead generator; versioned the previously unversioned `promo.css` in `index.html`.
 - `llms.txt` counts checked against disk: 75 tools, 39 guides, 13 games, 5 WebXR spaces, 33 posts — correct.
 
@@ -181,11 +182,43 @@
 
 ---
 
+## 7b. GitHub profile and repository hand-off
+
+These items live in GitHub settings and cannot be changed from repository files. They answer the profile/README brief directly; only the owner can apply them.
+
+**Information I still need from you (not in the repository, so not invented here):**
+
+- your location for the GitHub profile (the repo has no location);
+- which design tools you actually use day to day (Figma, Canva, Illustrator, GDevelop, etc.) and whether TensorFlow is still part of your learning — the old README mentioned TensorFlow, but no TensorFlow code exists in this repo, so it was not claimed in the new README;
+- names and links for any separate repositories for the Random Ryan games, AI tools or clients that should be pinned or added under "Our Projects" (the only repository available here is `digitalinfohub/digitalinfohub`);
+- a profile photo or avatar you want used for the GitHub profile and social preview.
+
+**Repositories to pin**
+
+| Priority | Repository | What it needs before pinning |
+| --- | --- | --- |
+| 1 | `digitalinfohub/digitalinfohub` | New README (done), LICENSE (done), description (change from "Config files for my GitHub profile" to "Digital Infohub — free browser tools, tech guides, news, games and WebXR. Static site built with HTML, CSS, JS and Python."), topics (`digital-infohub`, `static-site`, `vanilla-javascript`, `web-tools`, `webxr`, `pwa`, `github-pages`, `python-build-scripts`), and a social preview image (`assets/og/home.jpg`). |
+| 2 | Random Ryan games repository (if separate) | Short README with a screenshot, one-line description, `gdevelop` / `game` topics, licence, and a link back to https://digitalinfohub.net/games. |
+| 3 | AI tools repository (if separate) | README explaining what the tool does and how to run it, screenshots, topics (`ai-tools`, `web-app`), licence, and a link to https://digitalinfohub.net/software. |
+
+Until separate repositories exist with their own READMEs, screenshots and licences, pin only `digitalinfohub/digitalinfohub` rather than empty or placeholder repos.
+
+**Profile settings to update**
+
+- **Bio:** `Designer and founder of Digital Infohub. I build free browser tools, tech guides, games and WebXR with AI-assisted workflows.`
+- **Website:** `https://digitalinfohub.net/`
+- **Location:** add your real location (needed from you).
+- **Status:** `Building free browser tools and plain-language tech guides at Digital Infohub`.
+- **Social links:** Facebook, Instagram, TikTok, LinkedIn, YouTube and Bluesky links already listed in the site's Organization JSON-LD can be added to the profile.
+- **Profile README:** this repository's `README.md` doubles as the public project and founder profile; if you create a separate `digitalinfohub/digitalinfohub` profile repo later, copy the English/Japanese/Chinese header, TOC and About sections there.
+
 ## 8. Verification performed
 
 | Check | Result |
 | --- | --- |
 | `python3 scripts/audit_site.py` | `pages=196 issues=0` |
+| `python3 scripts/apply_site.py` (after sync/rebuild) | `0 page(s) updated` on repeat; idempotent |
+| `python3 scripts/build_topics.py` and `python3 scripts/build_post.py --all` | Exit 0; sitemap 195 URLs; generated pages match current generator; CoinCompass SVG favicon retained |
 | `python3 scripts/ad_revenue.py --dry-run` | `0 page(s) to update` (site in sync with ad/version plan) |
 | `node --check` on `assets/home-lang.js`, `assets/software-helper.js`, `sw.js` and `assets/i18n/home-{ja,zh,de,ko}.js` | Pass |
 | Node harness for the language-pack loader (init, switch de/en, failed ko + retry, `?lang=zh`, dictionary integrity) | Pass, 0 mismatches across 129 selectors |
@@ -195,6 +228,7 @@
 | Duplicate base stylesheet / font scan across 196 pages | 0 duplicate base links; 194 pages with one font stylesheet, 1 with its original custom+base pair, 1 with no external font |
 | Orphan and missing asset scan | 0 unreferenced, 0 missing |
 | Live mobile checks at 320/390 (before changes) | No horizontal overflow or squeezed text; 4 issue classes identified above |
+| Regenerated page sync | 188 files changed vs the previous commit — mostly JSON-LD `sameAs`/search-template updates, refreshed last-updated dates and `sitemap.xml` lastmod; no missing assets or duplicate base links |
 
 **Not verified in this environment:** live behaviour of the changed pages after deploy (tool button offset, About scroll state, ad position/promo card below the tool, and language pack switching in a real browser); real AdSense fill/RPM; Lighthouse scores; GitHub Actions run on GitHub. The preview server requires sign-in and local browser access is blocked here. After pushing to `main`, re-run the 320/390 check on `/software/calculator`, one root tool page, `/about`, `/` with `?lang=ja`/`?lang=de`, and `/games/block-defender`.
 
@@ -205,3 +239,4 @@
 - **Mobile / ads / head:** `assets/software-helper.js`, `software/*.html` (27 helper pages), `about.html`, `scripts/ads.py`, `scripts/apply_site.py`, `scripts/build_games_page.py`, `ads.txt`, `index.html`, 77 tool pages regenerated for ad order, 71 pages de-duplicated, `games.html` + 3 locked arcade game pages font merge.
 - **Performance / cleanup:** `assets/home-lang.js`, `assets/i18n/home-{ja,zh,de,ko}.js`, `sw.js`, deleted `3dmodels/*`, `artwork/test.txt`, `assets/home-feed.js`, `assets/community-home.js`, `assets/home-feed-i18n.js`, `scripts/build_home_feed_i18n.py`, 7 root `DigitalInfohub*.png` screenshots.
 - **Docs / repo:** `README.md`, `LICENSE` (AGPL-3.0), `CONTRIBUTING.md`, `SECURITY.md`, `AUDIT_REPORT.md`, `.editorconfig`, `.github/workflows/site-checks.yml`, `AGENTS.md`, `CHANGELOG_AGENT.md`.
+- **Audit follow-up:** `scripts/apply_site.py` icon preservation/font helper/accurate change count; 146 hand-authored pages re-normalised; all guides rebuilt with `scripts/build_topics.py` (including `techtopics.html`, `sitemap.xml`, `robots.txt`); 9 JSON posts rebuilt with `scripts/build_post.py --all`; 24 legacy posts re-normalised; `scripts/ad_revenue.py` re-synced (0 pending updates afterwards); workflow and docs corrected.

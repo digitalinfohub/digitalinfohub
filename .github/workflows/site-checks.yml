@@ -22,10 +22,15 @@ jobs:
       - name: Site audit (metadata, links, ads, accessibility guards)
         run: python3 scripts/audit_site.py
 
+      - name: Ad units and asset versions in sync
+        run: |
+          python3 scripts/ad_revenue.py --dry-run | tee /tmp/ads-sync.log
+          grep -qx '0 page(s) to update' /tmp/ads-sync.log
+
       - name: JavaScript syntax checks
         run: |
           node --check sw.js
-          for f in assets/*.js assets/i18n/home-*.js; do node --check "$f"; done
+          for f in assets/*.js assets/i18n/home-*.js assets/i18n/*/*.js; do node --check "$f"; done
 
       - name: Python compile checks
         run: python3 -m py_compile scripts/*.py

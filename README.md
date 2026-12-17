@@ -34,7 +34,7 @@ I'm Ryan, a designer and the founder of Digital Infohub. I started the site in 2
 
 **Web:** HTML5, CSS3, vanilla JavaScript (no front-end framework), responsive layouts, dark and light themes, WCAG-minded accessibility  
 **Apps and platform:** PWA with a service worker (`sw.js`) and web app manifest, WebXR, client-side canvas/SVG tools, offline use for core pages  
-**Build and tooling:** Python 3 standard-library scripts in `scripts/` generate guides, posts, catalogs, sitemaps, Open Graph cards and translations; GitHub Pages serves the static output on the custom domain in `CNAME`  
+**Build and tooling:** Python 3 standard-library scripts in `scripts/` generate guides, posts, catalogs, sitemaps and translations; the Open Graph card and asset builders (`scripts/og_images.py`, `scripts/build_assets.py`, `scripts/fetch_blog_images.py`) need Pillow. GitHub Pages serves the static output on the custom domain in `CNAME`  
 **Community:** static front end (`assets/community*.js`) with an optional worker API and D1 database / R2 storage (`community-api/`)  
 **AI:** AI tools assist with drafting some code and article text; a human tests and reviews everything before it is published  
 **Design:** visual design, UI/UX, and hand-coded front ends
@@ -100,7 +100,7 @@ Digital Infohub is ad-supported and free to use. If a guide or tool saved you ti
 
 **Web:** HTML5、CSS3、バニラ JavaScript（フロントエンドフレームワークなし）、レスポンシブ対応、ダーク／ライトテーマ  
 **アプリと基盤:** Service Worker と Web App Manifest による PWA、WebXR、Canvas／SVG のクライアントサイドツール、主要ページのオフライン対応  
-**ビルドとツール:** `scripts/` の Python 3 標準ライブラリによる生成スクリプト（ガイド、記事、カタログ、サイトマップ、OG 画像、翻訳）、`CNAME` のカスタムドメインで GitHub Pages が配信  
+**ビルドとツール:** `scripts/` の Python 3 標準ライブラリによる生成スクリプト（ガイド、記事、カタログ、サイトマップ、翻訳）。OG 画像・アセット生成（`scripts/og_images.py`、`scripts/build_assets.py`、`scripts/fetch_blog_images.py`）には Pillow が必要です。`CNAME` のカスタムドメインで GitHub Pages が配信  
 **コミュニティ:** 静的なフロントエンド（`assets/community*.js`）と、D1 データベース・R2 ストレージを使う Worker API（`community-api/`）  
 **AI:** コードや記事の下書き支援に AI を使いますが、公開前に人がテスト・確認します  
 **デザイン:** ビジュアルデザイン、UI/UX、手書きコードによるフロントエンド
@@ -162,7 +162,7 @@ Digital Infohub は広告で運営され、誰でも無料で使えます。記�
 
 **Web：** HTML5、CSS3、原生 JavaScript（不使用前端框架）、响应式布局、深色与浅色主题  
 **应用与平台：** 基于 Service Worker 和 Web App Manifest 的 PWA、WebXR、Canvas／SVG 客户端工具、核心页面可离线使用  
-**构建与工具：** `scripts/` 中的 Python 3 标准库生成脚本（指南、文章、目录、站点地图、OG 图片、翻译）；GitHub Pages 通过 `CNAME` 中的自定义域名提供静态站点  
+**构建与工具：** `scripts/` 中的 Python 3 标准库生成脚本（指南、文章、目录、站点地图、翻译）；OG 图片与素材生成脚本（`scripts/og_images.py`、`scripts/build_assets.py`、`scripts/fetch_blog_images.py`）需要 Pillow。GitHub Pages 通过 `CNAME` 中的自定义域名提供静态站点  
 **社区：** 静态前端（`assets/community*.js`）与可选的 Worker API、D1 数据库／R2 存储（`community-api/`）  
 **AI：** 使用 AI 辅助起草部分代码和文章，所有内容在发布前都经过人工测试与审核  
 **设计：** 视觉设计、UI/UX 与手写前端代码
@@ -225,7 +225,7 @@ Digital Infohub 通过广告维持运营，免费向所有人开放。如果某�
 | [AGENTS.md](AGENTS.md) | Rules for automated/agent edits and the generated-content workflow |
 | [CHANGELOG_AGENT.md](CHANGELOG_AGENT.md) | Internal log of shipped changes |
 
-**Quick start (no dependencies):**
+**Quick start (no install for preview and checks):**
 
 ```bash
 git clone https://github.com/digitalinfohub/digitalinfohub.git
@@ -233,6 +233,8 @@ cd digitalinfohub
 python3 scripts/preview_server.py 3000   # http://localhost:3000
 python3 scripts/audit_site.py            # page/metadata checks; expect "pages=196 issues=0"
 ```
+
+Most scripts use only the Python standard library. Only the image builders (`scripts/og_images.py`, `scripts/build_assets.py`, `scripts/fetch_blog_images.py`) need Pillow.
 
 **Repository map:**
 

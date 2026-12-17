@@ -982,12 +982,23 @@ DEFAULT_FONT_HREF = (
     "&family=JetBrains+Mono:wght@400;500;600&display=swap"
 )
 DEFAULT_FONT_LINK = f'<link href="{DEFAULT_FONT_HREF}" rel="stylesheet">'
+STANDARD_ICON_RE = re.compile(
+    r'href="(?:/assets/favicon-(?:32|16)\.png|/assets/favicon\.ico|/assets/icon-(?:192|512)\.png'
+    r'|/assets/apple-touch-icon\.png|/assets/logo\.png)"',
+    re.I,
+)
+
+
+def google_font_families(href: str) -> set[str]:
+    """Family names requested by a Google Fonts CSS2 URL (``+`` decoded)."""
+    return set(re.findall(r'family=([^:&"]+)', href.replace('+', ' ')))
+
+
 def font_link_covers_default(html: str) -> bool:
     """True when a page already loads Inter and JetBrains Mono in its own
     (usually combined) Google Fonts request, e.g. the arcade page."""
     for href in re.findall(r'<link[^>]+href="(https://fonts\.googleapis\.com/css2\?[^"]+)"[^>]*>', html, flags=re.I):
-        families = set(re.findall(r'family=([^:&"]+)', href.replace('+', ' ')))
-        if {'Inter', 'JetBrains Mono'} <= families:
+        if {'Inter', 'JetBrains Mono'} <= google_font_families(href):
             return True
     return False
 
@@ -997,8 +1008,7 @@ def dedupe_default_assets(html: str) -> str:
 
     Hand-authored pages and earlier generators each brought their own
     site.css and Inter/JetBrains link, so every normalise pass stacked a second
-    render-blocking request. Custom display fonts (the arcade page's Press
-    Start 2P link) are kept; that link carries Inter and JetBrains Mono too.
+    render-blocking request. Custom display fonts (arcade/game pages) are kept.
     """
     html = re.sub(r'\n?[ \t]*<link[^>]+href="/assets/site\.css(?:\?[^"]*)?"[^>]*>', '', html, flags=re.I)
 
@@ -1007,10 +1017,8 @@ def dedupe_default_assets(html: str) -> str:
         fine = re.search(r'href="([^"]+)"', tag)
         if not fine:
             return ''
-        families = re.findall(r'family=([^:&"]+)', fine.group(1).replace('+', ' '))
-        custom = [f for f in families if f not in ('Inter', 'JetBrains Mono')]
+        custom = google_font_families(fine.group(1)) - {'Inter', 'JetBrains Mono'}
         return tag if custom else ''
-
 
     return re.sub(
         r'\n?[ \t]*<link[^>]+href="https://fonts\.googleapis\.com/css2\?[^"]*"[^>]*>',
@@ -1021,6 +1029,12 @@ def dedupe_default_assets(html: str) -> str:
 
 
 def update_head(html: str, rel: Path, meta: dict) -> str:
+    # Keep page-specific icons (e.g. CoinCompass's SVG favicon) across rebuilds.
+    # Default favicons are re-added by seo_block().
+    custom_icons = [
+        tag for tag in re.findall(r'<link\s+rel="(?:icon|shortcut icon)"[^>]*>', html, flags=re.I)
+        if not STANDARD_ICON_RE.search(tag)
+    ]
     html = strip_injected(html)
     html = dedupe_default_assets(html)
     title = escape_attr(meta["title"])
@@ -1053,6 +1067,8 @@ def update_head(html: str, rel: Path, meta: dict) -> str:
     # JetBrains Mono) needs no second Google Fonts request.
     if font_link_covers_default(html):
         block = block.replace(DEFAULT_FONT_LINK + "\n", "").replace(DEFAULT_FONT_LINK, "")
+    if custom_icons:
+        block += "\n" + "\n".join(dict.fromkeys(custom_icons))
     html = html.replace("</head>", block + "\n</head>", 1)
     return html
 
@@ -1249,7 +1265,8 @@ def process(path: Path) -> bool:
     # through this pipeline is topped back up to the planned ad units.
     from ad_revenue import process as ensure_ads
     ensure_ads(path)
-    return changed
+    # Report what actually changed on disk, including the ad sync above.
+    return path.read_text(encoding="utf-8") != html
 
 
 def targets():
