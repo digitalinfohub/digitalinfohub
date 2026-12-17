@@ -521,6 +521,55 @@
       50% { transform: translateY(-2px); }
     }
 
+    /* Short phones and short windows (max-height 860px): keep the start overlay
+       inside the board and the INITIALIZE SYSTEM button above the control bar. */
+    @media (max-height: 860px) {
+      #mainOverlay {
+        justify-content: flex-start;
+        padding: 10px 12px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      #mainOverlay .game-logo {
+        font-size: 22px;
+        margin-bottom: 2px;
+      }
+      #mainOverlay .subtitle {
+        font-size: 11px;
+        margin-bottom: 8px;
+      }
+      #mainOverlay .briefing-card {
+        font-size: 11px;
+        line-height: 1.3;
+        padding: 8px;
+        gap: 4px;
+        margin-bottom: 8px;
+      }
+      #mainOverlay .brief-row {
+        gap: 6px;
+      }
+      #mainOverlay .brief-badge {
+        font-size: 13px;
+        width: 20px;
+      }
+      #mainOverlay .primary-btn {
+        font-size: 13px;
+        padding: 10px 22px;
+        letter-spacing: 1px;
+      }
+    }
+
+    @media (max-height: 640px) {
+      #mainOverlay .brief-row {
+        display: none;
+      }
+      /* Hide only the start instructions card; game-over/victory reuse
+         #briefingCard for the final score, which must stay visible. */
+      #mainOverlay .briefing-card:has(.brief-row) {
+        display: none;
+      }
+    }
+
     @media (min-width: 600px) {
       #app {
         padding: 14px;
