@@ -975,8 +975,54 @@ def escape_attr(text: str) -> str:
     return (text or "").replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
 
+
+# The shared head block below always supplies these two links.
+DEFAULT_FONT_HREF = (
+    "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900"
+    "&family=JetBrains+Mono:wght@400;500;600&display=swap"
+)
+DEFAULT_FONT_LINK = f'<link href="{DEFAULT_FONT_HREF}" rel="stylesheet">'
+def font_link_covers_default(html: str) -> bool:
+    """True when a page already loads Inter and JetBrains Mono in its own
+    (usually combined) Google Fonts request, e.g. the arcade page."""
+    for href in re.findall(r'<link[^>]+href="(https://fonts\.googleapis\.com/css2\?[^"]+)"[^>]*>', html, flags=re.I):
+        families = set(re.findall(r'family=([^:&"]+)', href.replace('+', ' ')))
+        if {'Inter', 'JetBrains Mono'} <= families:
+            return True
+    return False
+
+
+def dedupe_default_assets(html: str) -> str:
+    """Remove base CSS/font links that the shared head block already adds.
+
+    Hand-authored pages and earlier generators each brought their own
+    site.css and Inter/JetBrains link, so every normalise pass stacked a second
+    render-blocking request. Custom display fonts (the arcade page's Press
+    Start 2P link) are kept; that link carries Inter and JetBrains Mono too.
+    """
+    html = re.sub(r'\n?[ \t]*<link[^>]+href="/assets/site\.css(?:\?[^"]*)?"[^>]*>', '', html, flags=re.I)
+
+    def keep_custom(match: re.Match) -> str:
+        tag = match.group(0)
+        fine = re.search(r'href="([^"]+)"', tag)
+        if not fine:
+            return ''
+        families = re.findall(r'family=([^:&"]+)', fine.group(1).replace('+', ' '))
+        custom = [f for f in families if f not in ('Inter', 'JetBrains Mono')]
+        return tag if custom else ''
+
+
+    return re.sub(
+        r'\n?[ \t]*<link[^>]+href="https://fonts\.googleapis\.com/css2\?[^"]*"[^>]*>',
+        keep_custom,
+        html,
+        flags=re.I,
+    )
+
+
 def update_head(html: str, rel: Path, meta: dict) -> str:
     html = strip_injected(html)
+    html = dedupe_default_assets(html)
     title = escape_attr(meta["title"])
     desc = escape_attr(clean(meta["desc"]))
 
@@ -1002,7 +1048,12 @@ def update_head(html: str, rel: Path, meta: dict) -> str:
     html = re.sub(r'\n?<meta\s+name="author"[^>]*>', "", html, flags=re.I)
     html = re.sub(r'\n?<meta\s+name="keywords"[^>]*>', "", html, flags=re.I)
 
-    html = html.replace("</head>", seo_block(rel, meta, html) + "\n</head>", 1)
+    block = seo_block(rel, meta, html)
+    # A page with its own combined font link (Press Start 2P + Inter +
+    # JetBrains Mono) needs no second Google Fonts request.
+    if font_link_covers_default(html):
+        block = block.replace(DEFAULT_FONT_LINK + "\n", "").replace(DEFAULT_FONT_LINK, "")
+    html = html.replace("</head>", block + "\n</head>", 1)
     return html
 
 

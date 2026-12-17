@@ -9,7 +9,6 @@
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
 /* ── INHERITED THEME VARIABLES ── */
@@ -811,6 +810,9 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     <p class="card-text">
       It is paid for by advertising rather than subscriptions. There is no paywall, no premium tier and no account to upgrade, and ads are kept away from gameplay and from the tools themselves. The Random Ryan games are a separate, external project built with GDevelop; the browser games here are platform-native.
     </p>
+    <p class="card-text">
+      AI tools assist with drafting some code and article text. Every tool, guide and update is tested and reviewed by a human before it is published, and errors found later are corrected. See the <a href="/privacy-policy">privacy policy</a> for how the site handles data.
+    </p>
   </section>
 
   <!-- Support -->
@@ -876,22 +878,6 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 </div>
 
 <script>
-// Simple Theme Toggle Logic (Inherited from Home)
-const themeBtn = document.createElement('button');
-themeBtn.innerHTML = '◑';
-themeBtn.className = 'icon-btn';
-themeBtn.style.cssText = "position:fixed;bottom:20px;right:20px;width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--text);cursor:pointer;z-index:1000;display:flex;align-items:center;justify-content:center;font-size:18px;";
-document.body.appendChild(themeBtn);
-
-let theme = localStorage.getItem('dih_theme') || 'dark';
-document.documentElement.setAttribute('data-theme', theme);
-
-themeBtn.addEventListener('click', () => {
-  theme = theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('dih_theme', theme);
-});
-
 /* ═══════════════ MOBILE MENU LOGIC ═══════════════ */
 const hamburger = document.getElementById('hamburger');
 const navLinks = document.getElementById('navLinks');

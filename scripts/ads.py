@@ -18,7 +18,7 @@ SITE_JS_VERSION = "20270315"
 NEWS_JS_VERSION = "20270311"
 SITE_CSS_VERSION = "20270315"
 HOME_CSS_VERSION = "20270315"
-HOME_LANG_VERSION = "20270315"
+HOME_LANG_VERSION = "20270316"
 HUB_LANG_VERSION = "20270315"
 BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
 BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
@@ -462,11 +462,14 @@ def inject(html: str, rel: Path) -> str:
             placed = _before(html, ('<div class="lifestyle-shelves"',), unit("display"))
             html = placed if placed is not None else _insert(html, "display", ('<!-- DIH:GALLERY -->', '<section class="dih-gallery"', "</main>"))
         elif rel.parts and rel.parts[0] == "software":
-            placed = _before(html, ("<main",), unit("display"))
-            html = placed if placed is not None else _insert(html, "display", ("</main>",))
+            # Tool first: keep the unit and its signal card after the tool, before
+            # the gallery/explore shelf. A display unit above <main> pushed the
+            # heading and controls below the first mobile screen.
+            html = _insert(html, "display", ("<!-- DIH:GALLERY -->", '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", '<section class="dih-explore"', "</main>"))
         elif _is_root_tool(rel):
-            placed = _after(html, '<div class="container">', unit("display"))
-            html = placed if placed is not None else _insert(html, "display", ("</main>",))
+            # Same rule for the legacy root tool pages: the unit follows the
+            # tool instead of sitting between the header and the h1.
+            html = _insert(html, "display", ("<!-- DIH:GALLERY -->", '<section class="dih-gallery"', "<!-- DIH:EXPLORE -->", '<section class="dih-explore"', "</main>"))
         elif rel.name == "quiz.html":
             placed = _before(html, ("<main",), unit("display"))
             html = placed if placed is not None else _insert(html, "display", ("</main>",))
