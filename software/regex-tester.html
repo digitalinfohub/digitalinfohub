@@ -194,15 +194,18 @@ html[data-theme="light"] .rx-status.is-error{color:#b42318}
 .dih-ad-label{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px}
 .dih-ad-frame{display:flex;justify-content:center;align-items:center;overflow:hidden;max-width:100%;min-height:90px}
 .dih-ad-frame ins{max-width:100%}
+.dih-ad-frame ins.adsbygoogle{width:100%}
 .dih-ad-block[data-dih-ad="in_article"] .dih-ad-frame{min-height:180px}
 .dih-ad-block[data-dih-ad="display"] .dih-ad-frame,.dih-ad-block[data-dih-ad="vertical"] .dih-ad-frame{min-height:250px}
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
-/* Only an empty slot collapses. In-flow units, bottom anchors, auto-link
-   units and the footer partner stay visible. Only a fixed anchor sitting at
-   the top edge over the sticky header is flagged for hiding by ads-init.js. */
-.dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
+/* Only a filled slot stays in flow. Unfilled, unfill-optimized and other
+   non-filled slots collapse instead of leaving an empty advert box. This
+   covers in-flow blocks, the VR menu ad card and Google's auto-placed
+   fallbacks. A fixed anchor at the top edge over the sticky header is hidden
+   by ads-init.js. */
+.dih-ad-block:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),[data-dih-ad-host]:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),.google-auto-placed:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),.dih-ad-block.is-ad-empty,[data-dih-ad-host].is-ad-empty,.google-auto-placed.is-ad-empty{display:none}
 .dih-top-anchor-hidden{display:none!important}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
@@ -1469,6 +1472,6 @@ Ignored rows: not-an-email@, @nobody.org, plain.text</textarea>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
 </div>
-<script src="/assets/ads-init.js?v=20270311" defer></script>
+<script src="/assets/ads-init.js?v=20270317" defer></script>
 </body>
 </html>

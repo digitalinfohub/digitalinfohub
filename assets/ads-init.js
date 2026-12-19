@@ -5,9 +5,12 @@
    Only a fixed anchor that sits over the top of the viewport and would paint
    on top of the sticky header gets the dih-top-anchor-hidden class.
 
-   Empty slots are collapsed only after AdSense reports them as unfilled, or
-   after a long grace period when the slot has no status and no creative. A
-   pending request is never hidden just because the fill is slow. */
+   Only a slot AdSense marks as filled (or one with a creative iframe) stays
+   visible. Unfilled, unfill-optimized and done-but-empty slots collapse so
+   the page never shows an empty advert box. This covers in-flow blocks, the
+   VR menu ad card and Google's auto-placed fallbacks. A pending request is
+   never hidden just because the fill is slow; a blocked script collapses
+   after a grace period. */
 (function () {
   'use strict';
   if (window.__dihAdsInit) return;
@@ -63,40 +66,50 @@
     if (gap && gap.classList.contains('dih-ad-gap')) gap.classList.toggle('is-ad-empty', empty);
   }
 
-  /* AdSense sets data-ad-status="filled" or "unfilled" on each slot. Only a
-     terminal "unfilled" status collapses the reserved box. While a request is
-     still pending there is no status, so the box keeps its reserved height. */
+  var AD_BOXES = '.dih-ad-block, [data-dih-ad-host], .google-auto-placed';
+
+  function slotState(ins) {
+    var status = ins.getAttribute('data-ad-status');
+    if (status) return status === 'filled' ? 'filled' : 'empty';
+    if (ins.querySelector('iframe')) return 'filled';
+    if (ins.getAttribute('data-adsbygoogle-status') === 'done') return 'empty';
+    return 'pending';
+  }
+
+  /* AdSense sets data-ad-status="filled", "unfilled" or "unfill-optimized"
+     on each slot. Any status other than "filled" collapses the host box.
+     A slot with no status but data-adsbygoogle-status="done" and no creative
+     iframe is also empty. While a request is pending, the box keeps its height. */
   function tidyEmpty() {
-    var boxes = document.querySelectorAll('.dih-ad-block');
+    var boxes = document.querySelectorAll(AD_BOXES);
     for (var i = 0; i < boxes.length; i++) {
       var box = boxes[i];
       var ins = box.querySelector('ins.adsbygoogle');
       if (!ins) continue;
-      var status = ins.getAttribute('data-ad-status');
-      var filled = status === 'filled' || !!ins.querySelector('iframe');
-      if (filled) markEmpty(box, false);
-      else if (status === 'unfilled') markEmpty(box, true);
+      var state = slotState(ins);
+      if (state !== 'pending') markEmpty(box, state === 'empty');
     }
   }
 
-  /* A blocked script never sets a status, so collapse a slot that still has
-     no creative after a generous grace period. */
+  /* A blocked script never sets a status or done flag, so collapse a slot
+     that is still pending after a generous grace period. */
   function collapseStalled() {
-    var boxes = document.querySelectorAll('.dih-ad-block');
+    var boxes = document.querySelectorAll(AD_BOXES);
     for (var i = 0; i < boxes.length; i++) {
       var box = boxes[i];
       var ins = box.querySelector('ins.adsbygoogle');
-      if (!ins) continue;
-      if (!ins.getAttribute('data-ad-status') && !ins.querySelector('iframe')) markEmpty(box, true);
+      if (ins && slotState(ins) === 'pending') markEmpty(box, true);
     }
   }
 
   function boot() {
     hideAnchors();
     pushSlots();
+    tidyEmpty();
     var tries = 0;
     var timer = setInterval(function () {
       pushSlots();
+      tidyEmpty();
       if (++tries >= 8) {
         clearInterval(timer);
         setTimeout(collapseStalled, 15000);
@@ -110,6 +123,7 @@
         setTimeout(function () {
           pending = false;
           pushSlots();
+          tidyEmpty();
         }, 120);
       }).observe(document.documentElement, { childList: true, subtree: true });
       new MutationObserver(function () {
@@ -124,7 +138,7 @@
       }).observe(document.documentElement, {
         attributes: true,
         subtree: true,
-        attributeFilter: ['data-ad-status']
+        attributeFilter: ['data-ad-status', 'data-adsbygoogle-status']
       });
     }
     window.addEventListener('load', pushSlots);

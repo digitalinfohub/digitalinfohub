@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
-ADS_INIT_VERSION = "20270311"
+ADS_INIT_VERSION = "20270317"
 SITE_JS_VERSION = "20270315"
 NEWS_JS_VERSION = "20270311"
 SITE_CSS_VERSION = "20270315"
@@ -103,15 +103,18 @@ AD_STYLE = """<style data-dih-ads>
 .dih-ad-label{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px}
 .dih-ad-frame{display:flex;justify-content:center;align-items:center;overflow:hidden;max-width:100%;min-height:90px}
 .dih-ad-frame ins{max-width:100%}
+.dih-ad-frame ins.adsbygoogle{width:100%}
 .dih-ad-block[data-dih-ad="in_article"] .dih-ad-frame{min-height:180px}
 .dih-ad-block[data-dih-ad="display"] .dih-ad-frame,.dih-ad-block[data-dih-ad="vertical"] .dih-ad-frame{min-height:250px}
 .dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
 .dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
 .dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
-/* Only an empty slot collapses. In-flow units, bottom anchors, auto-link
-   units and the footer partner stay visible. Only a fixed anchor sitting at
-   the top edge over the sticky header is flagged for hiding by ads-init.js. */
-.dih-ad-block:has(ins.adsbygoogle[data-ad-status="unfilled"]),.dih-ad-block.is-ad-empty{display:none}
+/* Only a filled slot stays in flow. Unfilled, unfill-optimized and other
+   non-filled slots collapse instead of leaving an empty advert box. This
+   covers in-flow blocks, the VR menu ad card and Google's auto-placed
+   fallbacks. A fixed anchor at the top edge over the sticky header is hidden
+   by ads-init.js. */
+.dih-ad-block:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),[data-dih-ad-host]:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),.google-auto-placed:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),.dih-ad-block.is-ad-empty,[data-dih-ad-host].is-ad-empty,.google-auto-placed.is-ad-empty{display:none}
 .dih-top-anchor-hidden{display:none!important}
 html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
@@ -158,7 +161,14 @@ def _vr_placeholder(html: str, kind: str) -> str:
         re.S,
     )
     if pattern.search(html):
-        html = pattern.sub(lambda m: m.group(1) + "\n" + unit_inner(kind), html, count=1)
+        def mark_host(match: re.Match) -> str:
+            block = match.group(1)
+            opening = block.split(">", 1)[0]
+            if "data-dih-ad-host" not in opening:
+                block = block.replace("<div", "<div data-dih-ad-host", 1)
+            return block + "\n" + unit_inner(kind)
+
+        html = pattern.sub(mark_host, html, count=1)
         html = re.sub(
             r'(aria-label="Advertisement"[^>]*>\s*<(?:div|span)[^>]*>)\s*Advertisement\s*(</(?:div|span)>)',
             r"\1Advertisements\2",

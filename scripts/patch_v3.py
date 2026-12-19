@@ -20,6 +20,7 @@ from chrome import footer_html, header_html  # noqa: E402
 
 CSS_V = "20270315"
 JS_V = "20270315"
+ADS_INIT_V = "20270317"
 CHROME = f'<script src="/assets/chrome.js?v={JS_V}" defer></script>'
 
 GLOBS = ("*.html", "software/*.html", "games/*.html", "post/*.html",
@@ -49,7 +50,7 @@ def patch(path: Path) -> bool:
     html = re.sub(r"/assets/site\.css\?v=\d+", f"/assets/site.css?v={CSS_V}", html)
     html = re.sub(r"/assets/site\.js\?v=\d+", f"/assets/site.js?v={JS_V}", html)
     html = re.sub(r"/assets/chrome\.js\?v=\d+", f"/assets/chrome.js?v={JS_V}", html)
-    html = re.sub(r"/assets/ads-init\.js\?v=\d+", f"/assets/ads-init.js?v={CSS_V}", html)
+    html = re.sub(r"/assets/ads-init\.js\?v=\d+", f"/assets/ads-init.js?v={ADS_INIT_V}", html)
 
     if "/assets/chrome.js" not in html and "</body>" in html:
         html = html.replace("</body>", CHROME + "\n</body>", 1)
