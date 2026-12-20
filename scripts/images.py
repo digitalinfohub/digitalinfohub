@@ -616,6 +616,7 @@ POST_IMAGES = {
     "what-will-tech-look-like-in-the-future": "future",
     "what-does-tech-look-like-today": "circuit",
     "local-first-software-browser-tools": "laptop-glow",
+    "practical-creator-workflows-catpin-headquarters": "printer",
 }
 
 

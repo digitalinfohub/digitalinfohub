@@ -1023,6 +1023,7 @@ def build_sitemap():
         "ai-agents-moving-into-everyday-work": "2026-12-09",
         "google-mit-quantum-computer-encryption": "2026-12-09",
         "local-first-software-browser-tools": "2026-12-15",
+        "practical-creator-workflows-catpin-headquarters": "2026-12-20",
     }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub
