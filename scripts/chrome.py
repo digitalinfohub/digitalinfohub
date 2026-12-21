@@ -28,6 +28,7 @@ DRAWER = [
     ("/techtopics", "Tech Topics guides"),
     ("/blog", "Blog & analysis"),
     ("/techproducts", "Tech Products"),
+    ("/shop", "Shop — paid downloads"),
     ("/games", "Pixel Palace games"),
     ("/vr", "VR hub"),
     ("/vrgames", "VR games"),
@@ -79,6 +80,7 @@ TARGETS = {
     "/games/2048": ("🔢", "2048", "Merge the tiles on a dedicated page."),
     "/software": ("🛠️", "Software & tools", "Free AI assistants and browser utilities that run locally."),
     "/techproducts": ("💻", "Tech Products", "Hands-on buying guidance for work, creativity and play."),
+    "/shop": ("🛍️", "Shop", "Paid downloads for traders and walk planners, sold on Gumroad."),
     "/games": ("🎮", "Pixel Palace", "Free arcade games, playable on desktop and mobile."),
     "/vr": ("🥽", "VR hub", "Every VR game and walk-in experience in one place."),
     "/vrgames": ("🎯", "VR games", "Three WebXR games for a headset, desktop or phone."),
@@ -104,6 +106,7 @@ EXPLORE = {
     "software": ["/blog", "/techtopics", "/coincompass", "/games"],
     "software-detail": ["/software", "/blog", "/techtopics", "/games"],
     "techproducts": ["/blog", "/software", "/techtopics", "/games"],
+    "shop": ["/software", "/techtopics", "/blog", "/subscribe"],
     "games": ["/software", "/blog", "/coincompass", "/techtopics"],
     "about": ["/services", "/blog", "/advertise", "/subscribe"],
     "services": ["/about", "/software", "/advertise", "/subscribe"],
@@ -127,6 +130,7 @@ _HEADINGS = {
     "software": "Interested in this too?",
     "software-detail": "Interested in this too?",
     "techproducts": "Interested in this too?",
+    "shop": "Interested in this too?",
     "games": "Interested in this too?",
     "about": "Interested in this too?",
     "services": "Interested in this too?",
@@ -148,6 +152,7 @@ _SUBS = {
     "software": "Free tools with no signup and no install.",
     "software-detail": "Every tool in the suite is free and runs in your browser.",
     "techproducts": "Product guides, industry analysis and tools worth your time.",
+    "shop": "Free browser tools, plain guides and more from the hub.",
     "games": "Fresh guides and tools while you recharge.",
     "about": "The rest of the hub, in one click.",
     "services": "See how we work, who we work with and what we build.",
@@ -419,7 +424,7 @@ def footer_html() -> str:
 def script_tag() -> str:
     # Versioned so a cached copy cannot keep the old, page-wide language
     # behaviour alive after the script changed (assets/site.js).
-    return ('<script src="/assets/site.js?v=20270315" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270318" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270317" defer></script>')
 
 
@@ -436,6 +441,7 @@ MEGA_COLUMNS = [
         ("/techtopics", "Tech Topics Guides", "35+ plain-language guides", "🧠"),
         ("/blog", "Blog & Analysis", "Sharp takes on tech and markets", "📝"),
         ("/techproducts", "Tech Products", "Buying guides that respect money", "📦"),
+        ("/shop", "Shop — Paid Downloads", "Software from the Digital Infohub Gumroad shop", "🛍️"),
     ]),
     ("AI & interactive", "Ask, play, experiment", [
         ("/digi", "Digi AI Assistant", "Answers with links back into the hub", "✨"),
@@ -596,6 +602,7 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
       <a href="/blog">Blog</a>
       <a href="/news">News</a>
       <a href="/techproducts">Tech Products</a>
+      <a href="/shop">Shop</a>
       <a href="/games">Games</a>
       <a href="/vr">VR</a>
     </div>
@@ -668,6 +675,6 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
 
 
 def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
-    return ('<script src="/assets/site.js?v=20270315" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270318" defer></script>\n'
             '<script src="/assets/chrome.js?v=20270310" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270317" defer></script>')

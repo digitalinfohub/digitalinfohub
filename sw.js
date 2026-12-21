@@ -1,9 +1,10 @@
 /* Digital Infohub service worker — installable PWA + offline shell. */
-const VERSION = 'dih-v128';
+const VERSION = 'dih-v129';
 const CORE = [
   '/',
   '/blog',
   '/software',
+  '/shop',
   '/coincompass',
   '/offline.html',
   '/site.webmanifest',
@@ -27,6 +28,7 @@ const CORE = [
   '/assets/home-stream.css',
   '/assets/home-stream.js',
   '/assets/page-extras.js',
+  '/assets/shop/pulse.jpg',
   '/assets/chrome.js',
   '/assets/qrcode.min.js',
   '/assets/home-feed-data.js',

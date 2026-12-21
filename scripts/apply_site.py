@@ -96,6 +96,12 @@ PAGE_META = {
         "desc": "Practical buying guides for laptops, phones, audio, wearables and productivity hardware, chosen for professionals and small teams.",
         "keywords": "tech products, gadget reviews, buying guide, laptops, phones, wearables",
     },
+    "shop.html": {
+        "kind": "shop", "type": "website",
+        "title": "Shop — Paid Software Downloads | Digital Infohub",
+        "desc": "Paid downloads from Digital Infohub on Gumroad: TradePattern, a desktop trading assistant, and Paw & Path, a walk planning studio. From £2.99 and £0.99.",
+        "keywords": "digital infohub shop, paid software downloads, TradePattern, Paw & Path, Gumroad, desktop trading assistant, walk planning app",
+    },
     "games.html": {
         "kind": "games", "type": "website",
         "title": "Free Browser Games — Pixel Palace Arcade | Digital Infohub",
@@ -617,6 +623,11 @@ SHARE_COPY = {
         "desc": "Hands-on buying guidance for laptops, phones, audio and wearables — chosen for professionals and small teams, not spec-sheet bragging rights.",
         "keywords": "tech products, gadget reviews, buying guide, laptops, phones, wearables, 2026",
     },
+    "shop.html": {
+        "share_title": "Paid downloads from Digital Infohub",
+        "desc": "TradePattern for traders and Paw & Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.",
+        "keywords": "digital infohub shop, paid software downloads, TradePattern, Paw & Path, Gumroad",
+    },
     "games.html": {
         "share_title": "Take a five-minute break in Pixel Palace",
         "desc": "Thirteen free browser games — Block Defender, Neon Horizon, Signal Shift, Snake, 2048 and more. No downloads, no accounts, works on desktop and mobile.",
@@ -843,7 +854,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
         "blog": "Blog", "community": "Community", "techtopics": "Tech Topics", "software": "Software",
         "software-detail": "Software", "techproducts": "Tech Products",
         "games": "Games", "tool": "Tools", "coincompass": "CoinCompass", "post": "Blog",
-        "news": "News", "quiz": "Quiz",
+        "news": "News", "quiz": "Quiz", "shop": "Shop",
     }.get(kind, "")
 
     crumbs = [{"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"}]

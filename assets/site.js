@@ -302,13 +302,21 @@
   /* ------------------------------------------------------- what's new popup */
   function initPulse() {
     var KEY = 'dih_pulse_seen';
-    if (/^\/(privacy-policy|subscribe)/.test(location.pathname)) return;
+    if (/^\/(privacy-policy|subscribe|shop|digi)/.test(location.pathname)) return;
     var onboarding = document.getElementById('onboarding');
     if (onboarding && !onboarding.classList.contains('hidden')) return;
     var last = parseInt(store(KEY) || '0', 10);
     if (last && Date.now() - last < 1000 * 60 * 60 * 24 * 3) return;
 
     var items = [
+      {
+        img: '/assets/shop/pulse.jpg',
+        kicker: 'Shop · new paid downloads',
+        title: 'New downloadable paid software',
+        text: 'TradePattern for traders and Paw & Path for walk planners are now in the Digital Infohub shop on Gumroad.',
+        href: '/shop',
+        cta: 'See the new downloads'
+      },
       {
         img: 'https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=140&h=140&fit=crop&auto=format&q=70',
         kicker: 'AI · 4 min read',
@@ -342,7 +350,11 @@
         cta: 'Open today\'s briefing'
       }
     ];
-    var item = items[Math.floor(Math.random() * items.length)];
+    /* The new shop item runs on half the pulses while the launch is fresh;
+       the rest keep rotating the existing picks. */
+    var item = Math.random() < 0.5
+      ? items[0]
+      : items[1 + Math.floor(Math.random() * (items.length - 1))];
     var el = document.createElement('aside');
     el.className = 'dih-pulse';
     el.setAttribute('aria-label', 'What is new at Digital Infohub');
@@ -358,13 +370,24 @@
     document.body.appendChild(el);
 
     var dismissed = false;
+    var retry = null;
     function show() {
-      if (dismissed || document.body.classList.contains('digi-on') || el.classList.contains('show')) return;
+      /* digi.js marks every page with body.digi-on because its corner guide is
+         available everywhere, so check for an open Digi layer instead of that
+         class; otherwise the card could never appear. */
+      if (dismissed || el.classList.contains('show')) return;
+      if (document.querySelector('#digiOverlay.is-open, #digiBubble.is-open, .dih-ask-overlay.is-open')) {
+        /* The timer is one-shot and the scroll trigger may not fire again, so
+           try again shortly instead of losing this visit's card. */
+        if (!retry) retry = setTimeout(function () { retry = null; show(); }, 12000);
+        return;
+      }
       el.classList.add('show');
     }
     function close() {
       if (dismissed) return;
       dismissed = true;
+      if (retry) { clearTimeout(retry); retry = null; }
       el.classList.remove('show');
       store(KEY, Date.now());
       setTimeout(function () { el.remove(); }, 450);

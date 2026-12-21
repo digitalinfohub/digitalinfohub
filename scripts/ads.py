@@ -14,7 +14,7 @@ from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
 ADS_INIT_VERSION = "20270317"
-SITE_JS_VERSION = "20270315"
+SITE_JS_VERSION = "20270318"
 NEWS_JS_VERSION = "20270311"
 SITE_CSS_VERSION = "20270315"
 HOME_CSS_VERSION = "20270315"
@@ -384,7 +384,7 @@ def plan(rel: Path) -> list[str]:
     if name in {
         "privacy-policy.html", "terms.html", "contact.html", "404.html", "about.html",
         "advertise.html", "services.html", "subscribe.html", "quiz.html", "settings.html",
-        "app.html", "extension.html", "offline.html",
+        "app.html", "extension.html", "offline.html", "shop.html",
     }:
         return ["display"]
     return ["in_article", "display"]

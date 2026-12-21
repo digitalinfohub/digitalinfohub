@@ -35,6 +35,7 @@ SECTION_OVERRIDES = {
     "software/regex-tester.html": "Developer tools",
     "software/compound-interest.html": "Finance tools",
     "software/barcode-generator.html": "Utility tools",
+    "shop.html": "Digital Infohub Shop",
 }
 
 SECTIONS = [
@@ -279,7 +280,11 @@ def build(slug: str, title: str, section: str, dest: Path) -> None:
     fy = H - 96
     d.ellipse([pad + 2, fy + 6, pad + 18, fy + 22], fill=accent)
     d.text((pad + 30, fy), "digitalinfohub.net", font=font(24), fill=(226, 231, 240))
-    d.text((W - pad - 220, fy), "Free \u00b7 no signup", font=font(22), fill=(150, 158, 175))
+    # A shop card must not promise a free product; every other page is free.
+    if slug == "shop":
+        d.text((W - pad, fy), "Paid downloads \u00b7 Gumroad", font=font(22), fill=(150, 158, 175), anchor="ra")
+    else:
+        d.text((W - pad - 220, fy), "Free \u00b7 no signup", font=font(22), fill=(150, 158, 175))
 
     img.convert("RGB").save(dest, "JPEG", quality=82, optimize=True, progressive=True)
 

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-dih="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Shop — Paid Software Downloads | Digital Infohub</title>
+  <meta name="description" content="TradePattern for traders and Paw &amp; Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.">
+  <style>
+    .shop-shell { width: min(100%, 1120px); margin: 0 auto; padding: 40px 24px 72px; position: relative; z-index: 1; }
+    .shop-hero { padding: 16px 0 38px; max-width: 840px; }
+    .shop-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+      border: 1px solid var(--dih-border); border-radius: var(--dih-pill);
+      background: var(--dih-surface-2); color: var(--dih-text-sub);
+      font-family: var(--dih-mono); font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .shop-hero h1 { margin: 18px 0 14px; font-size: clamp(30px, 5.4vw, 52px); line-height: 1.05; letter-spacing: -0.04em; color: var(--dih-text); }
+    .shop-hero h1 span {
+      background: linear-gradient(115deg, var(--dih-accent), var(--dih-accent-2) 55%, var(--dih-accent-3));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .shop-hero > p:not(.shop-hero-note) { max-width: 700px; color: var(--dih-text-sub); font-size: 16px; line-height: 1.65; }
+    .shop-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .shop-hero-note { margin-top: 16px; font-size: 12px; color: var(--dih-text-muted); }
+    .shop-section-head { margin-bottom: 20px; max-width: 740px; }
+    .shop-kicker { color: var(--dih-accent); font-family: var(--dih-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .shop-section-head h2 { margin: 6px 0 8px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.03em; color: var(--dih-text); }
+    .shop-section-head p { color: var(--dih-text-sub); font-size: 14px; line-height: 1.6; }
+    .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .shop-card {
+      display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid var(--dih-border); border-radius: var(--dih-radius);
+      background: var(--dih-surface); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+      transition: transform 0.3s var(--dih-ease), border-color 0.3s, box-shadow 0.3s;
+    }
+    .shop-card:hover { transform: translateY(-4px); border-color: var(--dih-border-strong); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.32); }
+    .shop-shot { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--dih-surface-2); border-bottom: 1px solid var(--dih-border); }
+    .shop-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .shop-card-body { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 20px 20px 22px; }
+    .shop-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .shop-tag {
+      padding: 5px 10px; border: 1px solid var(--dih-border); border-radius: var(--dih-pill);
+      background: var(--dih-surface-2); color: var(--dih-text-sub);
+      font-family: var(--dih-mono); font-size: 9.5px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .shop-price { color: var(--dih-text); font-family: var(--dih-mono); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .shop-price b { color: var(--dih-accent); font-size: 17px; }
+    .shop-card h3 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -0.02em; color: var(--dih-text); }
+    .shop-lead { color: var(--dih-text-sub); font-size: 14px; line-height: 1.6; }
+    .shop-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .shop-list li { position: relative; padding-left: 18px; color: var(--dih-text-sub); font-size: 13px; line-height: 1.55; }
+    .shop-list li::before { content: ''; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--dih-accent); }
+    .shop-list strong { color: var(--dih-text); font-weight: 650; }
+    .shop-note {
+      padding: 11px 12px; border: 1px solid var(--dih-border); border-radius: var(--dih-radius-sm);
+      background: var(--dih-surface-2); color: var(--dih-text-muted); font-size: 12px; line-height: 1.55;
+    }
+    .shop-note strong { color: var(--dih-text-sub); }
+    .shop-buy { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .shop-buy .dih-btn { width: 100%; }
+    .shop-buy-note { color: var(--dih-text-muted); font-size: 11.5px; text-align: center; }
+    .shop-how { margin-top: 44px; }
+    .shop-how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .shop-how-card { padding: 18px; border: 1px solid var(--dih-border); border-radius: var(--dih-radius); background: var(--dih-surface); }
+    .shop-how-card span { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 10px; border-radius: 10px; background: var(--dih-accent-soft); font-size: 17px; }
+    .shop-how-card h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: -0.01em; color: var(--dih-text); }
+    .shop-how-card p { color: var(--dih-text-sub); font-size: 13px; line-height: 1.6; }
+    .shop-how-card a { color: var(--dih-accent); text-decoration: none; }
+    .shop-how-card a:hover { text-decoration: underline; }
+    .shop-help { margin: 22px 0 0; color: var(--dih-text-muted); font-size: 13px; }
+    .shop-help a { color: var(--dih-accent); text-decoration: none; }
+    .shop-help a:hover { text-decoration: underline; }
+    @media (max-width: 860px) { .shop-grid, .shop-how-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      .shop-shell { padding: 26px 16px 56px; }
+      .shop-card-body { padding: 16px 16px 18px; }
+      .shop-hero-actions .dih-btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .shop-card { transition: none; }
+      .shop-card:hover { transform: none; }
+    }
+  </style>
+<!-- DIH:HEAD -->
+<script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Digital Infohub">
+<meta name="keywords" content="digital infohub shop, paid software downloads, TradePattern, Paw &amp; Path, Gumroad">
+<link rel="canonical" href="https://digitalinfohub.net/shop">
+<link rel="alternate" hreflang="en" href="https://digitalinfohub.net/shop">
+<link rel="alternate" hreflang="x-default" href="https://digitalinfohub.net/shop">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Infohub">
+<meta property="og:title" content="Paid downloads from Digital Infohub">
+<meta property="og:description" content="TradePattern for traders and Paw &amp; Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.">
+<meta property="og:url" content="https://digitalinfohub.net/shop">
+<meta property="og:image" content="https://digitalinfohub.net/assets/og/shop.jpg">
+<meta property="og:image:secure_url" content="https://digitalinfohub.net/assets/og/shop.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shop — Paid Software Downloads — Digital Infohub">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Paid downloads from Digital Infohub">
+<meta name="twitter:description" content="TradePattern for traders and Paw &amp; Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.">
+<meta name="twitter:image" content="https://digitalinfohub.net/assets/og/shop.jpg">
+<meta name="twitter:image:alt" content="Shop — Paid Software Downloads — Digital Infohub">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=20270315">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: world and tech news, clear guides, free browser tools, games and live market context.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/shop#webpage","url":"https://digitalinfohub.net/shop","name":"Shop — Paid Software Downloads | Digital Infohub","description":"TradePattern for traders and Paw & Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/shop.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Shop","item":"https://digitalinfohub.net/shop"}]}]}</script>
+<!-- /DIH:HEAD -->
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin data-dih-preconnect>
+<link rel="preconnect" href="https://googleads.g.doubleclick.net" data-dih-preconnect>
+<link rel="dns-prefetch" href="https://tpc.googlesyndication.com" data-dih-preconnect>
+<script data-dih-ads-setup>window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=1;</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5443646750699471" crossorigin="anonymous"></script>
+<style data-dih-ads>
+.dih-ad-block{width:100%;max-width:970px;margin:28px auto;padding:10px 10px 8px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.028);text-align:center;clear:both;box-sizing:border-box;grid-column:1/-1;flex:0 0 100%}
+.dih-ad-label{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b93a7;margin:0 0 6px}
+.dih-ad-frame{display:flex;justify-content:center;align-items:center;overflow:hidden;max-width:100%;min-height:90px}
+.dih-ad-frame ins{max-width:100%}
+.dih-ad-frame ins.adsbygoogle{width:100%}
+.dih-ad-block[data-dih-ad="in_article"] .dih-ad-frame{min-height:180px}
+.dih-ad-block[data-dih-ad="display"] .dih-ad-frame,.dih-ad-block[data-dih-ad="vertical"] .dih-ad-frame{min-height:250px}
+.dih-ad-block[data-dih-ad="in_feed"] .dih-ad-frame{min-height:200px}
+.dih-ad-block[data-dih-ad="banner"] .dih-ad-frame{min-height:90px}
+.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame{min-height:300px}
+/* Only a filled slot stays in flow. Unfilled, unfill-optimized and other
+   non-filled slots collapse instead of leaving an empty advert box. This
+   covers in-flow blocks, the VR menu ad card and Google's auto-placed
+   fallbacks. A fixed anchor at the top edge over the sticky header is hidden
+   by ads-init.js. */
+.dih-ad-block:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),[data-dih-ad-host]:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),.google-auto-placed:has(ins.adsbygoogle[data-ad-status]:not([data-ad-status="filled"])),.dih-ad-block.is-ad-empty,[data-dih-ad-host].is-ad-empty,.google-auto-placed.is-ad-empty{display:none}
+.dih-top-anchor-hidden{display:none!important}
+html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);background:rgba(12,18,34,.025)}
+html[data-theme="light"] .dih-ad-label{color:#7a8397}
+.dih-ad-gap{height:130px}
+.dih-ad-gap.is-ad-empty{display:none}
+.dih-bottom-ad{max-width:1200px;margin:16px auto;padding:0 16px;text-align:center;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce{max-width:100%;margin:0 auto;overflow-x:clip}
+.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce:empty{display:none}
+@media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{max-width:100%}.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame ins{max-width:100%!important}.dih-ad-block{margin:22px auto;padding:8px}}
+</style>
+</head>
+<body>
+<!-- DIH:AMBIENT -->
+<div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=675&amp;fit=crop&amp;auto=format&amp;q=40')"></div>
+<!-- /DIH:AMBIENT -->
+<!-- DIH:HEADER -->
+<header class="dih-header">
+  <div class="dih-header-inner">
+    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+      <img src="/assets/logo.png" alt="Digital Infohub logo" width="32" height="32">
+      <span class="dih-brand-text">Digital <b>Infohub</b></span>
+    </a>
+    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
+        <a class="dih-link" href="/">Home</a>
+        <a class="dih-link" href="/software">Software</a>
+        <a class="dih-link" href="/techtopics">Tech Topics</a>
+        <a class="dih-link" href="/blog">Blog</a>
+        <a class="dih-link" href="/techproducts">Tech Products</a>
+        <a class="dih-link" href="/games">Games</a>
+        <a class="dih-link" href="/vr">VR</a>
+        <a class="dih-link" href="/news">News</a>
+      <button class="dih-link dih-more" type="button" data-dih-mega-toggle aria-haspopup="true" aria-expanded="false" aria-controls="dihMega">More <span class="dih-more-caret" aria-hidden="true">▾</span></button>
+    </nav>
+    <div class="dih-actions">
+      <button class="dih-icon dih-search-btn" type="button" aria-label="Search Digital Infohub (Command K)" title="Search the hub (⌘K)" data-dih-search-open>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <kbd class="dih-cmdk" aria-hidden="true">⌘K</kbd>
+      </button>
+      <button class="dih-icon dih-save-btn" type="button" aria-pressed="false" aria-label="Save this page" title="Save this page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 17l-5.6 3 1.3-6.1L3 9.6l6.3-.7L12 3Z"/></svg>
+      </button>
+      <a class="dih-icon dih-term" href="/terminal" title="Terminal mode — browse like a shell" aria-label="Open terminal mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
+      </a>
+      <button class="dih-icon dih-theme" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <a class="dih-cta" href="/subscribe">Subscribe</a>
+      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="dih-mega" id="dihMega" hidden>
+    <div class="dih-mega-panel" role="group" aria-label="All sections">
+      <div class="dih-mega-grid">
+        <div class="dih-mega-col">
+          <h3>Explore hub</h3>
+          <p>Read, learn, compare</p>
+          <a class="dih-mega-link" href="/software">
+            <span class="dih-mega-ico" aria-hidden="true">🛠️</span>
+            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>60+ free browser tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techtopics">
+            <span class="dih-mega-ico" aria-hidden="true">🧠</span>
+            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>35+ plain-language guides</em></span>
+          </a>
+          <a class="dih-mega-link" href="/blog">
+            <span class="dih-mega-ico" aria-hidden="true">📝</span>
+            <span class="dih-mega-copy"><strong>Blog &amp; Analysis</strong><em>Sharp takes on tech and markets</em></span>
+          </a>
+          <a class="dih-mega-link" href="/techproducts">
+            <span class="dih-mega-ico" aria-hidden="true">📦</span>
+            <span class="dih-mega-copy"><strong>Tech Products</strong><em>Buying guides that respect money</em></span>
+          </a>
+          <a class="dih-mega-link" href="/shop">
+            <span class="dih-mega-ico" aria-hidden="true">🛍️</span>
+            <span class="dih-mega-copy"><strong>Shop — Paid Downloads</strong><em>Software from the Digital Infohub Gumroad shop</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>AI &amp; interactive</h3>
+          <p>Ask, play, experiment</p>
+          <a class="dih-mega-link" href="/digi">
+            <span class="dih-mega-ico" aria-hidden="true">✨</span>
+            <span class="dih-mega-copy"><strong>Digi AI Assistant</strong><em>Answers with links back into the hub</em></span>
+          </a>
+          <a class="dih-mega-link" href="/games">
+            <span class="dih-mega-ico" aria-hidden="true">🎮</span>
+            <span class="dih-mega-copy"><strong>Pixel Palace Games</strong><em>13 quick arcade games</em></span>
+          </a>
+          <a class="dih-mega-link" href="/vr">
+            <span class="dih-mega-ico" aria-hidden="true">🥽</span>
+            <span class="dih-mega-copy"><strong>VR &amp; WebXR Spaces</strong><em>5 immersive spaces</em></span>
+          </a>
+          <a class="dih-mega-link" href="/quiz">
+            <span class="dih-mega-ico" aria-hidden="true">🎯</span>
+            <span class="dih-mega-copy"><strong>Tech Quizzes</strong><em>Test what you just read</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal">
+            <span class="dih-mega-ico" aria-hidden="true">⌨️</span>
+            <span class="dih-mega-copy"><strong>Terminal Mode</strong><em>Browse the hub like a shell</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Live &amp; community</h3>
+          <p>What is moving now</p>
+          <a class="dih-mega-link" href="/news">
+            <span class="dih-mega-ico" aria-hidden="true">📰</span>
+            <span class="dih-mega-copy"><strong>World &amp; Tech News</strong><em>Live headlines in two lanes</em></span>
+          </a>
+          <a class="dih-mega-link" href="/coincompass">
+            <span class="dih-mega-ico" aria-hidden="true">📈</span>
+            <span class="dih-mega-copy"><strong>CoinCompass Markets</strong><em>Live prices and context</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/post">
+            <span class="dih-mega-ico" aria-hidden="true">💬</span>
+            <span class="dih-mega-copy"><strong>Community Feed</strong><em>Post without an account</em></span>
+          </a>
+          <a class="dih-mega-link" href="/community/chat">
+            <span class="dih-mega-ico" aria-hidden="true">🔥</span>
+            <span class="dih-mega-copy"><strong>Hub Lounge Live Chat</strong><em>Five rooms, real people</em></span>
+          </a>
+          <a class="dih-mega-link" href="/terminal#interest">
+            <span class="dih-mega-ico" aria-hidden="true">🏆</span>
+            <span class="dih-mega-copy"><strong>Most Opened Pages</strong><em>The hub&#x27;s own top board</em></span>
+          </a>
+        </div>
+        <div class="dih-mega-col">
+          <h3>Business &amp; apps</h3>
+          <p>Work with the hub</p>
+          <a class="dih-mega-link" href="/advertise">
+            <span class="dih-mega-ico" aria-hidden="true">📣</span>
+            <span class="dih-mega-copy"><strong>Advertise With Us</strong><em>Homepage listings from £100/yr</em></span>
+          </a>
+          <a class="dih-mega-link" href="/services">
+            <span class="dih-mega-ico" aria-hidden="true">🧰</span>
+            <span class="dih-mega-copy"><strong>Digital Services</strong><em>Hosting, design and social</em></span>
+          </a>
+          <a class="dih-mega-link" href="/app">
+            <span class="dih-mega-ico" aria-hidden="true">📲</span>
+            <span class="dih-mega-copy"><strong>Install Home-Screen App</strong><em>Offline pages in one tap</em></span>
+          </a>
+          <a class="dih-mega-link" href="/extension">
+            <span class="dih-mega-ico" aria-hidden="true">🧩</span>
+            <span class="dih-mega-copy"><strong>Chrome Extension</strong><em>News, markets and tools</em></span>
+          </a>
+          <a class="dih-mega-link" href="/about">
+            <span class="dih-mega-ico" aria-hidden="true">👋</span>
+            <span class="dih-mega-copy"><strong>About</strong><em>Who builds this and why</em></span>
+          </a>
+          <a class="dih-mega-link" href="/contact">
+            <span class="dih-mega-ico" aria-hidden="true">✉️</span>
+            <span class="dih-mega-copy"><strong>Contact</strong><em>Questions and enquiries</em></span>
+          </a>
+        </div>
+      </div>
+      <div class="dih-mega-foot">
+        <span>60+ free tools · 35+ guides · 13 games · 5 WebXR spaces</span>
+        <a href="/services">Digital Services →</a>
+        <a href="/advertise">Advertise →</a>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
+  <div class="dih-drawer-panel">
+    <div class="dih-drawer-top">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="28" height="28">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <button class="dih-drawer-x" type="button" data-dih-close aria-label="Close menu">✕</button>
+    </div>
+    <nav class="dih-drawer-acc" aria-label="All sections">
+        <details class="dih-acc" open>
+          <summary>Explore hub<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/software">🛠️ <span>Software &amp; Tools</span></a>
+            <a href="/techtopics">🧠 <span>Tech Topics Guides</span></a>
+            <a href="/blog">📝 <span>Blog &amp; Analysis</span></a>
+            <a href="/techproducts">📦 <span>Tech Products</span></a>
+            <a href="/shop">🛍️ <span>Shop — Paid Downloads</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>AI &amp; interactive<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/digi">✨ <span>Digi AI Assistant</span></a>
+            <a href="/games">🎮 <span>Pixel Palace Games</span></a>
+            <a href="/vr">🥽 <span>VR &amp; WebXR Spaces</span></a>
+            <a href="/quiz">🎯 <span>Tech Quizzes</span></a>
+            <a href="/terminal">⌨️ <span>Terminal Mode</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Live &amp; community<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/news">📰 <span>World &amp; Tech News</span></a>
+            <a href="/coincompass">📈 <span>CoinCompass Markets</span></a>
+            <a href="/community/post">💬 <span>Community Feed</span></a>
+            <a href="/community/chat">🔥 <span>Hub Lounge Live Chat</span></a>
+            <a href="/terminal#interest">🏆 <span>Most Opened Pages</span></a>
+          </div>
+        </details>
+        <details class="dih-acc">
+          <summary>Business &amp; apps<span aria-hidden="true">▾</span></summary>
+          <div class="dih-acc-body">
+            <a href="/advertise">📣 <span>Advertise With Us</span></a>
+            <a href="/services">🧰 <span>Digital Services</span></a>
+            <a href="/app">📲 <span>Install Home-Screen App</span></a>
+            <a href="/extension">🧩 <span>Chrome Extension</span></a>
+            <a href="/about">👋 <span>About</span></a>
+            <a href="/contact">✉️ <span>Contact</span></a>
+          </div>
+        </details>
+    </nav>
+    <div class="dih-drawer-sub">
+      <button type="button" class="dih-drawer-link" data-dih-search-open>🔎 Search the hub</button>
+      <a class="dih-drawer-link" href="/settings">⚙️ Settings &amp; feed</a>
+    </div>
+    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
+    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
+  </div>
+</div>
+<!-- /DIH:HEADER -->
+<main class="shop-shell">
+  <header class="shop-hero">
+    <span class="shop-eyebrow"><span class="dih-dot"></span> Digital Infohub shop · Paid downloads</span>
+    <h1>Downloadable software, <br><span>built by Digital Infohub.</span></h1>
+    <p>Practical, downloadable software made to connect the digital world to the real one. Our online tools are free. Every paid download on Gumroad helps fund and support what we build next.</p>
+    <div class="shop-hero-actions">
+      <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/" target="_blank" rel="noopener noreferrer">Visit the Gumroad shop →</a>
+      <a class="dih-btn dih-btn-ghost" href="#downloads">See the two downloads</a>
+    </div>
+    <p class="shop-hero-note">Two paid products on Gumroad right now · Built and sold by Digital Infohub · Checkout and file delivery on Gumroad</p>
+  </header>
+
+  <section id="downloads" aria-labelledby="downloadsTitle">
+    <div class="shop-section-head">
+      <span class="shop-kicker">Available now</span>
+      <h2 id="downloadsTitle">Two downloads on Gumroad</h2>
+      <p>Both are paid digital downloads. The price shown is the minimum. Both are pay what you want, so you can choose to pay more on Gumroad.</p>
+    </div>
+
+    <div class="shop-grid">
+      <article class="shop-card" aria-labelledby="tpTitle">
+        <figure class="shop-shot">
+          <img src="/assets/shop/tradepattern.jpg" width="1005" height="667" alt="TradePattern desktop app showing a trade call card for US Tech 100 with its score, entry zone and stop level" loading="lazy" decoding="async">
+        </figure>
+        <div class="shop-card-body">
+          <div class="shop-card-top">
+            <span class="shop-tag">Desktop app · Windows, Mac and Linux</span>
+            <span class="shop-price"><b>£2.99</b>+</span>
+          </div>
+          <h3 id="tpTitle">TradePattern — Personal Trading Assistant</h3>
+          <p class="shop-lead">TradePattern reads a stock or crypto chart and gives one clear call: BUY ALL, BUY SOME, SELL SOME or SELL ALL. Each card shows the score, plain-English reasons, the buy or short zone, a stop level, a take-profit target, and a stake and order plan.</p>
+          <ul class="shop-list">
+            <li><strong>Signals board:</strong> ranked setups with the top pick first and a full trade card.</li>
+            <li><strong>Quick Trade gate:</strong> checks price, spread, costs and test data. When the checks fail, it says NO TRADE — DO NOTHING NOW.</li>
+            <li><strong>Alerts:</strong> voice, email and desktop notifications when a strong setup appears.</li>
+            <li><strong>Pattern:</strong> a local chat helper that explains calls and markets on your computer.</li>
+            <li><strong>Private and local:</strong> runs fully on your own computer. No account, no monthly fee, no cloud.</li>
+          </ul>
+          <p class="shop-note"><strong>Good to know:</strong> TradePattern is a decision helper, not financial advice. It does not promise profit. Trade only with money you can afford to lose. Windows and Mac show a warning the first time because the installers are not signed; the install guide has the steps.</p>
+          <div class="shop-buy">
+            <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/l/tradepattern" target="_blank" rel="noopener noreferrer">Get TradePattern on Gumroad →</a>
+            <span class="shop-buy-note">From £2.99 · Pay what you want · Price set in GBP</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" aria-labelledby="ppTitle">
+        <figure class="shop-shot">
+          <img src="/assets/shop/paw-and-path.jpg" width="1005" height="512" alt="Paw &amp; Path Walk Planning Studio showing a map of Bakewell with parking, woodland, water and bin markers" loading="lazy" decoding="async">
+        </figure>
+        <div class="shop-card-body">
+          <div class="shop-card-top">
+            <span class="shop-tag">Walk planning studio · Desktop, mobile and print</span>
+            <span class="shop-price"><b>£0.99</b>+</span>
+          </div>
+          <h3 id="ppTitle">Paw &amp; Path Walk Planning Studio</h3>
+          <p class="shop-lead">A calm, distraction-free planning studio for dog owners, hikers and weekend explorers. Build a complete walk — parking, woodland, water, bins and a dog-friendly pit stop — then send it to your phone, watch or printer.</p>
+          <ul class="shop-list">
+            <li><strong>Made for two screens:</strong> plan on desktop, then scan the QR code to open the route on mobile with GPS tracking. Add it to your home screen as a lightweight web app — no app store needed.</li>
+            <li><strong>Private by design:</strong> no account, signup, ads or analytics. Custom spots and saved walks stay in this browser only.</li>
+            <li><strong>Ready for patchy signal:</strong> export a GPX file for watches and map apps, or print an ink-friendly walk sheet with checklist, water and bin stops.</li>
+            <li><strong>Built on open maps:</strong> map tiles, live places, search and footpath routing use OpenStreetMap-based services.</li>
+          </ul>
+          <p class="shop-note"><strong>Good to know:</strong> always check signs, opening hours and water availability on the day.</p>
+          <div class="shop-buy">
+            <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/l/pawandpath" target="_blank" rel="noopener noreferrer">Get Paw &amp; Path on Gumroad →</a>
+            <span class="shop-buy-note">From £0.99 · Pay what you want · Price set in GBP</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="shop-how" aria-labelledby="howTitle">
+    <div class="shop-section-head">
+      <span class="shop-kicker">Good to know</span>
+      <h2 id="howTitle">How buying works</h2>
+    </div>
+    <div class="shop-how-grid">
+      <div class="shop-how-card">
+        <span aria-hidden="true">🛍️</span>
+        <h3>Sold through Gumroad</h3>
+        <p>Both products are built by Digital Infohub and sold in the <a href="https://digitalinfohub.gumroad.com/" target="_blank" rel="noopener noreferrer">Digital Infohub Gumroad shop</a>. Gumroad handles payment and file delivery.</p>
+      </div>
+      <div class="shop-how-card">
+        <span aria-hidden="true">💷</span>
+        <h3>Prices in GBP</h3>
+        <p>TradePattern starts at £2.99 and Paw &amp; Path starts at £0.99. Both are pay what you want, so you can pay more if the tool is worth more to you.</p>
+      </div>
+      <div class="shop-how-card">
+        <span aria-hidden="true">🧰</span>
+        <h3>Free tools stay free</h3>
+        <p>The browser tools, guides and games on Digital Infohub stay free. <a href="/software">Browse the free browser tools</a> or read the <a href="/techtopics">Tech Topics guides</a>.</p>
+      </div>
+    </div>
+    <p class="shop-help">Questions about a download or the shop? <a href="/contact">Contact Digital Infohub</a>.</p>
+  </section>
+</main>
+<!-- DIH:AD:display -->
+<aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
+  <span class="dih-ad-label">ADVERTISEMENT</span>
+  <div class="dih-ad-frame">
+    <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true" data-ad-client="ca-pub-5443646750699471" data-ad-slot="8451723433"></ins>
+  </div>
+</aside>
+<!-- /DIH:AD:display -->
+<!-- DIH:GALLERY -->
+<section class="dih-gallery" aria-labelledby="dihGalleryTitle">
+  <div class="dih-gallery-head">
+    <div>
+      <span class="dih-gallery-eyebrow">Visual briefing</span>
+      <h2 id="dihGalleryTitle">Technology, in focus</h2>
+      <p>Fast context on the ideas shaping the industry, with a guide for every one.</p>
+    </div>
+    <a class="dih-gallery-all" href="/techtopics">All tech guides <span aria-hidden="true">&rarr;</span></a>
+  </div>
+  <div class="dih-gallery-grid">
+      <a class="dih-gallery-card" href="/machinelearning">
+        <span class="dih-gallery-media">
+          <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=640&amp;h=400&amp;fit=crop&amp;auto=format&amp;q=70" alt="Circuit board shaped like a glowing brain" width="640" height="400" loading="lazy" decoding="async">
+          <span class="dih-gallery-tag">Machine learning</span>
+        </span>
+        <span class="dih-gallery-body">
+          <strong>The shape of a model</strong>
+          <span>A model is a structure plus millions of tuned numbers. Change the data or the evaluation and you get a different product, not just a different score.</span>
+          <em>Read the machine learning guide &rarr;</em>
+        </span>
+      </a>
+      <a class="dih-gallery-card" href="/quantumcomputing">
+        <span class="dih-gallery-media">
+          <img src="https://images.unsplash.com/photo-1681908571122-97f349e1ace0?w=640&amp;h=400&amp;fit=crop&amp;auto=format&amp;q=70" alt="Quantum computer with gold plates and silver wiring" width="640" height="400" loading="lazy" decoding="async">
+          <span class="dih-gallery-tag">Quantum computing</span>
+        </span>
+        <span class="dih-gallery-body">
+          <strong>Computing with qubits</strong>
+          <span>Quantum hardware is a physics experiment you can program. Error correction, not raw qubit count, is the number that decides when it becomes useful.</span>
+          <em>Read the quantum guide &rarr;</em>
+        </span>
+      </a>
+      <a class="dih-gallery-card" href="/datacenters">
+        <span class="dih-gallery-media">
+          <img src="https://images.unsplash.com/photo-1695668548342-c0c1ad479aee?w=640&amp;h=400&amp;fit=crop&amp;auto=format&amp;q=70" alt="Rack of servers in a data centre" width="640" height="400" loading="lazy" decoding="async">
+          <span class="dih-gallery-tag">Data centres</span>
+        </span>
+        <span class="dih-gallery-body">
+          <strong>The building behind the cloud</strong>
+          <span>Cloud regions are physical campuses full of power, cooling and fibre. That geography explains latency, cost and most data-sovereignty rules.</span>
+          <em>Read the data centre guide &rarr;</em>
+        </span>
+      </a>
+      <a class="dih-gallery-card" href="/cloudcomputing">
+        <span class="dih-gallery-media">
+          <img src="https://images.unsplash.com/photo-1564457461758-8ff96e439e83?w=640&amp;h=400&amp;fit=crop&amp;auto=format&amp;q=70" alt="Server room with rows of cabinets and blue cabling" width="640" height="400" loading="lazy" decoding="async">
+          <span class="dih-gallery-tag">Cloud</span>
+        </span>
+        <span class="dih-gallery-body">
+          <strong>Rent the computer, keep the control</strong>
+          <span>Cloud computing turns capital spending into a monthly bill. The trade is flexibility for a dependency you have to manage deliberately.</span>
+          <em>Read the cloud guide &rarr;</em>
+        </span>
+      </a>
+  </div>
+  <p class="dih-gallery-credit">Photography by Unsplash contributors. Cards link to related Digital Infohub guides.</p>
+</section>
+<!-- /DIH:GALLERY -->
+<!-- DIH:EXPLORE -->
+<section class="dih-explore" aria-labelledby="dihExploreTitle">
+  <div class="dih-explore-head">
+    <h2 id="dihExploreTitle">Interested in this too?</h2>
+    <p>Free browser tools, plain guides and more from the hub.</p>
+  </div>
+  <div class="dih-explore-grid">
+      <a class="dih-explore-card" href="/software">
+        <span class="dih-explore-icon" aria-hidden="true">🛠️</span>
+        <strong>Software &amp; tools</strong>
+        <span>Free AI assistants and browser utilities that run locally.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/techtopics">
+        <span class="dih-explore-icon" aria-hidden="true">🔬</span>
+        <strong>Tech Topics</strong>
+        <span>Clear guides to the technology shaping business.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/blog">
+        <span class="dih-explore-icon" aria-hidden="true">📝</span>
+        <strong>Blog &amp; analysis</strong>
+        <span>Deep dives on AI, hardware, markets and digital culture.</span>
+        <em>Explore →</em>
+      </a>
+      <a class="dih-explore-card" href="/subscribe">
+        <span class="dih-explore-icon" aria-hidden="true">✉️</span>
+        <strong>Subscribe</strong>
+        <span>Weekly tech intelligence in your inbox, free.</span>
+        <em>Explore →</em>
+      </a>
+  </div>
+</section>
+<!-- /DIH:EXPLORE -->
+<!-- DIH:FOOTER -->
+<footer class="dih-footer">
+  <div class="dih-footer-inner">
+    <div class="dih-footer-brand">
+      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
+        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
+        <span class="dih-brand-text">Digital <b>Infohub</b></span>
+      </a>
+      <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
+      <p>60+ free browser tools, 35+ plain-language guides, 13 games, 5 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
+      <div class="dih-footer-subscribe">
+        <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
+        <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
+        <small>1 weekly digest · top AI and tech shifts · zero spam. Leave at any time.</small>
+      </div>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Explore</h3>
+      <a href="/">Home</a>
+      <a href="/software">Software</a>
+      <a href="/techtopics">Tech Topics</a>
+      <a href="/blog">Blog</a>
+      <a href="/news">News</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/shop">Shop</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Community</h3>
+      <a href="/community/post">Community feed</a>
+      <a href="/community/chat">Hub Lounge chat</a>
+      <a href="/quiz">Tech quizzes</a>
+      <a href="/digi">Digi AI guide</a>
+      <a href="/terminal">Terminal mode</a>
+      <a href="/coincompass">Markets</a>
+      <a href="/subscribe">Subscribe</a>
+    </div>
+    <div class="dih-footer-col">
+      <h3>Information</h3>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy-policy">Privacy policy</a>
+      <a href="/terms">Terms of use</a>
+      <a href="/privacy-policy#cookies">Cookies and advertising</a>
+      <a href="/privacy-policy#affiliates">Affiliate disclosure</a>
+      <a href="/about#editorial">Editorial approach</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+  <div class="dih-revenue-strip" aria-labelledby="dihRevenueTitle">
+    <div class="dih-revenue-copy">
+      <h3 id="dihRevenueTitle">Work with the hub</h3>
+      <p>Reach a tech audience that reads carefully, or get a fixed-price digital service delivered.</p>
+    </div>
+    <div class="dih-revenue-actions">
+      <a class="dih-revenue-card" href="/advertise">
+        <span aria-hidden="true">📣</span>
+        <strong>Advertise with us</strong>
+        <em>Homepage listing or banner from £100/year →</em>
+      </a>
+      <a class="dih-revenue-card" href="/services">
+        <span aria-hidden="true">🧰</span>
+        <strong>Digital services</strong>
+        <em>Hosting, design and social media, fixed price →</em>
+      </a>
+      <a class="dih-revenue-card" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">💛</span>
+        <strong>Support the hub</strong>
+        <em>Love the free tools? Tip via PayPal →</em>
+      </a>
+    </div>
+  </div>
+  <div class="dih-footer-partners">
+<section class="dih-partners" aria-labelledby="dihPartnersTitle">
+  <div class="dih-partners-head">
+    <h3 id="dihPartnersTitle">Our partners</h3>
+    <p>Independent projects we support. Some links are sponsored.</p>
+  </div>
+  <div class="dih-partners-grid">
+    <a class="dih-partner" href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored nofollow noopener noreferrer">
+      <span class="dih-partner-icon" aria-hidden="true">💎</span>
+      <span class="dih-partner-copy"><strong>RMDeluxe</strong><span>Handmade jewellery from a UK-based creative duo.</span></span>
+      <span class="dih-partner-cta">Visit shop →</span>
+    </a>
+    <a class="dih-partner" href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored nofollow noopener noreferrer">
+      <span class="dih-partner-icon" aria-hidden="true">📊</span>
+      <span class="dih-partner-copy"><strong>SaveGrow Lab</strong><span>Free savings, budgeting and money-learning tools.</span></span>
+      <span class="dih-partner-cta">Explore →</span>
+    </a>
+  </div>
+</section>
+  </div>
+  <div class="dih-footer-social-wrap">
+<section class="dih-follow" aria-labelledby="dihFollowTitle">
+  <div class="dih-follow-copy">
+    <h3 id="dihFollowTitle">Stay connected with Digital Infohub.</h3>
+    <p>Follow us for new tools, technology updates, creative projects, games and useful digital discoveries.</p>
+  </div>
+  <div class="dih-social">
+      <a class="dih-social-link" href="https://www.facebook.com/digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.6.4-1 1-1Z"/></svg><span>Facebook</span></a>
+      <a class="dih-social-link" href="https://www.instagram.com/digital_infohub/" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
+      <a class="dih-social-link" href="https://www.tiktok.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on TikTok" title="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4v9.5a4.5 4.5 0 1 1-4-4.47"/><path d="M15 4c.6 2.3 2.2 3.9 5 4.2"/></svg><span>TikTok</span></a>
+      <a class="dih-social-link" href="https://www.linkedin.com/company/digitalinfohub" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 10v6.5"/><circle cx="7.5" cy="7.4" r="1.1" fill="currentColor" stroke="none"/><path d="M11.5 16.5V10"/><path d="M11.5 12.7c0-1.6 1-2.7 2.5-2.7s2.5 1.1 2.5 2.7v3.8"/></svg><span>LinkedIn</span></a>
+      <a class="dih-social-link" href="https://www.youtube.com/@digitalinfohubnet" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="4"/><path d="m10.5 9.5 4.5 2.5-4.5 2.5Z" fill="currentColor" stroke="none"/></svg><span>YouTube</span></a>
+      <a class="dih-social-link" href="https://bsky.app/profile/digitalinfohub.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Digital Infohub on Bluesky" title="Bluesky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6c2.5.5 5 2.4 7 4.8C14 8.4 16.5 6.5 19 6c0 0 .6 4.7-.6 6.8-.9 1.6-2.6 2.3-4.1 2.1 2 .7 3.6 2 2.2 4.1-1.7 2.4-4.4 1-5.5-1.2-1.1 2.2-3.8 3.6-5.5 1.2-1.4-2.1.2-3.4 2.2-4.1-1.5.2-3.2-.5-4.1-2.1C4.4 10.7 5 6 5 6Z"/></svg><span>Bluesky</span></a>
+  </div>
+</section>
+  </div>
+  <div class="dih-footer-bottom">
+    <span>© 2026 Digital Infohub · Independent technology publication</span>
+    <nav aria-label="Footer links">
+      <a href="/blog">Blog</a>
+      <a href="/techtopics">Tech Topics</a>
+      <a href="/software">Tools</a>
+      <a href="/games">Games</a>
+      <a href="/vr">VR</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+  </div>
+</footer>
+<!-- /DIH:FOOTER -->
+<script src="/assets/site.js?v=20270318" defer></script>
+<script src="/assets/chrome.js?v=20270310" defer></script>
+<div class="dih-bottom-ad" data-dih-bottom-ad>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
+<div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
+</div>
+<script src="/assets/ads-init.js?v=20270317" defer></script>
+</body>
+</html>
