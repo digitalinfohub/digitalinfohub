@@ -1024,6 +1024,7 @@ def build_sitemap():
         "google-mit-quantum-computer-encryption": "2026-12-09",
         "local-first-software-browser-tools": "2026-12-15",
         "practical-creator-workflows-catpin-headquarters": "2026-12-20",
+        "how-to-do-a-push-up-month": "2026-12-24",
     }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub

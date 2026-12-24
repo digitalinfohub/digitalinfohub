@@ -194,6 +194,10 @@ figcaption {
   transition: color 0.3s ease;
 }
 
+.post-list { list-style: disc; padding-left: 1.25rem; margin: 0 0 1.5rem; }
+.post-list li { margin-bottom: .65rem; }
+.post-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: start; }
+
 /* ---------- Links ---------- */
 a {
   color: var(--ink);
@@ -285,8 +289,8 @@ h2, h3 {
 <div class="controls">
   <div class="lang-switch" role="group" aria-label="Language selection">
     <button type="button" data-lang-btn="en" class="active">EN</button>
-    <button type="button" data-lang-btn="ja">日本語</button>
-    <button type="button" data-lang-btn="zh">中文</button>
+    <!-- LANG_BTN_JA --><button type="button" data-lang-btn="ja">日本語</button><!-- /LANG_BTN_JA -->
+    <!-- LANG_BTN_ZH --><button type="button" data-lang-btn="zh">中文</button><!-- /LANG_BTN_ZH -->
   </div>
   <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
     <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -312,6 +316,7 @@ h2, h3 {
     </article>
   </div>
 
+  <!-- LANG_BLOCK_JA_START -->
   <!-- ================= 日本語 ================= -->
   <div class="lang-content" data-lang="ja" lang="ja">
     <header>
@@ -327,7 +332,9 @@ h2, h3 {
       </div>
     </article>
   </div>
+  <!-- /LANG_BLOCK_JA_END -->
 
+  <!-- LANG_BLOCK_ZH_START -->
   <!-- ================= 中文 ================= -->
   <div class="lang-content" data-lang="zh" lang="zh-Hans">
     <header>
@@ -343,6 +350,7 @@ h2, h3 {
       </div>
     </article>
   </div>
+  <!-- /LANG_BLOCK_ZH_END -->
 
 </div>
 
@@ -401,7 +409,8 @@ h2, h3 {
     });
   });
 
-  setLang(localStorage.getItem('lang') || detectLang());
+  var wanted = localStorage.getItem('lang') || detectLang();
+  setLang(titles[wanted] ? wanted : 'en');
 })();
 </script>
 

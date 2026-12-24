@@ -509,6 +509,7 @@ POST_DATES = {
     "post/google-mit-quantum-computer-encryption": "2026-12-09",
     "post/local-first-software-browser-tools": "2026-12-15",
     "post/practical-creator-workflows-catpin-headquarters": "2026-12-20",
+    "post/how-to-do-a-push-up-month": "2026-12-24",
 }
 _SITEMAP_DATES = None
 
@@ -704,6 +705,9 @@ POST_META = {
         "desc": "Clear cache on iPhone safely: Safari website data, app caches, offloading apps and storage fixes, step by step for 2026.",
         "share_title": "How to clear cache on iPhone — safely",
     },
+    "how-to-do-a-push-up-month": {
+        "keywords": "push-up month, push-up challenge, Rep Counter, January push-up challenge, push-up chart maker, printable tracker",
+    },
     "how-to-screen-record-on-iphone": {
         "desc": "How to screen record on iPhone: Control Centre setup, internal audio, microphone sound, editing and sharing, step by step.",
         "share_title": "How to screen record on iPhone",
@@ -790,7 +794,7 @@ def choose_meta(rel: Path, html: str):
             "kind": "post", "type": "article",
             "title": title,
             "desc": desc,
-            "keywords": existing_keywords(html) or "technology, AI, digital infohub",
+            "keywords": override.get("keywords") or existing_keywords(html) or "technology, AI, digital infohub",
             "share_title": override.get("share_title") or re.sub(r"\s*\|\s*Digital Infohub.*$", "", title),
         }
     stem = rel.stem

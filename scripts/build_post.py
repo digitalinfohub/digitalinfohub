@@ -34,15 +34,21 @@ def sources_html(sources, lang):
 def build(slug):
     data = json.loads((POSTS_DIR / f"{slug}.json").read_text(encoding="utf-8"))
     html = TEMPLATE.read_text(encoding="utf-8")
+    # A post can ship in fewer than three languages. Missing languages are
+    # left out of the page instead of showing another language's text.
+    langs = [l for l in LANGS
+             if all(data.get(k, {}).get(l) for k in ("title", "subtitle", "read_time", "body"))]
+    if not langs:
+        sys.exit(f"{slug}: no complete language version")
     reps = {
         "{{TITLE_TAG}}": data["title"]["en"],
         "{{META_DESC}}": data["meta_description"],
         "{{OG_DESC}}": data["og_description"],
         "{{OG_IMAGE}}": data.get("og_image") or share_url(POST_IMAGES.get(slug, "network")),
-        "{{JS_TITLES}}": ",\n    ".join(f"{l}: {json.dumps(data['title'][l], ensure_ascii=False)}" for l in LANGS),
+        "{{JS_TITLES}}": ",\n    ".join(f"{l}: {json.dumps(data['title'][l], ensure_ascii=False)}" for l in langs),
         "{{TAGS}}": "\n        ".join(f'<span class="tag">{t}</span>' for t in data["tags"]),
     }
-    for l in LANGS:
+    for l in langs:
         reps[f"{{{{META_{l}}}}}"] = data["read_time"][l]
         reps[f"{{{{TITLE_{l}}}}}"] = data["title"][l]
         reps[f"{{{{SUBTITLE_{l}}}}}"] = data["subtitle"][l]
@@ -53,6 +59,17 @@ def build(slug):
     # between the first two <h2>s of the English article when apply_site runs.
     for k, v in reps.items():
         html = html.replace(k, v)
+    for l in LANGS:
+        if l in langs:
+            continue
+        key = l.upper()
+        html = re.sub(rf"[ \t]*<!-- LANG_BTN_{key} -->.*?<!-- /LANG_BTN_{key} -->\n?", "", html, flags=re.S)
+        html = re.sub(rf"[ \t]*<!-- LANG_BLOCK_{key}_START -->.*?<!-- /LANG_BLOCK_{key}_END -->\n?", "", html, flags=re.S)
+    # The markers are build-time only; no post output should carry them.
+    for l in LANGS:
+        key = l.upper()
+        html = re.sub(rf"<!-- /?LANG_BTN_{key} -->", "", html)
+        html = re.sub(rf"[ \t]*<!-- /?LANG_BLOCK_{key}_(?:START|END) -->\n?", "", html)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / f"{slug}.html"
     # Footer labels come from chrome.py; normalise the one generated link that
