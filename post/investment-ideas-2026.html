@@ -188,6 +188,10 @@ figcaption {
   transition: color 0.3s ease;
 }
 
+.post-list { list-style: disc; padding-left: 1.25rem; margin: 0 0 1.5rem; }
+.post-list li { margin-bottom: .65rem; }
+.post-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: start; }
+
 /* ---------- Links ---------- */
 a {
   color: var(--ink);
@@ -898,7 +902,8 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
     });
   });
 
-  setLang(localStorage.getItem('lang') || detectLang());
+  var wanted = localStorage.getItem('lang') || detectLang();
+  setLang(titles[wanted] ? wanted : 'en');
 })();
 </script>
 
@@ -1129,7 +1134,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270318" defer></script>
+<script src="/assets/site.js?v=20270319" defer></script>
 <script src="/assets/chrome.js?v=20270310" defer></script>
 <div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>

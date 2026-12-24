@@ -35,10 +35,14 @@
   function A(label, href) { return { label: label, href: href }; }
   function P(label, prompt) { return { label: label, prompt: prompt }; }
 
-  function pageHeading() {
+  function rawHeading() {
     var el = document.querySelector('main h1, article h1, .hero h1, h1');
     var text = el ? el.textContent : document.title.split('|')[0];
-    return clip(text, 72);
+    return String(text || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function pageHeading() {
+    return clip(rawHeading(), 72);
   }
 
   function pageContext() {
@@ -105,10 +109,20 @@
         actions: [A('Open CoinCompass', '/coincompass'), A('Live tech news', '/news'), A('Read the blog', '/blog')]
       };
     }
-    if (path === '/blog' || path.indexOf('/post/') === 0) {
+    if (path === '/blog') {
       return {
-        intro: "You're in the briefing. Want the fast version? The guide index is the five-minute path.",
-        fact: 'Did you know? The briefing is the long-form version; the guide index is the five-minute version.',
+        intro: 'This is the blog: practical tech explainers and app guides from Digital Infohub.',
+        fact: 'Did you know? The blog is free to read, and the site has 35+ guides and 60+ free browser tools.',
+        actions: [A('Browse guides', '/techtopics'), A('Live tech news', '/news'), A('Try a quiz', '/quiz')]
+      };
+    }
+    if (path.indexOf('/post/') === 0) {
+      var article = rawHeading();
+      var lead = article
+        ? "You're reading “" + article + "”" + (/[.!?…]["”']?$/.test(article) ? '' : '.')
+        : "You're reading a blog post.";
+      return {
+        intro: lead + ' I can take you to the tech guides, the live news desk or a quiz.',
         actions: [A('Browse guides', '/techtopics'), A('Live tech news', '/news'), A('Try a quiz', '/quiz')]
       };
     }
@@ -131,6 +145,12 @@
       fact: "Did you know? The fastest path is usually one of the 35+ guides, the live news desk or a five-question quiz.",
       actions: base
     };
+  }
+
+  /* One line for the bubble: the page fact when it has one and it is picked,
+     otherwise the page intro. Article pages carry only an intro. */
+  function pickLine(ctx, preferFact) {
+    return preferFact && ctx.fact ? ctx.fact : ctx.intro;
   }
 
   /* --------------------------------------------------- local personalisation
@@ -642,7 +662,7 @@
     }
     var ctx = pageContext();
     var greeting = greetingLine();
-    var text = greeting || (Math.random() < 0.55 ? ctx.fact : ctx.intro);
+    var text = greeting || pickLine(ctx, Math.random() < 0.55);
     speak(text, greeting ? personalisedActions(ctx) : ctx.actions);
     playChime();
   }
@@ -662,7 +682,7 @@
     document.documentElement.classList.add('digi-modal-open');
     document.body.classList.add('digi-modal-open');
     var greeting = greetingLine();
-    typeInto(modalSpeech, greeting || ctx.intro + ' ' + ctx.fact);
+    typeInto(modalSpeech, greeting || (ctx.fact ? ctx.intro + ' ' + ctx.fact : ctx.intro));
     renderActions(modalActions, greeting ? personalisedActions(ctx) : ctx.actions);
     playChime();
     setTimeout(function () { if (overlayOpen) modalClose.focus(); }, 70);
@@ -708,7 +728,7 @@
       return;
     }
     if (/(did you know|surprise me|something new|^fact$)/.test(q)) {
-      speak(ctx.fact, ctx.actions);
+      speak(pickLine(ctx, true), ctx.actions);
       return;
     }
     if (/(where am i|this page|what is this)/.test(q)) {
@@ -869,15 +889,15 @@
     var ctx = pageContext();
     if (!ctx || !bubble) return;
 
-    /* Keep the automatic nudge out of the way on phones and on the pages
-       that already lead with Digi or a dense dashboard. The corner avatar
-       still opens the guide on demand. */
-    var quietPage = path === '/' || path === '/coincompass' || path === '/terminal' || path.indexOf('/games') === 0;
+    /* Keep the automatic nudge out of the way on phones, on article pages
+       and on the pages that already lead with Digi or a dense dashboard.
+       The corner avatar still opens the guide on demand. */
+    var quietPage = path === '/' || path === '/coincompass' || path === '/terminal' || path.indexOf('/games') === 0 || path.indexOf('/post/') === 0;
     if (window.innerWidth > 720 && !quietPage) {
       setTimeout(function () {
         if (overlayOpen || isSnoozed() || bubbleDismissed || document.hidden) return;
         var current = pageContext();
-        speak(Math.random() < 0.55 ? current.fact : current.intro, current.actions);
+        speak(pickLine(current, Math.random() < 0.55), current.actions);
         playChime();
       }, 22000);
     }

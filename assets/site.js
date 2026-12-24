@@ -729,7 +729,7 @@
 (function () {
   if (window.__dihDigiLoaded) return;
   var script = document.createElement('script');
-  script.src = '/assets/digi.js?v=20261210';
+  script.src = '/assets/digi.js?v=20270319';
   script.defer = true;
   document.head.appendChild(script);
 })();
