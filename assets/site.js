@@ -122,7 +122,7 @@
     else if (/^\/vr(\/|$)/.test(path)) path = '/vr';
     else if (/^\/tool-/.test(path) || path === '/expense-tracker' || path === '/extension') path = '/software';
     else if (_TOPIC_SLUGS.indexOf(path.slice(1)) !== -1) path = '/techtopics';
-    document.querySelectorAll('[data-dih-nav], #dihDrawer').forEach(function (scope) {
+    document.querySelectorAll('.dih-header, #dihDrawer').forEach(function (scope) {
       scope.querySelectorAll('a[href]').forEach(function (a) {
         var href = (a.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '').replace(/\.html$/, '');
         if (!href || href.charAt(0) !== '/') return;
@@ -134,6 +134,11 @@
         }
       });
     });
+    /* Tech Products lives under the Shop section and has no top-level item. */
+    if (path === '/techproducts') {
+      var shopNav = document.querySelector('.dih-nav a[href="/shop"]');
+      if (shopNav) shopNav.classList.add('is-active');
+    }
   }
 
   /* --------------------------------------------------------- reveal anims */
@@ -142,7 +147,7 @@
     var selectors = [
       'main > section', '.shell > .section', '.article > header', '.post-header',
       '.dih-explore', '.dih-footer-inner > *', '.folder-card', '.topic-card',
-      '.service-card', '.product-card', '.tool-card', '.card', '.cab', '.guide-card',
+      '.service-card', '.svc-card', '.product-card', '.tool-card', '.card', '.cab', '.guide-card',
       '.hero', '.home-section', '.pulse', '.section', '.dih-gallery-card'
     ];
     var nodes = [];
@@ -216,7 +221,7 @@
     btn.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     });
-    var show = function () { btn.classList.toggle('show', window.scrollY > 700); };
+    var show = function () { btn.classList.toggle('show', window.scrollY > 400); };
     window.addEventListener('scroll', show, { passive: true });
     show();
   }

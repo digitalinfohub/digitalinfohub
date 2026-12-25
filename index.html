@@ -58,7 +58,7 @@ var dl=ql||localStorage.getItem('dih_lang')||localStorage.getItem('dih_home_lang
 if(dl!=='ja'&&dl!=='zh'&&dl!=='de'&&dl!=='ko')dl='en';
 if(ql&&ql===dl){localStorage.setItem('dih_lang',dl);}
 document.documentElement.lang=dl;document.documentElement.setAttribute('data-lang',dl);window.DIH_HOME_LANG=dl;}catch(e){}</script>
-<link rel="stylesheet" href="/assets/site.css?v=20270315">
+<link rel="stylesheet" href="/assets/site.css?v=20270326">
 <link rel="stylesheet" href="/assets/hub-feed.css?v=20270164">
 <link rel="stylesheet" href="/assets/home-stream.css?v=20270315">
 <style>
@@ -703,6 +703,15 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 <div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1758073519996-6d3c63b4922c?w=1200&amp;h=675&amp;fit=crop&amp;auto=format&amp;q=40')"></div>
 <!-- /DIH:AMBIENT -->
 <!-- DIH:HEADER -->
+<script>try{var u=+localStorage.getItem("dih_promo_blog_1_until");if(u>Date.now())document.documentElement.setAttribute("data-promo","off");}catch(e){}</script>
+<div class="dih-promo" role="region" aria-label="Promotional announcement" data-dih-promo data-promo-key="dih_promo_blog_1_until" data-promo-ms="604800000">
+  <div class="dih-promo-inner">
+    <span class="dih-promo-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z"/><path d="M19 16.5v3M17.5 18h3"/></svg></span>
+    <p class="dih-promo-copy"><strong>Limited-Time Offer:</strong> Get a £1 Blog Promotion on Digital Infohub — <a href="mailto:services@digitalinfohub.net">services@digitalinfohub.net</a></p>
+    <a class="dih-promo-pill" href="/services#blog-promotion">Learn more <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    <button class="dih-promo-x" type="button" data-dih-promo-close aria-label="Dismiss promotion banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+</div>
 <header class="dih-header">
   <div class="dih-header-inner">
     <a class="dih-brand" href="/" aria-label="Digital Infohub home">
@@ -714,10 +723,9 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         <a class="dih-link" href="/software">Software</a>
         <a class="dih-link" href="/techtopics">Tech Topics</a>
         <a class="dih-link" href="/blog">Blog</a>
-        <a class="dih-link" href="/techproducts">Tech Products</a>
+        <a class="dih-link" href="/shop">Shop</a>
+        <a class="dih-link" href="/services">Services</a>
         <a class="dih-link" href="/games">Games</a>
-        <a class="dih-link" href="/vr">VR</a>
-        <a class="dih-link" href="/news">News</a>
       <button class="dih-link dih-more" type="button" data-dih-mega-toggle aria-haspopup="true" aria-expanded="false" aria-controls="dihMega">More <span class="dih-more-caret" aria-hidden="true">▾</span></button>
     </nav>
     <div class="dih-actions">
@@ -747,11 +755,11 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           <p>Read, learn, compare</p>
           <a class="dih-mega-link" href="/software">
             <span class="dih-mega-ico" aria-hidden="true">🛠️</span>
-            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>75 free browser tools</em></span>
+            <span class="dih-mega-copy"><strong>Software &amp; Tools</strong><em>60+ free browser tools</em></span>
           </a>
           <a class="dih-mega-link" href="/techtopics">
             <span class="dih-mega-ico" aria-hidden="true">🧠</span>
-            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>39 plain-language guides</em></span>
+            <span class="dih-mega-copy"><strong>Tech Topics Guides</strong><em>35+ plain-language guides</em></span>
           </a>
           <a class="dih-mega-link" href="/blog">
             <span class="dih-mega-ico" aria-hidden="true">📝</span>
@@ -760,6 +768,10 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           <a class="dih-mega-link" href="/techproducts">
             <span class="dih-mega-ico" aria-hidden="true">📦</span>
             <span class="dih-mega-copy"><strong>Tech Products</strong><em>Buying guides that respect money</em></span>
+          </a>
+          <a class="dih-mega-link" href="/shop">
+            <span class="dih-mega-ico" aria-hidden="true">🛍️</span>
+            <span class="dih-mega-copy"><strong>Shop Hub</strong><em>Software, tech picks, book, merch and services</em></span>
           </a>
         </div>
         <div class="dih-mega-col">
@@ -840,7 +852,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         </div>
       </div>
       <div class="dih-mega-foot">
-        <span>75 free tools · 39 guides · 13 games · 5 WebXR spaces</span>
+        <span>60+ free tools · 35+ guides · 13 games · 5 WebXR spaces</span>
         <a href="/services">Digital Services →</a>
         <a href="/advertise">Advertise →</a>
       </div>
@@ -864,6 +876,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
             <a href="/techtopics">🧠 <span>Tech Topics Guides</span></a>
             <a href="/blog">📝 <span>Blog &amp; Analysis</span></a>
             <a href="/techproducts">📦 <span>Tech Products</span></a>
+            <a href="/shop">🛍️ <span>Shop Hub</span></a>
           </div>
         </details>
         <details class="dih-acc">
@@ -960,6 +973,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           <a href="/software/converter"><i aria-hidden="true">⚖️</i>Convert</a>
         </div>
       </div>
+      <p class="hero-shop-line"><span class="hero-shop-new">New</span> <a href="/shop">Shop software, tech picks, our book and official merch <span aria-hidden="true">→</span></a></p>
 
       <!-- Posting and chat sit right under the search, so a visitor does not
            have to hunt through a long page to find the live community. -->
@@ -1198,6 +1212,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           <a class="dih-btn dih-btn-primary" href="/techtopics">Browse the 39 guides <span aria-hidden="true">→</span></a>
           <a class="dih-btn dih-btn-ghost" href="/software">Open the toolbox</a>
           <a class="about-more" href="/about">How the hub is built <span aria-hidden="true">→</span></a>
+          <a class="about-more" href="/shop">Browse the shop <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="about-do">
@@ -1497,7 +1512,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
 
 <script src="/assets/news.js?v=20270311" defer></script>
-<script src="/assets/home-app.js?v=20270303" defer></script>
+<script src="/assets/home-app.js?v=20270326" defer></script>
 
 
 <!-- DIH:EXPLORE -->
@@ -1512,7 +1527,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         <span class="dih-brand-text">Digital <b>Infohub</b></span>
       </a>
       <p class="dih-footer-tagline">Digital Infohub — focused tech search, free browser tools and plain guides.</p>
-      <p>75 free browser tools, 39 plain-language guides, 13 games, 5 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
+      <p>60+ free browser tools, 35+ plain-language guides, 13 games, 5 WebXR spaces, live markets, news and Digi — your AI guide. Independent, free and built to be useful.</p>
       <div class="dih-footer-subscribe">
         <p class="dih-footer-sub-lead">One email a week. The hub in your pocket.</p>
         <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
@@ -1526,9 +1541,17 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       <a href="/techtopics">Tech Topics</a>
       <a href="/blog">Blog</a>
       <a href="/news">News</a>
-      <a href="/techproducts">Tech Products</a>
       <a href="/games">Games</a>
       <a href="/vr">VR</a>
+    </div>
+    <div class="dih-footer-col dih-footer-shop">
+      <h3>Shop &amp; storefronts</h3>
+      <a href="/shop">Shop hub</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/services">Paid Services</a>
+      <a href="https://www.amazon.co.uk/dp/B0HKK89RYR" target="_blank" rel="noopener noreferrer">My First Tech Coloring Book (Amazon UK)<svg class="dih-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+      <a href="https://digitalinfohubshop.myspreadshop.co.uk/" target="_blank" rel="noopener noreferrer">Spreadshop merch<svg class="dih-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+      <a href="https://vm.tiktok.com/ZN9m1cus6udjX-vea77/" target="_blank" rel="noopener noreferrer">TikTok Shop<svg class="dih-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
     </div>
     <div class="dih-footer-col">
       <h3>Community</h3>
@@ -1611,6 +1634,10 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </div>
 </section>
   </div>
+  <div class="dih-footer-contact">
+    <span>Work with Digital Infohub:</span>
+    <a href="mailto:services@digitalinfohub.net">services@digitalinfohub.net</a>
+  </div>
   <div class="dih-footer-bottom">
     <span>© 2026 Digital Infohub · Independent technology publication</span>
     <nav aria-label="Footer links">
@@ -1635,12 +1662,12 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 <script src="/assets/dih-reactions.js?v=20270118" defer></script>
 <script src="/assets/hub-feed.js?v=20270303" defer></script>
 <script src="/assets/home-lang.js?v=20270316" defer></script>
-<script src="/assets/site.js?v=20270319" defer></script>
+<script src="/assets/site.js?v=20270326" defer></script>
 <script src="/assets/home-v3.js?v=20261219" defer></script>
 <script src="/assets/site-data.js?v=20270315" defer></script>
 <script src="/assets/home-feed-data.js?v=20261220" defer></script>
 <script src="/assets/home-stream.js?v=20270184" defer></script>
-<script src="/assets/chrome.js?v=20270310" defer></script>
+<script src="/assets/chrome.js?v=20270326" defer></script>
 
 <script>
 (function () {

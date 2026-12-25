@@ -3,113 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Shop — Paid Software Downloads | Digital Infohub</title>
-  <meta name="description" content="TradePattern for traders and Paw &amp; Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.">
-  <style>
-    .shop-shell { width: min(100%, 1120px); margin: 0 auto; padding: 40px 24px 72px; position: relative; z-index: 1; }
-    .shop-hero { padding: 16px 0 38px; max-width: 840px; }
-    .shop-eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
-      border: 1px solid var(--dih-border); border-radius: var(--dih-pill);
-      background: var(--dih-surface-2); color: var(--dih-text-sub);
-      font-family: var(--dih-mono); font-size: 10.5px; font-weight: 600;
-      letter-spacing: 0.1em; text-transform: uppercase;
-    }
-    .shop-hero h1 { margin: 18px 0 14px; font-size: clamp(30px, 5.4vw, 52px); line-height: 1.05; letter-spacing: -0.04em; color: var(--dih-text); }
-    .shop-hero h1 span {
-      background: linear-gradient(115deg, var(--dih-accent), var(--dih-accent-2) 55%, var(--dih-accent-3));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .shop-hero > p:not(.shop-hero-note) { max-width: 700px; color: var(--dih-text-sub); font-size: 16px; line-height: 1.65; }
-    .shop-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .shop-hero-note { margin-top: 16px; font-size: 12px; color: var(--dih-text-muted); }
-    .shop-section-head { margin-bottom: 20px; max-width: 740px; }
-    .shop-kicker { color: var(--dih-accent); font-family: var(--dih-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-    .shop-section-head h2 { margin: 6px 0 8px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.03em; color: var(--dih-text); }
-    .shop-section-head p { color: var(--dih-text-sub); font-size: 14px; line-height: 1.6; }
-    .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
-    .shop-card {
-      display: flex; flex-direction: column; overflow: hidden;
-      border: 1px solid var(--dih-border); border-radius: var(--dih-radius);
-      background: var(--dih-surface); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
-      transition: transform 0.3s var(--dih-ease), border-color 0.3s, box-shadow 0.3s;
-    }
-    .shop-card:hover { transform: translateY(-4px); border-color: var(--dih-border-strong); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.32); }
-    .shop-shot { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--dih-surface-2); border-bottom: 1px solid var(--dih-border); }
-    .shop-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-    .shop-card-body { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 20px 20px 22px; }
-    .shop-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .shop-tag {
-      padding: 5px 10px; border: 1px solid var(--dih-border); border-radius: var(--dih-pill);
-      background: var(--dih-surface-2); color: var(--dih-text-sub);
-      font-family: var(--dih-mono); font-size: 9.5px; font-weight: 600;
-      letter-spacing: 0.06em; text-transform: uppercase;
-    }
-    .shop-price { color: var(--dih-text); font-family: var(--dih-mono); font-size: 13px; font-weight: 700; white-space: nowrap; }
-    .shop-price b { color: var(--dih-accent); font-size: 17px; }
-    .shop-card h3 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -0.02em; color: var(--dih-text); }
-    .shop-lead { color: var(--dih-text-sub); font-size: 14px; line-height: 1.6; }
-    .shop-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-    .shop-list li { position: relative; padding-left: 18px; color: var(--dih-text-sub); font-size: 13px; line-height: 1.55; }
-    .shop-list li::before { content: ''; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--dih-accent); }
-    .shop-list strong { color: var(--dih-text); font-weight: 650; }
-    .shop-note {
-      padding: 11px 12px; border: 1px solid var(--dih-border); border-radius: var(--dih-radius-sm);
-      background: var(--dih-surface-2); color: var(--dih-text-muted); font-size: 12px; line-height: 1.55;
-    }
-    .shop-note strong { color: var(--dih-text-sub); }
-    .shop-buy { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 4px; }
-    .shop-buy .dih-btn { width: 100%; }
-    .shop-buy-note { color: var(--dih-text-muted); font-size: 11.5px; text-align: center; }
-    .shop-how { margin-top: 44px; }
-    .shop-how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .shop-how-card { padding: 18px; border: 1px solid var(--dih-border); border-radius: var(--dih-radius); background: var(--dih-surface); }
-    .shop-how-card span { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 10px; border-radius: 10px; background: var(--dih-accent-soft); font-size: 17px; }
-    .shop-how-card h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: -0.01em; color: var(--dih-text); }
-    .shop-how-card p { color: var(--dih-text-sub); font-size: 13px; line-height: 1.6; }
-    .shop-how-card a { color: var(--dih-accent); text-decoration: none; }
-    .shop-how-card a:hover { text-decoration: underline; }
-    .shop-help { margin: 22px 0 0; color: var(--dih-text-muted); font-size: 13px; }
-    .shop-help a { color: var(--dih-accent); text-decoration: none; }
-    .shop-help a:hover { text-decoration: underline; }
-    @media (max-width: 860px) { .shop-grid, .shop-how-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) {
-      .shop-shell { padding: 26px 16px 56px; }
-      .shop-card-body { padding: 16px 16px 18px; }
-      .shop-hero-actions .dih-btn { width: 100%; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .shop-card { transition: none; }
-      .shop-card:hover { transform: none; }
-    }
-  </style>
+  <title>Shop — Software, Tech Products, Book, Merch &amp; Services | Digital Infohub</title>
+  <meta name="description" content="One storefront for Digital Infohub: software downloads on Gumroad, tech products, our first book on Amazon UK, Spreadshop merch, TikTok Shop picks and paid services.">
+
+<link rel="stylesheet" href="/assets/shop.css?v=20270326">
 <!-- DIH:HEAD -->
 <script>try{var t=localStorage.getItem('dih_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-dih','');}catch(e){document.documentElement.setAttribute('data-dih','');}</script>
 <meta name="theme-color" content="#07070c">
 <meta name="color-scheme" content="dark light">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="Digital Infohub">
-<meta name="keywords" content="digital infohub shop, paid software downloads, TradePattern, Paw &amp; Path, Gumroad">
+<meta name="keywords" content="digital infohub shop, software downloads, tech products, book, Amazon UK, Spreadshop, TikTok Shop, services, Gumroad">
 <link rel="canonical" href="https://digitalinfohub.net/shop">
 <link rel="alternate" hreflang="en" href="https://digitalinfohub.net/shop">
 <link rel="alternate" hreflang="x-default" href="https://digitalinfohub.net/shop">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Infohub">
-<meta property="og:title" content="Paid downloads from Digital Infohub">
-<meta property="og:description" content="TradePattern for traders and Paw &amp; Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.">
+<meta property="og:title" content="Shop — software, tech picks, book, merch and services">
+<meta property="og:description" content="One storefront for Digital Infohub: software downloads on Gumroad, tech products, our first book on Amazon UK, Spreadshop merch, TikTok Shop picks and paid services.">
 <meta property="og:url" content="https://digitalinfohub.net/shop">
 <meta property="og:image" content="https://digitalinfohub.net/assets/og/shop.jpg">
 <meta property="og:image:secure_url" content="https://digitalinfohub.net/assets/og/shop.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Shop — Paid Software Downloads — Digital Infohub">
+<meta property="og:image:alt" content="Shop — Software, Tech Products, Book, Merch &amp; Services — Digital Infohub">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Paid downloads from Digital Infohub">
-<meta name="twitter:description" content="TradePattern for traders and Paw &amp; Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.">
+<meta name="twitter:title" content="Shop — software, tech picks, book, merch and services">
+<meta name="twitter:description" content="One storefront for Digital Infohub: software downloads on Gumroad, tech products, our first book on Amazon UK, Spreadshop merch, TikTok Shop picks and paid services.">
 <meta name="twitter:image" content="https://digitalinfohub.net/assets/og/shop.jpg">
-<meta name="twitter:image:alt" content="Shop — Paid Software Downloads — Digital Infohub">
+<meta name="twitter:image:alt" content="Shop — Software, Tech Products, Book, Merch &amp; Services — Digital Infohub">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
@@ -119,8 +43,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270315">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: world and tech news, clear guides, free browser tools, games and live market context.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/shop#webpage","url":"https://digitalinfohub.net/shop","name":"Shop — Paid Software Downloads | Digital Infohub","description":"TradePattern for traders and Paw & Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/shop.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Shop","item":"https://digitalinfohub.net/shop"}]}]}</script>
+<link rel="stylesheet" href="/assets/site.css?v=20270326">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://digitalinfohub.net/#organization","name":"Digital Infohub","url":"https://digitalinfohub.net/","logo":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/icon-512.png","width":512,"height":512},"description":"Independent technology publication for everyone: world and tech news, clear guides, free browser tools, games and live market context.","sameAs":["https://www.facebook.com/digitalinfohubnet","https://www.instagram.com/digital_infohub/","https://www.tiktok.com/@digitalinfohubnet","https://www.linkedin.com/company/digitalinfohub","https://www.youtube.com/@digitalinfohubnet","https://bsky.app/profile/digitalinfohub.bsky.social"]},{"@type":"WebSite","@id":"https://digitalinfohub.net/#website","url":"https://digitalinfohub.net/","name":"Digital Infohub","publisher":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://digitalinfohub.net/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://digitalinfohub.net/shop#webpage","url":"https://digitalinfohub.net/shop","name":"Shop — Software, Tech Products, Book, Merch & Services | Digital Infohub","description":"One storefront for Digital Infohub: software downloads on Gumroad, tech products, our first book on Amazon UK, Spreadshop merch, TikTok Shop picks and paid services.","isPartOf":{"@id":"https://digitalinfohub.net/#website"},"about":{"@id":"https://digitalinfohub.net/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://digitalinfohub.net/assets/og/shop.jpg","width":1200,"height":630}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digitalinfohub.net/"},{"@type":"ListItem","position":2,"name":"Shop","item":"https://digitalinfohub.net/shop"}]}]}</script>
 <!-- /DIH:HEAD -->
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin data-dih-preconnect>
 <link rel="preconnect" href="https://googleads.g.doubleclick.net" data-dih-preconnect>
@@ -160,6 +84,15 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 <div class="dih-ambient" aria-hidden="true" style="--dih-ambient:url('https://images.unsplash.com/photo-1644088379091-d574269d422f?w=1200&amp;h=675&amp;fit=crop&amp;auto=format&amp;q=40')"></div>
 <!-- /DIH:AMBIENT -->
 <!-- DIH:HEADER -->
+<script>try{var u=+localStorage.getItem("dih_promo_blog_1_until");if(u>Date.now())document.documentElement.setAttribute("data-promo","off");}catch(e){}</script>
+<div class="dih-promo" role="region" aria-label="Promotional announcement" data-dih-promo data-promo-key="dih_promo_blog_1_until" data-promo-ms="604800000">
+  <div class="dih-promo-inner">
+    <span class="dih-promo-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z"/><path d="M19 16.5v3M17.5 18h3"/></svg></span>
+    <p class="dih-promo-copy"><strong>Limited-Time Offer:</strong> Get a £1 Blog Promotion on Digital Infohub — <a href="mailto:services@digitalinfohub.net">services@digitalinfohub.net</a></p>
+    <a class="dih-promo-pill" href="/services#blog-promotion">Learn more <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    <button class="dih-promo-x" type="button" data-dih-promo-close aria-label="Dismiss promotion banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+</div>
 <header class="dih-header">
   <div class="dih-header-inner">
     <a class="dih-brand" href="/" aria-label="Digital Infohub home">
@@ -171,10 +104,9 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         <a class="dih-link" href="/software">Software</a>
         <a class="dih-link" href="/techtopics">Tech Topics</a>
         <a class="dih-link" href="/blog">Blog</a>
-        <a class="dih-link" href="/techproducts">Tech Products</a>
+        <a class="dih-link" href="/shop">Shop</a>
+        <a class="dih-link" href="/services">Services</a>
         <a class="dih-link" href="/games">Games</a>
-        <a class="dih-link" href="/vr">VR</a>
-        <a class="dih-link" href="/news">News</a>
       <button class="dih-link dih-more" type="button" data-dih-mega-toggle aria-haspopup="true" aria-expanded="false" aria-controls="dihMega">More <span class="dih-more-caret" aria-hidden="true">▾</span></button>
     </nav>
     <div class="dih-actions">
@@ -220,7 +152,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           </a>
           <a class="dih-mega-link" href="/shop">
             <span class="dih-mega-ico" aria-hidden="true">🛍️</span>
-            <span class="dih-mega-copy"><strong>Shop — Paid Downloads</strong><em>Software from the Digital Infohub Gumroad shop</em></span>
+            <span class="dih-mega-copy"><strong>Shop Hub</strong><em>Software, tech picks, book, merch and services</em></span>
           </a>
         </div>
         <div class="dih-mega-col">
@@ -325,7 +257,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
             <a href="/techtopics">🧠 <span>Tech Topics Guides</span></a>
             <a href="/blog">📝 <span>Blog &amp; Analysis</span></a>
             <a href="/techproducts">📦 <span>Tech Products</span></a>
-            <a href="/shop">🛍️ <span>Shop — Paid Downloads</span></a>
+            <a href="/shop">🛍️ <span>Shop Hub</span></a>
           </div>
         </details>
         <details class="dih-acc">
@@ -369,104 +301,330 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </div>
 </div>
 <!-- /DIH:HEADER -->
-<main class="shop-shell">
+<main class="shop-shell" id="main">
   <header class="shop-hero">
-    <span class="shop-eyebrow"><span class="dih-dot"></span> Digital Infohub shop · Paid downloads</span>
-    <h1>Downloadable software, <br><span>built by Digital Infohub.</span></h1>
-    <p>Practical, downloadable software made to connect the digital world to the real one. Our online tools are free. Every paid download on Gumroad helps fund and support what we build next.</p>
+    <span class="shop-eyebrow"><span class="dih-dot" aria-hidden="true"></span> The Digital Infohub shop</span>
+    <h1>One shop. <span>Everything we make.</span></h1>
+    <p class="shop-hero-sub">Software and digital downloads, tested tech products, our first book, official merch, TikTok Shop picks and done-for-you services — gathered in one simple storefront.</p>
     <div class="shop-hero-actions">
-      <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/" target="_blank" rel="noopener noreferrer">Visit the Gumroad shop →</a>
-      <a class="dih-btn dih-btn-ghost" href="#downloads">See the two downloads</a>
+      <a class="dih-btn dih-btn-primary" href="#catalogue">Browse the catalogue <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      <a class="dih-btn dih-btn-ghost" href="#services">Services &amp; £1 offer</a>
     </div>
-    <p class="shop-hero-note">Two paid products on Gumroad right now · Built and sold by Digital Infohub · Checkout and file delivery on Gumroad</p>
+    <nav class="shop-jumps" aria-label="Shop categories">
+      <a href="#catalogue" data-shop-jump="software">Software</a>
+      <a href="#catalogue" data-shop-jump="techproducts">Tech Products</a>
+      <a href="#catalogue" data-shop-jump="book">Book</a>
+      <a href="#catalogue" data-shop-jump="merch">Merch</a>
+      <a href="#catalogue" data-shop-jump="tiktok">TikTok Shop</a>
+      <a href="#catalogue" data-shop-jump="services">Services</a>
+    </nav>
+    <p class="shop-hero-note">Independent and built by Digital Infohub. Software is sold via Gumroad, the book via Amazon UK, merch via Spreadshop, picks via TikTok Shop, and services direct.</p>
   </header>
 
-  <section id="downloads" aria-labelledby="downloadsTitle">
-    <div class="shop-section-head">
-      <span class="shop-kicker">Available now</span>
-      <h2 id="downloadsTitle">Two downloads on Gumroad</h2>
-      <p>Both are paid digital downloads. The price shown is the minimum. Both are pay what you want, so you can choose to pay more on Gumroad.</p>
+  <section class="shop-highlights" aria-labelledby="highlightsTitle">
+    <div class="shop-block-head">
+      <div>
+        <span class="shop-kicker">Start here</span>
+        <h2 id="highlightsTitle">Highlights from the shop</h2>
+      </div>
+      <a class="shop-block-link" href="#catalogue">See all 10 items <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     </div>
-
-    <div class="shop-grid">
-      <article class="shop-card" aria-labelledby="tpTitle">
-        <figure class="shop-shot">
-          <img src="/assets/shop/tradepattern.jpg" width="1005" height="667" alt="TradePattern desktop app showing a trade call card for US Tech 100 with its score, entry zone and stop level" loading="lazy" decoding="async">
-        </figure>
-        <div class="shop-card-body">
-          <div class="shop-card-top">
-            <span class="shop-tag">Desktop app · Windows, Mac and Linux</span>
-            <span class="shop-price"><b>£2.99</b>+</span>
-          </div>
-          <h3 id="tpTitle">TradePattern — Personal Trading Assistant</h3>
-          <p class="shop-lead">TradePattern reads a stock or crypto chart and gives one clear call: BUY ALL, BUY SOME, SELL SOME or SELL ALL. Each card shows the score, plain-English reasons, the buy or short zone, a stop level, a take-profit target, and a stake and order plan.</p>
-          <ul class="shop-list">
-            <li><strong>Signals board:</strong> ranked setups with the top pick first and a full trade card.</li>
-            <li><strong>Quick Trade gate:</strong> checks price, spread, costs and test data. When the checks fail, it says NO TRADE — DO NOTHING NOW.</li>
-            <li><strong>Alerts:</strong> voice, email and desktop notifications when a strong setup appears.</li>
-            <li><strong>Pattern:</strong> a local chat helper that explains calls and markets on your computer.</li>
-            <li><strong>Private and local:</strong> runs fully on your own computer. No account, no monthly fee, no cloud.</li>
-          </ul>
-          <p class="shop-note"><strong>Good to know:</strong> TradePattern is a decision helper, not financial advice. It does not promise profit. Trade only with money you can afford to lose. Windows and Mac show a warning the first time because the installers are not signed; the install guide has the steps.</p>
-          <div class="shop-buy">
-            <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/l/tradepattern" target="_blank" rel="noopener noreferrer">Get TradePattern on Gumroad →</a>
-            <span class="shop-buy-note">From £2.99 · Pay what you want · Price set in GBP</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="shop-card" aria-labelledby="ppTitle">
-        <figure class="shop-shot">
-          <img src="/assets/shop/paw-and-path.jpg" width="1005" height="512" alt="Paw &amp; Path Walk Planning Studio showing a map of Bakewell with parking, woodland, water and bin markers" loading="lazy" decoding="async">
-        </figure>
-        <div class="shop-card-body">
-          <div class="shop-card-top">
-            <span class="shop-tag">Walk planning studio · Desktop, mobile and print</span>
-            <span class="shop-price"><b>£0.99</b>+</span>
-          </div>
-          <h3 id="ppTitle">Paw &amp; Path Walk Planning Studio</h3>
-          <p class="shop-lead">A calm, distraction-free planning studio for dog owners, hikers and weekend explorers. Build a complete walk — parking, woodland, water, bins and a dog-friendly pit stop — then send it to your phone, watch or printer.</p>
-          <ul class="shop-list">
-            <li><strong>Made for two screens:</strong> plan on desktop, then scan the QR code to open the route on mobile with GPS tracking. Add it to your home screen as a lightweight web app — no app store needed.</li>
-            <li><strong>Private by design:</strong> no account, signup, ads or analytics. Custom spots and saved walks stay in this browser only.</li>
-            <li><strong>Ready for patchy signal:</strong> export a GPX file for watches and map apps, or print an ink-friendly walk sheet with checklist, water and bin stops.</li>
-            <li><strong>Built on open maps:</strong> map tiles, live places, search and footpath routing use OpenStreetMap-based services.</li>
-          </ul>
-          <p class="shop-note"><strong>Good to know:</strong> always check signs, opening hours and water availability on the day.</p>
-          <div class="shop-buy">
-            <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/l/pawandpath" target="_blank" rel="noopener noreferrer">Get Paw &amp; Path on Gumroad →</a>
-            <span class="shop-buy-note">From £0.99 · Pay what you want · Price set in GBP</span>
-          </div>
-        </div>
-      </article>
+    <div class="shop-highlights-grid">
+      <a class="shop-highlight" href="https://digitalinfohub.gumroad.com/l/tradepattern" target="_blank" rel="noopener noreferrer">
+        <span class="shop-hl-top">
+          <span class="shop-hl-ico" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M15 6h5v5"/></svg></span>
+          <span class="shop-badge shop-badge--gumroad">Gumroad</span>
+        </span>
+        <strong>TradePattern</strong>
+        <span>Our desktop trading assistant: clear calls, plain-English reasons and a private local build.</span>
+        <span class="shop-hl-go">View on Gumroad <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+      </a>
+      <a class="shop-highlight" href="/services#blog-promotion">
+        <span class="shop-hl-top">
+          <span class="shop-hl-ico" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z"/><path d="M19 16.5v3M17.5 18h3"/></svg></span>
+          <span class="shop-badge shop-badge--promo">Limited-Time Offer</span>
+        </span>
+        <strong>£1 Blog Promotion</strong>
+        <span>A feature article about your product or story on the Digital Infohub blog, for £1.</span>
+        <span class="shop-hl-go">Learn more <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+      </a>
+      <a class="shop-highlight" href="https://www.amazon.co.uk/dp/B0HKK89RYR" target="_blank" rel="noopener noreferrer">
+        <span class="shop-hl-top">
+          <span class="shop-hl-ico" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg></span>
+          <span class="shop-badge shop-badge--amazon">Amazon UK</span>
+        </span>
+        <strong>My First Tech Coloring Book</strong>
+        <span>A fun technology colouring book for kids aged 3–9, in paperback on Amazon UK.</span>
+        <span class="shop-hl-go">View on Amazon UK <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+      </a>
+      <a class="shop-highlight" href="https://digitalinfohubshop.myspreadshop.co.uk/" target="_blank" rel="noopener noreferrer">
+        <span class="shop-hl-top">
+          <span class="shop-hl-ico" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4 4 7l2.5 4 2-1.2V20h7V9.8l2 1.2L20 7l-4.5-3a3.5 3.5 0 0 1-7 0Z"/></svg></span>
+          <span class="shop-badge shop-badge--spreadshop">Spreadshop</span>
+        </span>
+        <strong>Official Digital Infohub Merch</strong>
+        <span>Apparel and accessories printed and shipped by Spreadshop, made for fans of the hub.</span>
+        <span class="shop-hl-go">Browse Merch Store <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+      </a>
     </div>
   </section>
 
-  <section class="shop-how" aria-labelledby="howTitle">
+  <section id="catalogue" class="shop-catalogue" aria-labelledby="catalogueTitle">
     <div class="shop-section-head">
-      <span class="shop-kicker">Good to know</span>
-      <h2 id="howTitle">How buying works</h2>
+      <span class="shop-kicker">The catalogue</span>
+      <h2 id="catalogueTitle">Everything in the shop</h2>
+      <p>Filter by category or search by name. Software downloads are sold through Gumroad, where pricing is managed live — the checkout always shows the current amount.</p>
     </div>
-    <div class="shop-how-grid">
-      <div class="shop-how-card">
-        <span aria-hidden="true">🛍️</span>
-        <h3>Sold through Gumroad</h3>
-        <p>Both products are built by Digital Infohub and sold in the <a href="https://digitalinfohub.gumroad.com/" target="_blank" rel="noopener noreferrer">Digital Infohub Gumroad shop</a>. Gumroad handles payment and file delivery.</p>
+
+    <div class="shop-filterbar" data-shop-filterbar>
+      <div class="shop-filter-row">
+        <div class="shop-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="dih-sr-only" for="shopSearch">Search the shop</label>
+          <input id="shopSearch" type="search" name="q" placeholder="Search the shop…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" class="shop-search-clear" data-shop-clear aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="shop-tabs-scroll">
+          <div class="shop-tabs" role="group" aria-label="Filter the shop by category">
+            <span class="shop-tab-ink" aria-hidden="true"></span>
+            <button type="button" class="shop-tab" data-shop-filter="all" data-shop-label="All" aria-pressed="true">All <span class="shop-count">10</span></button>
+            <button type="button" class="shop-tab" data-shop-filter="software" data-shop-label="Software" aria-pressed="false">Software <span class="shop-count">2</span></button>
+            <button type="button" class="shop-tab" data-shop-filter="techproducts" data-shop-label="Tech Products" aria-pressed="false">Tech Products <span class="shop-count">3</span></button>
+            <button type="button" class="shop-tab" data-shop-filter="book" data-shop-label="Book" aria-pressed="false">Book <span class="shop-count">1</span></button>
+            <button type="button" class="shop-tab" data-shop-filter="merch" data-shop-label="Merch" aria-pressed="false">Merch <span class="shop-count">1</span></button>
+            <button type="button" class="shop-tab" data-shop-filter="tiktok" data-shop-label="TikTok Shop" aria-pressed="false">TikTok Shop <span class="shop-count">1</span></button>
+            <button type="button" class="shop-tab" data-shop-filter="services" data-shop-label="Services" aria-pressed="false">Services <span class="shop-count">2</span></button>
+          </div>
+        </div>
       </div>
-      <div class="shop-how-card">
-        <span aria-hidden="true">💷</span>
-        <h3>Prices in GBP</h3>
-        <p>TradePattern starts at £2.99 and Paw &amp; Path starts at £0.99. Both are pay what you want, so you can pay more if the tool is worth more to you.</p>
+      <p class="shop-status" role="status" aria-live="polite" data-shop-status>Showing 10 of 10 items.</p>
+    </div>
+
+    <div class="shop-grid" data-shop-grid>
+
+      <article class="shop-card" data-shop-item data-cats="software" data-search="tradepattern trading assistant signals desktop app windows mac linux trader chart buy sell" aria-label="TradePattern — Personal Trading Assistant">
+        <div class="shop-media">
+          <img src="/assets/shop/tradepattern.jpg" alt="TradePattern desktop app showing a trade call card for US Tech 100 with its score, entry zone and stop level" width="1005" height="667" loading="lazy" decoding="async">
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--gumroad">Gumroad</span><span class="shop-badge">Digital Download</span></div>
+          <h3>TradePattern — Personal Trading Assistant</h3>
+          <p>Reads a stock or crypto chart and gives one clear call: BUY ALL, BUY SOME, SELL SOME or SELL ALL. Each card shows the score, plain-English reasons, entry zone, stop level and take-profit target.</p>
+          <p class="shop-tags"><b>For traders</b> · Desktop app · Windows, Mac and Linux</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/l/tradepattern" target="_blank" rel="noopener noreferrer">View on Gumroad <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Pricing is managed live on Gumroad.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="software" data-search="paw and path walk planning studio dog owners hikers weekend explorers map route gps print gpx" aria-label="Paw &amp; Path — Walk Planning Studio">
+        <div class="shop-media">
+          <img src="/assets/shop/paw-and-path.jpg" alt="Paw &amp; Path Walk Planning Studio showing a map of Bakewell with parking, woodland, water and bin markers" width="1005" height="512" loading="lazy" decoding="async">
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--gumroad">Gumroad</span><span class="shop-badge">Digital Download</span></div>
+          <h3>Paw &amp; Path — Walk Planning Studio</h3>
+          <p>Plan a walk on desktop, then scan a QR code to follow the route on your phone with GPS. Export a GPX file for watches or print an ink-friendly walk sheet with checklist, water and bin stops.</p>
+          <p class="shop-tags"><b>For dog owners and hikers</b> · Desktop, mobile and print</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://digitalinfohub.gumroad.com/l/pawandpath" target="_blank" rel="noopener noreferrer">View on Gumroad <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Pricing is managed live on Gumroad.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="techproducts" data-search="Viewsonic VPC-A31-O1 Mini PC Computers / Workstations · Digital signage, kiosks and compact desks Space-saving form factor ideal for digital signage, kiosks, or compact office desks. tech products gadgets buying guide" aria-label="Viewsonic VPC-A31-O1 Mini PC">
+        <div class="shop-media">
+          <img src="https://media.stockinthechannel.com/pic/s1IrMYG9mE-1tESrGHwrbg.c-r.jpg" alt="Viewsonic VPC-A31-O1 Mini PC" width="480" height="360" loading="lazy" decoding="async">
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--tech">Tech Products</span><span class="shop-badge">Sponsored Pick</span></div>
+          <h3>Viewsonic VPC-A31-O1 Mini PC</h3>
+          <p>8 GB DDR4-SDRAM, 128 GB SSD Slot-in PC Mini PC. A compact workstation solution for space-conscious setups and basic computing tasks.</p>
+          <p class="shop-tags"><b>Why consider it:</b> Space-saving form factor ideal for digital signage, kiosks, or compact office desks.</p><p class="shop-tags">Computers / Workstations · Digital signage, kiosks and compact desks</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://tidd.ly/3Xd7UMF" target="_blank" rel="sponsored noopener noreferrer">View deal <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Affiliate link. Price and availability are shown at the retailer.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="techproducts" data-search="Apple Watch SE GPS 40mm Wearables / Smartwatches · First smartwatch for iPhone owners A great entry point into the Apple ecosystem with core fitness and notification tracking. tech products gadgets buying guide" aria-label="Apple Watch SE GPS 40mm">
+        <div class="shop-media">
+          <img src="https://media.stockinthechannel.com/pic/MxqIYTqfi0u90X5wIoCMyQ.c-r.jpg" alt="Apple Watch SE GPS 40mm" width="480" height="360" loading="lazy" decoding="async">
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--tech">Tech Products</span><span class="shop-badge">Sponsored Pick</span></div>
+          <h3>Apple Watch SE GPS 40mm</h3>
+          <p>Silver Aluminium Case with Denim Sport Band - S/M. Essential health, safety, and fitness features in a sleek, affordable Apple Watch.</p>
+          <p class="shop-tags"><b>Why consider it:</b> A great entry point into the Apple ecosystem with core fitness and notification tracking.</p><p class="shop-tags">Wearables / Smartwatches · First smartwatch for iPhone owners</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://tidd.ly/4t0YWhm" target="_blank" rel="sponsored noopener noreferrer">View deal <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Affiliate link. Price and availability are shown at the retailer.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="techproducts" data-search="Apple AirPods (5th generation) Audio / Accessories · Everyday earbuds for iPhone and Mac Effortless pairing and reliable daily audio for anyone already in the Apple ecosystem. tech products gadgets buying guide" aria-label="Apple AirPods (5th generation)">
+        <div class="shop-media">
+          <img src="https://media.stockinthechannel.com/pic/0R_3m-nWGEqukJrJ_K9UZQ.c-r.jpg" alt="Apple AirPods (5th generation)" width="480" height="360" loading="lazy" decoding="async">
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--tech">Tech Products</span><span class="shop-badge">Sponsored Pick</span></div>
+          <h3>Apple AirPods (5th generation)</h3>
+          <p>The latest generation of Apple&#x27;s iconic wireless earbuds, offering seamless integration with Apple devices and improved audio quality.</p>
+          <p class="shop-tags"><b>Why consider it:</b> Effortless pairing and reliable daily audio for anyone already in the Apple ecosystem.</p><p class="shop-tags">Audio / Accessories · Everyday earbuds for iPhone and Mac</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://tidd.ly/4yBiM4c" target="_blank" rel="sponsored noopener noreferrer">View deal <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Affiliate link. Price and availability are shown at the retailer.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="book" data-search="my first tech coloring book ryan g kids children technology colouring paperback amazon uk ages 3-9 robots gadgets" aria-label="My First Tech Coloring Book: Fun Technology Coloring Pages for Kids">
+        <div class="shop-media">
+          <div class="shop-art shop-art--book" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/><path d="M9 8h6"/><path d="M9 11h4"/></svg><span class="shop-art-kicker">Paperback · 24 pages</span><strong>My First Tech Coloring Book</strong></div>
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--amazon">Amazon UK</span><span class="shop-badge">Book</span></div>
+          <h3>My First Tech Coloring Book: Fun Technology Coloring Pages for Kids</h3>
+          <p>A playful technology colouring book for children aged 3–9, filled with gadgets, robots and screens to bring to life. Made for curious young minds.</p>
+          <p class="shop-tags"><b>By Ryan G</b> · Paperback · 24 pages · Ages 3–9 · Published 14 September 2026</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://www.amazon.co.uk/dp/B0HKK89RYR" target="_blank" rel="noopener noreferrer">View on Amazon UK <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Checkout and delivery are handled by Amazon UK.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="merch" data-search="spreadshop merch merchandise official digital infohub apparel clothing accessories gifts t-shirt hoodie store" aria-label="Official Digital Infohub Apparel &amp; Merchandise">
+        <div class="shop-media">
+          <div class="shop-art shop-art--merch" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4 4 7l2.5 4 2-1.2V20h7V9.8l2 1.2L20 7l-4.5-3a3.5 3.5 0 0 1-7 0Z"/></svg><span class="shop-art-kicker">Official apparel & accessories</span><strong>Digital Infohub Merch</strong></div>
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--spreadshop">Spreadshop</span><span class="shop-badge">Official Merch</span></div>
+          <h3>Official Digital Infohub Apparel &amp; Merchandise</h3>
+          <p>Wear the hub with official Digital Infohub apparel and merchandise. Clothing, accessories and gifts printed and shipped by Spreadshop.</p>
+          <p class="shop-tags"><b>For fans of the hub</b> · T-shirts, hoodies, mugs and more</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://digitalinfohubshop.myspreadshop.co.uk/" target="_blank" rel="noopener noreferrer">Browse Merch Store <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Checkout, printing and delivery are handled by Spreadshop.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="tiktok" data-search="tiktok shop storefront social shopping curated products mobile app digital infohub" aria-label="Digital Infohub on TikTok Shop">
+        <div class="shop-media">
+          <div class="shop-art shop-art--tiktok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4v9.5a4.5 4.5 0 1 1-4-4.47"/><path d="M15 4c.6 2.3 2.2 3.9 5 4.2"/></svg><span class="shop-art-kicker">Curated picks on TikTok</span><strong>TikTok Shop</strong></div>
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--tiktok">TikTok Shop</span><span class="shop-badge">Social Storefront</span></div>
+          <h3>Digital Infohub on TikTok Shop</h3>
+          <p>Browse curated products directly on TikTok Shop. It is the quickest way to shop our picks on a phone without leaving the app.</p>
+          <p class="shop-tags"><b>For mobile shoppers</b> · Opens in the TikTok app or website</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="https://vm.tiktok.com/ZN9m1cus6udjX-vea77/" target="_blank" rel="noopener noreferrer">Visit TikTok Shop <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <span class="shop-fineprint">Product availability is shown inside TikTok Shop.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="services" data-search="paid services hosting website design graphic social media marketing management advertising homepage blog feature contact quote" aria-label="Paid Services — Hosting, Design &amp; More">
+        <div class="shop-media">
+          <div class="shop-art shop-art--services" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5L4 16.7V20h3.3l5.2-5.2a4 4 0 0 0 5-5.3l-2.4 2.4-2.5-.6-.6-2.5 2.5-2.3Z"/></svg><span class="shop-art-kicker">Done-for-you services</span><strong>Paid Services</strong></div>
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--services">Services</span><span class="shop-badge">Fixed Prices</span></div>
+          <h3>Paid Services — Hosting, Design &amp; More</h3>
+          <p>From a complete website build to logos, social media and homepage advertising. Clear starting prices and a written scope before any work starts.</p>
+          <p class="shop-tags"><b>For businesses and creators</b> · Hosting, design, social, advertising</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="/services">Explore Paid Services <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+            <span class="shop-fineprint">Starting prices and what each service includes are listed on the Services page.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-card" data-shop-item data-cats="services" data-search="limited time offer £1 blog promotion featured article sponsored post publish digital infohub blog" aria-label="£1 Blog Promotion">
+        <div class="shop-media">
+          <div class="shop-art shop-art--promo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z"/><path d="M19 16.5v3M17.5 18h3"/></svg><span class="shop-art-kicker">Limited-Time Offer</span><strong>£1 Blog Promotion</strong></div>
+        </div>
+        <div class="shop-card-body">
+          <div class="shop-badges"><span class="shop-badge shop-badge--promo">Limited-Time Offer</span><span class="shop-badge">Blog Feature</span></div>
+          <h3>£1 Blog Promotion</h3>
+          <p>Get a feature article about your product, project or story published on the Digital Infohub blog for just £1. A permanent link, written and formatted for readers.</p>
+          <p class="shop-tags"><b>For founders and makers</b> · One article · Permanent link</p>
+          <div class="shop-actions">
+            <a class="dih-btn dih-btn-primary" href="/services#blog-promotion">Claim the £1 Offer <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+            <span class="shop-fineprint">Limited-Time Offer. Email services@digitalinfohub.net to claim.</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="shop-tech-cta" data-shop-tech-cta>
+      <p><b>Looking for the full Tech Products catalogue?</b> The dedicated page keeps the buying framework, trade-offs and affiliate disclosure together in one place.</p>
+      <a class="dih-btn dih-btn-ghost" href="/techproducts">Open Dedicated Tech Products Page <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    </div>
+
+    <div class="shop-empty" data-shop-empty hidden>
+      <h3>Nothing matches that search</h3>
+      <p>Try a shorter keyword, or reset the filters to see all ten items in the shop again.</p>
+      <button type="button" class="dih-btn dih-btn-ghost" data-shop-reset>Reset filters</button>
+    </div>
+  </section>
+
+  <hr class="shop-divider">
+
+  <section id="services" class="shop-services" aria-labelledby="shopServicesTitle">
+    <div class="shop-section-head">
+      <span class="shop-kicker">Services &amp; £1 offer</span>
+      <h2 id="shopServicesTitle">Work with Digital Infohub</h2>
+      <p>From a £1 blog feature to a full website build or homepage campaign. Starting prices are listed on the Services page, so you know the cost before you ask.</p>
+    </div>
+    <div class="shop-services-grid">
+      <div class="shop-promo-card">
+        <div class="shop-badges"><span class="shop-badge shop-badge--promo">Limited-Time Offer</span><span class="shop-badge">£1</span></div>
+        <h3>£1 Blog Promotion</h3>
+        <p>Get a feature article about your product, project or story published on the Digital Infohub blog. Written, formatted and linked for readers.</p>
+        <p class="shop-fineprint">No countdown timers or hidden extras — if this card is here, the Limited-Time Offer is live.</p>
+        <div class="shop-actions">
+          <a class="dih-btn dih-btn-primary" href="/services#blog-promotion">Claim the £1 Offer <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          <a class="dih-btn dih-btn-ghost" href="mailto:services@digitalinfohub.net?subject=%C2%A31%20Blog%20Promotion">Email about the £1 offer</a>
+        </div>
       </div>
-      <div class="shop-how-card">
-        <span aria-hidden="true">🧰</span>
-        <h3>Free tools stay free</h3>
-        <p>The browser tools, guides and games on Digital Infohub stay free. <a href="/software">Browse the free browser tools</a> or read the <a href="/techtopics">Tech Topics guides</a>.</p>
+      <div class="shop-services-panel">
+        <div class="shop-badges"><span class="shop-badge shop-badge--services">Paid Services</span><span class="shop-badge">Fixed Starting Prices</span></div>
+        <h3>Hosting, design, social media and advertising</h3>
+        <p>Front-end website hosting, graphic design, social media marketing and management, sponsored blog features and homepage advertising — each with a clear starting price and a written scope before work begins.</p>
+        <p class="shop-prompt">Interested in how we can work together? Contact us at <a href="mailto:services@digitalinfohub.net">services@digitalinfohub.net</a></p>
+        <div class="dih-email-row">
+          <button type="button" class="dih-copy-btn" data-dih-copy-email="services@digitalinfohub.net" aria-label="Copy email address services@digitalinfohub.net"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="dih-copy-label">Copy Email</span></button>
+          <span class="dih-copy-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="shop-services-actions">
+          <a class="dih-btn dih-btn-primary" href="/services">Explore Paid Services <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          <a class="dih-btn dih-btn-ghost" href="/services#blog-promotion">£1 Blog Promotion details</a>
+        </div>
       </div>
     </div>
-    <p class="shop-help">Questions about a download or the shop? <a href="/contact">Contact Digital Infohub</a>.</p>
+  </section>
+
+  <section class="shop-cta" aria-labelledby="shopCtaTitle">
+    <div>
+      <span class="shop-kicker">Custom enquiries</span>
+      <h2 id="shopCtaTitle">Need something built just for you?</h2>
+      <p>Have a custom project, a bulk licence or a partnership in mind? Email us at <a href="mailto:services@digitalinfohub.net">services@digitalinfohub.net</a> and we will reply with a clear scope and a straight answer.</p>
+    </div>
+    <div class="shop-cta-actions">
+      <a class="dih-btn dih-btn-primary" href="mailto:services@digitalinfohub.net">Email Digital Infohub</a>
+      <a class="dih-btn dih-btn-ghost" href="#catalogue">Browse the catalogue <svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    </div>
   </section>
 </main>
+<script src="/assets/shop.js?v=20270326" defer></script>
 <!-- DIH:AD:display -->
 <aside class="dih-ad-block" data-dih-ad="display" aria-label="Advertisement">
   <span class="dih-ad-label">ADVERTISEMENT</span>
@@ -591,10 +749,17 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
       <a href="/techtopics">Tech Topics</a>
       <a href="/blog">Blog</a>
       <a href="/news">News</a>
-      <a href="/techproducts">Tech Products</a>
-      <a href="/shop">Shop</a>
       <a href="/games">Games</a>
       <a href="/vr">VR</a>
+    </div>
+    <div class="dih-footer-col dih-footer-shop">
+      <h3>Shop &amp; storefronts</h3>
+      <a href="/shop">Shop hub</a>
+      <a href="/techproducts">Tech Products</a>
+      <a href="/services">Paid Services</a>
+      <a href="https://www.amazon.co.uk/dp/B0HKK89RYR" target="_blank" rel="noopener noreferrer">My First Tech Coloring Book (Amazon UK)<svg class="dih-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+      <a href="https://digitalinfohubshop.myspreadshop.co.uk/" target="_blank" rel="noopener noreferrer">Spreadshop merch<svg class="dih-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+      <a href="https://vm.tiktok.com/ZN9m1cus6udjX-vea77/" target="_blank" rel="noopener noreferrer">TikTok Shop<svg class="dih-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
     </div>
     <div class="dih-footer-col">
       <h3>Community</h3>
@@ -677,6 +842,10 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </div>
 </section>
   </div>
+  <div class="dih-footer-contact">
+    <span>Work with Digital Infohub:</span>
+    <a href="mailto:services@digitalinfohub.net">services@digitalinfohub.net</a>
+  </div>
   <div class="dih-footer-bottom">
     <span>© 2026 Digital Infohub · Independent technology publication</span>
     <nav aria-label="Footer links">
@@ -692,8 +861,8 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   </div>
 </footer>
 <!-- /DIH:FOOTER -->
-<script src="/assets/site.js?v=20270319" defer></script>
-<script src="/assets/chrome.js?v=20270310" defer></script>
+<script src="/assets/site.js?v=20270326" defer></script>
+<script src="/assets/chrome.js?v=20270326" defer></script>
 <div class="dih-bottom-ad" data-dih-bottom-ad>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
 <div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>

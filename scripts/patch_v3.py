@@ -16,12 +16,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from chrome import footer_html, header_html  # noqa: E402
+from chrome import footer_html, header_html, promo_html  # noqa: E402
 
-CSS_V = "20270315"
-JS_V = "20270315"
+CSS_V = "20270326"
+JS_V = "20270326"
+CHROME_V = "20270326"
 ADS_INIT_V = "20270317"
-CHROME = f'<script src="/assets/chrome.js?v={JS_V}" defer></script>'
+CHROME = f'<script src="/assets/chrome.js?v={CHROME_V}" defer></script>'
 
 GLOBS = ("*.html", "software/*.html", "games/*.html", "post/*.html",
          "community/*.html", "vrgames/*.html", "vrexperiences/*.html")
@@ -47,9 +48,19 @@ def patch(path: Path) -> bool:
     if "<!-- DIH:FOOTER -->" in html:
         html = replace_span(html, "<!-- DIH:FOOTER -->", "<!-- /DIH:FOOTER -->", footer_html())
 
+    # Full-screen app pages (Digi) have no shared header marker. Add the slim
+    # promo bar at the top of the page body once; immersive WebXR canvases are
+    # left alone because an overlay would cover their controls.
+    if ("<!-- DIH:HEADER -->" not in html and "<!-- DIH:FOOTER -->" not in html
+            and "data-dih-promo" not in html and "class=\"dg-page\"" in html
+            and "<body" in html):
+        m = re.search(r"<body[^>]*>", html)
+        if m:
+            html = html[:m.end()] + "\n" + promo_html() + html[m.end():]
+
     html = re.sub(r"/assets/site\.css\?v=\d+", f"/assets/site.css?v={CSS_V}", html)
     html = re.sub(r"/assets/site\.js\?v=\d+", f"/assets/site.js?v={JS_V}", html)
-    html = re.sub(r"/assets/chrome\.js\?v=\d+", f"/assets/chrome.js?v={JS_V}", html)
+    html = re.sub(r"/assets/chrome\.js\?v=\d+", f"/assets/chrome.js?v={CHROME_V}", html)
     html = re.sub(r"/assets/ads-init\.js\?v=\d+", f"/assets/ads-init.js?v={ADS_INIT_V}", html)
 
     if "/assets/chrome.js" not in html and "</body>" in html:

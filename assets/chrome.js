@@ -148,6 +148,7 @@
   function initPageHead() {
     var conf = HEAD_PAGES[path];
     if (!conf) return;
+    if (document.querySelector('[data-dih-skip-pagehead]')) return;
     var h1 = document.querySelector('main h1, h1');
     if (!h1) return;
     var host = h1.closest('.dih-page-head');
@@ -340,7 +341,8 @@
       '<a class="dih-share-tip" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">💛 Tip via PayPal</a>' +
     '</div>' +
     '<p class="dih-next-services">Need a custom website, design or tech feature? ' +
-      '<a href="/services">Explore Digital Infohub Services →</a></p>';
+      '<a href="/services">Explore Digital Infohub Services →</a>, or ' +
+      '<a href="/shop">browse the shop for software, tech picks, our book and merch →</a></p>';
 
   var anchor = document.querySelector('.dih-explore');
   if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(section, anchor);
@@ -379,4 +381,169 @@
   setTimeout(size, 1200);
   var composer = document.querySelector('.dg-composer-wrap');
   if (composer && 'ResizeObserver' in window) new ResizeObserver(size).observe(composer);
+})();
+
+/* -------------------------------------------------------------------------
+   Storefront, promo bar & copy-email helpers (v20270326)
+   Loaded on every page that carries the shared chrome.
+   ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+
+  function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function write(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+
+  /* ------------------------------------------------ £1 promo bar dismiss */
+  function initPromo() {
+    var promo = document.querySelector('[data-dih-promo]');
+    if (!promo) return;
+    var key = promo.getAttribute('data-promo-key');
+    if (!key) return;
+    var ms = parseInt(promo.getAttribute('data-promo-ms'), 10) || 7 * 86400000;
+    function remove() { if (promo.parentNode) promo.parentNode.removeChild(promo); }
+    if (root.getAttribute('data-promo') === 'off' || +read(key) > Date.now()) {
+      remove();
+      return;
+    }
+    promo.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-dih-promo-close]');
+      if (!btn) return;
+      write(key, String(Date.now() + ms));
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) { remove(); return; }
+      promo.classList.add('is-closing');
+      var finished = false;
+      function end() {
+        if (finished) return;
+        finished = true;
+        remove();
+      }
+      promo.addEventListener('transitionend', function (ev) { if (ev.target === promo) end(); });
+      setTimeout(end, 480);
+    });
+  }
+
+  /* ------------------------------------------------ copy email buttons */
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacy(); });
+    } else {
+      legacy();
+    }
+    function legacy() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(!!ok);
+      } catch (e) { done(false); }
+    }
+  }
+
+  function initCopyEmail() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-dih-copy-email]');
+      if (!btn) return;
+      var email = btn.getAttribute('data-dih-copy-email') || 'services@digitalinfohub.net';
+      var holder = btn.closest('.dih-email-row') || btn.parentNode;
+      var status = holder ? holder.querySelector('.dih-copy-status') : null;
+      if (!status) status = document.querySelector('.dih-copy-status');
+      var label = btn.querySelector('.dih-copy-label');
+      copyText(email, function (ok) {
+        if (!ok) { window.prompt('Copy this email address', email); return; }
+        btn.classList.add('is-copied');
+        if (label) label.textContent = 'Copied!';
+        if (status) status.textContent = 'Email copied to clipboard';
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+          btn.classList.remove('is-copied');
+          if (label) label.textContent = 'Copy Email';
+          if (status) status.textContent = '';
+        }, 2400);
+      });
+    });
+  }
+
+  /* --------------------------------------------- header scroll shadow */
+  function initHeaderScroll() {
+    var header = document.querySelector('.dih-header');
+    if (!header) return;
+    var upd = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+    upd();
+    window.addEventListener('scroll', upd, { passive: true });
+  }
+
+  /* ------------------------------------------------ mega menu on hover */
+  function initMegaHover() {
+    var toggle = document.querySelector('[data-dih-mega-toggle]');
+    var mega = document.getElementById('dihMega');
+    var header = document.querySelector('.dih-header');
+    if (!toggle || !mega || !header) return;
+    var mq = window.matchMedia('(hover: hover) and (min-width: 921px)');
+    var hoverOpened = false;
+    var timer = null;
+    function open() {
+      if (!mega.hidden) return;
+      mega.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('dih-mega-open');
+      hoverOpened = true;
+    }
+    function close() {
+      if (mega.hidden) return;
+      mega.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('dih-mega-open');
+      hoverOpened = false;
+    }
+    header.addEventListener('mouseover', function (e) {
+      if (!mq.matches) return;
+      if (e.target.closest('[data-dih-mega-toggle]') || e.target.closest('#dihMega')) {
+        clearTimeout(timer);
+        open();
+      }
+    });
+    function leave() {
+      if (!mq.matches || !hoverOpened) return;
+      clearTimeout(timer);
+      timer = setTimeout(close, 170);
+    }
+    header.addEventListener('mouseleave', leave);
+    mega.addEventListener('mouseenter', function () { clearTimeout(timer); });
+    mega.addEventListener('mouseleave', leave);
+    /* A click on a hover-opened menu pins it open instead of closing it. */
+    toggle.addEventListener('click', function (e) {
+      if (mq.matches && hoverOpened && !mega.hidden) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        hoverOpened = false;
+      }
+    }, true);
+    document.addEventListener('click', function (e) {
+      if (mega.hidden) return;
+      if (!e.target.closest('#dihMega') && !e.target.closest('[data-dih-mega-toggle]')) hoverOpened = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hoverOpened = false;
+      if (e.key === 'Tab' && !mega.hidden) hoverOpened = false;
+    });
+  }
+
+  function init() {
+    initPromo();
+    initCopyEmail();
+    initHeaderScroll();
+    initMegaHover();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

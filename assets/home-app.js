@@ -127,7 +127,7 @@
         ' <span class="' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(it.pct).toFixed(2) + '%</span></a>');
     });
     NEWS.concat(worldNews).forEach(function (n) {
-      nodes.push('<a class="dih-ticker-item news" href="' + esc(n.u) + '"><span class="news-tag">' + esc(n.tag || 'Tech news') + '</span> ' + esc(n.t) + ' →</a>');
+      nodes.push('<a class="dih-ticker-item news" href="' + esc(n.u) + '" target="_blank" rel="noopener noreferrer"><span class="news-tag">' + esc(n.tag || 'Tech news') + '</span> ' + esc(n.t) + ' →</a>');
     });
     track.innerHTML = nodes.join('') + nodes.join('');
     sizeTicker(track);

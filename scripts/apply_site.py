@@ -98,9 +98,9 @@ PAGE_META = {
     },
     "shop.html": {
         "kind": "shop", "type": "website",
-        "title": "Shop — Paid Software Downloads | Digital Infohub",
-        "desc": "Paid downloads from Digital Infohub on Gumroad: TradePattern, a desktop trading assistant, and Paw & Path, a walk planning studio. From £2.99 and £0.99.",
-        "keywords": "digital infohub shop, paid software downloads, TradePattern, Paw & Path, Gumroad, desktop trading assistant, walk planning app",
+        "title": "Shop — Software, Tech Products, Book, Merch & Services | Digital Infohub",
+        "desc": "The Digital Infohub shop hub: software downloads on Gumroad, curated tech products, the My First Tech Coloring Book on Amazon UK, official Spreadshop merch, TikTok Shop picks and paid services.",
+        "keywords": "digital infohub shop, software downloads, tech products, My First Tech Coloring Book, Amazon UK, Spreadshop merch, TikTok Shop, paid services, TradePattern, Paw & Path, Gumroad",
     },
     "games.html": {
         "kind": "games", "type": "website",
@@ -200,9 +200,9 @@ PAGE_META = {
     },
     "services.html": {
         "kind": "services", "type": "website",
-        "title": "Services & Pricing — Websites, Design and Ads | Digital Infohub",
-        "desc": "Clear pricing for website hosting, graphic design, social media, blog features and homepage advertising — plus the free tools and news open to everyone.",
-        "keywords": "website hosting price, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
+        "title": "Services & Pricing — Websites, Design & Ads | Digital Infohub",
+        "desc": "Clear starting prices for website hosting, graphic design, social media, blog features and homepage advertising — plus the Limited-Time £1 Blog Promotion and free tools for everyone.",
+        "keywords": "website hosting price, graphic design pricing, social media marketing, £1 blog promotion, advertise on tech site, digital infohub services",
     },
     "tabikumi.html": {
         "kind": "software-detail", "type": "website", "lang": "ja",
@@ -625,9 +625,9 @@ SHARE_COPY = {
         "keywords": "tech products, gadget reviews, buying guide, laptops, phones, wearables, 2026",
     },
     "shop.html": {
-        "share_title": "Paid downloads from Digital Infohub",
-        "desc": "TradePattern for traders and Paw & Path for walk planners: two downloadable apps from the Digital Infohub shop on Gumroad.",
-        "keywords": "digital infohub shop, paid software downloads, TradePattern, Paw & Path, Gumroad",
+        "share_title": "Shop — software, tech picks, book, merch and services",
+        "desc": "One storefront for Digital Infohub: software downloads on Gumroad, tech products, our first book on Amazon UK, Spreadshop merch, TikTok Shop picks and paid services.",
+        "keywords": "digital infohub shop, software downloads, tech products, book, Amazon UK, Spreadshop, TikTok Shop, services, Gumroad",
     },
     "games.html": {
         "share_title": "Take a five-minute break in Pixel Palace",
@@ -982,7 +982,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270315">
+<link rel="stylesheet" href="/assets/site.css?v=20270326">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 

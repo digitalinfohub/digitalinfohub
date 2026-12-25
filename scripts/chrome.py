@@ -16,10 +16,9 @@ NAV = [
     ("/software", "Software"),
     ("/techtopics", "Tech Topics"),
     ("/blog", "Blog"),
-    ("/techproducts", "Tech Products"),
+    ("/shop", "Shop"),
+    ("/services", "Services"),
     ("/games", "Games"),
-    ("/vr", "VR"),
-    ("/news", "News"),
 ]
 
 DRAWER = [
@@ -28,7 +27,7 @@ DRAWER = [
     ("/techtopics", "Tech Topics guides"),
     ("/blog", "Blog & analysis"),
     ("/techproducts", "Tech Products"),
-    ("/shop", "Shop — paid downloads"),
+    ("/shop", "Shop — software, tech &amp; more"),
     ("/games", "Pixel Palace games"),
     ("/vr", "VR hub"),
     ("/vrgames", "VR games"),
@@ -80,7 +79,7 @@ TARGETS = {
     "/games/2048": ("🔢", "2048", "Merge the tiles on a dedicated page."),
     "/software": ("🛠️", "Software & tools", "Free AI assistants and browser utilities that run locally."),
     "/techproducts": ("💻", "Tech Products", "Hands-on buying guidance for work, creativity and play."),
-    "/shop": ("🛍️", "Shop", "Paid downloads for traders and walk planners, sold on Gumroad."),
+    "/shop": ("🛍️", "Shop", "Software, tech products, our book, merch, TikTok Shop and paid services."),
     "/games": ("🎮", "Pixel Palace", "Free arcade games, playable on desktop and mobile."),
     "/vr": ("🥽", "VR hub", "Every VR game and walk-in experience in one place."),
     "/vrgames": ("🎯", "VR games", "Three WebXR games for a headset, desktop or phone."),
@@ -263,58 +262,6 @@ def sponsor_html(kind: str = "creative") -> str:
 <!-- /DIH:SPONSOR -->"""
 
 
-def header_html(prefix: str = "") -> str:
-    """Shared sticky header. `prefix` is kept for future relative-path use."""
-    nav = "\n".join(
-        f'      <a class="dih-link" href="{href}">{escape(label)}</a>'
-        for href, label in NAV
-    )
-    drawer = "\n".join(
-        f'      <a class="dih-drawer-link" href="{href}">{escape(label)}</a>'
-        for href, label in DRAWER
-    )
-    return f"""<!-- DIH:HEADER -->
-<header class="dih-header">
-  <div class="dih-header-inner">
-    <a class="dih-brand" href="/" aria-label="Digital Infohub home">
-      <img src="/assets/logo.png" alt="Digital Infohub logo" width="36" height="36">
-      <span class="dih-brand-text">Digital <b>Infohub</b></span>
-    </a>
-    <nav class="dih-nav" data-dih-nav aria-label="Primary navigation">
-{nav}
-      <button class="dih-link dih-more" type="button" data-dih-more aria-haspopup="dialog" aria-controls="dihDrawer">More</button>
-    </nav>
-    <div class="dih-actions">
-      <a class="dih-icon dih-term" href="/terminal" title="Terminal mode — browse like a shell" aria-label="Open terminal mode">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
-      </a>
-      <button class="dih-icon dih-sound" type="button" data-dih-sound aria-label="Sound on — tap to mute" aria-pressed="true" title="Sound on — tap to mute (Shift+S)">
-        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
-      </button>
-      <button class="dih-icon dih-share" type="button" data-dih-share aria-label="Share this page" title="Share this page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/></svg>
-      </button>
-      <button class="dih-icon dih-theme" type="button" data-dih-theme aria-label="Switch theme" title="Switch theme">
-        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
-      </button>
-      <a class="dih-cta" href="/subscribe">Subscribe</a>
-      <button class="dih-burger" id="dihBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dihDrawer"><span></span><span></span><span></span></button>
-    </div>
-  </div>
-</header>
-<div class="dih-drawer" id="dihDrawer" aria-label="Site menu">
-  <div class="dih-drawer-panel">
-    <div class="dih-drawer-grid">
-{drawer}
-    </div>
-    <a class="dih-drawer-cta" href="/subscribe">✉️ Subscribe — weekly tech intel</a>
-    <p class="dih-drawer-note">Digital Infohub · Technology, tools and ideas for everyone.</p>
-  </div>
-</div>
-<!-- /DIH:HEADER -->"""
-
 
 def explore_html(kind: str = "blog") -> str:
     keys = EXPLORE.get(kind, EXPLORE["blog"])
@@ -344,88 +291,71 @@ def explore_html(kind: str = "blog") -> str:
 <!-- /DIH:EXPLORE -->"""
 
 
-def footer_html() -> str:
-    return """<!-- DIH:FOOTER -->
-<footer class="dih-footer">
-  <div class="dih-footer-inner">
-    <div class="dih-footer-brand">
-      <a class="dih-brand" href="/" aria-label="Digital Infohub home">
-        <img src="/assets/logo.png" alt="Digital Infohub logo" width="40" height="40">
-        <span class="dih-brand-text">Digital <b>Infohub</b></span>
-      </a>
-      <p class="dih-footer-tagline">Digital Infohub — Technology, tools and ideas for everyone.</p>
-      <p>Free browser tools, plain-language guides, live markets, games and Digi, your AI guide. Independent, free and built to be useful.</p>
-      <div class="dih-footer-subscribe">
-        <p class="dih-footer-sub-lead">Stay ahead of the digital world.</p>
-        <a class="dih-btn dih-btn-primary" href="/subscribe">Subscribe free →</a>
-        <small>Technology news, useful tools and practical guides. Free, and you can leave at any time.</small>
-      </div>
-    </div>
-    <div class="dih-footer-col">
-      <h3>Explore</h3>
-      <a href="/">Home</a>
-      <a href="/software">Software</a>
-      <a href="/techtopics">Tech Topics</a>
-      <a href="/blog">Blog</a>
-      <a href="/news">News</a>
-      <a href="/techproducts">Tech Products</a>
-      <a href="/games">Games</a>
-      <a href="/vr">VR</a>
-    </div>
-    <div class="dih-footer-col">
-      <h3>Community</h3>
-      <a href="/community/chat">Community chat</a>
-      <a href="/community/post">Share a post</a>
-      <a href="/quiz">Tech quiz</a>
-      <a href="/subscribe">Subscribe</a>
-      <a href="/contact">Contact</a>
-      <a href="/about">About</a>
-      <a href="/digi">Digi AI guide</a>
-      <a href="/coincompass">Markets</a>
-    </div>
-    <div class="dih-footer-col">
-      <h3>Information</h3>
-      <a href="/privacy-policy">Privacy policy</a>
-      <a href="/terms">Terms of use</a>
-      <a href="/privacy-policy#cookies">Cookies and advertising</a>
-      <a href="/privacy-policy#affiliates">Affiliate disclosure</a>
-      <a href="/advertise">Advertise</a>
-      <a href="/services">Services</a>
-      <a href="/about#editorial">Editorial approach</a>
-      <a href="/contact">Contact</a>
-      <a href="/sitemap.xml">Sitemap</a>
-    </div>
-  </div>
-  <div class="dih-footer-partners">
-""" + partners_html() + """
-  </div>
-  <div class="dih-footer-social-wrap">
-""" + social_html() + """
-  </div>
-  <div class="dih-footer-bottom">
-    <span>© 2026 Digital Infohub · Independent technology publication</span>
-    <nav aria-label="Footer links">
-      <a href="/blog">Blog</a>
-      <a href="/techtopics">Tech Topics</a>
-      <a href="/software">Tools</a>
-      <a href="/games">Games</a>
-      <a href="/vr">VR</a>
-      <a href="/subscribe">Subscribe</a>
-      <a href="/contact">Contact</a>
-      <a href="/sitemap.xml">Sitemap</a>
-    </nav>
-  </div>
-</footer>
-<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"></script>
-<div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>
-<!-- /DIH:FOOTER -->"""
+def _ext_link(href: str, label: str) -> str:
+    """Footer link that leaves the site: new tab, safe rel, subtle arrow."""
+    return (
+        f'      <a href="{href}" target="_blank" rel="noopener noreferrer">{escape(label)}'
+        '<svg class="dih-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>\n'
+    )
 
 
-def script_tag() -> str:
-    # Versioned so a cached copy cannot keep the old, page-wide language
-    # behaviour alive after the script changed (assets/site.js).
-    return ('<script src="/assets/site.js?v=20270319" defer></script>\n'
-            '<script src="/assets/ads-init.js?v=20270317" defer></script>')
+
+# ===========================================================================
+# £1 Blog Promotion banner — the single place to edit the site-wide promo.
+# Change the copy, links or expiry below, then run:
+#   python3 scripts/patch_v3.py
+#   python3 scripts/apply_site.py shop.html services.html techproducts.html
+# ===========================================================================
+PROMO = {
+    "enabled": True,
+    "storage_key": "dih_promo_blog_1_until",
+    "days": 7,
+    "region_label": "Promotional announcement",
+    "close_label": "Dismiss promotion banner",
+    "lead": "Limited-Time Offer:",
+    "message": "Get a £1 Blog Promotion on Digital Infohub",
+    "email": "services@digitalinfohub.net",
+    "cta_label": "Learn more",
+    "cta_href": "/services#blog-promotion",
+}
+
+
+def promo_html() -> str:
+    """Slim, dismissible £1 Blog Promotion bar shown above the site header.
+
+    The tiny blocking script sets data-promo="off" on <html> before the bar is
+    parsed, so returning visitors who dismissed it never see a flash. The close
+    handler lives in assets/chrome.js and stores an expiry timestamp.
+    """
+    if not PROMO["enabled"]:
+        return ""
+    key = escape(PROMO["storage_key"])
+    expiry_ms = int(PROMO["days"]) * 86400 * 1000
+    spark = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+             '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z"/>'
+             '<path d="M19 16.5v3M17.5 18h3"/></svg>')
+    arrow = ('<svg class="int-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+             '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>')
+    close = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+             'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>')
+    return (
+        f'<script>try{{var u=+localStorage.getItem("{key}");if(u>Date.now())document.documentElement.setAttribute("data-promo","off");}}catch(e){{}}</script>\n'
+        f'<div class="dih-promo" role="region" aria-label="{escape(PROMO["region_label"])}" '
+        f'data-dih-promo data-promo-key="{key}" data-promo-ms="{expiry_ms}">\n'
+        f'  <div class="dih-promo-inner">\n'
+        f'    <span class="dih-promo-spark" aria-hidden="true">{spark}</span>\n'
+        f'    <p class="dih-promo-copy"><strong>{escape(PROMO["lead"])}</strong> {escape(PROMO["message"])} — '
+        f'<a href="mailto:{escape(PROMO["email"])}">{escape(PROMO["email"])}</a></p>\n'
+        f'    <a class="dih-promo-pill" href="{escape(PROMO["cta_href"])}">{escape(PROMO["cta_label"])} {arrow}</a>\n'
+        f'    <button class="dih-promo-x" type="button" data-dih-promo-close '
+        f'aria-label="{escape(PROMO["close_label"])}">{close}</button>\n'
+        f'  </div>\n'
+        f'</div>\n'
+    )
 
 
 # ===========================================================================
@@ -441,7 +371,7 @@ MEGA_COLUMNS = [
         ("/techtopics", "Tech Topics Guides", "35+ plain-language guides", "🧠"),
         ("/blog", "Blog & Analysis", "Sharp takes on tech and markets", "📝"),
         ("/techproducts", "Tech Products", "Buying guides that respect money", "📦"),
-        ("/shop", "Shop — Paid Downloads", "Software from the Digital Infohub Gumroad shop", "🛍️"),
+        ("/shop", "Shop Hub", "Software, tech picks, book, merch and services", "🛍️"),
     ]),
     ("AI & interactive", "Ask, play, experiment", [
         ("/digi", "Digi AI Assistant", "Answers with links back into the hub", "✨"),
@@ -512,7 +442,7 @@ def header_html(prefix: str = "") -> str:  # noqa: F811 — v3 replaces the draw
         for href, label in NAV
     )
     return f"""<!-- DIH:HEADER -->
-<header class="dih-header">
+{promo_html()}<header class="dih-header">
   <div class="dih-header-inner">
     <a class="dih-brand" href="/" aria-label="Digital Infohub home">
       <img src="/assets/logo.png" alt="Digital Infohub logo" width="32" height="32">
@@ -578,6 +508,14 @@ def header_html(prefix: str = "") -> str:  # noqa: F811 — v3 replaces the draw
 
 
 def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Contact link
+    shop_col = (
+        '      <a href="/shop">Shop hub</a>\n'
+        '      <a href="/techproducts">Tech Products</a>\n'
+        '      <a href="/services">Paid Services</a>\n'
+        + _ext_link("https://www.amazon.co.uk/dp/B0HKK89RYR", "My First Tech Coloring Book (Amazon UK)")
+        + _ext_link("https://digitalinfohubshop.myspreadshop.co.uk/", "Spreadshop merch")
+        + _ext_link("https://vm.tiktok.com/ZN9m1cus6udjX-vea77/", "TikTok Shop")
+    )
     return """<!-- DIH:FOOTER -->
 <footer class="dih-footer">
   <div class="dih-footer-inner">
@@ -601,11 +539,12 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
       <a href="/techtopics">Tech Topics</a>
       <a href="/blog">Blog</a>
       <a href="/news">News</a>
-      <a href="/techproducts">Tech Products</a>
-      <a href="/shop">Shop</a>
       <a href="/games">Games</a>
       <a href="/vr">VR</a>
     </div>
+    <div class="dih-footer-col dih-footer-shop">
+      <h3>Shop &amp; storefronts</h3>
+""" + shop_col + """    </div>
     <div class="dih-footer-col">
       <h3>Community</h3>
       <a href="/community/post">Community feed</a>
@@ -657,6 +596,10 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
   <div class="dih-footer-social-wrap">
 """ + social_html() + """
   </div>
+  <div class="dih-footer-contact">
+    <span>Work with Digital Infohub:</span>
+    <a href="mailto:services@digitalinfohub.net">services@digitalinfohub.net</a>
+  </div>
   <div class="dih-footer-bottom">
     <span>© 2026 Digital Infohub · Independent technology publication</span>
     <nav aria-label="Footer links">
@@ -675,6 +618,6 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
 
 
 def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
-    return ('<script src="/assets/site.js?v=20270319" defer></script>\n'
-            '<script src="/assets/chrome.js?v=20270310" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270326" defer></script>\n'
+            '<script src="/assets/chrome.js?v=20270326" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270317" defer></script>')
