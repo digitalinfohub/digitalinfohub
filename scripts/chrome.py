@@ -207,6 +207,61 @@ def social_html() -> str:
 </section>"""
 
 
+def partners_html() -> str:
+    """One lightweight partner shelf, used in the footer on every page.
+
+    Contextual cards on relevant pages carry the longer copy; this keeps both
+    partners reachable without repeating a sales pitch on every article.
+    """
+    return """<section class="dih-partners" aria-labelledby="dihPartnersTitle">
+  <div class="dih-partners-head">
+    <h3 id="dihPartnersTitle">Our partners</h3>
+    <p>Independent projects we support. Some links are sponsored.</p>
+  </div>
+  <div class="dih-partners-grid">
+    <a class="dih-partner" href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored nofollow noopener noreferrer">
+      <span class="dih-partner-icon" aria-hidden="true">💎</span>
+      <span class="dih-partner-copy"><strong>RMDeluxe</strong><span>Handmade jewellery from a UK-based creative duo.</span></span>
+      <span class="dih-partner-cta">Visit shop →</span>
+    </a>
+    <a class="dih-partner" href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored nofollow noopener noreferrer">
+      <span class="dih-partner-icon" aria-hidden="true">📊</span>
+      <span class="dih-partner-copy"><strong>SaveGrow Lab</strong><span>Free savings, budgeting and money-learning tools.</span></span>
+      <span class="dih-partner-cta">Explore →</span>
+    </a>
+  </div>
+</section>"""
+
+
+def sponsor_html(kind: str = "creative") -> str:
+    """A fuller, clearly labelled sponsor card for relevant page families."""
+    if kind == "money":
+        return """<!-- DIH:SPONSOR -->
+<section class="dih-sponsor" aria-labelledby="dihSponsorTitle">
+  <div class="dih-sponsor-copy">
+    <span class="dih-sponsor-label">Sponsored · SaveGrow Lab</span>
+    <h2 id="dihSponsorTitle">Make smarter money decisions with SaveGrow Lab</h2>
+    <p>Explore practical savings calculators, simple budgeting tools, travel planning and straightforward financial education. Build better money habits with accessible tools designed for everyday decisions.</p>
+    <p class="dih-sponsor-note">Educational tools only. SaveGrow Lab does not provide personalised financial advice.</p>
+    <a class="dih-btn dih-btn-primary" href="https://savegrowlab.co.uk/" target="_blank" rel="sponsored nofollow noopener noreferrer">Explore SaveGrow Lab →</a>
+  </div>
+  <div class="dih-sponsor-art" aria-hidden="true"><span>📊</span><span>🎯</span><span>💸</span></div>
+</section>
+<!-- /DIH:SPONSOR -->"""
+    return """<!-- DIH:SPONSOR -->
+<section class="dih-sponsor" aria-labelledby="dihSponsorTitle">
+  <div class="dih-sponsor-copy">
+    <span class="dih-sponsor-label">Sponsored · RMDeluxe</span>
+    <h2 id="dihSponsorTitle">Discover RMDeluxe</h2>
+    <p>Explore handmade jewellery created by a UK-based creative duo. Browse distinctive earrings and vintage-inspired bracelets, with pieces that make thoughtful gifts or add something different to your everyday style.</p>
+    <p class="dih-sponsor-note">A small UK shop, linked as a paid partner placement.</p>
+    <a class="dih-btn dih-btn-primary" href="https://www.etsy.com/uk/shop/RMDeluxe" target="_blank" rel="sponsored nofollow noopener noreferrer">Explore RMDeluxe →</a>
+  </div>
+  <div class="dih-sponsor-art" aria-hidden="true"><span>✨</span><span>💎</span><span>🎁</span></div>
+</section>
+<!-- /DIH:SPONSOR -->"""
+
+
 
 def explore_html(kind: str = "blog") -> str:
     keys = EXPLORE.get(kind, EXPLORE["blog"])
@@ -535,6 +590,9 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
       </a>
     </div>
   </div>
+  <div class="dih-footer-partners">
+""" + partners_html() + """
+  </div>
   <div class="dih-footer-social-wrap">
 """ + social_html() + """
   </div>
@@ -560,6 +618,6 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
 
 
 def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
-    return ('<script src="/assets/site.js?v=20270327" defer></script>\n'
+    return ('<script src="/assets/site.js?v=20270328" defer></script>\n'
             '<script src="/assets/chrome.js?v=20270326" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270317" defer></script>')

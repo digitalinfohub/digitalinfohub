@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from chrome import SITE, explore_html, footer_html, header_html, script_tag  # noqa: E402
+from chrome import SITE, explore_html, footer_html, header_html, script_tag, sponsor_html  # noqa: E402
 from images import (  # noqa: E402
     TOPIC_IMAGES,
     ambient_html,
@@ -985,7 +985,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270327">
+<link rel="stylesheet" href="/assets/site.css?v=20270328">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 
@@ -1123,6 +1123,9 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     # CoinCompass is deliberately minimal: it owns its "keep exploring" shelf
     # and does not need the gallery or the generic explore grid.
     tail = "" if kind == "coincompass" else updated_note(rel, kind, meta) + gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n"
+    sponsor = sponsor_for(rel, kind)
+    if sponsor:
+        tail += sponsor_html(sponsor) + "\n"
     tail += footer_html() + "\n"
     if "/assets/site.js" not in html:
         tail += script_tag() + "\n"
@@ -1150,6 +1153,38 @@ UPDATED_COPY_BY_KIND = {
         "ja": ("最終更新", "リンク切れと価格を確認済み：", "このページの更新方針"),
     },
 }
+
+
+MONEY_PAGES = {
+    "coincompass", "invoice", "loan", "compound-interest", "save-money-assistant",
+    "savesmart", "marketlens", "expense-tracker", "tool-expense-tracker",
+}
+
+
+def sponsor_kind(rel: str) -> str:
+    """Which partner card fits this page. Money pages get SaveGrow Lab, the
+    rest get the handmade shop that suits creative and gift content."""
+    name = rel.replace("\\", "/")
+    stem = name.rsplit("/", 1)[-1].replace(".html", "")
+    if stem in MONEY_PAGES:
+        return "money"
+    if any(word in name for word in ("money", "loan", "invoice", "budget", "invest", "finance")):
+        return "money"
+    return "creative"
+
+
+def sponsor_for(rel: Path, kind: str) -> str | None:
+    """Partner card for a page, or None when the page carries no card.
+
+    Content families and the community lounge/feed get a card; the community
+    index and the remaining utility pages stay clear.
+    """
+    name = rel.as_posix()
+    if kind in ("blog", "post", "techproducts", "software", "software-detail", "tool", "games"):
+        return sponsor_kind(name)
+    if name in ("community/chat.html", "community/post.html"):
+        return "creative"
+    return None
 
 
 def updated_note(rel: Path, kind: str, meta: dict) -> str:

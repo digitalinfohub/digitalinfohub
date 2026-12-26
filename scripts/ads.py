@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Reusable AdSense units for Digital Infohub.
 
-One loader and six named formats. The units load by default. assets/ads-init.js requests non-personalized ads and pushes each
-slot once, including units added later by the page scripts.
+One loader and six named formats. The units load by default.
+assets/ads-init.js requests non-personalized ads and pushes each slot once,
+including units added later by the page scripts.
 
     python3 scripts/ad_revenue.py            # apply to every public page
 """
@@ -13,9 +14,9 @@ from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
 ADS_INIT_VERSION = "20270317"
-SITE_JS_VERSION = "20270327"
+SITE_JS_VERSION = "20270328"
 NEWS_JS_VERSION = "20270311"
-SITE_CSS_VERSION = "20270327"
+SITE_CSS_VERSION = "20270328"
 HOME_CSS_VERSION = "20270315"
 HOME_LANG_VERSION = "20270316"
 HUB_LANG_VERSION = "20270315"

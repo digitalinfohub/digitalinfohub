@@ -722,7 +722,26 @@ a.dih-ticker-item:hover { color: var(--dih-text); }
 .dih-footer-subscribe .dih-btn { width: auto !important; max-width: 210px; min-height: 0; padding: 10px 18px; font-size: 12px; white-space: nowrap; }
 .dih-footer-subscribe small { color: var(--dih-text-muted); font-size: 11px; line-height: 1.5; }
 
+.dih-footer-partners { max-width: var(--dih-max); margin: 0 auto; padding: 0 22px; }
 .dih-footer-social-wrap { max-width: var(--dih-max); margin: 0 auto; padding: 0 22px; }
+
+.dih-partners { border-top: 1px solid var(--dih-border); padding: 22px 0 4px; }
+.dih-partners-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.dih-partners-head h3 { margin: 0; font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--dih-text-muted); }
+.dih-partners-head p { margin: 0; font-size: 11.5px; color: var(--dih-text-muted); }
+.dih-partners-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dih-partner {
+  display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+  border: 1px solid var(--dih-border); border-radius: 14px;
+  background: var(--dih-surface); color: var(--dih-text); text-decoration: none;
+  transition: border-color .2s, transform .2s;
+}
+.dih-partner:hover { border-color: var(--dih-accent); transform: translateY(-2px); }
+.dih-partner-icon { font-size: 19px; line-height: 1; }
+.dih-partner-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.dih-partner-copy strong { font-size: 12.5px; font-weight: 750; }
+.dih-partner-copy span { font-size: 11.5px; color: var(--dih-text-muted); line-height: 1.45; }
+.dih-partner-cta { font-size: 11.5px; font-weight: 750; color: var(--dih-accent); white-space: nowrap; }
 
 .dih-follow { border-top: 1px solid var(--dih-border); padding: 22px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .dih-follow-copy h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 750; letter-spacing: -.01em; }
@@ -737,6 +756,24 @@ a.dih-ticker-item:hover { color: var(--dih-text); }
 .dih-social-link svg { width: 15px; height: 15px; flex: none; }
 .dih-social-link:hover { color: var(--dih-accent); border-color: var(--dih-accent); transform: translateY(-2px); }
 .dih-social-link:focus-visible { outline: 2px solid var(--dih-accent); outline-offset: 2px; }
+
+/* ==========================================================================
+   Contextual sponsor card
+   ========================================================================== */
+.dih-sponsor {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+  gap: 22px; align-items: center; margin: 38px auto 0; max-width: var(--dih-max);
+  padding: 26px; border: 1px solid var(--dih-border); border-radius: 20px;
+  background: linear-gradient(150deg, rgba(76,141,255,.10), rgba(139,92,246,.05) 60%, transparent);
+}
+.dih-sponsor-copy { display: grid; gap: 9px; justify-items: start; }
+.dih-sponsor-label { font-family: var(--dih-mono); font-size: 9.5px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; color: var(--dih-text-muted); border: 1px solid var(--dih-border-strong); border-radius: 999px; padding: 4px 9px; }
+.dih-sponsor h2 { margin: 0; font-size: clamp(19px, 2.6vw, 25px); letter-spacing: -.03em; line-height: 1.18; }
+.dih-sponsor p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--dih-text-sub); max-width: 62ch; }
+.dih-sponsor-note { font-size: 11px !important; color: var(--dih-text-muted) !important; }
+.dih-sponsor .dih-btn { margin-top: 5px; }
+.dih-sponsor-art { display: flex; justify-content: center; gap: 10px; font-size: 34px; opacity: .9; }
+.dih-sponsor-art span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; border: 1px solid var(--dih-border-strong); background: rgba(255,255,255,.04); }
 
 /* ==========================================================================
    Homepage: three journeys + headline search
@@ -763,7 +800,10 @@ a.dih-ticker-item:hover { color: var(--dih-text); }
 @media (max-width: 860px) {
   .dih-journeys { grid-template-columns: 1fr; gap: 8px; }
   .dih-journey { padding: 14px 16px; }
-  .dih-footer-social-wrap { padding: 0 16px; }
+  .dih-sponsor { grid-template-columns: 1fr; padding: 20px; }
+  .dih-sponsor-art { display: none; }
+  .dih-partners-grid { grid-template-columns: 1fr; }
+  .dih-footer-partners, .dih-footer-social-wrap { padding: 0 16px; }
   .dih-follow { padding: 18px 0; }
 }
 
