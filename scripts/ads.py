@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Reusable AdSense units for Digital Infohub.
 
-One loader, one bottom partner script, and six named formats. The units load
-by default. assets/ads-init.js requests non-personalized ads and pushes each
+One loader and six named formats. The units load by default. assets/ads-init.js requests non-personalized ads and pushes each
 slot once, including units added later by the page scripts.
 
     python3 scripts/ad_revenue.py            # apply to every public page
@@ -14,14 +13,12 @@ from pathlib import Path
 
 ADSENSE = "ca-pub-5443646750699471"
 ADS_INIT_VERSION = "20270317"
-SITE_JS_VERSION = "20270326"
+SITE_JS_VERSION = "20270327"
 NEWS_JS_VERSION = "20270311"
-SITE_CSS_VERSION = "20270326"
+SITE_CSS_VERSION = "20270327"
 HOME_CSS_VERSION = "20270315"
 HOME_LANG_VERSION = "20270316"
 HUB_LANG_VERSION = "20270315"
-BAUVAL_SRC = "https://bauval.org/21/786faf31cebebf2392e5aaf4c1229cce"
-BAUVAL_ID = "container-786faf31cebebf2392e5aaf4c1229cce"
 
 PRECONNECT = (
     '<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin data-dih-preconnect>\n'
@@ -41,16 +38,6 @@ LOADER = (
     ADS_SETUP + "\n"
     '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
     f'?client={ADSENSE}" crossorigin="anonymous"></script>'
-)
-
-# One centred wrapper under the footer. The partner network appends its frame
-# inside the container, so a styled parent keeps it on the page grid without
-# horizontal overflow and without ever entering the main content column.
-BOTTOM = (
-    '<div class="dih-bottom-ad" data-dih-bottom-ad>\n'
-    f'<script async fetchpriority="high" data-cfasync="false" src="{BAUVAL_SRC}"></script>\n'
-    f'<div id="{BAUVAL_ID}"></div>\n'
-    '</div>'
 )
 
 # name: (slot, ins attributes, reserved height)
@@ -120,9 +107,6 @@ html[data-theme="light"] .dih-ad-block{border-color:rgba(12,18,34,.09);backgroun
 html[data-theme="light"] .dih-ad-label{color:#7a8397}
 .dih-ad-gap{height:130px}
 .dih-ad-gap.is-ad-empty{display:none}
-.dih-bottom-ad{max-width:1200px;margin:16px auto;padding:0 16px;text-align:center;overflow-x:clip}
-.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce{max-width:100%;margin:0 auto;overflow-x:clip}
-.dih-bottom-ad #container-786faf31cebebf2392e5aaf4c1229cce:empty{display:none}
 @media(max-width:640px){.dih-ad-block[data-dih-ad="multiplex"]{max-width:100%}.dih-ad-block[data-dih-ad="multiplex"] .dih-ad-frame ins{max-width:100%!important}.dih-ad-block{margin:22px auto;padding:8px}}
 </style>"""
 
@@ -201,9 +185,7 @@ def strip_ad_code(html: str) -> str:
     html = re.sub(r'<link[^>]*data-dih-preconnect[^>]*>\n?', "", html)
     html = re.sub(r'<script data-dih-ads-setup>.*?</script>\n?', "", html, flags=re.S)
     html = re.sub(r'<script[^>]*src="https://pagead2\.googlesyndication\.com[^"]*"[^>]*></script>\n?', "", html)
-    html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
-    html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
-    html = re.sub(r'<div class="dih-bottom-ad"[^>]*>\s*</div>\n?', "", html)
+    html = strip_bottom_ad(html)
     html = re.sub(r"<style data-dih-ads>.*?</style>\n?", "", html, flags=re.S)
     # Old standalone-cabinet start/end-screen ad scaffolding (build_new_games.py).
     html = re.sub(r'<style id="dih-ad-style">.*?</style>\n?', "", html, flags=re.S)
@@ -254,17 +236,12 @@ def _last_body(html: str) -> int | None:
     return m.start() if m else None
 
 
-def ensure_bottom(html: str, rel: Path) -> str:
+def strip_bottom_ad(html: str) -> str:
+    """Remove the old partner unit that sat below the footer on every page."""
     html = re.sub(r'<script[^>]*src="https://bauval\.org/[^"]*"[^>]*></script>\n?', "", html)
-    html = re.sub(rf'<div id="{BAUVAL_ID}"></div>\n?', "", html)
-    html = re.sub(r'<div class="dih-bottom-ad"[^>]*>\s*</div>\n?', "", html)
-    # Every page, including games and VR scenes, keeps the partner unit below
-    # the footer. It sits in normal flow after </footer>, so it cannot cover a
-    # canvas or a chat composer.
-    end = _last_body(html)
-    if end is not None:
-        return html[:end] + BOTTOM + "\n" + html[end:]
-    return html + "\n" + BOTTOM
+    html = re.sub(r'<div id="container-786faf31cebebf2392e5aaf4c1229cce"></div>\n?', "", html)
+    html = re.sub(r'<!-- DIH:BOTTOM-AD -->\n?', "", html)
+    return re.sub(r'<div class="dih-bottom-ad"[^>]*>\s*</div>\n?', "", html)
 
 
 def ensure_ads_init(html: str) -> str:
@@ -396,7 +373,7 @@ def inject(html: str, rel: Path) -> str:
     html = strip_ads(html)
     html = ensure_asset_versions(html)
     html = ensure_head(html)
-    html = ensure_bottom(html, rel)
+    html = strip_bottom_ad(html)
     html = ensure_ads_init(html)
 
     kinds = plan(rel)
@@ -423,12 +400,13 @@ def inject(html: str, rel: Path) -> str:
         # message column or press on the composer.
         if rel.name == "digi.html":
             # The composer is a sibling after </main> on this page, so the unit
-            # goes after the whole chat stage and before the partner block.
-            marker = '<div class="dih-bottom-ad"'
-            if marker in html:
-                html = html.replace(marker, unit("display") + "\n" + marker, 1)
+            # goes after the whole chat stage, just before the closing body.
+            end = _last_body(html)
+            block = unit("display")
+            if end is not None:
+                html = html[:end] + block + "\n" + html[end:]
             else:
-                html = html.replace("</body>", unit("display") + "\n</body>", 1)
+                html = html + "\n" + block
         # The lounge keeps its ad above the chat shell, inside the page flow,
         # so it is visible without covering a message or the composer.
         elif rel.as_posix() == "community/chat.html":

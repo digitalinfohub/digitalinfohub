@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from chrome import SITE, explore_html, footer_html, header_html, script_tag, sponsor_html  # noqa: E402
+from chrome import SITE, explore_html, footer_html, header_html, script_tag  # noqa: E402
 from images import (  # noqa: E402
     TOPIC_IMAGES,
     ambient_html,
@@ -495,6 +495,9 @@ def strip_injected(html: str) -> str:
         ("<!-- DIH:FOOTER -->", "<!-- /DIH:FOOTER -->"),
     ]:
         html = re.sub(re.escape(start) + r".*?" + re.escape(end) + r"\n?", "", html, flags=re.S)
+    # Stale sponsor cards from older shells (with or without the old marker).
+    html = re.sub(r'[ \t]*<!-- DIH:BOTTOM-AD -->\n?', "", html)
+    html = re.sub(r'[ \t]*<section class="dih-sponsor"[^>]*>.*?</section>\n?', "", html, flags=re.S)
     html = re.sub(r'<script src="/assets/site\.js" defer></script>\n?', "", html)
     return html
 
@@ -982,7 +985,7 @@ def seo_block(rel: Path, meta: dict, html_snapshot=None) -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270326">
+<link rel="stylesheet" href="/assets/site.css?v=20270327">
 <script type="application/ld+json">{ld}</script>
 <!-- /DIH:HEAD -->"""
 
@@ -1120,8 +1123,6 @@ def update_body(html: str, rel: Path, meta: dict) -> str:
     # CoinCompass is deliberately minimal: it owns its "keep exploring" shelf
     # and does not need the gallery or the generic explore grid.
     tail = "" if kind == "coincompass" else updated_note(rel, kind, meta) + gallery_html(str(rel), kind) + "\n" + explore_html(kind) + "\n"
-    if kind in ("blog", "post", "techproducts", "software", "software-detail", "tool", "games"):
-        tail += sponsor_html(sponsor_kind(str(rel))) + "\n"
     tail += footer_html() + "\n"
     if "/assets/site.js" not in html:
         tail += script_tag() + "\n"
@@ -1149,24 +1150,6 @@ UPDATED_COPY_BY_KIND = {
         "ja": ("最終更新", "リンク切れと価格を確認済み：", "このページの更新方針"),
     },
 }
-
-
-MONEY_PAGES = {
-    "coincompass", "invoice", "loan", "compound-interest", "save-money-assistant",
-    "savesmart", "marketlens", "expense-tracker", "tool-expense-tracker",
-}
-
-
-def sponsor_kind(rel: str) -> str:
-    """Which partner card fits this page. Money pages get SaveGrow Lab, the
-    rest get the handmade shop that suits creative and gift content."""
-    name = rel.replace("\\", "/")
-    stem = name.rsplit("/", 1)[-1].replace(".html", "")
-    if stem in MONEY_PAGES:
-        return "money"
-    if any(word in name for word in ("money", "loan", "invoice", "budget", "invest", "finance")):
-        return "money"
-    return "creative"
 
 
 def updated_note(rel: Path, kind: str, meta: dict) -> str:
@@ -1200,11 +1183,21 @@ def process_index(path: Path) -> bool:
     """Homepage: keep its hand-authored head and chrome, add the visual layer."""
     rel = path.relative_to(ROOT)
     html = path.read_text(encoding="utf-8")
+    # Keep the homepage footer in step with the shared chrome in chrome.py.
+    cleaned = re.sub(
+        r"<!-- DIH:FOOTER -->.*?<!-- /DIH:FOOTER -->",
+        lambda _m: footer_html(),
+        html,
+        flags=re.S,
+    )
     # Homepage v2 owns its full layout (banner, tabs, interest board); the
     # builder must not re-insert the gallery or reorder sections.
-    if 'data-home="v2"' in html:
+    if 'data-home="v2"' in cleaned:
+        if cleaned != html:
+            path.write_text(cleaned, encoding="utf-8")
+            return True
         return False
-    cleaned = strip_visuals(html)
+    cleaned = strip_visuals(cleaned)
     if 'data-page="home"' not in cleaned:
         cleaned = re.sub(r"<body([^>]*)>", r'<body\1 data-page="home">', cleaned, count=1, flags=re.I)
     body_open = re.search(r"<body[^>]*>", cleaned, re.I)
@@ -1288,7 +1281,7 @@ def process(path: Path) -> bool:
 def targets():
     if len(sys.argv) > 1:
         # The homepage has its own pipeline; never run the generic page pass on it.
-        return [ROOT / a for a in sys.argv[1:] if Path(a).name != "index.html"]
+        return [ROOT / a for a in sys.argv[1:] if (ROOT / a).resolve() != ROOT / "index.html"]
     pages = []
     for p in sorted(ROOT.glob("*.html")):
         if p.name in GENERATED or p.name in ("index.html", "digi.html"):
@@ -1298,6 +1291,8 @@ def targets():
     if (ROOT / "games").exists():
         pages += sorted((ROOT / "games").glob("*.html"))
     pages += sorted((ROOT / "post").glob("*.html"))
+    if (ROOT / "community").exists():
+        pages += sorted((ROOT / "community").glob("*.html"))
     return pages
 
 
