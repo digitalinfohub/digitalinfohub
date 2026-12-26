@@ -411,7 +411,7 @@ PAGE_META = {
     "contact.html": {
         "kind": "services", "type": "website",
         "title": "Contact Digital Infohub | Enquiries and Support",
-        "desc": "Contact Digital Infohub about website hosting, design, social media, blog features, advertising or a free tool. Messages go straight to services@digitalinfohub.net.",
+        "desc": "Contact Digital Infohub about website hosting, design, social media, blog features, advertising or a free tool. Email services@digitalinfohub.net directly — no contact form.",
         "keywords": "contact digital infohub, tech support, advertising enquiry, website hosting enquiry",
     },
     "advertise.html": {
@@ -651,7 +651,7 @@ SHARE_COPY = {
     },
     "contact.html": {
         "share_title": "Talk to Digital Infohub",
-        "desc": "Questions about a service, advertising or a free tool? Send a message straight to the Digital Infohub inbox.",
+        "desc": "Contact Digital Infohub about website hosting, design, social media, blog features, advertising or a free tool. Email services@digitalinfohub.net directly — no contact form.",
         "keywords": "contact digital infohub, tech support, advertising enquiry",
     },
     "advertise.html": {
