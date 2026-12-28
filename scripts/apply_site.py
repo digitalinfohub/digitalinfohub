@@ -513,6 +513,7 @@ POST_DATES = {
     "post/local-first-software-browser-tools": "2026-12-15",
     "post/practical-creator-workflows-catpin-headquarters": "2026-12-20",
     "post/how-to-do-a-push-up-month": "2026-12-24",
+    "post/zenvy-screen-time-app-for-families": "2026-12-28",
 }
 _SITEMAP_DATES = None
 
@@ -761,6 +762,10 @@ POST_META = {
     "top-tech-headlines-sept-2026": {
         "title": "Top Tech Headlines: Nvidia, OpenAI and AI Copyright | Digital Infohub",
         "share_title": "Top tech headlines: Nvidia, OpenAI and AI copyright",
+    },
+    "zenvy-screen-time-app-for-families": {
+        "keywords": "Zenvy, screen time app, parental controls, family screen time, ZenCoins, rewards for kids, positive parenting, family tech",
+        "share_title": "Zenvy: more control over screen time, less arguing at home",
     },
 }
 

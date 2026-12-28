@@ -618,6 +618,7 @@ POST_IMAGES = {
     "local-first-software-browser-tools": "laptop-glow",
     "practical-creator-workflows-catpin-headquarters": "printer",
     "how-to-do-a-push-up-month": "checklist",
+    "zenvy-screen-time-app-for-families": "phone",
 }
 
 

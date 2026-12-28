@@ -1025,6 +1025,7 @@ def build_sitemap():
         "local-first-software-browser-tools": "2026-12-15",
         "practical-creator-workflows-catpin-headquarters": "2026-12-20",
         "how-to-do-a-push-up-month": "2026-12-24",
+        "zenvy-screen-time-app-for-families": "2026-12-28",
     }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub
