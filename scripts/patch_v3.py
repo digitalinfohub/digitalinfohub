@@ -18,9 +18,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from chrome import footer_html, header_html, promo_html  # noqa: E402
 
-CSS_V = "20270326"
-JS_V = "20270326"
-CHROME_V = "20270326"
+CSS_V = "20270328"
+JS_V = "20270328"
+CHROME_V = "20261228"
 ADS_INIT_V = "20270317"
 CHROME = f'<script src="/assets/chrome.js?v={CHROME_V}" defer></script>'
 

@@ -600,7 +600,7 @@
       test: /(news|ニュース|headline|today|今日)/i,
       title: 'Today’s tech news',
       body: 'Live headlines from the industry, refreshed through the day, with a guide behind each story.',
-      links: [['/news', 'News desk'], ['/blog', 'Analysis blog']]
+      links: [['/news', 'News desk'], ['/blog', 'Stories & guides']]
     },
     {
       test: /(learn|guide|explain|what is|とは|仕組み|初心者)/i,

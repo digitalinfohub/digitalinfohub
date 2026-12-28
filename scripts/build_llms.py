@@ -71,7 +71,7 @@ def main() -> None:
         f"- [Home]({SITE}/): your digital universe in one tab — unified search, live markets, tech and world news, games, tools and guides.",
         f"- [Software and tools]({SITE}/software): {len(tools)} free browser tools.",
         f"- [Tech Topics]({SITE}/techtopics): {len(guides)} plain-language guides.",
-        f"- [Blog and analysis]({SITE}/blog): technology and market analysis.",
+        f"- [Blog and stories]({SITE}/blog): technology, money, creativity, gaming and everyday life.",
         f"- [Tech Products]({SITE}/techproducts): buying guides with trade-offs.",
         f"- [Shop]({SITE}/shop): the Digital Infohub storefront — software downloads on Gumroad, tech products, the My First Tech Coloring Book on Amazon UK, Spreadshop merch, TikTok Shop picks and paid services.",
         f"- [Pixel Palace games]({SITE}/games): {len(games)} free browser games.",

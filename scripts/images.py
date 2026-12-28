@@ -619,6 +619,7 @@ POST_IMAGES = {
     "practical-creator-workflows-catpin-headquarters": "printer",
     "how-to-do-a-push-up-month": "checklist",
     "zenvy-screen-time-app-for-families": "phone",
+    "key4games-what-to-know-before-you-buy": "controller",
 }
 
 

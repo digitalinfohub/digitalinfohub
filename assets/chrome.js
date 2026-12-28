@@ -125,7 +125,7 @@
   var HEAD_PAGES = {
     '/software': ['Software & tools', '60+ free browser tools that run in your tab.'],
     '/techtopics': ['Tech Topics', '35+ plain-language guides to the technology shaping business.'],
-    '/blog': ['Blog & analysis', 'Sharp, practical analysis of AI, hardware and markets.'],
+    '/blog': ['Blog & stories', 'Practical reads on tech, money, creativity, gaming and everyday life.'],
     '/techproducts': ['Tech products', 'Buying guides that respect your money.'],
     '/games': ['Pixel Palace', '13 free arcade games in the browser.'],
     '/vr': ['VR & WebXR hub', '5 immersive spaces for headset, desktop or phone.'],
@@ -384,7 +384,7 @@
 })();
 
 /* -------------------------------------------------------------------------
-   Storefront, promo bar & copy-email helpers (v20270326)
+   Storefront, promo bar & copy-email helpers (v20261228)
    Loaded on every page that carries the shared chrome.
    ------------------------------------------------------------------------- */
 (function () {

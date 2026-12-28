@@ -25,7 +25,7 @@ DRAWER = [
     ("/", "Home"),
     ("/software", "Software & tools"),
     ("/techtopics", "Tech Topics guides"),
-    ("/blog", "Blog & analysis"),
+    ("/blog", "Blog & stories"),
     ("/techproducts", "Tech Products"),
     ("/shop", "Shop — software, tech &amp; more"),
     ("/games", "Pixel Palace games"),
@@ -51,7 +51,7 @@ DRAWER = [
 TARGETS = {
     "/": ("🏠", "Homepage", "Today's tech briefing, tools and market pulse."),
     "/digi": ("✨", "Digi AI guide", "Ask anything — tech, markets, design or everyday life."),
-    "/blog": ("📝", "Blog & analysis", "Deep dives on AI, hardware, markets and digital culture."),
+    "/blog": ("📝", "Blog & stories", "Practical reads on tech, money, creativity, gaming and everyday life."),
     "/techtopics": ("🔬", "Tech Topics", "Clear guides to the technology shaping business."),
     "/terminal": ("⌨️", "Terminal mode", "Browse the whole hub as a Linux-like shell."),
     "/software/tedori": ("🇯🇵", "手取り計算", "給与の手取りをブラウザで概算。"),
@@ -369,7 +369,7 @@ MEGA_COLUMNS = [
     ("Explore hub", "Read, learn, compare", [
         ("/software", "Software & Tools", "60+ free browser tools", "🛠️"),
         ("/techtopics", "Tech Topics Guides", "35+ plain-language guides", "🧠"),
-        ("/blog", "Blog & Analysis", "Sharp takes on tech and markets", "📝"),
+        ("/blog", "Blog & Stories", "Ideas and guides for work, life and play", "📝"),
         ("/techproducts", "Tech Products", "Buying guides that respect money", "📦"),
         ("/shop", "Shop Hub", "Software, tech picks, book, merch and services", "🛍️"),
     ]),
@@ -619,5 +619,5 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
 
 def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
     return ('<script src="/assets/site.js?v=20270328" defer></script>\n'
-            '<script src="/assets/chrome.js?v=20270326" defer></script>\n'
+            '<script src="/assets/chrome.js?v=20261228" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270317" defer></script>')
