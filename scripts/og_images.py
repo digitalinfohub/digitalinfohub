@@ -37,6 +37,10 @@ SECTION_OVERRIDES = {
     "software/barcode-generator.html": "Utility tools",
     "shop.html": "Digital Infohub Shop",
 }
+# Some cards describe a paid product, so "Free · no signup" would mislead.
+CARD_FOOTERS = {
+    "post-orlo-document-reminder-app": "Product guide · Digital Infohub",
+}
 
 SECTIONS = [
     ("software/", "Creative Studio"),
@@ -283,6 +287,8 @@ def build(slug: str, title: str, section: str, dest: Path) -> None:
     # A shop card must not promise a free product; every other page is free.
     if slug == "shop":
         d.text((W - pad, fy), "Paid downloads \u00b7 Gumroad", font=font(22), fill=(150, 158, 175), anchor="ra")
+    elif slug in CARD_FOOTERS:
+        d.text((W - pad, fy), CARD_FOOTERS[slug], font=font(22), fill=(150, 158, 175), anchor="ra")
     else:
         d.text((W - pad - 220, fy), "Free \u00b7 no signup", font=font(22), fill=(150, 158, 175))
 

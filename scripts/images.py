@@ -620,6 +620,7 @@ POST_IMAGES = {
     "how-to-do-a-push-up-month": "checklist",
     "zenvy-screen-time-app-for-families": "phone",
     "key4games-what-to-know-before-you-buy": "controller",
+    "orlo-document-reminder-app": "receipt",
 }
 
 

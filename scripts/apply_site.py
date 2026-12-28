@@ -496,6 +496,7 @@ POST_DATES = {
     "post/how-to-do-a-push-up-month": "2026-12-24",
     "post/zenvy-screen-time-app-for-families": "2026-12-28",
     "post/key4games-what-to-know-before-you-buy": "2026-12-28",
+    "post/orlo-document-reminder-app": "2026-12-28",
 }
 _SITEMAP_DATES = None
 
@@ -522,7 +523,7 @@ def sitemap_dates():
 
 def page_date(rel: Path):
     """(published, modified) as ISO dates for one page."""
-    slug = str(rel).replace("\\", "/")
+    slug = re.sub(r"\.html$", "", str(rel).replace("\\", "/"))
     if slug in POST_DATES:
         return POST_DATES[slug], POST_DATES[slug]
     value = sitemap_dates().get(canonical(rel), "")
@@ -752,6 +753,10 @@ POST_META = {
     "key4games-what-to-know-before-you-buy": {
         "keywords": "Key4Games, K4G, game keys, gaming accounts, gift cards, prepaid cards, Trustpilot, checkout fees, digital games",
         "share_title": "Key4Games: game keys, accounts and what to check before you buy",
+    },
+    "orlo-document-reminder-app": {
+        "keywords": "Orlo, GetOrlo, document reminder app, AI document scanner, renewal reminders, insurance renewal, MOT reminder, utility bills, life admin",
+        "share_title": "Orlo: stop missing renewals and overpaying on bills",
     },
 }
 
