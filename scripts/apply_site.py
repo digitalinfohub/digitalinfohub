@@ -498,6 +498,7 @@ POST_DATES = {
     "post/key4games-what-to-know-before-you-buy": "2026-12-28",
     "post/orlo-document-reminder-app": "2026-12-28",
     "post/montappli-small-web-apps": "2026-12-29",
+    "post/tiny-tummies-baby-tracker-app": "2026-12-29",
 }
 _SITEMAP_DATES = None
 
@@ -762,6 +763,10 @@ POST_META = {
     "montappli-small-web-apps": {
         "keywords": "montappli, mise., Kcalcul, ExaGe, Créno, Chahine Meftout, one-person software studio, web apps, recipe app, calorie tracking, garage booking, Geneva taxi exam",
         "share_title": "montappli: small web apps that do one thing properly",
+    },
+    "tiny-tummies-baby-tracker-app": {
+        "keywords": "Tiny Tummies, baby tracker, baby feeding tracker, baby sleep tracker, weaning tracker, Tom Garrett, iPhone, Apple Watch, no subscription",
+        "share_title": "Tiny Tummies: a baby tracker built for 3am feeds",
     },
 }
 

@@ -622,6 +622,7 @@ POST_IMAGES = {
     "key4games-what-to-know-before-you-buy": "controller",
     "orlo-document-reminder-app": "receipt",
     "montappli-small-web-apps": "phone",
+    "tiny-tummies-baby-tracker-app": "phone",
 }
 
 
