@@ -621,6 +621,7 @@ POST_IMAGES = {
     "zenvy-screen-time-app-for-families": "phone",
     "key4games-what-to-know-before-you-buy": "controller",
     "orlo-document-reminder-app": "receipt",
+    "montappli-small-web-apps": "phone",
 }
 
 

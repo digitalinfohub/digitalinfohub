@@ -1028,6 +1028,7 @@ def build_sitemap():
         "zenvy-screen-time-app-for-families": "2026-12-28",
         "key4games-what-to-know-before-you-buy": "2026-12-28",
         "orlo-document-reminder-app": "2026-12-28",
+        "montappli-small-web-apps": "2026-12-29",
     }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub

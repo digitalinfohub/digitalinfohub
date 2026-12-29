@@ -497,6 +497,7 @@ POST_DATES = {
     "post/zenvy-screen-time-app-for-families": "2026-12-28",
     "post/key4games-what-to-know-before-you-buy": "2026-12-28",
     "post/orlo-document-reminder-app": "2026-12-28",
+    "post/montappli-small-web-apps": "2026-12-29",
 }
 _SITEMAP_DATES = None
 
@@ -757,6 +758,10 @@ POST_META = {
     "orlo-document-reminder-app": {
         "keywords": "Orlo, GetOrlo, document reminder app, AI document scanner, renewal reminders, insurance renewal, MOT reminder, utility bills, life admin",
         "share_title": "Orlo: stop missing renewals and overpaying on bills",
+    },
+    "montappli-small-web-apps": {
+        "keywords": "montappli, mise., Kcalcul, ExaGe, Créno, Chahine Meftout, one-person software studio, web apps, recipe app, calorie tracking, garage booking, Geneva taxi exam",
+        "share_title": "montappli: small web apps that do one thing properly",
     },
 }
 
