@@ -765,8 +765,8 @@ POST_META = {
         "share_title": "montappli: small web apps that do one thing properly",
     },
     "tiny-tummies-baby-tracker-app": {
-        "keywords": "Tiny Tummies, baby tracker, baby feeding tracker, baby sleep tracker, weaning tracker, Tom Garrett, iPhone, Apple Watch, no subscription",
-        "share_title": "Tiny Tummies: a baby tracker built for 3am feeds",
+        "keywords": "Tiny Tummies, baby tracker, baby log, iPhone, Apple Watch, Siri, night feeds, no subscription, £9.99",
+        "share_title": "Tiny Tummies: a baby tracker made for tired iPhone users",
     },
 }
 
