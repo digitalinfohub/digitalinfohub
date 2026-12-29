@@ -766,7 +766,7 @@ POST_META = {
     },
     "tiny-tummies-baby-tracker-app": {
         "keywords": "Tiny Tummies, baby tracker, baby log, iPhone, Apple Watch, Siri, night feeds, no subscription, £9.99",
-        "share_title": "Tiny Tummies: a baby tracker made for tired iPhone users",
+        "share_title": "Tiny Tummies: a baby tracker made for tired parents",
     },
 }
 

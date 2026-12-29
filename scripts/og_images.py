@@ -276,7 +276,11 @@ def build(slug: str, title: str, section: str, dest: Path) -> None:
     d.line([(pad + 2, 136), (pad + 74, 136)], fill=tuple(list(accent) + [190]), width=3)
 
     title_font = font(60 if len(title) < 52 else 52)
-    lines = wrap(d, title, title_font, W - pad * 2 - 250, max_lines=3)
+    title_w = W - pad * 2 - 250
+    lines = wrap(d, title, title_font, title_w, max_lines=3)
+    if len(lines) > 2 and title_font.size == 60:
+        title_font = font(52)
+        lines = wrap(d, title, title_font, title_w, max_lines=3)
     y = 205 if len(lines) <= 2 else 180
     for line in lines:
         d.text((pad, y), card_text(line), font=title_font, fill=(255, 255, 255), stroke_width=0)
