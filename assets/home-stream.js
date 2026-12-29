@@ -256,7 +256,7 @@
         '<figure class="stream-media"><img src="' + esc(post.image) + '" alt="" width="800" height="500" loading="lazy" decoding="async"></figure>' +
       '</a>' +
       '<div class="stream-body">' +
-        '<div class="stream-kicker"><b>' + esc(t('story')) + '</b><span>' + esc(post.tag || 'Blog') + ' · ' + esc(post.date || '') + '</span></div>' +
+        '<div class="stream-kicker"><b>' + (post.sponsored ? 'Sponsored' : esc(t('story'))) + '</b><span>' + esc(post.tag || 'Blog') + ' · ' + esc(post.date || '') + '</span></div>' +
         '<h3><a href="' + esc(url) + '"' + attrs + '>' + esc(post.title) + '</a></h3>' +
         '<p>' + esc(post.excerpt || '') + '</p>' +
       '</div>' +
