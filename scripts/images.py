@@ -623,6 +623,8 @@ POST_IMAGES = {
     "orlo-document-reminder-app": "receipt",
     "montappli-small-web-apps": "phone",
     "tiny-tummies-baby-tracker-app": "phone",
+    "wanderly-travel-esim": "map",
+    "rewarx-ai-product-photography": "photoedit",
 }
 
 

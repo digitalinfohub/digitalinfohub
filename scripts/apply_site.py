@@ -499,6 +499,8 @@ POST_DATES = {
     "post/orlo-document-reminder-app": "2026-12-28",
     "post/montappli-small-web-apps": "2026-12-29",
     "post/tiny-tummies-baby-tracker-app": "2026-12-29",
+    "post/wanderly-travel-esim": "2026-12-30",
+    "post/rewarx-ai-product-photography": "2026-12-30",
 }
 _SITEMAP_DATES = None
 
@@ -767,6 +769,14 @@ POST_META = {
     "tiny-tummies-baby-tracker-app": {
         "keywords": "Tiny Tummies, baby tracker, baby log, iPhone, Apple Watch, Siri, night feeds, no subscription, £9.99",
         "share_title": "Tiny Tummies: a baby tracker made for tired parents",
+    },
+    "wanderly-travel-esim": {
+        "keywords": "Wanderly, Wanderly eSIM, travel eSIM, prepaid data plan, international data, eSIM for travel, 200 countries, free eSIM trial",
+        "share_title": "Wanderly eSIM: travel data for 200+ countries without a physical SIM",
+    },
+    "rewarx-ai-product-photography": {
+        "keywords": "Rewarx Studio, Rewarx, AI product photography, product photo generator, ghost mannequin, virtual try-on, Shopify AI Toolkit, MCP, e-commerce images",
+        "share_title": "Rewarx Studio: AI product photography for online shops",
     },
 }
 

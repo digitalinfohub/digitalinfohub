@@ -42,6 +42,8 @@ CARD_FOOTERS = {
     "post-orlo-document-reminder-app": "Product guide · Digital Infohub",
     "post-montappli-small-web-apps": "Product guide · Digital Infohub",
     "post-tiny-tummies-baby-tracker-app": "Sponsored feature · Digital Infohub",
+    "post-wanderly-travel-esim": "Sponsored feature · Digital Infohub",
+    "post-rewarx-ai-product-photography": "Sponsored feature · Digital Infohub",
 }
 
 SECTIONS = [

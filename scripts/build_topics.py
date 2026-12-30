@@ -1030,6 +1030,8 @@ def build_sitemap():
         "orlo-document-reminder-app": "2026-12-28",
         "montappli-small-web-apps": "2026-12-29",
         "tiny-tummies-baby-tracker-app": "2026-12-29",
+        "wanderly-travel-esim": "2026-12-30",
+        "rewarx-ai-product-photography": "2026-12-30",
     }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub
