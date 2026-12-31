@@ -1032,6 +1032,7 @@ def build_sitemap():
         "tiny-tummies-baby-tracker-app": "2026-12-29",
         "wanderly-travel-esim": "2026-12-30",
         "rewarx-ai-product-photography": "2026-12-30",
+        "mealwright-meal-planner": "2026-12-31",
     }
     for sub in ["software", "games", "vrgames", "vrexperiences", "post"]:
         folder = ROOT / sub

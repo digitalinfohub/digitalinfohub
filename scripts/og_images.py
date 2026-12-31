@@ -44,6 +44,7 @@ CARD_FOOTERS = {
     "post-tiny-tummies-baby-tracker-app": "Sponsored feature · Digital Infohub",
     "post-wanderly-travel-esim": "Sponsored feature · Digital Infohub",
     "post-rewarx-ai-product-photography": "Sponsored feature · Digital Infohub",
+    "post-mealwright-meal-planner": "Product guide · Digital Infohub",
 }
 
 SECTIONS = [

@@ -625,6 +625,7 @@ POST_IMAGES = {
     "tiny-tummies-baby-tracker-app": "phone",
     "wanderly-travel-esim": "map",
     "rewarx-ai-product-photography": "photoedit",
+    "mealwright-meal-planner": "cooking",
 }
 
 

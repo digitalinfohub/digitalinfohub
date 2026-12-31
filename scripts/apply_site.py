@@ -501,6 +501,7 @@ POST_DATES = {
     "post/tiny-tummies-baby-tracker-app": "2026-12-29",
     "post/wanderly-travel-esim": "2026-12-30",
     "post/rewarx-ai-product-photography": "2026-12-30",
+    "post/mealwright-meal-planner": "2026-12-31",
 }
 _SITEMAP_DATES = None
 
@@ -777,6 +778,10 @@ POST_META = {
     "rewarx-ai-product-photography": {
         "keywords": "Rewarx Studio, Rewarx, AI product photography, product photo generator, ghost mannequin, virtual try-on, Shopify AI Toolkit, MCP, e-commerce images",
         "share_title": "Rewarx Studio: AI product photography for online shops",
+    },
+    "mealwright-meal-planner": {
+        "keywords": "Mealwright, Mealwright meal planner, Android meal planner, weekly meal plan, shopping list app, recipe import, keto, paleo, carnivore, no subscription, Wrightway Software",
+        "share_title": "Mealwright: weekly meal planning for Android without the subscription",
     },
 }
 
