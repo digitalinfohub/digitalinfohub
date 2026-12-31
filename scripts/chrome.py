@@ -93,7 +93,7 @@ TARGETS = {
     "/extension": ("🧩", "Chrome extension", "News, markets and weather from your toolbar."),
     "/subscribe": ("✉️", "Subscribe", "Weekly tech intelligence in your inbox, free."),
     "/about": ("ℹ️", "About", "Who builds Digital Infohub and why."),
-    "/services": ("🧰", "Services", "Automation, AI integration and custom builds."),
+    "/services": ("🧰", "Services", "Landing pages, blog features, design and social media."),
     "/advertise": ("📣", "Advertise", "Reach an audience of tech professionals and founders."),
     "/privacy-policy": ("🔒", "Privacy", "How Digital Infohub handles your data."),
     "/contact": ("✉️", "Contact", "Questions about services, advertising or the site? Send a message."),
@@ -303,19 +303,19 @@ def _ext_link(href: str, label: str) -> str:
 
 
 # ===========================================================================
-# £1 Blog Promotion banner — the single place to edit the site-wide promo.
+# £1.99 Blog Promotion banner — the single place to edit the site-wide promo.
 # Change the copy, links or expiry below, then run:
 #   python3 scripts/patch_v3.py
 #   python3 scripts/apply_site.py shop.html services.html techproducts.html
 # ===========================================================================
 PROMO = {
     "enabled": True,
-    "storage_key": "dih_promo_blog_1_until",
+    "storage_key": "dih_promo_blog_199_until",
     "days": 7,
     "region_label": "Promotional announcement",
     "close_label": "Dismiss promotion banner",
     "lead": "Limited-Time Offer:",
-    "message": "Get a £1 Blog Promotion on Digital Infohub",
+    "message": "Get a £1.99 Blog Promotion on Digital Infohub",
     "email": "services@digitalinfohub.net",
     "cta_label": "Learn more",
     "cta_href": "/services#blog-promotion",
@@ -323,7 +323,7 @@ PROMO = {
 
 
 def promo_html() -> str:
-    """Slim, dismissible £1 Blog Promotion bar shown above the site header.
+    """Slim, dismissible £1.99 Blog Promotion bar shown above the site header.
 
     The tiny blocking script sets data-promo="off" on <html> before the bar is
     parsed, so returning visitors who dismissed it never see a flash. The close
@@ -389,7 +389,7 @@ MEGA_COLUMNS = [
     ]),
     ("Business & apps", "Work with the hub", [
         ("/advertise", "Advertise With Us", "Homepage listings from £100/yr", "📣"),
-        ("/services", "Digital Services", "Hosting, design and social", "🧰"),
+        ("/services", "Digital Services", "Landing pages, blog features, design", "🧰"),
         ("/app", "Install Home-Screen App", "Offline pages in one tap", "📲"),
         ("/extension", "Chrome Extension", "News, markets and tools", "🧩"),
         ("/about", "About", "Who builds this and why", "👋"),
@@ -581,7 +581,7 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
       <a class="dih-revenue-card" href="/services">
         <span aria-hidden="true">🧰</span>
         <strong>Digital services</strong>
-        <em>Hosting, design and social media, fixed price →</em>
+        <em>Landing pages, design and social media, fixed price →</em>
       </a>
       <a class="dih-revenue-card" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">
         <span aria-hidden="true">💛</span>
@@ -619,5 +619,5 @@ def footer_html() -> str:  # noqa: F811 — v3 adds the revenue strip, one Conta
 
 def script_tag() -> str:  # noqa: F811 — v3 adds the chrome controller
     return ('<script src="/assets/site.js?v=20270328" defer></script>\n'
-            '<script src="/assets/chrome.js?v=20261228" defer></script>\n'
+            '<script src="/assets/chrome.js?v=20270329" defer></script>\n'
             '<script src="/assets/ads-init.js?v=20270317" defer></script>')

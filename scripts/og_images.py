@@ -39,6 +39,7 @@ SECTION_OVERRIDES = {
 }
 # Some cards describe a paid product, so "Free · no signup" would mislead.
 CARD_FOOTERS = {
+    "services": "Paid services · Digital Infohub",
     "post-orlo-document-reminder-app": "Product guide · Digital Infohub",
     "post-montappli-small-web-apps": "Product guide · Digital Infohub",
     "post-tiny-tummies-baby-tracker-app": "Sponsored feature · Digital Infohub",

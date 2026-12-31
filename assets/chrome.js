@@ -340,7 +340,7 @@
       '<a href="/community/post?share=' + shareUrl + '">Share to Community</a>' +
       '<a class="dih-share-tip" href="https://www.paypal.com/ncp/payment/T7DTEU8HG54PJ" target="_blank" rel="noopener noreferrer">💛 Tip via PayPal</a>' +
     '</div>' +
-    '<p class="dih-next-services">Need a custom website, design or tech feature? ' +
+    '<p class="dih-next-services">Need a landing page, blog feature or design? ' +
       '<a href="/services">Explore Digital Infohub Services →</a>, or ' +
       '<a href="/shop">browse the shop for software, tech picks, our book and merch →</a></p>';
 
@@ -384,7 +384,7 @@
 })();
 
 /* -------------------------------------------------------------------------
-   Storefront, promo bar & copy-email helpers (v20261228)
+   Storefront, promo bar & copy-email helpers (v20270329)
    Loaded on every page that carries the shared chrome.
    ------------------------------------------------------------------------- */
 (function () {
@@ -394,7 +394,7 @@
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function write(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 
-  /* ------------------------------------------------ £1 promo bar dismiss */
+  /* ---------------------------------------------- £1.99 promo bar dismiss */
   function initPromo() {
     var promo = document.querySelector('[data-dih-promo]');
     if (!promo) return;

@@ -181,9 +181,9 @@ PAGE_META = {
     },
     "services.html": {
         "kind": "services", "type": "website",
-        "title": "Services & Pricing — Websites, Design & Ads | Digital Infohub",
-        "desc": "Clear starting prices for website hosting, graphic design, social media, blog features and homepage advertising — plus the Limited-Time £1 Blog Promotion and free tools for everyone.",
-        "keywords": "website hosting price, graphic design pricing, social media marketing, £1 blog promotion, advertise on tech site, digital infohub services",
+        "title": "Services & Pricing — Landing Pages, Blog Features & Design | Digital Infohub",
+        "desc": "Business and project landing pages from £2.99, the Limited-Time £1.99 Blog Promotion, graphic design from £20, social media from £10/month and homepage advertising for £100/year — plus free tools for everyone.",
+        "keywords": "landing page price, business page on digital infohub, new project page, blog promotion, £1.99 blog promotion, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
     },
     "tabikumi.html": {
         "kind": "software-detail", "type": "website", "lang": "ja",
@@ -392,8 +392,8 @@ PAGE_META = {
     "contact.html": {
         "kind": "services", "type": "website",
         "title": "Contact Digital Infohub | Enquiries and Support",
-        "desc": "Contact Digital Infohub about website hosting, design, social media, blog features, advertising or a free tool. Email services@digitalinfohub.net directly — no contact form.",
-        "keywords": "contact digital infohub, tech support, advertising enquiry, website hosting enquiry",
+        "desc": "Contact Digital Infohub about landing pages, design, social media, blog features, advertising or a free tool. Email services@digitalinfohub.net directly — no contact form.",
+        "keywords": "contact digital infohub, tech support, advertising enquiry, landing page enquiry",
     },
     "advertise.html": {
         "kind": "advertise", "type": "website",
@@ -638,12 +638,12 @@ SHARE_COPY = {
     },
     "services.html": {
         "share_title": "Services with the price on the page",
-        "desc": "Website hosting from £40/year, graphic design from £20, social media from £10/month and homepage advertising for £100/year — plus everything that stays free.",
-        "keywords": "website hosting price, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
+        "desc": "Business and project landing pages from £2.99, the Limited-Time £1.99 Blog Promotion, graphic design from £20, social media from £10/month and homepage advertising for £100/year — plus everything that stays free.",
+        "keywords": "landing page price, business page on digital infohub, new project page, blog promotion, £1.99 blog promotion, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
     },
     "contact.html": {
         "share_title": "Talk to Digital Infohub",
-        "desc": "Contact Digital Infohub about website hosting, design, social media, blog features, advertising or a free tool. Email services@digitalinfohub.net directly — no contact form.",
+        "desc": "Contact Digital Infohub about landing pages, design, social media, blog features, advertising or a free tool. Email services@digitalinfohub.net directly — no contact form.",
         "keywords": "contact digital infohub, tech support, advertising enquiry",
     },
     "advertise.html": {

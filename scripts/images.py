@@ -266,7 +266,7 @@ IMAGES = [
          "People working together around a table"),
     _img("imac", "photo-1626785774573-4b799315345d", "Services",
          "Design and build, without the agency fog",
-         "Websites, design and promotion with clear pricing and a real person on the other end.",
+         "Landing pages, design and promotion with clear pricing and a real person on the other end.",
          "/services", "See services and pricing",
          "Desktop computer and keyboard on a clean desk"),
     _img("analytics", "photo-1460925895917-afdab827c52f", "Advertising",

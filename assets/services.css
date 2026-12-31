@@ -1,8 +1,8 @@
 /* ==========================================================================
    Digital Infohub — Services & pricing (/services)
-   Concise service cards, the Limited-Time £1 Blog Promotion card and the
-   contact panel. Uses the spacing, radius, shadow and motion tokens from
-   site.css so the page matches the shop hub.
+   Concise service cards, the highlighted Main services, the Limited-Time
+   £1.99 Blog Promotion card and the contact panel. Uses the spacing, radius,
+   shadow and motion tokens from site.css so the page matches the shop hub.
    ========================================================================== */
 
 .svc-wrap {
@@ -13,7 +13,7 @@
   z-index: 1;
 }
 .svc-wrap [hidden] { display: none !important; }
-.svc-wrap section[id] { scroll-margin-top: calc(var(--dih-head-h, 64px) + 72px); }
+.svc-wrap [id] { scroll-margin-top: calc(var(--dih-head-h, 64px) + 72px); }
 
 /* ------------------------------------------------------------------ hero */
 .svc-hero {
@@ -131,6 +131,25 @@ html[data-theme="light"] .svc-tag.promo { color: #991b1b; background: #fef2f2; b
 }
 
 .svc-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-2, 8px); }
+.svc-card.svc-main {
+  border-color: color-mix(in srgb, var(--dih-accent) 55%, var(--dih-border));
+  background:
+    radial-gradient(340px 170px at 100% 0%, var(--dih-accent-soft), transparent 72%),
+    var(--dih-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dih-accent) 26%, transparent), var(--shop-shadow, 0 12px 32px rgba(0, 0, 0, 0.18));
+}
+.svc-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.svc-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--dih-border);
+  border-radius: 999px;
+  background: var(--dih-surface-2);
+  color: var(--dih-text-sub);
+  font-family: var(--dih-mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.svc-badge.main { color: var(--dih-accent); border-color: color-mix(in srgb, var(--dih-accent) 45%, transparent); background: var(--dih-accent-soft); }
 .svc-icon {
   display: inline-grid; place-items: center;
   width: 40px; height: 40px;
@@ -142,6 +161,7 @@ html[data-theme="light"] .svc-tag.promo { color: #991b1b; background: #fef2f2; b
 .svc-icon svg { width: 19px; height: 19px; }
 .svc-price { text-align: right; line-height: 1.1; }
 .svc-price b { display: block; font-size: 21px; font-weight: 850; letter-spacing: -.03em; color: var(--dih-text); }
+.svc-price s, .svc-offer-link s, .svc-offer-alt s { text-decoration: line-through; opacity: .72; }
 .svc-price span { display: block; margin-top: 3px; color: var(--dih-text-muted); font-family: var(--dih-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .svc-card h3 { margin: 0; font-size: 18px; line-height: 1.28; letter-spacing: -.02em; color: var(--dih-text); }
 .svc-card > p { margin: 0; color: var(--dih-text-sub); font-size: 13.5px; line-height: 1.58; }
@@ -191,6 +211,9 @@ html[data-theme="light"] .svc-offer-card .svc-eyebrow { color: #991b1b; backgrou
 .svc-offer-card h2 { margin: 4px 0 0; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.08; letter-spacing: -.035em; color: var(--dih-text); }
 .svc-offer-card p { margin: 0; color: var(--dih-text-sub); font-size: 14px; line-height: 1.62; }
 .svc-offer-card .svc-offer-note { color: var(--dih-text-muted); font-size: 12.5px; }
+.svc-offer-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-top: 12px; border-top: 1px dashed var(--dih-border); font-size: 13px !important; }
+.svc-offer-alt strong { color: var(--dih-text); font-weight: 800; }
+.svc-offer-alt a { color: var(--dih-accent); font-weight: 700; text-decoration: none; }
 .svc-offer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: var(--sp-3, 16px); }
 .svc-contact-panel {
   display: flex; flex-direction: column; gap: var(--sp-3, 16px);
@@ -336,6 +359,7 @@ html[data-theme="light"] .svc-offer-card .svc-eyebrow { color: #991b1b; backgrou
     will-change: transform;
   }
   .svc-offer-link a:hover svg { transform: translateX(3px); }
+  .svc-offer-alt a:hover { text-decoration: underline; }
   .svc-free-card a:hover { text-decoration: underline; }
 }
 
