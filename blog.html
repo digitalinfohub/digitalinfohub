@@ -515,6 +515,12 @@
       .blog-feature-copy { padding: 16px; }
     }
 
+    /* Search mode: show only the matching cards. */
+    body.blog-searching .blog-feature,
+    body.blog-searching .lifestyle-shelves,
+    body.blog-searching .dih-ad-block,
+    body.blog-searching .google-auto-placed { display: none !important; }
+
     /* No Results */
     .no-results {
       text-align: center; 
@@ -1068,19 +1074,19 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
   <!-- FEATURED LEAD -->
   <article class="blog-feature" aria-labelledby="blogFeatureTitle">
-    <a class="blog-feature-media" href="/post/tiny-tummies-baby-tracker-app">
-      <img src="/assets/og/post-tiny-tummies-baby-tracker-app.jpg"
-           alt="Tiny Tummies: a baby tracker made for tired parents" width="1200" height="630"
+    <a class="blog-feature-media" href="/post/mealwright-meal-planner">
+      <img src="/assets/og/post-mealwright-meal-planner.jpg"
+           alt="Mealwright: Weekly Meal Planning for Android Without the Subscription" width="1200" height="630"
            fetchpriority="high" decoding="async">
     </a>
     <div class="blog-feature-copy">
-      <span class="blog-feature-kicker">Featured · Sponsored</span>
-      <h2 id="blogFeatureTitle"><a href="/post/tiny-tummies-baby-tracker-app">Tiny Tummies: a baby tracker made for tired parents</a></h2>
-      <p>At 3am, “when did she last eat?” is a surprisingly hard question. Tiny Tummies is a UK iPhone app that remembers the answer for you.</p>
-      <div class="blog-feature-meta"><span>December 2026</span><span>1 min read</span><span>Family Tech</span></div>
+      <span class="blog-feature-kicker">Featured</span>
+      <h2 id="blogFeatureTitle"><a href="/post/mealwright-meal-planner">Mealwright: Weekly Meal Planning for Android Without the Subscription</a></h2>
+      <p>Mealwright is an Android-only meal planner with recipes, a shopping list and a private journal. Free for two weeks, then pay once. No subscription.</p>
+      <div class="blog-feature-meta"><span>December 2026</span><span>5 min read</span><span>Food &amp; Drink</span></div>
       <div class="blog-feature-actions">
-        <a class="dih-btn dih-btn-primary" href="/post/tiny-tummies-baby-tracker-app">Read the article →</a>
-        <a class="dih-btn dih-btn-ghost" href="/digi?q=Summarize%20the%20Tiny%20Tummies%20baby%20tracker%20article%20in%20five%20sentences&page=/blog">✨ Ask Digi to summarize</a>
+        <a class="dih-btn dih-btn-primary" href="/post/mealwright-meal-planner">Read the article →</a>
+        <a class="dih-btn dih-btn-ghost" href="/digi?q=Summarize%20the%20Mealwright%20meal%20planner%20article%20in%20five%20sentences&page=/post/mealwright-meal-planner">✨ Ask Digi to summarize</a>
       </div>
     </div>
   </article>
@@ -1128,10 +1134,10 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
 
   const BLOG_POSTS = [
     // NEW POSTS - DECEMBER 2026
+    { title: 'Mealwright: Weekly Meal Planning for Android Without the Subscription', link: '/post/mealwright-meal-planner', excerpt: 'Mealwright is an Android-only meal planner with recipes, a shopping list and a private journal. Free for two weeks, then pay once. No subscription.', tag: 'Food & Drink', date: 'December 2026', image: '/assets/og/post-mealwright-meal-planner.jpg' },
     { title: 'Tiny Tummies: a baby tracker made for tired parents', link: '/post/tiny-tummies-baby-tracker-app', excerpt: 'At 3am, “when did she last eat?” is a surprisingly hard question. Tiny Tummies is a UK iPhone app that remembers the answer for you.', tag: 'Family Tech', date: 'December 2026', image: '/assets/og/post-tiny-tummies-baby-tracker-app.jpg', sponsored: true },
     { title: 'Wanderly eSIM: Travel Data for 200+ Countries Without a Physical SIM', link: '/post/wanderly-travel-esim', excerpt: 'Wanderly sells prepaid travel eSIM plans for 200+ countries, with data plans from $1.99. See how it works, what it costs and what to check before you fly.', tag: 'Travel Tech', date: 'December 2026', image: '/assets/og/post-wanderly-travel-esim.jpg', sponsored: true },
     { title: 'Rewarx Studio: AI Product Photography for Online Shops', link: '/post/rewarx-ai-product-photography', excerpt: 'Rewarx Studio turns product photos into 4K studio scenes, cutouts, ghost mannequin shots and virtual try-on images. See how it works and what it costs.', tag: 'AI Tools', date: 'December 2026', image: '/assets/og/post-rewarx-ai-product-photography.jpg', sponsored: true },
-    { title: 'Mealwright: Weekly Meal Planning for Android Without the Subscription', link: '/post/mealwright-meal-planner', excerpt: 'Mealwright is an Android-only meal planner with recipes, a shopping list and a private journal. Free for two weeks, then pay once. No subscription.', tag: 'Food & Drink', date: 'December 2026', image: '/assets/og/post-mealwright-meal-planner.jpg' },
     { title: 'Orlo: Stop Missing Renewals and Overpaying on Bills', link: '/post/orlo-document-reminder-app', excerpt: 'Orlo reads insurance policies, MOT certificates, utility bills and passports, extracts the key dates and reminds you before they expire.', tag: 'Life Admin', date: 'December 2026', image: '/assets/og/post-orlo-document-reminder-app.jpg' },
     { title: 'Key4Games: Game Keys, Accounts and What to Know Before You Buy', link: '/post/key4games-what-to-know-before-you-buy', excerpt: 'Key4Games sells game keys, gaming accounts, gift cards and prepaid cards. Check the product format, region and checkout fees before you pay.', tag: 'Gaming', date: 'December 2026', image: '/assets/og/post-key4games-what-to-know-before-you-buy.jpg' },
     { title: 'Zenvy: More Control Over Screen Time, Less Arguing at Home', link: '/post/zenvy-screen-time-app-for-families', excerpt: 'Zenvy helps families set clear screen time rules and motivates children with tasks, ZenCoins and rewards.', tag: 'Family Tech', date: 'December 2026', image: '/assets/og/post-zenvy-screen-time-app-for-families.jpg' },
@@ -1325,12 +1331,14 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
   function renderFolders() {
     folderContainer.innerHTML = '';
     let inFeedPlaced = false;
+    const searching = searchQuery.length > 0;
+    document.body.classList.toggle('blog-searching', searching);
+    const terms = searchQuery.split(/\s+/).filter(Boolean);
 
     let filtered = BLOG_POSTS.filter(post => {
       const matchesCat = inShelf(post);
-      const matchesSearch = post.title.toLowerCase().includes(searchQuery) || 
-                            post.excerpt.toLowerCase().includes(searchQuery) ||
-                            post.tag.toLowerCase().includes(searchQuery);
+      const haystack = (post.title + ' ' + post.excerpt + ' ' + post.tag).toLowerCase();
+      const matchesSearch = terms.every(term => haystack.includes(term));
       return matchesCat && matchesSearch;
     });
 
@@ -1361,7 +1369,7 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
           <div class="folder-title-group">
             <svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
             <span class="folder-name">${dateHeader}</span>
-            <span class="folder-count">${posts.length} posts</span>
+            <span class="folder-count">${posts.length} ${posts.length === 1 ? 'post' : 'posts'}</span>
           </div>
           <svg class="folder-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </div>
@@ -1389,12 +1397,16 @@ html[data-theme="light"] .dih-ad-label{color:#7a8397}
         grid.appendChild(createCard(post, pIndex));
       });
 
-      if (!inFeedPlaced && inFeedAd) {
-        const cards = grid.querySelectorAll('.blog-card');
-        const anchor = cards[Math.min(1, cards.length - 1)];
-        if (anchor) grid.insertBefore(inFeedAd, anchor.nextSibling);
-        else grid.appendChild(inFeedAd);
-        inFeedPlaced = true;
+      // In-feed unit: default listing only, after two full rows (6 cards,
+      // so rows stay full at 1, 2 and 3 columns). Never inside search results
+      // or filtered grids, where it used to sit beside a single card and
+      // squeeze it.
+      if (!inFeedPlaced && inFeedAd && !searching && currentCategory === 'all' && posts.length >= 6) {
+        const anchor = grid.querySelectorAll('.blog-card')[5];
+        if (anchor) {
+          grid.insertBefore(inFeedAd, anchor.nextSibling);
+          inFeedPlaced = true;
+        }
       }
 
       folderContainer.appendChild(folder);
