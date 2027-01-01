@@ -92,7 +92,7 @@ def category(url_path: str, html: str):
     slug = p.strip("/")
     if slug in TOPIC_FILES:
         return "guide"
-    if p in ("/about", "/services", "/advertise", "/privacy-policy", "/contact", "/subscribe"):
+    if p in ("/about", "/services", "/business", "/advertise", "/privacy-policy", "/contact", "/subscribe"):
         return "about"
     return "page"
 
