@@ -46,6 +46,7 @@ CARD_FOOTERS = {
     "post-wanderly-travel-esim": "Sponsored feature · Digital Infohub",
     "post-rewarx-ai-product-photography": "Sponsored feature · Digital Infohub",
     "post-mealwright-meal-planner": "Product guide · Digital Infohub",
+    "post-how-to-do-a-push-up-month": "Sponsored feature · Digital Infohub",
 }
 
 SECTIONS = [

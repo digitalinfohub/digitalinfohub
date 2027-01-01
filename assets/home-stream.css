@@ -319,6 +319,28 @@ html[data-theme="light"] #homeLive .home-brief-panel {
   #homeWorld .dih-news-grid { grid-template-columns: 1fr; }
 }
 
+/* Latest from the blog sits in the same 980px editorial column as the world
+   desk and the stream. Cards reuse .dih-news-card from site.css; the last tile
+   links to the full blog so the rows stay balanced. */
+#homeBlog {
+  max-width: var(--home-stream-col, 980px);
+  margin-left: auto;
+  margin-right: auto;
+}
+#homeBlog .dih-news-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+#homeBlog .home-blog-cta {
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+}
+#homeBlog .home-blog-cta:hover { border-style: solid; }
+@media (max-width: 900px) {
+  #homeBlog .dih-news-grid { grid-template-columns: 1fr; }
+}
+
 
 /* Community posts can carry a 16:9 image at full column width, which turns the
    stream into a very long wall. Cap the preview; the post keeps the full media. */
