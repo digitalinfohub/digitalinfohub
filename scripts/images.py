@@ -487,7 +487,6 @@ PAGE_IMAGES = {
     "subscribe.html": "mail",
     "about.html": "team",
     "services.html": "imac",
-    "business.html": "imac",
     "advertise.html": "analytics",
     "news.html": "newspaper",
     "quiz.html": "question",

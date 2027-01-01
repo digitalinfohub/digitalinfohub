@@ -19,7 +19,7 @@ pages = sorted(
     p for p in ROOT.rglob("*.html")
     if not (SKIP_DIRS & set(p.parts))
 )
-STANDALONE = {"digi.html", "index.html"}
+STANDALONE = {"digi.html", "index.html", "business.html"}
 STANDALONE_DIRS = {"vrgames", "vrexperiences"}
 NOINDEX = {"404.html"}
 seen_titles = {}

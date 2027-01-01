@@ -182,14 +182,8 @@ PAGE_META = {
     "services.html": {
         "kind": "services", "type": "website",
         "title": "Services & Pricing — Landing Pages, Blog Features & Design | Digital Infohub",
-        "desc": "Business and project landing pages for a permanent £2.99 (was £20), the Limited-Time £1.99 Blog Promotion (was £10), graphic design from £20, social media from £10/month and homepage advertising for £100/year — plus free tools for everyone.",
-        "keywords": "landing page price, business page on digital infohub, new project page, example business page, blog promotion, £1.99 blog promotion, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
-    },
-    "business.html": {
-        "kind": "services", "type": "website",
-        "title": "Example Business Landing Page — Harbour & Pine (Sample) | Digital Infohub",
-        "desc": "A live example of a business landing page on Digital Infohub: a sample coffee roaster page with dummy logos, dummy text, products and contact details. Business and project landing pages cost a permanent £2.99 (was £20).",
-        "keywords": "example business landing page, business page example, landing page sample, digital infohub business page, business page on digital infohub, landing page £2.99",
+        "desc": "Full-page business and project landing pages for a limited-time £2.99 (was £20), the Limited-Time £1.99 Blog Promotion (was £10), graphic design from £20, social media from £10/month and homepage advertising for £100/year — plus free tools for everyone.",
+        "keywords": "landing page price, full page business page, business page on digital infohub, new project page, example business page, blog promotion, £1.99 blog promotion, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
     },
     "tabikumi.html": {
         "kind": "software-detail", "type": "website", "lang": "ja",
@@ -644,12 +638,8 @@ SHARE_COPY = {
     },
     "services.html": {
         "share_title": "Services with the price on the page",
-        "desc": "Business and project landing pages for a permanent £2.99 (was £20), the Limited-Time £1.99 Blog Promotion (was £10), graphic design from £20, social media from £10/month and homepage advertising for £100/year — plus everything that stays free.",
-        "keywords": "landing page price, business page on digital infohub, new project page, example business page, blog promotion, £1.99 blog promotion, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
-    },
-    "business.html": {
-        "share_title": "Example business landing page: Harbour & Pine (sample)",
-        "desc": "A live sample of a business landing page on Digital Infohub, with dummy logos, dummy text, products and reviews. Business and project landing pages cost a permanent £2.99 (was £20).",
+        "desc": "Full-page business and project landing pages for a limited-time £2.99 (was £20), the Limited-Time £1.99 Blog Promotion (was £10), graphic design from £20, social media from £10/month and homepage advertising for £100/year — plus everything that stays free.",
+        "keywords": "landing page price, full page business page, business page on digital infohub, new project page, example business page, blog promotion, £1.99 blog promotion, graphic design pricing, social media marketing, advertise on tech site, digital infohub services",
     },
     "contact.html": {
         "share_title": "Talk to Digital Infohub",
@@ -1350,7 +1340,8 @@ def targets():
         return [ROOT / a for a in sys.argv[1:] if (ROOT / a).resolve() != ROOT / "index.html"]
     pages = []
     for p in sorted(ROOT.glob("*.html")):
-        if p.name in ("index.html", "digi.html"):
+        # The homepage, Digi and the /business example page keep their own shells.
+        if p.name in ("index.html", "digi.html", "business.html"):
             continue
         pages.append(p)
     pages += sorted((ROOT / "software").glob("*.html"))
