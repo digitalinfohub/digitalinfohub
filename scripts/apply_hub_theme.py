@@ -23,7 +23,7 @@ BOOT = """<script data-hub-accent-boot>/* saved favourite colour, applied before
 skipped, touched, already = [], [], 0
 for path in sorted(ROOT.rglob("*.html")):
     rel = path.relative_to(ROOT)
-    if any(part in {"_arcade", "artifacts", "node_modules", ".git"} for part in rel.parts):
+    if any(part in {"_arcade", "artifacts", "node_modules", ".git"} for part in rel.parts) or rel.as_posix() == "business.html":
         skipped.append(str(rel))
         continue
     html = path.read_text(encoding="utf-8")

@@ -62,7 +62,7 @@ FOOTER_ADD = '      <a href="/terminal">Terminal</a>\n'
 def html_files():
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.relative_to(ROOT)
-        if any(part in SKIP_DIRS for part in rel.parts):
+        if any(part in SKIP_DIRS for part in rel.parts) or rel.as_posix() == "business.html":
             continue
         yield path
 
